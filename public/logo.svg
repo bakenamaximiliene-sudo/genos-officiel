@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 40" role="img" aria-label="GENOS">
+  <rect width="36" height="36" x="2" y="2" rx="11" fill="#17111f" stroke="#8B5CF6" stroke-opacity=".55"/>
+  <path d="M25.7 13.8a10.7 10.7 0 1 0 1.2 12.7h-6.2a5.4 5.4 0 1 1 .1-7.1h6.4a10.7 10.7 0 0 0-1.5-5.6Z" fill="#C4A7FF"/>
+  <text x="48" y="27" fill="#F7F5FA" font-family="Manrope, sans-serif" font-size="20" font-weight="800" letter-spacing="3.2">GENOS</text>
+</svg>

@@ -1,0 +1,10 @@
+{"source":"code-archive (Replit monorepo: genos web + Express api-server + Drizzle Postgres + Clerk)","capabilities":[
+{"capability":"code/routes/UI","source":"artifacts/genos/src/App.tsx","outcome":"migrate","status":"done","next_action":"none"},
+{"capability":"schema","source":"lib/db (profiles, follows, published_contents)","outcome":"migrate","status":"done","next_action":"none"},
+{"capability":"api endpoints","source":"api-server routes (home, profiles, follow)","outcome":"migrate to Cloud SQL functions + RLS","status":"done","next_action":"none"},
+{"capability":"records","source":"Replit Postgres (DATABASE_URL)","outcome":"migrate","status":"pending","next_action":"user exports profiles/follows/published_contents as CSV"},
+{"capability":"auth identities","source":"Clerk","outcome":"replace with Lovable Cloud auth; link by verified email via legacy_email","status":"pending","next_action":"user exports Clerk users (id, email)"},
+{"capability":"authorization","source":"getAuth checks in routes","outcome":"RLS policies","status":"done","next_action":"none"},
+{"capability":"uploaded files","source":"none detected (avatar_url/poster_path are URLs)","outcome":"n/a","status":"verified","next_action":"none"},
+{"capability":"secrets","source":"CLERK_* (replaced provider), REPL_* (platform)","outcome":"none required","status":"verified","next_action":"none"},
+{"capability":"verification","source":"-","outcome":"public pages, search, profile verified in browser","status":"partial","next_action":"verify sign-up, profile creation and follow with a real confirmed account"}]}
