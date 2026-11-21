@@ -14,6 +14,207 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_providers: {
+        Row: {
+          capabilities: string[]
+          id: string
+          last_checked_at: string | null
+          last_error: string | null
+          name: string
+          priority: number
+          status: string
+        }
+        Insert: {
+          capabilities?: string[]
+          id: string
+          last_checked_at?: string | null
+          last_error?: string | null
+          name: string
+          priority?: number
+          status?: string
+        }
+        Update: {
+          capabilities?: string[]
+          id?: string
+          last_checked_at?: string | null
+          last_error?: string | null
+          name?: string
+          priority?: number
+          status?: string
+        }
+        Relationships: []
+      }
+      ai_quotas: {
+        Row: {
+          daily_limit: number
+          day: string
+          used: number
+          user_id: string
+        }
+        Insert: {
+          daily_limit?: number
+          day?: string
+          used?: number
+          user_id: string
+        }
+        Update: {
+          daily_limit?: number
+          day?: string
+          used?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      characters: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          image_url: string | null
+          name: string
+          project_id: string
+          user_id: string
+          visual_prompt: string
+          voice: string | null
+        }
+        Insert: {
+          created_at?: string
+          description?: string
+          id?: string
+          image_url?: string | null
+          name: string
+          project_id: string
+          user_id: string
+          visual_prompt?: string
+          voice?: string | null
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          image_url?: string | null
+          name?: string
+          project_id?: string
+          user_id?: string
+          visual_prompt?: string
+          voice?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "characters_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      comments: {
+        Row: {
+          body: string
+          content_id: number
+          created_at: string
+          id: number
+          profile_id: number
+        }
+        Insert: {
+          body: string
+          content_id: number
+          created_at?: string
+          id?: number
+          profile_id: number
+        }
+        Update: {
+          body?: string
+          content_id?: number
+          created_at?: string
+          id?: number
+          profile_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comments_content_id_fkey"
+            columns: ["content_id"]
+            isOneToOne: false
+            referencedRelation: "published_contents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comments_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      episodes: {
+        Row: {
+          content_id: number
+          created_at: string
+          duration_seconds: number | null
+          id: number
+          number: number
+          playback_url: string
+          title: string
+        }
+        Insert: {
+          content_id: number
+          created_at?: string
+          duration_seconds?: number | null
+          id?: number
+          number: number
+          playback_url: string
+          title: string
+        }
+        Update: {
+          content_id?: number
+          created_at?: string
+          duration_seconds?: number | null
+          id?: number
+          number?: number
+          playback_url?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "episodes_content_id_fkey"
+            columns: ["content_id"]
+            isOneToOne: false
+            referencedRelation: "published_contents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      favorites: {
+        Row: {
+          content_id: number
+          created_at: string
+          id: number
+          user_id: string
+        }
+        Insert: {
+          content_id: number
+          created_at?: string
+          id?: number
+          user_id: string
+        }
+        Update: {
+          content_id?: number
+          created_at?: string
+          id?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "favorites_content_id_fkey"
+            columns: ["content_id"]
+            isOneToOne: false
+            referencedRelation: "published_contents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       follows: {
         Row: {
           created_at: string
@@ -44,6 +245,167 @@ export type Database = {
           {
             foreignKeyName: "follows_follower_profile_id_fkey"
             columns: ["follower_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      generations: {
+        Row: {
+          character_id: string | null
+          created_at: string
+          error: string | null
+          finished_at: string | null
+          id: string
+          kind: string
+          model: string | null
+          output_url: string | null
+          project_id: string | null
+          prompt: string
+          provider: string | null
+          scene_id: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          character_id?: string | null
+          created_at?: string
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          kind: string
+          model?: string | null
+          output_url?: string | null
+          project_id?: string | null
+          prompt: string
+          provider?: string | null
+          scene_id?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          character_id?: string | null
+          created_at?: string
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          kind?: string
+          model?: string | null
+          output_url?: string | null
+          project_id?: string | null
+          prompt?: string
+          provider?: string | null
+          scene_id?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "generations_character_id_fkey"
+            columns: ["character_id"]
+            isOneToOne: false
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "generations_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "generations_scene_id_fkey"
+            columns: ["scene_id"]
+            isOneToOne: false
+            referencedRelation: "scenes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      likes: {
+        Row: {
+          content_id: number
+          created_at: string
+          id: number
+          profile_id: number
+        }
+        Insert: {
+          content_id: number
+          created_at?: string
+          id?: number
+          profile_id: number
+        }
+        Update: {
+          content_id?: number
+          created_at?: string
+          id?: number
+          profile_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "likes_content_id_fkey"
+            columns: ["content_id"]
+            isOneToOne: false
+            referencedRelation: "published_contents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "likes_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          actor_profile_id: number | null
+          content_id: number | null
+          created_at: string
+          id: number
+          read_at: string | null
+          recipient_profile_id: number
+          type: string
+        }
+        Insert: {
+          actor_profile_id?: number | null
+          content_id?: number | null
+          created_at?: string
+          id?: number
+          read_at?: string | null
+          recipient_profile_id: number
+          type: string
+        }
+        Update: {
+          actor_profile_id?: number | null
+          content_id?: number | null
+          created_at?: string
+          id?: number
+          read_at?: string | null
+          recipient_profile_id?: number
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_actor_profile_id_fkey"
+            columns: ["actor_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_content_id_fkey"
+            columns: ["content_id"]
+            isOneToOne: false
+            referencedRelation: "published_contents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_recipient_profile_id_fkey"
+            columns: ["recipient_profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -98,14 +460,64 @@ export type Database = {
         }
         Relationships: []
       }
+      projects: {
+        Row: {
+          brief: string
+          cover_url: string | null
+          created_at: string
+          episodes_count: number
+          id: string
+          kind: string
+          status: string
+          subgenre: string | null
+          synopsis: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          brief?: string
+          cover_url?: string | null
+          created_at?: string
+          episodes_count?: number
+          id?: string
+          kind: string
+          status?: string
+          subgenre?: string | null
+          synopsis?: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          brief?: string
+          cover_url?: string | null
+          created_at?: string
+          episodes_count?: number
+          id?: string
+          kind?: string
+          status?: string
+          subgenre?: string | null
+          synopsis?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       published_contents: {
         Row: {
+          body: string | null
           content_type: string
           created_at: string
           creator_profile_id: number
+          duration_seconds: number | null
+          genre: string | null
           id: number
+          image_url: string | null
           playback_url: string | null
           poster_path: string | null
+          project_id: string | null
           published_at: string | null
           rights_confirmed: boolean
           slug: string
@@ -114,12 +526,17 @@ export type Database = {
           title: string
         }
         Insert: {
+          body?: string | null
           content_type: string
           created_at?: string
           creator_profile_id: number
+          duration_seconds?: number | null
+          genre?: string | null
           id?: number
+          image_url?: string | null
           playback_url?: string | null
           poster_path?: string | null
+          project_id?: string | null
           published_at?: string | null
           rights_confirmed?: boolean
           slug: string
@@ -128,12 +545,17 @@ export type Database = {
           title: string
         }
         Update: {
+          body?: string | null
           content_type?: string
           created_at?: string
           creator_profile_id?: number
+          duration_seconds?: number | null
+          genre?: string | null
           id?: number
+          image_url?: string | null
           playback_url?: string | null
           poster_path?: string | null
+          project_id?: string | null
           published_at?: string | null
           rights_confirmed?: boolean
           slug?: string
@@ -151,12 +573,201 @@ export type Database = {
           },
         ]
       }
+      reports: {
+        Row: {
+          created_at: string
+          id: number
+          reason: string
+          reporter_user_id: string
+          target_content_id: number | null
+          target_profile_id: number | null
+        }
+        Insert: {
+          created_at?: string
+          id?: number
+          reason: string
+          reporter_user_id: string
+          target_content_id?: number | null
+          target_profile_id?: number | null
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          reason?: string
+          reporter_user_id?: string
+          target_content_id?: number | null
+          target_profile_id?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reports_target_content_id_fkey"
+            columns: ["target_content_id"]
+            isOneToOne: false
+            referencedRelation: "published_contents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reports_target_profile_id_fkey"
+            columns: ["target_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      scenes: {
+        Row: {
+          created_at: string
+          description: string
+          dialogue: string
+          episode: number
+          id: string
+          image_url: string | null
+          position: number
+          project_id: string
+          title: string
+          user_id: string
+          video_url: string | null
+          visual_prompt: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string
+          dialogue?: string
+          episode?: number
+          id?: string
+          image_url?: string | null
+          position?: number
+          project_id: string
+          title?: string
+          user_id: string
+          video_url?: string | null
+          visual_prompt?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          dialogue?: string
+          episode?: number
+          id?: string
+          image_url?: string | null
+          position?: number
+          project_id?: string
+          title?: string
+          user_id?: string
+          video_url?: string | null
+          visual_prompt?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scenes_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_blocks: {
+        Row: {
+          blocked_profile_id: number
+          blocker_profile_id: number
+          created_at: string
+          id: number
+        }
+        Insert: {
+          blocked_profile_id: number
+          blocker_profile_id: number
+          created_at?: string
+          id?: number
+        }
+        Update: {
+          blocked_profile_id?: number
+          blocker_profile_id?: number
+          created_at?: string
+          id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_blocks_blocked_profile_id_fkey"
+            columns: ["blocked_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_blocks_blocker_profile_id_fkey"
+            columns: ["blocker_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      watch_history: {
+        Row: {
+          content_id: number
+          duration_seconds: number | null
+          episode_id: number | null
+          id: number
+          position_seconds: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          content_id: number
+          duration_seconds?: number | null
+          episode_id?: number | null
+          id?: number
+          position_seconds?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          content_id?: number
+          duration_seconds?: number | null
+          episode_id?: number | null
+          id?: number
+          position_seconds?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "watch_history_content_id_fkey"
+            columns: ["content_id"]
+            isOneToOne: false
+            referencedRelation: "published_contents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "watch_history_episode_id_fkey"
+            columns: ["episode_id"]
+            isOneToOne: false
+            referencedRelation: "episodes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
       home_overview: { Args: never; Returns: Json }
+      is_blocked_between: { Args: { a: number; b: number }; Returns: boolean }
+      list_contents: {
+        Args: {
+          p_creator?: number
+          p_limit?: number
+          p_offset?: number
+          p_query?: string
+          p_sort?: string
+          p_type?: string
+        }
+        Returns: Json
+      }
+      my_profile_id: { Args: never; Returns: number }
       public_profile: { Args: { p_username: string }; Returns: Json }
       search_profiles: {
         Args: { page?: number; page_size?: number; q: string }

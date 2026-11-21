@@ -1,0 +1,202 @@
+import { queryOptions } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+
+export const CONTENT_TYPES = [
+  { id: "film", label: "Films" },
+  { id: "drama", label: "Dramas" },
+  { id: "anime", label: "Animés" },
+  { id: "cartoon", label: "Dessins animés" },
+  { id: "manga", label: "Mangas" },
+  { id: "short", label: "Shorts" },
+  { id: "video", label: "Vidéos" },
+  { id: "post", label: "Publications" },
+] as const;
+export type ContentType = (typeof CONTENT_TYPES)[number]["id"];
+export const typeLabel = (t: string) => CONTENT_TYPES.find((c) => c.id === t)?.label ?? t;
+
+export type ContentItem = {
+  id: number; slug: string; title: string; synopsis: string; contentType: string; genre: string | null;
+  posterUrl: string | null; imageUrl: string | null; playbackUrl: string | null; body: string | null; publishedAt: string | null;
+  creatorId: number; creatorUsername: string; creatorName: string; creatorAvatar: string | null; creatorVerified: boolean;
+  likesCount: number; commentsCount: number; viewsCount: number; episodesCount: number; likedByMe: boolean;
+};
+
+export type ListArgs = { type?: string | null; sort?: "new" | "trending" | "popular"; limit?: number; offset?: number; creator?: number | null; query?: string | null };
+export const contentsQuery = (a: ListArgs, viewer: string | null = null) =>
+  queryOptions({
+    queryKey: ["contents", a, viewer],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("list_contents", {
+        p_type: a.type ?? undefined, p_sort: a.sort ?? "new", p_limit: a.limit ?? 20, p_offset: a.offset ?? 0,
+        p_creator: a.creator ?? undefined, p_query: a.query || undefined,
+      });
+      if (error) throw error;
+      return data as unknown as ContentItem[];
+    },
+  });
+
+export const contentDetailQuery = (id: number, viewer: string | null) =>
+  queryOptions({
+    queryKey: ["content", id, viewer],
+    queryFn: async () => {
+      const { data: c, error } = await supabase.from("published_contents")
+        .select("*, creator:profiles!published_contents_creator_profile_id_fkey(id, username, display_name, avatar_url, is_verified)")
+        .eq("id", id).maybeSingle();
+      if (error) throw error;
+      if (!c) return null;
+      const [{ data: episodes }, { count: likes }] = await Promise.all([
+        supabase.from("episodes").select("*").eq("content_id", id).order("number"),
+        supabase.from("likes").select("id", { count: "exact", head: true }).eq("content_id", id),
+      ]);
+      let liked = false, favorite = false, history: { position_seconds: number; episode_id: number | null } | null = null;
+      if (viewer) {
+        const { data: me } = await supabase.rpc("my_profile_id");
+        const [l, f, h] = await Promise.all([
+          me ? supabase.from("likes").select("id").eq("content_id", id).eq("profile_id", me).maybeSingle() : Promise.resolve({ data: null }),
+          supabase.from("favorites").select("id").eq("content_id", id).eq("user_id", viewer).maybeSingle(),
+          supabase.from("watch_history").select("position_seconds, episode_id").eq("content_id", id).eq("user_id", viewer).maybeSingle(),
+        ]);
+        liked = Boolean(l.data); favorite = Boolean(f.data); history = h.data;
+      }
+      return { content: c, episodes: episodes ?? [], likes: likes ?? 0, liked, favorite, history };
+    },
+  });
+
+export const commentsQuery = (contentId: number) =>
+  queryOptions({
+    queryKey: ["comments", contentId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("comments")
+        .select("id, body, created_at, profile_id, author:profiles!comments_profile_id_fkey(username, display_name, avatar_url)")
+        .eq("content_id", contentId).order("created_at", { ascending: false }).limit(100);
+      if (error) throw error;
+      return data;
+    },
+  });
+
+async function requireProfileId(): Promise<number> {
+  const { data } = await supabase.rpc("my_profile_id");
+  if (!data) throw new Error("Créez d’abord votre profil de créateur.");
+  return data;
+}
+
+export async function toggleLike(contentId: number, liked: boolean) {
+  const me = await requireProfileId();
+  const { error } = liked
+    ? await supabase.from("likes").delete().eq("profile_id", me).eq("content_id", contentId)
+    : await supabase.from("likes").insert({ profile_id: me, content_id: contentId });
+  if (error && error.code !== "23505") throw error;
+}
+export async function addComment(contentId: number, body: string) {
+  const me = await requireProfileId();
+  const { error } = await supabase.from("comments").insert({ profile_id: me, content_id: contentId, body: body.trim() });
+  if (error) throw error;
+}
+export async function deleteComment(id: number) {
+  const { error } = await supabase.from("comments").delete().eq("id", id);
+  if (error) throw error;
+}
+export async function toggleFavorite(userId: string, contentId: number, fav: boolean) {
+  const { error } = fav
+    ? await supabase.from("favorites").delete().eq("user_id", userId).eq("content_id", contentId)
+    : await supabase.from("favorites").insert({ user_id: userId, content_id: contentId });
+  if (error && error.code !== "23505") throw error;
+}
+export async function saveProgress(userId: string, contentId: number, position: number, duration: number | null, episodeId: number | null) {
+  await supabase.from("watch_history").upsert(
+    { user_id: userId, content_id: contentId, position_seconds: position, duration_seconds: duration, episode_id: episodeId, updated_at: new Date().toISOString() },
+    { onConflict: "user_id,content_id" },
+  );
+}
+export async function report(userId: string, target: { profileId?: number; contentId?: number }, reason: string) {
+  const { error } = await supabase.from("reports").insert({ reporter_user_id: userId, target_profile_id: target.profileId ?? null, target_content_id: target.contentId ?? null, reason });
+  if (error) throw error;
+}
+export async function setBlock(targetProfileId: number, block: boolean) {
+  const me = await requireProfileId();
+  const { error } = block
+    ? await supabase.from("user_blocks").insert({ blocker_profile_id: me, blocked_profile_id: targetProfileId })
+    : await supabase.from("user_blocks").delete().eq("blocker_profile_id", me).eq("blocked_profile_id", targetProfileId);
+  if (error && error.code !== "23505") throw error;
+}
+export const isBlockedQuery = (targetProfileId: number, viewer: string | null) =>
+  queryOptions({
+    queryKey: ["blocked", targetProfileId, viewer],
+    enabled: Boolean(viewer),
+    queryFn: async () => {
+      const { data } = await supabase.from("user_blocks").select("id").eq("blocked_profile_id", targetProfileId).maybeSingle();
+      return Boolean(data);
+    },
+  });
+
+export const favoritesQuery = (userId: string | null) =>
+  queryOptions({
+    queryKey: ["favorites", userId],
+    enabled: Boolean(userId),
+    queryFn: async () => {
+      const { data, error } = await supabase.from("favorites").select("content_id").eq("user_id", userId!).order("created_at", { ascending: false });
+      if (error) throw error;
+      return data.map((d) => d.content_id);
+    },
+  });
+export const historyQuery = (userId: string | null) =>
+  queryOptions({
+    queryKey: ["history", userId],
+    enabled: Boolean(userId),
+    queryFn: async () => {
+      const { data, error } = await supabase.from("watch_history")
+        .select("content_id, position_seconds, duration_seconds, updated_at, content:published_contents(id, title, poster_path, image_url, content_type)")
+        .eq("user_id", userId!).order("updated_at", { ascending: false }).limit(20);
+      if (error) throw error;
+      return data;
+    },
+  });
+
+export const followListQuery = (profileId: number, mode: "followers" | "following") =>
+  queryOptions({
+    queryKey: ["follow-list", profileId, mode],
+    queryFn: async () => {
+      const q = mode === "followers"
+        ? supabase.from("follows").select("p:profiles!follows_follower_profile_id_fkey(id, username, display_name, avatar_url, is_verified)").eq("followed_profile_id", profileId)
+        : supabase.from("follows").select("p:profiles!follows_followed_profile_id_fkey(id, username, display_name, avatar_url, is_verified)").eq("follower_profile_id", profileId);
+      const { data, error } = await q.limit(200);
+      if (error) throw error;
+      return (data ?? []).map((r) => r.p).filter(Boolean) as { id: number; username: string; display_name: string; avatar_url: string | null; is_verified: boolean }[];
+    },
+  });
+
+export const notificationsQuery = (userId: string | null) =>
+  queryOptions({
+    queryKey: ["notifications", userId],
+    enabled: Boolean(userId),
+    queryFn: async () => {
+      const { data, error } = await supabase.from("notifications")
+        .select("id, type, read_at, created_at, content_id, actor:profiles!notifications_actor_profile_id_fkey(username, display_name, avatar_url)")
+        .order("created_at", { ascending: false }).limit(60);
+      if (error) throw error;
+      return data;
+    },
+    refetchInterval: 60_000,
+  });
+
+export async function markNotificationsRead() {
+  await supabase.from("notifications").update({ read_at: new Date().toISOString() }).is("read_at", null);
+}
+
+export async function shareUrl(path: string, title: string) {
+  const url = `${window.location.origin}${path}`;
+  if (navigator.share) { try { await navigator.share({ title, url }); return "shared"; } catch { /* cancelled */ } }
+  await navigator.clipboard.writeText(url);
+  return "copied";
+}
+
+// Uploads a file into the user's private folder and returns a long-lived signed link.
+export async function uploadMedia(userId: string, file: File, folder: string): Promise<string> {
+  const ext = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "bin";
+  const path = `${userId}/${folder}/${crypto.randomUUID()}.${ext}`;
+  const { error } = await supabase.storage.from("media").upload(path, file, { contentType: file.type, upsert: false });
+  if (error) throw new Error("Envoi du fichier impossible.");
+  const { data, error: e2 } = await supabase.storage.from("media").createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
+  if (e2 || !data) throw new Error("Lien du fichier indisponible.");
+  return data.signedUrl;
+}
