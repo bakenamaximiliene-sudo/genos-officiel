@@ -26,10 +26,13 @@ export const contentsQuery = (a: ListArgs, viewer: string | null = null) =>
   queryOptions({
     queryKey: ["contents", a, viewer],
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("list_contents", {
-        p_type: a.type ?? undefined, p_sort: a.sort ?? "new", p_limit: a.limit ?? 20, p_offset: a.offset ?? 0,
-        p_creator: a.creator ?? undefined, p_query: a.query || undefined,
-      });
+      const args: { p_type?: string; p_sort?: string; p_limit?: number; p_offset?: number; p_creator?: number; p_query?: string } = {
+        p_sort: a.sort ?? "new", p_limit: a.limit ?? 20, p_offset: a.offset ?? 0,
+      };
+      if (a.type) args.p_type = a.type;
+      if (a.creator != null) args.p_creator = a.creator;
+      if (a.query) args.p_query = a.query;
+      const { data, error } = await supabase.rpc("list_contents", args);
       if (error) throw error;
       return data as unknown as ContentItem[];
     },
