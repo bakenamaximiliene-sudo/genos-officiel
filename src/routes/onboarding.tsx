@@ -64,6 +64,7 @@ function Onboarding() {
     if (validationError) { setNotice(validationError); return; }
     setNotice(""); setStatusText("Enregistrement du profil…"); setSaving(true);
     const newImageUrls: string[] = [];
+    let imagesSaved = false;
     try {
       const result = await saveMyProfile(user.id, { username, displayName, bio: bio.trim() || null });
       const images: { avatar_url?: string | null; banner_url?: string | null } = {};
@@ -80,10 +81,8 @@ function Onboarding() {
       if (Object.keys(images).length) {
         setStatusText("Enregistrement des images…");
         const { error } = await supabase.from("profiles").update(images).eq("user_id", user.id);
-        if (error) {
-          await Promise.allSettled(newImageUrls.map((url) => removeProfileImage(user.id, url)));
-          throw new Error("Les images n’ont pas pu être enregistrées. Réessayez.");
-        }
+        if (error) throw new Error("Les images n’ont pas pu être enregistrées. Réessayez.");
+        imagesSaved = true;
       }
       const oldImages = [
         (avatar || avatarToRemove) ? mine.data?.avatarUrl : null,
@@ -100,6 +99,9 @@ function Onboarding() {
       }
       void navigate({ to: "/@{$username}", params: { username: result.username } });
     } catch (e) {
+      if (!imagesSaved && newImageUrls.length) {
+        await Promise.allSettled(newImageUrls.map((url) => removeProfileImage(user.id, url)));
+      }
       setNotice(e instanceof Error ? e.message : "Le profil n’a pas pu être enregistré.");
     } finally { setSaving(false); setStatusText(""); }
   }
