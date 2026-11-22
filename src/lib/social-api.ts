@@ -205,3 +205,39 @@ export async function uploadMedia(userId: string, file: File, folder: string): P
   if (e2 || !data) throw new Error("Lien du fichier indisponible.");
   return data.signedUrl;
 }
+
+export const MAX_PROFILE_IMAGE_BYTES = 5 * 1024 * 1024;
+const PROFILE_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+export function validateProfileImage(file: File): string | null {
+  if (!PROFILE_IMAGE_TYPES.has(file.type)) return "Choisissez une image JPG, PNG ou WebP.";
+  if (file.size <= 0) return "Le fichier est vide.";
+  if (file.size > MAX_PROFILE_IMAGE_BYTES) return "L’image ne peut pas dépasser 5 Mo.";
+  return null;
+}
+
+export async function uploadProfileImage(userId: string, file: File, folder: "avatars" | "banners"): Promise<string> {
+  const validationError = validateProfileImage(file);
+  if (validationError) throw new Error(validationError);
+  return uploadMedia(userId, file, folder);
+}
+
+function ownedMediaPath(userId: string, url: string): string | null {
+  try {
+    const pathname = new URL(url).pathname;
+    const prefix = ["/storage/v1/object/sign/media/", "/storage/v1/object/public/media/"]
+      .find((candidate) => pathname.startsWith(candidate));
+    if (!prefix) return null;
+    const path = decodeURIComponent(pathname.slice(prefix.length));
+    return path.startsWith(`${userId}/`) ? path : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function removeProfileImage(userId: string, url: string): Promise<void> {
+  const path = ownedMediaPath(userId, url);
+  if (!path) return;
+  const { error } = await supabase.storage.from("media").remove([path]);
+  if (error) throw new Error("La suppression de l’ancienne image a échoué.");
+}
