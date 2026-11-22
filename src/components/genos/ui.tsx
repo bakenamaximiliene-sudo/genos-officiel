@@ -22,7 +22,7 @@ const nav = [
   { label: "AI Studio", href: "/studio", icon: Sparkles },
   { label: "Movie Box", href: "/movie-box", icon: Film },
   { label: "Shorts", href: "/shorts", icon: Clapperboard },
-  { label: "CommunautÃ©", href: "/search", icon: Users },
+  { label: "Communauté", href: "/search", icon: Users },
   { label: "Profil", href: "/profile", icon: UserRound },
 ] as const;
 
@@ -59,9 +59,9 @@ function Header() {
         <Navigation current={current} />
         <div className="flex items-center gap-2">
           <SignedIn><NotificationBell /></SignedIn>
-          <Link to="/search" className="grid h-10 w-10 place-items-center rounded-full text-zinc-400 transition hover:bg-white/[.06] hover:text-white" aria-label="Rechercher un crÃ©ateur"><Search size={19} /></Link>
+          <Link to="/search" className="grid h-10 w-10 place-items-center rounded-full text-zinc-400 transition hover:bg-white/[.06] hover:text-white" aria-label="Rechercher un créateur"><Search size={19} /></Link>
           <SignedOut><Link to="/sign-in" className="hidden rounded-full border border-white/10 px-4 py-2 text-[12px] font-semibold text-zinc-200 transition hover:border-violet-400/40 hover:text-white sm:inline-flex">Se connecter</Link></SignedOut>
-          <SignedIn><button onClick={() => void doSignOut()} className="hidden items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-[12px] font-medium text-zinc-300 hover:text-white sm:flex"><LogOut size={14} /> DÃ©connexion</button></SignedIn>
+          <SignedIn><button onClick={() => void doSignOut()} className="hidden items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-[12px] font-medium text-zinc-300 hover:text-white sm:flex"><LogOut size={14} /> Déconnexion</button></SignedIn>
           <button className="grid h-9 w-9 place-items-center rounded-full text-zinc-400 md:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={menuOpen}>{menuOpen ? <X size={18} /> : <Menu size={18} />}</button>
         </div>
       </div>
@@ -71,9 +71,9 @@ function Header() {
             {nav.map(({ label, href, icon: Icon }) => (
               <Link key={href} to={href} onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-zinc-300 hover:bg-white/[.05]"><Icon size={16} />{label}</Link>
             ))}
-            <Link to="/search" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-zinc-300 hover:bg-white/[.05]"><Search size={16} />CrÃ©ateurs</Link>
+            <Link to="/search" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-zinc-300 hover:bg-white/[.05]"><Search size={16} />Créateurs</Link>
             <SignedOut><Link to="/sign-in" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-violet-200 hover:bg-violet-400/[.08]">Se connecter</Link></SignedOut>
-            <SignedIn><button onClick={() => void doSignOut()} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-zinc-300 hover:bg-white/[.05]"><LogOut size={16} />DÃ©connexion</button></SignedIn>
+            <SignedIn><button onClick={() => void doSignOut()} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-zinc-300 hover:bg-white/[.05]"><LogOut size={16} />Déconnexion</button></SignedIn>
           </nav>
         </div>
       )}
@@ -87,7 +87,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <Header />
       <main className="pb-24 md:pb-10">{children}</main>
       <footer className="shell hidden border-t border-white/[.07] py-8 text-xs text-zinc-600 md:flex md:items-center md:justify-between">
-        <Logo /><span>Un espace pour les histoires qui nâattendent quâÃ  exister.</span><Link to="/search" className="hover:text-zinc-300">Explorer les crÃ©ateurs</Link>
+        <Logo /><span>Un espace pour les histoires qui n’attendent qu’à exister.</span><Link to="/search" className="hover:text-zinc-300">Explorer les créateurs</Link>
       </footer>
     </div>
   );
@@ -111,7 +111,7 @@ export function QueryError({ retry }: { retry: () => void }) {
   return (
     <div className="rounded-2xl border border-red-400/15 bg-red-400/[.04] p-5 text-sm text-zinc-300" role="alert">
       <p>Impossible de charger ces informations pour le moment.</p>
-      <button onClick={retry} className="mt-3 text-violet-300 underline underline-offset-4">RÃ©essayer</button>
+      <button onClick={retry} className="mt-3 text-violet-300 underline underline-offset-4">Réessayer</button>
     </div>
   );
 }
@@ -124,7 +124,7 @@ export function Avatar({ name, url, size = "md" }: { name: string; url?: string 
 }
 
 export function Verified() {
-  return <BadgeCheck size={15} className="ml-1 shrink-0 fill-verified text-verified [&>path:last-child]:stroke-white" aria-label="Compte vÃ©rifiÃ©" />;
+  return <BadgeCheck size={15} className="ml-1 shrink-0 fill-verified text-verified [&>path:last-child]:stroke-white" aria-label="Compte vérifié" />;
 }
 
 export function CreatorTile({ person }: { person: CreatorSummary }) {
@@ -143,9 +143,9 @@ export function CreatorTile({ person }: { person: CreatorSummary }) {
 
 export function EmptyScreen({ type }: { type: "catalog" | "shorts" | "studio" }) {
   const content = {
-    catalog: { eyebrow: "Movie Box", title: "Un Ã©cran encore vierge.", desc: "Movie Box accueillera les films et Åuvres publiÃ©s par les crÃ©ateurs GENOS. Aucun contenu nâest disponible pour le moment.", icon: Film, action: "DÃ©couvrir les crÃ©ateurs", href: "/search", foot: "Le catalogue sâouvrira quand des Åuvres seront rÃ©ellement publiÃ©es." },
-    shorts: { eyebrow: "Shorts", title: "Le format court, bientÃ´t.", desc: "Un espace pensÃ© pour les rÃ©cits courts et les idÃ©es en mouvement. Aucune vidÃ©o courte nâa encore Ã©tÃ© publiÃ©e sur GENOS.", icon: Clapperboard, action: "Explorer les crÃ©ateurs", href: "/search", foot: "Seuls les contenus publiÃ©s apparaÃ®tront ici." },
-    studio: { eyebrow: "GENOS Studio", title: "Les outils de crÃ©ation arrivent.", desc: "Le studio de gÃ©nÃ©ration nâest pas encore connectÃ©. Aucune gÃ©nÃ©ration ne peut Ãªtre lancÃ©e pour le moment.", icon: Sparkles, action: "CrÃ©er mon profil", href: "/onboarding", foot: "Cette page restera clairement indiquÃ©e comme indisponible tant que les outils ne seront pas reliÃ©s." },
+    catalog: { eyebrow: "Movie Box", title: "Un écran encore vierge.", desc: "Movie Box accueillera les films et œuvres publiés par les créateurs GENOS. Aucun contenu n’est disponible pour le moment.", icon: Film, action: "Découvrir les créateurs", href: "/search", foot: "Le catalogue s’ouvrira quand des œuvres seront réellement publiées." },
+    shorts: { eyebrow: "Shorts", title: "Le format court, bientôt.", desc: "Un espace pensé pour les récits courts et les idées en mouvement. Aucune vidéo courte n’a encore été publiée sur GENOS.", icon: Clapperboard, action: "Explorer les créateurs", href: "/search", foot: "Seuls les contenus publiés apparaîtront ici." },
+    studio: { eyebrow: "GENOS Studio", title: "Les outils de création arrivent.", desc: "Le studio de génération n’est pas encore connecté. Aucune génération ne peut être lancée pour le moment.", icon: Sparkles, action: "Créer mon profil", href: "/onboarding", foot: "Cette page restera clairement indiquée comme indisponible tant que les outils ne seront pas reliés." },
   }[type];
   const Icon = content.icon;
   return (
@@ -155,7 +155,7 @@ export function EmptyScreen({ type }: { type: "catalog" | "shorts" | "studio" })
         <div className="absolute inset-x-1/4 top-0 h-36 bg-violet-800/10 blur-3xl" />
         <div className="relative mb-5 grid h-16 w-16 place-items-center rounded-2xl border border-violet-300/20 bg-violet-500/[.08] text-violet-200"><Icon size={26} strokeWidth={1.5} /></div>
         <p className="relative max-w-xl text-sm leading-6 text-zinc-300">{content.foot}</p>
-        {type === "studio" && <span className="relative mt-4 rounded-full border border-amber-300/15 bg-amber-300/[.05] px-3 py-1 text-[10px] font-medium uppercase tracking-[.15em] text-amber-200">Pas encore connectÃ©</span>}
+        {type === "studio" && <span className="relative mt-4 rounded-full border border-amber-300/15 bg-amber-300/[.05] px-3 py-1 text-[10px] font-medium uppercase tracking-[.15em] text-amber-200">Pas encore connecté</span>}
         <Link to={content.href} className="relative mt-6 inline-flex items-center gap-2 text-xs font-semibold text-violet-300 hover:text-violet-200">{content.action} <ArrowRight size={14} /></Link>
       </div>
     </section>
