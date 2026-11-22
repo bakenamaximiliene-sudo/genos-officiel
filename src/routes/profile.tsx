@@ -4,6 +4,9 @@ import { ArrowRight, UserRound } from "lucide-react";
 import { Avatar, PageHeading, QueryError, Shell, Verified, seo } from "@/components/genos/ui";
 import { useAuth } from "@/hooks/use-auth";
 import { myProfileQuery } from "@/lib/genos-api";
+import { Button } from "@/components/ui/button";
+import { Plus } from "lucide-react";
+import { MyLibrary } from "@/components/genos/content-tools";
 
 export const Route = createFileRoute("/profile")({
   head: () => seo("Votre profil — GENOS", "Votre espace créateur sur GENOS."),
@@ -24,11 +27,12 @@ function Profile() {
           <div className="soft-card max-w-2xl rounded-3xl p-6 sm:p-8">
             <div className="flex items-center gap-4"><Avatar name={p.displayName} url={p.avatarUrl} size="lg" /><div><h2 className="flex items-center text-xl font-semibold">{p.displayName}{p.isVerified && <Verified />}</h2><p className="mt-1 text-sm text-zinc-500">@{p.username}</p></div></div>
             <p className="mt-6 text-sm leading-6 text-zinc-400">{p.bio || "Aucune présentation pour le moment."}</p>
-            <div className="mt-7 flex flex-wrap gap-3"><Link to="/@{$username}" params={{ username: p.username }} className="purple-button inline-flex rounded-full px-4 py-2.5 text-xs font-semibold">Voir mon profil public</Link><Link to="/onboarding" className="inline-flex rounded-full border border-white/10 px-4 py-2.5 text-xs font-medium text-zinc-300 hover:text-white">Modifier mon profil</Link></div>
+            <div className="mt-7 flex flex-wrap gap-3"><Button asChild><Link to="/publish"><Plus />Publier</Link></Button><Link to="/@{$username}" params={{ username: p.username }} className="purple-button inline-flex rounded-full px-4 py-2.5 text-xs font-semibold">Voir mon profil public</Link><Link to="/onboarding" className="inline-flex rounded-full border border-white/10 px-4 py-2.5 text-xs font-medium text-zinc-300 hover:text-white">Modifier mon profil</Link></div>
           </div>
         ) : (
           <div className="soft-card max-w-2xl rounded-3xl p-7 sm:p-9"><div className="mb-5 grid h-12 w-12 place-items-center rounded-2xl bg-violet-500/10 text-violet-300"><UserRound size={22} /></div><h2 className="genos-display text-2xl font-bold">Votre page commence par un nom.</h2><p className="mt-3 max-w-lg text-sm leading-6 text-zinc-400">Créez votre profil public. Vous pourrez y présenter votre regard et publier vos œuvres quand les outils seront disponibles.</p><Link to="/onboarding" className="purple-button mt-6 inline-flex items-center gap-2 rounded-full px-5 py-3 text-xs font-semibold">Configurer mon profil <ArrowRight size={15} /></Link></div>
         )}
+        {user && p && <MyLibrary />}
       </section>
     </Shell>
   );

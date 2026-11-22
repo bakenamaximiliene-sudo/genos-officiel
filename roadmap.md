@@ -1,4 +1,5 @@
 # GENOS roadmap (from master prompt)
+- [ ] Current request: official uploaded logo/favicon, profile Publish button, immediate photo/video publishing, avatar uploads, connected video creation.
 - [ ] P1: avatar/banner upload, notifications, share, block, report, followers lists, search follow button + load more
 - [ ] P2: Movie Box catalog, content page + player, favorites, watch history/resume, episodes
 - [ ] P3/P4: AI Studio: projects, AI assistant (scenario/characters/scenes), image generation, library, publish

@@ -5,12 +5,14 @@ import {
 } from "lucide-react";
 import { SignedIn, SignedOut, useAuth } from "@/hooks/use-auth";
 import type { CreatorSummary } from "@/lib/genos-api";
+import officialLogo from "@/assets/genos-official.png.asset.json";
+import { NotificationBell } from "./social-tools";
 
 export function Logo() {
   return (
     <Link to="/" aria-label="GENOS, accueil" className="brand-mark inline-flex items-center gap-2.5">
-      <span className="inline-flex h-7 w-7 items-center justify-center rounded-[9px] border border-violet-400/30 bg-violet-500/10 text-[13px] tracking-normal text-violet-300">G</span>
-      <span className="text-white">GENOS</span>
+      <img src={officialLogo.url} alt="GENOS" className="h-14 w-14 object-contain" />
+      <span className="text-foreground">GENOS</span>
     </Link>
   );
 }
@@ -55,6 +57,7 @@ function Header() {
         <Logo />
         <Navigation current={current} />
         <div className="flex items-center gap-2">
+          <SignedIn><NotificationBell /></SignedIn>
           <Link to="/search" className="grid h-10 w-10 place-items-center rounded-full text-zinc-400 transition hover:bg-white/[.06] hover:text-white" aria-label="Rechercher un créateur"><Search size={19} /></Link>
           <SignedOut><Link to="/sign-in" className="hidden rounded-full border border-white/10 px-4 py-2 text-[12px] font-semibold text-zinc-200 transition hover:border-violet-400/40 hover:text-white sm:inline-flex">Se connecter</Link></SignedOut>
           <SignedIn><button onClick={() => void doSignOut()} className="hidden items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-[12px] font-medium text-zinc-300 hover:text-white sm:flex"><LogOut size={14} /> Déconnexion</button></SignedIn>

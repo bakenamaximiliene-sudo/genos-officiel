@@ -704,6 +704,75 @@ export type Database = {
           },
         ]
       }
+      video_jobs: {
+        Row: {
+          aspect_ratio: string
+          created_at: string
+          duration: number
+          error: string | null
+          gateway_id: string | null
+          id: string
+          output_url: string | null
+          progress: number
+          project_id: string | null
+          prompt: string
+          run_id: string | null
+          scene_id: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          aspect_ratio?: string
+          created_at?: string
+          duration?: number
+          error?: string | null
+          gateway_id?: string | null
+          id?: string
+          output_url?: string | null
+          progress?: number
+          project_id?: string | null
+          prompt: string
+          run_id?: string | null
+          scene_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          aspect_ratio?: string
+          created_at?: string
+          duration?: number
+          error?: string | null
+          gateway_id?: string | null
+          id?: string
+          output_url?: string | null
+          progress?: number
+          project_id?: string | null
+          prompt?: string
+          run_id?: string | null
+          scene_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "video_jobs_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "video_jobs_scene_id_fkey"
+            columns: ["scene_id"]
+            isOneToOne: false
+            referencedRelation: "scenes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       watch_history: {
         Row: {
           content_id: number

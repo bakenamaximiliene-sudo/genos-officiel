@@ -5,6 +5,9 @@ import { ArrowLeft, ArrowRight, LoaderCircle, Users } from "lucide-react";
 import { Avatar, Shell, Verified, seo } from "@/components/genos/ui";
 import { SignedIn, SignedOut, useAuth } from "@/hooks/use-auth";
 import { myProfileQuery, publicProfileQuery, setFollow } from "@/lib/genos-api";
+import { CreatorContents } from "@/components/genos/content-tools";
+import { ShareButton, SafetyTools, FollowList } from "@/components/genos/social-tools";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/@{$username}")({
   head: ({ params }) => seo(`@${params.username} — GENOS`, `Profil public du créateur @${params.username} sur GENOS.`),
@@ -47,7 +50,7 @@ function PublicCreator() {
           </div>
         ) : (
           <div className="fade-up">
-            <div className="mb-8 h-36 rounded-3xl border border-white/[.06] bg-[radial-gradient(ellipse_at_75%_15%,rgba(139,92,246,.19),transparent_42%),linear-gradient(110deg,#12111a,#0b0b11)] sm:h-48" />
+            <div className="mb-8 h-36 overflow-hidden rounded-3xl border bg-muted sm:h-48">{data.bannerUrl && <img src={data.bannerUrl} alt={`Bannière de ${data.displayName}`} className="h-full w-full object-cover" />}</div>
             <div className="-mt-16 flex flex-col gap-5 px-4 sm:-mt-20 sm:flex-row sm:items-end sm:justify-between sm:px-8">
               <div className="flex items-end gap-4">
                 <div className="rounded-full border-4 border-[#08080D]"><Avatar name={data.displayName} url={data.avatarUrl} size="lg" /></div>
@@ -55,7 +58,7 @@ function PublicCreator() {
               </div>
               <SignedIn>
                 {data.isMine ? (
-                  <Link to="/onboarding" className="inline-flex h-10 items-center justify-center self-start rounded-full border border-white/15 bg-white/[.04] px-5 text-xs font-semibold text-white sm:self-auto">Modifier mon profil</Link>
+                  <div className="flex flex-wrap gap-2"><Button asChild><Link to="/publish">Publier</Link></Button><Link to="/onboarding" className="inline-flex h-10 items-center justify-center self-start rounded-full border border-white/15 bg-white/[.04] px-5 text-xs font-semibold text-white sm:self-auto">Modifier mon profil</Link></div>
                 ) : (
                   <button disabled={pending} onClick={() => void toggleFollow()} className={`inline-flex h-10 items-center justify-center gap-2 self-start rounded-full px-5 text-xs font-semibold sm:self-auto ${data.isFollowing ? "border border-white/15 bg-white/[.04] text-white hover:border-red-300/30 hover:text-red-200" : "purple-button"}`}>
                     {pending ? <LoaderCircle size={14} className="animate-spin" /> : <Users size={14} />}{data.isFollowing ? "Abonné·e" : "Suivre"}
@@ -65,19 +68,17 @@ function PublicCreator() {
               <SignedOut><Link to="/sign-in" className="purple-button inline-flex h-10 items-center justify-center rounded-full px-5 text-xs font-semibold">Se connecter pour suivre</Link></SignedOut>
             </div>
             {error && <p className="mt-3 text-right text-xs text-red-300" role="alert">{error}</p>}
+            <div className="mt-4 flex justify-end"><ShareButton path={`/@${data.username}`} title={data.displayName} />{!data.isMine && <SafetyTools profileId={data.id} />}</div>
             <div className="mt-8 grid gap-8 border-t border-white/[.08] pt-7 sm:grid-cols-[minmax(0,1fr)_260px]">
               <div>
                 <p className="max-w-2xl whitespace-pre-wrap text-sm leading-7 text-zinc-300">{data.bio || "Ce créateur n’a pas encore ajouté de présentation."}</p>
                 <div className="mt-8"><h2 className="genos-display text-lg font-semibold">Publications</h2>
-                  <div className="mt-4 rounded-2xl border border-white/[.08] bg-white/[.02] px-5 py-7">
-                    <p className="text-sm text-zinc-300">{data.publicationCount === 0 ? "Aucune œuvre publiée pour le moment." : `${data.publicationCount} publication${data.publicationCount > 1 ? "s" : ""} au profil.`}</p>
-                    <p className="mt-1 text-xs text-zinc-600">{data.publicationCount ? "Les œuvres ne sont pas encore consultables dans cette version." : "GENOS n’affiche que les œuvres réellement disponibles."}</p>
-                  </div>
+                  <div className="mt-4"><CreatorContents id={data.id} /></div>
                 </div>
               </div>
               <aside className="grid h-fit grid-cols-2 gap-3 sm:grid-cols-1">
-                <div className="soft-card rounded-2xl p-4"><p className="text-[10px] uppercase tracking-[.16em] text-zinc-500">Abonné·es</p><p className="genos-display mt-2 text-2xl font-bold" data-testid="text-followers-count">{data.followersCount}</p></div>
-                <div className="soft-card rounded-2xl p-4"><p className="text-[10px] uppercase tracking-[.16em] text-zinc-500">Abonnements</p><p className="genos-display mt-2 text-2xl font-bold">{data.followingCount}</p></div>
+                <FollowList id={data.id} mode="followers" count={data.followersCount} />
+                <FollowList id={data.id} mode="following" count={data.followingCount} />
               </aside>
             </div>
           </div>

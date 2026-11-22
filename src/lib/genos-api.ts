@@ -33,11 +33,11 @@ export const homeOverviewQuery = () =>
     },
   });
 
-export const searchProfilesQuery = (q: string) =>
+export const searchProfilesQuery = (q: string, page = 1) =>
   queryOptions({
-    queryKey: ["search-profiles", q],
+    queryKey: ["search-profiles", q, page],
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("search_profiles", { q, page: 1, page_size: 20 });
+      const { data, error } = await supabase.rpc("search_profiles", { q, page, page_size: 20 });
       if (error) throw error;
       return data as unknown as SearchResult;
     },
@@ -59,10 +59,11 @@ export const myProfileQuery = (userId: string | null) =>
     queryKey: ["my-profile", userId],
     enabled: Boolean(userId),
     queryFn: async (): Promise<MyProfile | null> => {
+      if (!userId) return null;
       const { data, error } = await supabase
         .from("profiles")
         .select("id, username, display_name, bio, avatar_url, is_verified, status")
-        .eq("user_id", userId!)
+        .eq("user_id", userId)
         .eq("status", "active")
         .maybeSingle();
       if (error) throw error;

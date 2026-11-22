@@ -137,7 +137,8 @@ export const favoritesQuery = (userId: string | null) =>
     queryKey: ["favorites", userId],
     enabled: Boolean(userId),
     queryFn: async () => {
-      const { data, error } = await supabase.from("favorites").select("content_id").eq("user_id", userId!).order("created_at", { ascending: false });
+      if (!userId) return [];
+      const { data, error } = await supabase.from("favorites").select("content_id").eq("user_id", userId).order("created_at", { ascending: false });
       if (error) throw error;
       return data.map((d) => d.content_id);
     },
@@ -147,9 +148,10 @@ export const historyQuery = (userId: string | null) =>
     queryKey: ["history", userId],
     enabled: Boolean(userId),
     queryFn: async () => {
+      if (!userId) return [];
       const { data, error } = await supabase.from("watch_history")
         .select("content_id, position_seconds, duration_seconds, updated_at, content:published_contents(id, title, poster_path, image_url, content_type)")
-        .eq("user_id", userId!).order("updated_at", { ascending: false }).limit(20);
+        .eq("user_id", userId).order("updated_at", { ascending: false }).limit(20);
       if (error) throw error;
       return data;
     },
