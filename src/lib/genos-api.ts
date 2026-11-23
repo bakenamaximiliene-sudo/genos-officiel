@@ -10,8 +10,17 @@ export type CreatorSummary = {
   isVerified: boolean;
   followersCount: number;
 };
-export type HomeOverview = { creatorCount: number; publishedContentCount: number; recentlyJoined: CreatorSummary[] };
-export type SearchResult = { results: CreatorSummary[]; total: number; page: number; nextPage: number | null };
+export type HomeOverview = {
+  creatorCount: number;
+  publishedContentCount: number;
+  recentlyJoined: CreatorSummary[];
+};
+export type SearchResult = {
+  results: CreatorSummary[];
+  total: number;
+  page: number;
+  nextPage: number | null;
+};
 export type PublicProfile = CreatorSummary & {
   bannerUrl: string | null;
   followingCount: number;
@@ -19,7 +28,7 @@ export type PublicProfile = CreatorSummary & {
   isFollowing: boolean;
   isMine: boolean;
 };
-export type MyProfile = CreatorSummary;
+export type MyProfile = CreatorSummary & { bannerUrl: string | null };
 
 export const USERNAME_PATTERN = /^[A-Za-z0-9_]{3,24}$/;
 
@@ -62,7 +71,7 @@ export const myProfileQuery = (userId: string | null) =>
       if (!userId) return null;
       const { data, error } = await supabase
         .from("profiles")
-        .select("id, username, display_name, bio, avatar_url, is_verified, status")
+        .select("id, username, display_name, bio, avatar_url, banner_url, is_verified, status")
         .eq("user_id", userId)
         .eq("status", "active")
         .maybeSingle();
@@ -78,6 +87,7 @@ export const myProfileQuery = (userId: string | null) =>
         displayName: data.display_name,
         bio: data.bio,
         avatarUrl: data.avatar_url,
+        bannerUrl: data.banner_url,
         isVerified: data.is_verified,
         followersCount: count ?? 0,
       };
@@ -91,13 +101,27 @@ export async function saveMyProfile(
   const username = input.username.trim().toLowerCase();
   const displayName = input.displayName.trim();
   const bio = input.bio?.trim() || null;
-  if (!USERNAME_PATTERN.test(username)) throw new Error("Identifiant invalide (3–24 lettres, chiffres ou _).");
+  if (!USERNAME_PATTERN.test(username))
+    throw new Error("Identifiant invalide (3–24 lettres, chiffres ou _).");
   if (!displayName) throw new Error("Le nom affiché est requis.");
 
-  const { data: existing } = await supabase.from("profiles").select("id").eq("user_id", userId).maybeSingle();
+  const { data: existing } = await supabase
+    .from("profiles")
+    .select("id")
+    .eq("user_id", userId)
+    .maybeSingle();
   const result = existing
-    ? await supabase.from("profiles").update({ username, display_name: displayName, bio }).eq("id", existing.id).select("username").single()
-    : await supabase.from("profiles").insert({ user_id: userId, username, display_name: displayName, bio }).select("username").single();
+    ? await supabase
+        .from("profiles")
+        .update({ username, display_name: displayName, bio })
+        .eq("id", existing.id)
+        .select("username")
+        .single()
+    : await supabase
+        .from("profiles")
+        .insert({ user_id: userId, username, display_name: displayName, bio })
+        .select("username")
+        .single();
   if (result.error) {
     if (result.error.code === "23505") throw new Error("Cet identifiant est déjà utilisé.");
     throw new Error("Le profil n’a pas pu être enregistré. Vérifiez les champs et réessayez.");
@@ -105,13 +129,37 @@ export async function saveMyProfile(
   return result.data;
 }
 
-export async function setFollow(viewerProfileId: number, creatorProfileId: number, follow: boolean) {
-  if (viewerProfileId === creatorProfileId) throw new Error("Vous ne pouvez pas suivre votre propre profil.");
+export async function saveMyProfileMedia(
+  userId: string,
+  media: { avatarUrl?: string; bannerUrl?: string },
+): Promise<void> {
+  const updates: { avatar_url?: string; banner_url?: string } = {};
+  if (media.avatarUrl !== undefined) updates.avatar_url = media.avatarUrl;
+  if (media.bannerUrl !== undefined) updates.banner_url = media.bannerUrl;
+  if (!Object.keys(updates).length) return;
+
+  const { error } = await supabase.from("profiles").update(updates).eq("user_id", userId);
+  if (error) throw new Error("La photo du profil n’a pas pu être enregistrée.");
+}
+
+export async function setFollow(
+  viewerProfileId: number,
+  creatorProfileId: number,
+  follow: boolean,
+) {
+  if (viewerProfileId === creatorProfileId)
+    throw new Error("Vous ne pouvez pas suivre votre propre profil.");
   const { error } = follow
-    ? await supabase.from("follows").upsert(
-        { follower_profile_id: viewerProfileId, followed_profile_id: creatorProfileId },
-        { onConflict: "follower_profile_id,followed_profile_id", ignoreDuplicates: true },
-      )
-    : await supabase.from("follows").delete().eq("follower_profile_id", viewerProfileId).eq("followed_profile_id", creatorProfileId);
+    ? await supabase
+        .from("follows")
+        .upsert(
+          { follower_profile_id: viewerProfileId, followed_profile_id: creatorProfileId },
+          { onConflict: "follower_profile_id,followed_profile_id", ignoreDuplicates: true },
+        )
+    : await supabase
+        .from("follows")
+        .delete()
+        .eq("follower_profile_id", viewerProfileId)
+        .eq("followed_profile_id", creatorProfileId);
   if (error) throw error;
 }

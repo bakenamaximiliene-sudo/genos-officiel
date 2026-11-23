@@ -59,35 +59,233 @@
   --verified: oklch(0.58 0.2 258);
 }
 
-@layer base {
-  * { border-color: var(--color-border); }
-  html { background: var(--color-background); scroll-behavior: smooth; }
-  body { font-family: var(--font-sans); background: var(--color-background); color: var(--color-foreground); -webkit-font-smoothing: antialiased; }
-  button, input, textarea { font: inherit; }
-  button, a { -webkit-tap-highlight-color: transparent; }
-  ::selection { background: rgba(139, 92, 246, .36); color: #fff; }
+:root[data-genos-theme="light"] {
+  color-scheme: light;
+  --background: oklch(0.98 0.008 285);
+  --foreground: oklch(0.22 0.025 285);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.22 0.025 285);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.22 0.025 285);
+  --secondary: oklch(0.95 0.012 285);
+  --secondary-foreground: oklch(0.27 0.025 285);
+  --muted: oklch(0.95 0.012 285);
+  --muted-foreground: oklch(0.48 0.02 285);
+  --border: oklch(0.88 0.012 285);
+  --input: oklch(0.9 0.01 285);
+  --ring: oklch(0.61 0.22 293);
 }
 
-.genos-display { font-family: var(--font-display); letter-spacing: -.055em; }
-.shell { width: min(100% - 48px, 1320px); margin-inline: auto; }
-.topbar { height: 78px; border-bottom: 1px solid rgba(255,255,255,.075); background: rgba(8,8,13,.82); backdrop-filter: blur(22px); }
-.brand-mark { letter-spacing: .2em; font: 800 21px var(--font-display); }
-.nav-link { color: #a1a1aa; transition: color .2s ease; }
-.nav-link:hover, .nav-link.active { color: #fff; }
-.hero-glow { background: radial-gradient(ellipse at 70% 38%, rgba(76,29,149,.27), transparent 48%), radial-gradient(ellipse at 30% 70%, rgba(168,85,247,.10), transparent 42%); }
-.hero-art { background: linear-gradient(90deg, #08080d 0%, rgba(8,8,13,.88) 30%, rgba(8,8,13,.18) 68%, rgba(8,8,13,.12) 100%), linear-gradient(0deg, #08080d 0%, transparent 30%), url('/cinema-still.png') center 42% / cover; }
-.soft-card { background: linear-gradient(140deg, rgba(255,255,255,.045), rgba(255,255,255,.012)); border: 1px solid rgba(255,255,255,.09); }
-.pill { border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.035); }
-.purple-button { background: #8B5CF6; color: white; transition: background .2s, transform .2s; }
-.purple-button:hover { background: #A855F7; transform: translateY(-1px); }
-.horizontal-scroll { scrollbar-width: none; }
-.horizontal-scroll::-webkit-scrollbar { display: none; }
-.fade-up { animation: fade-up .65s cubic-bezier(.2,.7,.2,1) both; }
-@keyframes fade-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-.genos-input { height: 3rem; width: 100%; border-radius: .75rem; border: 1px solid rgba(255,255,255,.1); background: #0b0b11; padding: 0 1rem; font-size: .875rem; outline: none; color: #fff; }
-.genos-input:focus { border-color: rgba(167,139,250,.5); }
-input[type='search']::-webkit-search-cancel-button { display: none; }
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    background: var(--color-background);
+    scroll-behavior: smooth;
+  }
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-background);
+    color: var(--color-foreground);
+    -webkit-font-smoothing: antialiased;
+  }
+  button,
+  input,
+  textarea {
+    font: inherit;
+  }
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+  ::selection {
+    background: rgba(139, 92, 246, 0.36);
+    color: #fff;
+  }
+}
+
+.genos-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.055em;
+}
+.shell {
+  width: min(100% - 48px, 1320px);
+  margin-inline: auto;
+}
+.topbar {
+  height: 78px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.075);
+  background: rgba(8, 8, 13, 0.82);
+  backdrop-filter: blur(22px);
+}
+.brand-mark {
+  letter-spacing: 0.2em;
+  font: 800 21px var(--font-display);
+}
+.nav-link {
+  color: #a1a1aa;
+  transition: color 0.2s ease;
+}
+.nav-link:hover,
+.nav-link.active {
+  color: #fff;
+}
+.hero-glow {
+  background:
+    radial-gradient(ellipse at 70% 38%, rgba(76, 29, 149, 0.27), transparent 48%),
+    radial-gradient(ellipse at 30% 70%, rgba(168, 85, 247, 0.1), transparent 42%);
+}
+.hero-art {
+  background:
+    linear-gradient(
+      90deg,
+      #08080d 0%,
+      rgba(8, 8, 13, 0.88) 30%,
+      rgba(8, 8, 13, 0.18) 68%,
+      rgba(8, 8, 13, 0.12) 100%
+    ),
+    linear-gradient(0deg, #08080d 0%, transparent 30%),
+    url("/cinema-still.png") center 42% / cover;
+}
+.soft-card {
+  background: linear-gradient(140deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012));
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.pill {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.035);
+}
+.purple-button {
+  background: #8b5cf6;
+  color: white;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+.purple-button:hover {
+  background: #a855f7;
+  transform: translateY(-1px);
+}
+.horizontal-scroll {
+  scrollbar-width: none;
+}
+.horizontal-scroll::-webkit-scrollbar {
+  display: none;
+}
+.fade-up {
+  animation: fade-up 0.65s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.genos-input {
+  height: 3rem;
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #0b0b11;
+  padding: 0 1rem;
+  font-size: 0.875rem;
+  outline: none;
+  color: #fff;
+}
+.genos-input:focus {
+  border-color: rgba(167, 139, 250, 0.5);
+}
+input[type="search"]::-webkit-search-cancel-button {
+  display: none;
+}
+
+.genos-app[data-theme="light"] {
+  background: #f7f5fb;
+  color: #241d30;
+}
+.genos-app[data-theme="light"] .topbar {
+  background: rgba(250, 249, 253, 0.9);
+  border-color: rgba(48, 34, 69, 0.1);
+}
+.genos-app[data-theme="light"] .genos-bottom-nav {
+  background: rgba(250, 249, 253, 0.94);
+  border-color: rgba(48, 34, 69, 0.12);
+}
+.genos-app[data-theme="light"] .soft-card {
+  background: #fff;
+  border-color: rgba(48, 34, 69, 0.12);
+  box-shadow: 0 8px 30px rgba(51, 35, 76, 0.045);
+}
+.genos-app[data-theme="light"] .pill {
+  background: rgba(67, 44, 102, 0.045);
+  border-color: rgba(48, 34, 69, 0.14);
+}
+.genos-app[data-theme="light"] .hero-art {
+  background-image:
+    linear-gradient(
+      90deg,
+      #f7f5fb 0%,
+      rgba(247, 245, 251, 0.92) 30%,
+      rgba(247, 245, 251, 0.16) 68%,
+      rgba(247, 245, 251, 0.08) 100%
+    ),
+    linear-gradient(0deg, #f7f5fb 0%, transparent 34%), url("/cinema-still.png");
+}
+.genos-app[data-theme="light"] .genos-input {
+  background: #fff;
+  color: #241d30;
+  border-color: rgba(48, 34, 69, 0.15);
+}
+.genos-app[data-theme="light"] [class~="bg-[#08080D]"],
+.genos-app[data-theme="light"] [class~="bg-[#11111B]"],
+.genos-app[data-theme="light"] [class~="bg-[#0b0b11]"],
+.genos-app[data-theme="light"] [class~="bg-[#0d0d14]"],
+.genos-app[data-theme="light"] [class~="bg-[#0c0c13]/95"] {
+  background-color: #fbfaff;
+}
+.genos-app[data-theme="light"] [class~="text-white"] {
+  color: #241d30;
+}
+.genos-app[data-theme="light"] [class~="text-zinc-100"],
+.genos-app[data-theme="light"] [class~="text-zinc-200"],
+.genos-app[data-theme="light"] [class~="text-zinc-300"] {
+  color: #3d3549;
+}
+.genos-app[data-theme="light"] [class~="text-zinc-400"] {
+  color: #625b70;
+}
+.genos-app[data-theme="light"] [class~="text-zinc-500"] {
+  color: #777184;
+}
+.genos-app[data-theme="light"] [class~="text-zinc-600"] {
+  color: #8d8798;
+}
+.genos-app[data-theme="light"] [class~="text-violet-300"] {
+  color: #6d35c5;
+}
+.genos-app[data-theme="light"] [class*="border-white/"] {
+  border-color: rgba(48, 34, 69, 0.14);
+}
+.genos-app[data-theme="light"] [class*="bg-white/"] {
+  background-color: rgba(48, 34, 69, 0.045);
+}
+.genos-app[data-theme="light"] .short-card [class~="text-white"] {
+  color: #fff;
+}
+.genos-app[data-theme="light"] .purple-button {
+  color: #fff;
+}
+
 @media (max-width: 767px) {
-  .shell { width: min(100% - 32px, 1320px); }
-  .topbar { height: 64px; }
+  .shell {
+    width: min(100% - 32px, 1320px);
+  }
+  .topbar {
+    height: 64px;
+  }
 }
