@@ -38,6 +38,103 @@ export const contentsQuery = (a: ListArgs, viewer: string | null = null) =>
     },
   });
 
+export type HomeFeedItem = {
+  id: number;
+  title: string;
+  contentType: string;
+  posterUrl: string | null;
+  imageUrl: string | null;
+  playbackUrl: string | null;
+  creatorId: number;
+  creatorUsername: string;
+  creatorName: string;
+  creatorAvatar: string | null;
+  creatorVerified: boolean;
+};
+export type HomeFeed = { items: HomeFeedItem[]; followedCreatorCount: number };
+
+export const homeFeedQuery = (profileId: number | null, viewer: string | null) =>
+  queryOptions({
+    queryKey: ["home-feed", profileId, viewer],
+    queryFn: async (): Promise<HomeFeed> => {
+      let followedIds: number[] = [];
+      if (profileId != null) {
+        const { data, error } = await supabase
+          .from("follows")
+          .select("followed_profile_id")
+          .eq("follower_profile_id", profileId)
+          .order("created_at", { ascending: false })
+          .limit(500);
+        if (error) throw error;
+        followedIds = [...new Set((data ?? []).map((row) => row.followed_profile_id))];
+      }
+
+      if (!followedIds.length) {
+        const { data, error } = await supabase.rpc("list_contents", {
+          p_sort: "new",
+          p_limit: 9,
+          p_offset: 0,
+        });
+        if (error) throw error;
+        const items = ((data as unknown as ContentItem[] | null) ?? []).map((item) => ({
+          id: item.id,
+          title: item.title,
+          contentType: item.contentType,
+          posterUrl: item.posterUrl,
+          imageUrl: item.imageUrl,
+          playbackUrl: item.playbackUrl,
+          creatorId: item.creatorId,
+          creatorUsername: item.creatorUsername,
+          creatorName: item.creatorName,
+          creatorAvatar: item.creatorAvatar,
+          creatorVerified: item.creatorVerified,
+        }));
+        return { items, followedCreatorCount: 0 };
+      }
+
+      const { data: activeProfiles, error: profilesError } = await supabase
+        .from("profiles")
+        .select("id")
+        .in("id", followedIds)
+        .eq("status", "active");
+      if (profilesError) throw profilesError;
+      const activeIds = (activeProfiles ?? []).map((profile) => profile.id);
+      if (!activeIds.length) return { items: [], followedCreatorCount: 0 };
+
+      const { data, error } = await supabase
+        .from("published_contents")
+        .select(
+          "id, title, content_type, poster_path, image_url, playback_url, creator_profile_id, creator:profiles!published_contents_creator_profile_id_fkey(id, username, display_name, avatar_url, is_verified)",
+        )
+        .in("creator_profile_id", activeIds)
+        .eq("status", "published")
+        .eq("rights_confirmed", true)
+        .order("published_at", { ascending: false, nullsFirst: false })
+        .order("created_at", { ascending: false })
+        .limit(9);
+      if (error) throw error;
+
+      const items = (data ?? []).flatMap((item) =>
+        item.creator
+          ? [{
+              id: item.id,
+              title: item.title,
+              contentType: item.content_type,
+              posterUrl: item.poster_path,
+              imageUrl: item.image_url,
+              playbackUrl: item.playback_url,
+              creatorId: item.creator_profile_id,
+              creatorUsername: item.creator.username,
+              creatorName: item.creator.display_name,
+              creatorAvatar: item.creator.avatar_url,
+              creatorVerified: item.creator.is_verified,
+            }]
+          : [],
+      );
+      return { items, followedCreatorCount: activeIds.length };
+    },
+  });
+
 export const contentDetailQuery = (id: number, viewer: string | null) =>
   queryOptions({
     queryKey: ["content", id, viewer],
