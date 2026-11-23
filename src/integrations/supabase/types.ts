@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_gateway_state: {
+        Row: {
+          id: string
+          message: string | null
+          requires: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          id: string
+          message?: string | null
+          requires?: string | null
+          status: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          message?: string | null
+          requires?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       ai_providers: {
         Row: {
           capabilities: string[]
@@ -420,9 +444,11 @@ export type Database = {
           created_at: string
           display_name: string
           id: number
+          is_official: boolean
           is_verified: boolean
           legacy_email: string | null
           legacy_user_id: string | null
+          previous_username: string | null
           status: Database["public"]["Enums"]["profile_status"]
           updated_at: string
           user_id: string | null
@@ -435,9 +461,11 @@ export type Database = {
           created_at?: string
           display_name: string
           id?: number
+          is_official?: boolean
           is_verified?: boolean
           legacy_email?: string | null
           legacy_user_id?: string | null
+          previous_username?: string | null
           status?: Database["public"]["Enums"]["profile_status"]
           updated_at?: string
           user_id?: string | null
@@ -450,9 +478,11 @@ export type Database = {
           created_at?: string
           display_name?: string
           id?: number
+          is_official?: boolean
           is_verified?: boolean
           legacy_email?: string | null
           legacy_user_id?: string | null
+          previous_username?: string | null
           status?: Database["public"]["Enums"]["profile_status"]
           updated_at?: string
           user_id?: string | null
@@ -704,6 +734,24 @@ export type Database = {
           },
         ]
       }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       video_jobs: {
         Row: {
           aspect_ratio: string
@@ -712,6 +760,7 @@ export type Database = {
           error: string | null
           gateway_id: string | null
           id: string
+          model: string
           output_url: string | null
           progress: number
           project_id: string | null
@@ -729,6 +778,7 @@ export type Database = {
           error?: string | null
           gateway_id?: string | null
           id?: string
+          model?: string
           output_url?: string | null
           progress?: number
           project_id?: string | null
@@ -746,6 +796,7 @@ export type Database = {
           error?: string | null
           gateway_id?: string | null
           id?: string
+          model?: string
           output_url?: string | null
           progress?: number
           project_id?: string | null
@@ -823,6 +874,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_video_job: { Args: { p_id: string }; Returns: boolean }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       home_overview: { Args: never; Returns: Json }
       is_blocked_between: { Args: { a: number; b: number }; Returns: boolean }
       list_contents: {
@@ -838,12 +897,14 @@ export type Database = {
       }
       my_profile_id: { Args: never; Returns: number }
       public_profile: { Args: { p_username: string }; Returns: Json }
+      reserve_ai_quota: { Args: { p_user: string }; Returns: boolean }
       search_profiles: {
         Args: { page?: number; page_size?: number; q: string }
         Returns: Json
       }
     }
     Enums: {
+      app_role: "admin" | "moderator" | "user"
       content_status: "draft" | "processing" | "published" | "rejected"
       profile_status: "active" | "suspended" | "deleted"
     }
@@ -973,6 +1034,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      app_role: ["admin", "moderator", "user"],
       content_status: ["draft", "processing", "published", "rejected"],
       profile_status: ["active", "suspended", "deleted"],
     },

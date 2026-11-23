@@ -1,4 +1,5 @@
 # GENOS roadmap (from master prompt)
+- [ ] Navigation always at bottom; official verified GENOS page owned by requested account; server-verified admin dashboard; multiple video models.
 - [ ] Current request: official uploaded logo/favicon, profile Publish button, immediate photo/video publishing, avatar uploads, connected video creation.
 - [ ] P1: avatar/banner upload, notifications, share, block, report, followers lists, search follow button + load more
 - [ ] P2: Movie Box catalog, content page + player, favorites, watch history/resume, episodes

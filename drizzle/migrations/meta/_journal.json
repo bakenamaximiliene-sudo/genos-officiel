@@ -29,6 +29,13 @@
       "when": 1795350713355,
       "tag": "0003_genos_video_jobs",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795411552997,
+      "tag": "0004_genos_admin_and_video_controls",
+      "breakpoints": true
     }
   ]
 }
