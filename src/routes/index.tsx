@@ -6,6 +6,7 @@ import { Avatar, CreatorTile, QueryError, Shell, Skeletons, Verified, seo } from
 import { homeOverviewQuery, myProfileQuery } from "@/lib/genos-api";
 import { useAuth } from "@/hooks/use-auth";
 import { homeFeedQuery, type HomeFeedItem, typeLabel } from "@/lib/social-api";
+import { CreatorFollowButton } from "@/components/genos/social-tools";
 
 export const Route = createFileRoute("/")({
   head: () => seo("GENOS — Les histoires n’ont pas de frontières", "La maison des images indépendantes : découvrez les créateurs d’aujourd’hui et préparez les histoires de demain."),
@@ -111,13 +112,16 @@ function HomeFeedGrid({ items }: { items: HomeFeedItem[] }) {
             </div>
             <h3 className="truncate px-4 pt-4 text-sm font-semibold text-white">{item.title}</h3>
           </Link>
-          <Link to="/@{$username}" params={{ username: item.creatorUsername }} className="flex items-center gap-2 px-4 pb-4 pt-3">
-            <Avatar name={item.creatorName} url={item.creatorAvatar} />
-            <span className="min-w-0">
-              <span className="flex items-center text-xs font-medium text-zinc-200">{item.creatorName}{item.creatorVerified && <Verified />}</span>
-              <span className="block truncate text-[11px] text-zinc-500">@{item.creatorUsername}</span>
-            </span>
-          </Link>
+          <div className="flex items-center justify-between gap-2 px-4 pb-4 pt-3">
+            <Link to="/@{$username}" params={{ username: item.creatorUsername }} className="flex min-w-0 items-center gap-2">
+              <Avatar name={item.creatorName} url={item.creatorAvatar} />
+              <span className="min-w-0">
+                <span className="flex items-center text-xs font-medium text-zinc-200">{item.creatorName}{item.creatorVerified && <Verified />}</span>
+                <span className="block truncate text-[11px] text-zinc-500">@{item.creatorUsername}</span>
+              </span>
+            </Link>
+            <CreatorFollowButton profileId={item.creatorId} username={item.creatorUsername} compact />
+          </div>
         </article>
       ))}
     </div>

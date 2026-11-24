@@ -135,6 +135,22 @@ export const homeFeedQuery = (profileId: number | null, viewer: string | null) =
     },
   });
 
+export const followedProfileIdsQuery = (profileId: number | null, viewer: string | null) =>
+  queryOptions({
+    queryKey: ["followed-profile-ids", profileId, viewer],
+    enabled: profileId !== null,
+    queryFn: async () => {
+      if (profileId === null) return [];
+      const { data, error } = await supabase
+        .from("follows")
+        .select("followed_profile_id")
+        .eq("follower_profile_id", profileId)
+        .limit(1000);
+      if (error) throw error;
+      return [...new Set((data ?? []).map((row) => row.followed_profile_id))];
+    },
+  });
+
 export const contentDetailQuery = (id: number, viewer: string | null) =>
   queryOptions({
     queryKey: ["content", id, viewer],

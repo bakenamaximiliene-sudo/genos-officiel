@@ -1,12 +1,47 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bell, Share2, Flag, Ban, Users } from 'lucide-react';
+import { Bell, Share2, Flag, Ban, LoaderCircle, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { useAuth } from '@/hooks/use-auth';
-import { followListQuery, notificationsQuery, markNotificationsRead, shareUrl, report, setBlock, isBlockedQuery } from '@/lib/social-api';
+import { myProfileQuery, setFollow } from '@/lib/genos-api';
+import { followListQuery, followedProfileIdsQuery, notificationsQuery, markNotificationsRead, shareUrl, report, setBlock, isBlockedQuery } from '@/lib/social-api';
+
+export function CreatorFollowButton({ profileId, username, compact = false }: { profileId: number; username: string; compact?: boolean }) {
+ const {user}=useAuth(); const client=useQueryClient(); const mine=useQuery(myProfileQuery(user?.id??null));
+ const followed=useQuery(followedProfileIdsQuery(mine.data?.id??null,user?.id??null)); const [busy,setBusy]=useState(false);
+ const isOwnProfile=mine.data?.id===profileId; const isFollowing=followed.data?.includes(profileId)??false;
+ const size=compact?'h-9 px-3 text-[11px]':'h-10 px-5 text-xs';
+ const base=`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full ${size} font-semibold transition disabled:cursor-wait disabled:opacity-60`;
+ if(isOwnProfile)return null;
+ if(!user)return <Link to="/sign-in" className={`${base} purple-button`} aria-label={`Se connecter pour suivre @${username}`}>Suivre</Link>;
+ if(mine.isLoading)return <button type="button" disabled className={`${base} purple-button`}><LoaderCircle size={14} className="animate-spin" />Suivre</button>;
+ if(mine.isError)return <button type="button" onClick={()=>void mine.refetch()} className={`${base} border border-red-300/20 text-red-200`} title="Réessayer le chargement du profil">Réessayer</button>;
+ if(!mine.data)return <Link to="/onboarding" className={`${base} border border-white/15 bg-white/[.04] text-white`} title="Créez votre profil GENOS pour suivre des créateurs">Créer un profil</Link>;
+ if(followed.isLoading)return <button type="button" disabled className={`${base} purple-button`}><LoaderCircle size={14} className="animate-spin" />Suivre</button>;
+ if(followed.isError)return <button type="button" onClick={()=>void followed.refetch()} className={`${base} border border-red-300/20 text-red-200`} title="Réessayer le chargement des abonnements">Réessayer</button>;
+ async function toggle() {
+  setBusy(true);
+  try {
+   await setFollow(mine.data!.id,profileId,!isFollowing);
+   await Promise.all([
+    client.invalidateQueries({queryKey:['followed-profile-ids']}),
+    client.invalidateQueries({queryKey:['home-feed']}),
+    client.invalidateQueries({queryKey:['home-overview']}),
+    client.invalidateQueries({queryKey:['search-profiles']}),
+    client.invalidateQueries({queryKey:['public-profile']}),
+    client.invalidateQueries({queryKey:['my-profile']}),
+   ]);
+   toast.success(isFollowing?`Vous ne suivez plus @${username}.`:`Vous suivez @${username}.`);
+  } catch(e) { toast.error(e instanceof Error?e.message:'Action impossible. Réessayez.'); }
+  finally { setBusy(false); }
+ }
+ return <button type="button" disabled={busy} onClick={()=>void toggle()} className={`${base} ${isFollowing?'border border-white/15 bg-white/[.04] text-white hover:border-red-300/30 hover:text-red-200':'purple-button'}`} aria-label={isFollowing?`Ne plus suivre @${username}`:`Suivre @${username}`} title={isFollowing?'Cliquer pour ne plus suivre':'Suivre ce créateur'}>
+  {busy?<LoaderCircle size={14} className="animate-spin" />:<Users size={14} />}{isFollowing?'Abonné·e':'Suivre'}
+ </button>;
+}
 
 export function ShareButton({ path, title }: { path: string; title: string }) {
  return <Button variant="ghost" size="icon" title="Partager" aria-label="Partager" onClick={() => void shareUrl(path,title).then(r => { if(r==='copied') toast.success('Lien copié.'); }).catch(() => toast.error('Partage indisponible.'))}><Share2 /></Button>;

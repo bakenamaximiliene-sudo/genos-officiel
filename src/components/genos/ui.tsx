@@ -6,7 +6,7 @@ import {
 import { SignedIn, SignedOut, useAuth } from "@/hooks/use-auth";
 import type { CreatorSummary } from "@/lib/genos-api";
 import officialLogo from "@/assets/genos-official.png.asset.json";
-import { NotificationBell } from "./social-tools";
+import { CreatorFollowButton, NotificationBell } from "./social-tools";
 
 export function Logo() {
   return (
@@ -128,15 +128,18 @@ export function Verified() {
 
 export function CreatorTile({ person }: { person: CreatorSummary }) {
   return (
-    <Link to="/@{$username}" params={{ username: person.username }} className="soft-card group flex min-w-[280px] max-w-[360px] flex-1 items-center gap-4 rounded-2xl p-4 transition duration-200 hover:-translate-y-0.5 hover:border-violet-300/25">
-      <Avatar name={person.displayName} url={person.avatarUrl} />
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center"><h3 className="truncate text-sm font-semibold text-white">{person.displayName}</h3>{person.isVerified && <Verified />}</div>
-        <p className="mt-0.5 truncate text-xs text-zinc-500">@{person.username}</p>
-        {person.bio && <p className="mt-2 line-clamp-1 text-xs text-zinc-400">{person.bio}</p>}
-      </div>
-      <ChevronRight size={16} className="shrink-0 text-zinc-600 transition group-hover:translate-x-0.5 group-hover:text-violet-300" />
-    </Link>
+    <div className="soft-card group flex min-w-[280px] max-w-[420px] flex-1 items-center gap-3 rounded-2xl p-4 transition duration-200 hover:-translate-y-0.5 hover:border-violet-300/25">
+      <Link to="/@{$username}" params={{ username: person.username }} className="flex min-w-0 flex-1 items-center gap-4">
+        <Avatar name={person.displayName} url={person.avatarUrl} />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center"><h3 className="truncate text-sm font-semibold text-white">{person.displayName}</h3>{person.isVerified && <Verified />}</div>
+          <p className="mt-0.5 truncate text-xs text-zinc-500">@{person.username}</p>
+          {person.bio && <p className="mt-2 line-clamp-1 text-xs text-zinc-400">{person.bio}</p>}
+        </div>
+        <ChevronRight size={16} className="shrink-0 text-zinc-600 transition group-hover:translate-x-0.5 group-hover:text-violet-300" />
+      </Link>
+      <CreatorFollowButton profileId={person.id} username={person.username} compact />
+    </div>
   );
 }
 

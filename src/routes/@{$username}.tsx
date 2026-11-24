@@ -1,12 +1,11 @@
-import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, LoaderCircle, Users } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Avatar, Shell, Verified, seo } from "@/components/genos/ui";
-import { SignedIn, SignedOut, useAuth } from "@/hooks/use-auth";
-import { myProfileQuery, publicProfileQuery, setFollow } from "@/lib/genos-api";
+import { useAuth } from "@/hooks/use-auth";
+import { publicProfileQuery } from "@/lib/genos-api";
 import { CreatorContents } from "@/components/genos/content-tools";
-import { ShareButton, SafetyTools, FollowList } from "@/components/genos/social-tools";
+import { CreatorFollowButton, ShareButton, SafetyTools, FollowList } from "@/components/genos/social-tools";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/@{$username}")({
@@ -17,26 +16,8 @@ export const Route = createFileRoute("/@{$username}")({
 function PublicCreator() {
   const { username } = Route.useParams();
   const { user } = useAuth();
-  const client = useQueryClient();
   const profile = useQuery(publicProfileQuery(username, user?.id ?? null));
-  const mine = useQuery(myProfileQuery(user?.id ?? null));
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
   const data = profile.data;
-
-  async function toggleFollow() {
-    if (!data) return;
-    setError("");
-    if (!mine.data) { setError("Complétez d’abord votre profil de créateur."); return; }
-    setPending(true);
-    try {
-      await setFollow(mine.data.id, data.id, !data.isFollowing);
-      await client.invalidateQueries({ queryKey: ["public-profile"] });
-      await client.invalidateQueries({ queryKey: ["my-profile"] });
-    } catch (e) {
-      setError(e instanceof Error && e.message.startsWith("Vous") ? e.message : "Action impossible pour le moment. Réessayez.");
-    } finally { setPending(false); }
-  }
 
   return (
     <Shell>
@@ -56,18 +37,10 @@ function PublicCreator() {
                 <div className="rounded-full border-4 border-[#08080D]"><Avatar name={data.displayName} url={data.avatarUrl} size="lg" /></div>
                 <div className="pb-1"><div className="flex items-center"><h1 className="genos-display text-2xl font-bold sm:text-3xl">{data.displayName}</h1>{data.isVerified && <Verified />}</div><p className="mt-1 text-sm text-zinc-500">@{data.username}</p></div>
               </div>
-              <SignedIn>
-                {data.isMine ? (
-                  <div className="flex flex-wrap gap-2"><Button asChild><Link to="/publish">Publier</Link></Button><Link to="/onboarding" className="inline-flex h-10 items-center justify-center self-start rounded-full border border-white/15 bg-white/[.04] px-5 text-xs font-semibold text-white sm:self-auto">Modifier mon profil</Link></div>
-                ) : (
-                  <button disabled={pending} onClick={() => void toggleFollow()} className={`inline-flex h-10 items-center justify-center gap-2 self-start rounded-full px-5 text-xs font-semibold sm:self-auto ${data.isFollowing ? "border border-white/15 bg-white/[.04] text-white hover:border-red-300/30 hover:text-red-200" : "purple-button"}`}>
-                    {pending ? <LoaderCircle size={14} className="animate-spin" /> : <Users size={14} />}{data.isFollowing ? "Abonné·e" : "Suivre"}
-                  </button>
-                )}
-              </SignedIn>
-              <SignedOut><Link to="/sign-in" className="purple-button inline-flex h-10 items-center justify-center rounded-full px-5 text-xs font-semibold">Se connecter pour suivre</Link></SignedOut>
+              {data.isMine ? (
+                <div className="flex flex-wrap gap-2"><Button asChild><Link to="/publish">Publier</Link></Button><Link to="/onboarding" className="inline-flex h-10 items-center justify-center self-start rounded-full border border-white/15 bg-white/[.04] px-5 text-xs font-semibold text-white sm:self-auto">Modifier mon profil</Link></div>
+              ) : <CreatorFollowButton profileId={data.id} username={data.username} />}
             </div>
-            {error && <p className="mt-3 text-right text-xs text-red-300" role="alert">{error}</p>}
             <div className="mt-4 flex justify-end"><ShareButton path={`/@${data.username}`} title={data.displayName} />{!data.isMine && <SafetyTools profileId={data.id} />}</div>
             <div className="mt-8 grid gap-8 border-t border-white/[.08] pt-7 sm:grid-cols-[minmax(0,1fr)_260px]">
               <div>
