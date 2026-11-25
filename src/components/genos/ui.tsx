@@ -80,14 +80,16 @@ function Header() {
   );
 }
 
-export function Shell({ children }: { children: ReactNode }) {
+export function Shell({ children, immersive = false }: { children: ReactNode; immersive?: boolean }) {
   return (
     <div className="min-h-[100dvh] bg-[#08080D] text-[#F7F5FA]">
       <Header />
-      <main className="pb-24 md:pb-10">{children}</main>
-      <footer className="shell hidden border-t border-white/[.07] py-8 text-xs text-zinc-600 md:flex md:items-center md:justify-between">
-        <Logo /><span>Un espace pour les histoires qui n’attendent qu’à exister.</span><Link to="/search" className="hover:text-zinc-300">Explorer les créateurs</Link>
-      </footer>
+      <main className={immersive ? "overflow-hidden" : "pb-24 md:pb-10"}>{children}</main>
+      {!immersive && (
+        <footer className="shell hidden border-t border-white/[.07] py-8 text-xs text-zinc-600 md:flex md:items-center md:justify-between">
+          <Logo /><span>Un espace pour les histoires qui n’attendent qu’à exister.</span><Link to="/search" className="hover:text-zinc-300">Explorer les créateurs</Link>
+        </footer>
+      )}
     </div>
   );
 }
