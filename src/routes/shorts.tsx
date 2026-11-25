@@ -1,29 +1,53 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Camera, Clapperboard, LoaderCircle, Search, UserRound } from "lucide-react";
+import {
+  Camera,
+  Clapperboard,
+  LoaderCircle,
+  Search,
+  UserRound,
+} from "lucide-react";
 import { Shell, seo } from "@/components/genos/ui";
 import { ShortsFeed } from "@/components/genos/shorts-feed";
 import { useAuth } from "@/hooks/use-auth";
 import { contentsQuery } from "@/lib/social-api";
 
 export const Route = createFileRoute("/shorts")({
-  head: () => seo("Shorts — GENOS", "Des vidéos courtes à découvrir en faisant défiler le fil GENOS."),
+  head: () =>
+    seo(
+      "Shorts — GENOS",
+      "Des vidéos courtes à découvrir en faisant défiler le fil GENOS.",
+    ),
   component: Shorts,
 });
 
 function Shorts() {
   const { user } = useAuth();
-  const shorts = useQuery(contentsQuery({ type: "short", sort: "new", limit: 50 }, user?.id ?? null));
+  const shorts = useQuery(
+    contentsQuery({ type: "short", sort: "new", limit: 50 }, user?.id ?? null),
+  );
 
   return (
     <Shell immersive>
       <section className="shorts-feed-page">
         <header className="shorts-feed-toolbar">
-          <h1><Clapperboard size={20} />Shorts</h1>
-          <nav className="shorts-feed-toolbar__actions" aria-label="Actions Shorts">
-            <Link to="/publish" aria-label="Publier une vidéo"><Camera size={19} /></Link>
-            <Link to="/search" aria-label="Rechercher"><Search size={19} /></Link>
-            <Link to="/profile" aria-label="Mon profil"><UserRound size={19} /></Link>
+          <h1>
+            <Clapperboard size={20} />
+            Shorts
+          </h1>
+          <nav
+            className="shorts-feed-toolbar__actions"
+            aria-label="Actions Shorts"
+          >
+            <Link to="/publish" aria-label="Publier une vidéo">
+              <Camera size={19} />
+            </Link>
+            <Link to="/search" aria-label="Rechercher">
+              <Search size={19} />
+            </Link>
+            <Link to="/profile" aria-label="Mon profil">
+              <UserRound size={19} />
+            </Link>
           </nav>
         </header>
 
@@ -35,7 +59,10 @@ function Shorts() {
         ) : shorts.isError ? (
           <div className="shorts-feed-state" role="alert">
             <p>Impossible de charger les Shorts pour le moment.</p>
-            <button className="text-violet-300 underline underline-offset-4" onClick={() => void shorts.refetch()}>
+            <button
+              className="text-violet-300 underline underline-offset-4"
+              onClick={() => void shorts.refetch()}
+            >
               Réessayer
             </button>
           </div>
@@ -45,8 +72,14 @@ function Shorts() {
           <div className="shorts-feed-state">
             <Clapperboard className="text-violet-300" size={30} />
             <h2>Aucun Short pour le moment</h2>
-            <p>Les vidéos courtes publiées par les créateurs GENOS apparaîtront ici.</p>
-            <Link to="/publish" className="purple-button rounded-full px-5 py-2.5 text-sm font-semibold">
+            <p>
+              Les vidéos courtes publiées par les créateurs GENOS apparaîtront
+              ici.
+            </p>
+            <Link
+              to="/publish"
+              className="purple-button rounded-full px-5 py-2.5 text-sm font-semibold"
+            >
               Publier une vidéo
             </Link>
           </div>
