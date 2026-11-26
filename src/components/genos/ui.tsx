@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import {
-  ArrowRight, BadgeCheck, ChevronRight, Clapperboard, Compass, Film, LogOut, Menu, Search, Sparkles, UserRound, X,
+  ArrowRight, BadgeCheck, ChevronRight, Clapperboard, Compass, Film, LogOut, Menu, Search, Sparkles, UserRound, Users, X,
 } from "lucide-react";
 import { SignedIn, SignedOut, useAuth } from "@/hooks/use-auth";
 import type { CreatorSummary } from "@/lib/genos-api";
@@ -19,9 +19,10 @@ export function Logo() {
 
 const nav = [
   { label: "Accueil", href: "/", icon: Compass },
+  { label: "AI Studio", href: "/studio", icon: Sparkles },
   { label: "Movie Box", href: "/movie-box", icon: Film },
-  { label: "Créer", href: "/studio", icon: Sparkles },
   { label: "Shorts", href: "/shorts", icon: Clapperboard },
+  { label: "Communauté", href: "/search", icon: Users },
   { label: "Profil", href: "/profile", icon: UserRound },
 ] as const;
 
@@ -35,7 +36,7 @@ function Navigation({ current }: { current: string }) {
       </nav>
       <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-white/[.09] bg-[#0c0c13]/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl md:hidden" aria-label="Navigation mobile">
         {nav.map(({ label, href, icon: Icon }) => (
-          <Link key={href} to={href} className={`flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl py-1.5 text-[10px] font-medium ${href === "/studio" ? "-mt-5 border border-violet-300/30 bg-[#8B5CF6] px-3 pt-2 text-white shadow-lg shadow-violet-950/50" : current === href ? "text-violet-300" : "text-zinc-500"}`} aria-current={current === href ? "page" : undefined}>
+          <Link key={href} to={href} className={`flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl py-1.5 text-[9px] font-medium ${href === "/studio" ? "-mt-5 border border-violet-300/30 bg-[#8B5CF6] px-3 pt-2 text-white shadow-lg shadow-violet-950/50" : current === href ? "text-violet-300" : "text-zinc-500"}`} aria-current={current === href ? "page" : undefined}>
             <Icon size={19} strokeWidth={current === href ? 2.2 : 1.7} /><span>{label}</span>
           </Link>
         ))}

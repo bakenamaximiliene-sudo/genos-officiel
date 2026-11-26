@@ -39,11 +39,6 @@ function Home() {
             </div>
           </div>
         </div>
-        <div className="shell relative grid grid-cols-2 gap-3 pb-8 sm:gap-5 md:grid-cols-3">
-          <div className="border-l border-violet-400/50 pl-4"><p className="genos-display text-2xl font-bold text-white sm:text-3xl">{overview.data?.creatorCount ?? "—"}</p><p className="mt-1 text-[11px] text-zinc-500">créateurs dans la communauté</p></div>
-          <div className="border-l border-violet-400/50 pl-4"><p className="genos-display text-2xl font-bold text-white sm:text-3xl">{overview.data?.publishedContentCount ?? "—"}</p><p className="mt-1 text-[11px] text-zinc-500">publications disponibles</p></div>
-          <div className="col-span-2 flex items-center gap-2 pt-1 text-[11px] text-zinc-600 md:col-span-1 md:justify-end"><span className="h-1.5 w-1.5 rounded-full bg-violet-400/70" />Données de la communauté, en direct</div>
-        </div>
       </section>
       <section className="shell pt-11 sm:pt-16">
         <div className="mb-5 flex items-end justify-between gap-3"><div><p className="mb-2 text-[10px] font-semibold uppercase tracking-[.2em] text-zinc-500">Choisir un univers</p><h2 className="genos-display text-xl font-bold text-white sm:text-2xl">À explorer sur GENOS</h2></div><Link to="/movie-box" className="hidden items-center gap-1 text-xs text-zinc-400 hover:text-violet-300 sm:flex">Movie Box <ArrowRight size={14} /></Link></div>
