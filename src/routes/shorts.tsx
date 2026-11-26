@@ -13,6 +13,15 @@ import { useAuth } from "@/hooks/use-auth";
 import { contentsQuery } from "@/lib/social-api";
 
 export const Route = createFileRoute("/shorts")({
+  validateSearch: (search: Record<string, unknown>) => {
+    const contentId = Number(search.contentId);
+    return {
+      contentId:
+        Number.isSafeInteger(contentId) && contentId > 0
+          ? contentId
+          : undefined,
+    };
+  },
   head: () =>
     seo(
       "Shorts — GENOS",
@@ -23,6 +32,7 @@ export const Route = createFileRoute("/shorts")({
 
 function Shorts() {
   const { user } = useAuth();
+  const { contentId } = Route.useSearch();
   const shorts = useQuery(
     contentsQuery({ type: "short", sort: "new", limit: 50 }, user?.id ?? null),
   );
@@ -67,7 +77,7 @@ function Shorts() {
             </button>
           </div>
         ) : shorts.data?.length ? (
-          <ShortsFeed items={shorts.data} />
+          <ShortsFeed items={shorts.data} initialItemId={contentId} />
         ) : (
           <div className="shorts-feed-state">
             <Clapperboard className="text-violet-300" size={30} />

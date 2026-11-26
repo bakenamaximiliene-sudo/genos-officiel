@@ -178,15 +178,43 @@ export const contentDetailQuery = (id: number, viewer: string | null) =>
     },
   });
 
-export const commentsQuery = (contentId: number) =>
+type ContentComment = {
+  id: number;
+  body: string;
+  created_at: string;
+  profile_id: number;
+  author: {
+    username: string;
+    display_name: string;
+    avatar_url: string | null;
+  } | null;
+};
+
+export const commentsQuery = (contentId: number, enabled = true) =>
   queryOptions({
     queryKey: ["comments", contentId],
+    enabled: enabled && contentId > 0,
     queryFn: async () => {
-      const { data, error } = await supabase.from("comments")
-        .select("id, body, created_at, profile_id, author:profiles!comments_profile_id_fkey(username, display_name, avatar_url)")
-        .eq("content_id", contentId).order("created_at", { ascending: false }).limit(100);
-      if (error) throw error;
-      return data;
+      const pageSize = 100;
+      const allComments: ContentComment[] = [];
+
+      for (let from = 0; ; from += pageSize) {
+        const { data, error } = await supabase
+          .from("comments")
+          .select(
+            "id, body, created_at, profile_id, author:profiles!comments_profile_id_fkey(username, display_name, avatar_url)",
+          )
+          .eq("content_id", contentId)
+          .order("created_at", { ascending: false })
+          .range(from, from + pageSize - 1);
+        if (error) throw error;
+
+        const page = data ?? [];
+        allComments.push(...page);
+        if (page.length < pageSize) break;
+      }
+
+      return allComments;
     },
   });
 

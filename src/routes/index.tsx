@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowDownRight, ArrowRight, Play } from "lucide-react";
+import { ArrowDownRight, ArrowRight, MessageCircle, Play } from "lucide-react";
 import { Avatar, CreatorTile, QueryError, Shell, Skeletons, Verified, seo } from "@/components/genos/ui";
 import { homeOverviewQuery, myProfileQuery } from "@/lib/genos-api";
 import { useAuth } from "@/hooks/use-auth";
 import { homeFeedQuery, type HomeFeedItem, typeLabel } from "@/lib/social-api";
 import { CreatorFollowButton } from "@/components/genos/social-tools";
+import { CommentsDialog, ContentLink } from "@/components/genos/content-tools";
 
 export const Route = createFileRoute("/")({
   head: () => seo("GENOS — Les histoires n’ont pas de frontières", "La maison des images indépendantes : découvrez les créateurs d’aujourd’hui et préparez les histoires de demain."),
@@ -92,11 +93,13 @@ function Home() {
 }
 
 function HomeFeedGrid({ items }: { items: HomeFeedItem[] }) {
+  const [commentTarget, setCommentTarget] = useState<HomeFeedItem | null>(null);
+
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((item) => (
         <article key={item.id} className="soft-card overflow-hidden rounded-2xl">
-          <Link to="/content/$id" params={{ id: String(item.id) }} className="block">
+          <ContentLink item={item} className="block">
             <div className="relative aspect-video overflow-hidden bg-white/[.04]">
               {item.posterUrl || item.imageUrl ? (
                 <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} className="h-full w-full object-cover" loading="lazy" />
@@ -106,7 +109,7 @@ function HomeFeedGrid({ items }: { items: HomeFeedItem[] }) {
               {item.playbackUrl && <span className="absolute bottom-3 right-3 rounded-full bg-black/70 px-2.5 py-1 text-[10px] font-semibold text-white">{typeLabel(item.contentType)}</span>}
             </div>
             <h3 className="truncate px-4 pt-4 text-sm font-semibold text-white">{item.title}</h3>
-          </Link>
+          </ContentLink>
           <div className="flex items-center justify-between gap-2 px-4 pb-4 pt-3">
             <Link to="/@{$username}" params={{ username: item.creatorUsername }} className="flex min-w-0 items-center gap-2">
               <Avatar name={item.creatorName} url={item.creatorAvatar} />
@@ -116,9 +119,28 @@ function HomeFeedGrid({ items }: { items: HomeFeedItem[] }) {
               </span>
             </Link>
             <CreatorFollowButton profileId={item.creatorId} username={item.creatorUsername} compact />
+            <button
+              type="button"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/10 text-zinc-300 transition hover:bg-white/[.08] hover:text-white"
+              onClick={() => setCommentTarget(item)}
+              aria-label={`Voir les commentaires de ${item.title}`}
+              title="Commentaires"
+            >
+              <MessageCircle size={18} />
+            </button>
           </div>
         </article>
       ))}
+      {commentTarget && (
+        <CommentsDialog
+          id={commentTarget.id}
+          title={commentTarget.title}
+          open
+          onOpenChange={(open) => {
+            if (!open) setCommentTarget(null);
+          }}
+        />
+      )}
     </div>
   );
 }

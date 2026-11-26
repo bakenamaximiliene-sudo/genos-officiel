@@ -13,12 +13,11 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar } from "@/components/genos/ui";
-import { Comments } from "@/components/genos/content-tools";
+import { CommentsDialog } from "@/components/genos/content-tools";
 import {
   CreatorFollowButton,
   SafetyTools,
 } from "@/components/genos/social-tools";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/use-auth";
 import {
   favoritesQuery,
@@ -31,11 +30,35 @@ import "./shorts-feed.css";
 
 type ShortsFeedProps = {
   items: ContentItem[];
+  initialItemId?: number;
 };
 
-export function ShortsFeed({ items }: ShortsFeedProps) {
+export function ShortsFeed({ items, initialItemId }: ShortsFeedProps) {
   const feedRef = useRef<HTMLDivElement>(null);
-  const [activeId, setActiveId] = useState<number | null>(items[0]?.id ?? null);
+  const [activeId, setActiveId] = useState<number | null>(
+    initialItemId ?? items[0]?.id ?? null,
+  );
+
+  useEffect(() => {
+    const feed = feedRef.current;
+    if (!feed) return;
+    if (!initialItemId) return;
+
+    const reel = feed.querySelector<HTMLElement>(
+      `[data-content-id="${initialItemId}"]`,
+    );
+    if (!reel) {
+      if (items.length) setActiveId(items[0]?.id ?? null);
+      return;
+    }
+
+    setActiveId(initialItemId);
+    const top =
+      reel.getBoundingClientRect().top -
+      feed.getBoundingClientRect().top +
+      feed.scrollTop;
+    feed.scrollTo({ top, behavior: "auto" });
+  }, [initialItemId, items]);
 
   useEffect(() => {
     const feed = feedRef.current;
@@ -91,12 +114,12 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    if (active && !paused) {
+    if (active && !paused && !commentsOpen) {
       void video.play().catch(() => setPaused(true));
     } else {
       video.pause();
     }
-  }, [active, paused, item.playbackUrl]);
+  }, [active, paused, commentsOpen, item.playbackUrl]);
 
   async function onToggleLike() {
     if (!user) return;
@@ -127,7 +150,10 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
 
   async function onShare() {
     try {
-      const result = await shareUrl(`/content/${item.id}`, item.title);
+      const result = await shareUrl(
+        `/shorts?contentId=${item.id}`,
+        item.title,
+      );
       if (result === "copied") toast.success("Lien de la vidéo copié.");
     } catch {
       toast.error("Partage indisponible.");
@@ -143,6 +169,7 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
           src={item.playbackUrl}
           poster={item.posterUrl ?? item.imageUrl ?? undefined}
           loop
+          autoPlay={active && !paused}
           muted={muted}
           playsInline
           preload={active ? "metadata" : "none"}
@@ -290,12 +317,12 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
         </div>
       </div>
 
-      <Dialog open={commentsOpen} onOpenChange={setCommentsOpen}>
-        <DialogContent className="max-h-[85dvh] overflow-y-auto border-white/10 bg-[#111018] text-white">
-          <DialogTitle>Commentaires · {item.title}</DialogTitle>
-          <Comments id={item.id} />
-        </DialogContent>
-      </Dialog>
+      <CommentsDialog
+        id={item.id}
+        title={item.title}
+        open={commentsOpen}
+        onOpenChange={setCommentsOpen}
+      />
     </article>
   );
 }
