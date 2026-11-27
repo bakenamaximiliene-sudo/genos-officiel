@@ -22,10 +22,15 @@ export function CreatorFollowButton({ profileId, username, compact = false }: { 
  if(!mine.data)return <Link to="/onboarding" className={`${base} border border-white/15 bg-white/[.04] text-white`} title="Créez votre profil GENOS pour suivre des créateurs">Créer un profil</Link>;
  if(followed.isLoading)return <button type="button" disabled className={`${base} purple-button`}><LoaderCircle size={14} className="animate-spin" />Suivre</button>;
  if(followed.isError)return <button type="button" onClick={()=>void followed.refetch()} className={`${base} border border-red-300/20 text-red-200`} title="Réessayer le chargement des abonnements">Réessayer</button>;
- async function toggle() {
+ async function toggle(event?: { stopPropagation: () => void }) {
+  event?.stopPropagation();
+  const viewerId=mine.data!.id; const key=['followed-profile-ids',viewerId,user?.id??null]; const next=!isFollowing;
   setBusy(true);
+  const previous=client.getQueryData<number[]>(key);
+  client.setQueryData<number[]>(key,(ids=[])=>next?[...new Set([...ids,profileId])]:ids.filter((id)=>id!==profileId));
   try {
-   await setFollow(mine.data!.id,profileId,!isFollowing);
+   try { await setFollow(viewerId,profileId,next); }
+   catch(e) { const code=(e as {code?:string})?.code; if(!(next&&code==='23505')) throw e; }
    await Promise.all([
     client.invalidateQueries({queryKey:['followed-profile-ids']}),
     client.invalidateQueries({queryKey:['home-feed']}),
@@ -34,11 +39,15 @@ export function CreatorFollowButton({ profileId, username, compact = false }: { 
     client.invalidateQueries({queryKey:['public-profile']}),
     client.invalidateQueries({queryKey:['my-profile']}),
    ]);
-   toast.success(isFollowing?`Vous ne suivez plus @${username}.`:`Vous suivez @${username}.`);
-  } catch(e) { toast.error(e instanceof Error?e.message:'Action impossible. Réessayez.'); }
+   toast.success(next?`Vous suivez @${username}.`:`Vous ne suivez plus @${username}.`);
+  } catch(e) {
+   client.setQueryData(key,previous);
+   const message=(e as {message?:string})?.message;
+   toast.error(message?`Action impossible : ${message}`:'Action impossible. Réessayez.');
+  }
   finally { setBusy(false); }
  }
- return <button type="button" disabled={busy} onClick={()=>void toggle()} className={`${base} ${isFollowing?'border border-white/15 bg-white/[.04] text-white hover:border-red-300/30 hover:text-red-200':'purple-button'}`} aria-label={isFollowing?`Ne plus suivre @${username}`:`Suivre @${username}`} title={isFollowing?'Cliquer pour ne plus suivre':'Suivre ce créateur'}>
+ return <button type="button" disabled={busy} onClick={(e)=>void toggle(e)} className={`${base} ${isFollowing?'border border-white/15 bg-white/[.04] text-white hover:border-red-300/30 hover:text-red-200':'purple-button'}`} aria-label={isFollowing?`Ne plus suivre @${username}`:`Suivre @${username}`} title={isFollowing?'Cliquer pour ne plus suivre':'Suivre ce créateur'}>
   {busy?<LoaderCircle size={14} className="animate-spin" />:<Users size={14} />}{isFollowing?'Abonné·e':'Suivre'}
  </button>;
 }

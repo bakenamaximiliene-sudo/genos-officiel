@@ -517,3 +517,44 @@
     transition: none;
   }
 }
+
+/* Plein écran : les Shorts occupent tout l'écran, au-dessus de l'en-tête et de la barre du bas. */
+.shorts-feed-page {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #030305;
+}
+
+.shorts-feed-toolbar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 5;
+  height: auto !important;
+  min-height: 3.25rem;
+  padding-top: env(safe-area-inset-top, 0px);
+  background: linear-gradient(180deg, rgb(0 0 0 / 60%), transparent);
+}
+
+.shorts-reel-feed {
+  height: 100dvh !important;
+}
+
+.shorts-reel {
+  max-width: none !important;
+}
+
+.shorts-reel__video {
+  object-fit: cover;
+}
+
+.shorts-reel__caption {
+  bottom: calc(1.3rem + env(safe-area-inset-bottom, 0px));
+}
+
+.shorts-feed-state {
+  min-height: 100dvh !important;
+  color: white;
+}

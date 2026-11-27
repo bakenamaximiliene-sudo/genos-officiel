@@ -289,13 +289,11 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
             <Avatar name={item.creatorName} url={item.creatorAvatar} />
             <span>{item.creatorName}</span>
           </Link>
-          {active && (
-            <CreatorFollowButton
-              profileId={item.creatorId}
-              username={item.creatorUsername}
-              compact
-            />
-          )}
+          <CreatorFollowButton
+            profileId={item.creatorId}
+            username={item.creatorUsername}
+            compact
+          />
         </div>
         <h2>{item.title}</h2>
         {item.synopsis && <p>{item.synopsis}</p>}

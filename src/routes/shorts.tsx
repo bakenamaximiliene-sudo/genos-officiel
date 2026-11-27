@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   Camera,
   Clapperboard,
+  House,
   LoaderCircle,
   Search,
   UserRound,
@@ -49,6 +50,9 @@ function Shorts() {
             className="shorts-feed-toolbar__actions"
             aria-label="Actions Shorts"
           >
+            <Link to="/" aria-label="Retour à l'accueil">
+              <House size={19} />
+            </Link>
             <Link to="/publish" aria-label="Publier une vidéo">
               <Camera size={19} />
             </Link>
