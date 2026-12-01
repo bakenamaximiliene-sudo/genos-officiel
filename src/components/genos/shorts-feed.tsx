@@ -30,7 +30,7 @@ import "./shorts-feed.css";
 
 type ShortsFeedProps = {
   items: ContentItem[];
-  initialItemId?: number;
+  initialItemId?: number | undefined;
 };
 
 export function ShortsFeed({ items, initialItemId }: ShortsFeedProps) {
@@ -70,7 +70,7 @@ export function ShortsFeed({ items, initialItemId }: ShortsFeedProps) {
           .filter((entry) => entry.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
         if (visible) {
-          const id = Number((visible.target as HTMLElement).dataset.contentId);
+          const id = Number((visible.target as HTMLElement).dataset['contentId']);
           if (Number.isFinite(id)) setActiveId(id);
         }
       },

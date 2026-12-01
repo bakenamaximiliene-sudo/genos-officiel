@@ -1,4 +1,5 @@
 # GENOS roadmap (from master prompt)
+- [ ] Reference redesign only: home feed, Movie Box, own/public profiles and bottom navigation with + linking to Studio.
 - [ ] Navigation always at bottom; official verified GENOS page owned by requested account; server-verified admin dashboard; multiple video models.
 - [ ] Current request: official uploaded logo/favicon, profile Publish button, immediate photo/video publishing, avatar uploads, connected video creation.
 - [ ] P1: avatar/banner upload, notifications, share, block, report, followers lists, search follow button + load more

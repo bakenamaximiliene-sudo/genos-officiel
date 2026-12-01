@@ -33,3 +33,4 @@ use the editor.
 - Data access goes through Lovable Cloud with RLS; aggregated public reads (home overview, search, public profile) are SQL functions in `public` called via `supabase.rpc` — keeps counts consistent without a separate API server.
 - Profiles link to auth users via `profiles.user_id`; imported legacy profiles carry `legacy_email` and are linked by a trigger only after the account email is verified (unique match) — never trust client-supplied identity.
 - Shared GENOS layout/components live in `src/components/genos/`, data queries in `src/lib/genos-api.ts`, auth state in `src/hooks/use-auth.tsx`.
+- Reference-page presentation is scoped through the Shell reference variant and shared reference-layout components; keep other screens and data behavior unchanged during visual redesigns.

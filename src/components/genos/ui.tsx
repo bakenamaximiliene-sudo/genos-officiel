@@ -1,12 +1,17 @@
 import { useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import {
-  ArrowRight, BadgeCheck, ChevronRight, Clapperboard, Compass, Film, LogOut, Menu, Search, Sparkles, UserRound, Users, X,
+  ArrowRight, BadgeCheck, ChevronRight, Clapperboard, Compass, Film, LogOut, Menu, Search, Sparkles, UserRound, Users, X, House, Plus, Cast, MoreVertical, Bell,
 } from "lucide-react";
 import { SignedIn, SignedOut, useAuth } from "@/hooks/use-auth";
 import type { CreatorSummary } from "@/lib/genos-api";
 import officialLogo from "@/assets/genos-official.png.asset.json";
 import { CreatorFollowButton, NotificationBell } from "./social-tools";
+import { Button } from "@/components/ui/button";
+import { useQuery } from "@tanstack/react-query";
+import { myProfileQuery } from "@/lib/genos-api";
+import { GENOS_NAVIGATION } from "@/lib/genos-navigation";
+import "./reference-layout.css";
 
 export function Logo() {
   return (
@@ -27,31 +32,41 @@ const nav = [
 ] as const;
 
 function Navigation({ current }: { current: string }) {
-  return (
-    <>
-      <nav className="hidden items-center gap-8 md:flex" aria-label="Navigation principale">
-        {nav.map(({ label, href }) => (
-          <Link key={href} to={href} className={href === "/studio" ? "purple-button rounded-full px-4 py-2 text-[13px] font-semibold" : `nav-link text-[13px] font-medium ${current === href ? "active" : ""}`}>{label}</Link>
-        ))}
-      </nav>
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-white/[.09] bg-[#0c0c13]/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl md:hidden" aria-label="Navigation mobile">
-        {nav.map(({ label, href, icon: Icon }) => (
-          <Link key={href} to={href} className={`flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl py-1.5 text-[9px] font-medium ${href === "/studio" ? "-mt-5 border border-violet-300/30 bg-[#8B5CF6] px-3 pt-2 text-white shadow-lg shadow-violet-950/50" : current === href ? "text-violet-300" : "text-zinc-500"}`} aria-current={current === href ? "page" : undefined}>
-            <Icon size={19} strokeWidth={current === href ? 2.2 : 1.7} /><span>{label}</span>
-          </Link>
-        ))}
-      </nav>
-    </>
-  );
+  const icons = { home: House, compass: Compass, plus: Plus, movie: Clapperboard, profile: UserRound };
+  return <nav className="genos-bottom-nav" aria-label="Navigation principale"><div className="genos-bottom-nav-inner">
+    {GENOS_NAVIGATION.map(({label,href,symbol}) => {
+      const Icon = icons[symbol];
+      const active = current === href || (href === '/profile' && current.startsWith('/@'));
+      return <Link key={href} to={href} className="genos-bottom-link" aria-label={symbol === 'plus' ? 'Créer dans le Studio' : label} aria-current={active ? 'page' : undefined}>
+        {symbol === 'plus' ? <div className="genos-create-symbol"><Icon /></div> : <Icon />}<span>{label}</span>
+      </Link>;
+    })}
+  </div></nav>;
 }
 
-function Header() {
+function Header({ reference = false }: { reference?: boolean }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { signOut } = useAuth();
+  const { signOut, user } = useAuth();
+  const mine = useQuery(myProfileQuery(user?.id ?? null));
   const [menuOpen, setMenuOpen] = useState(false);
-  const current = nav.find((item) => item.href === location.pathname)?.href ?? "";
+  const current = location.pathname;
   const doSignOut = async () => { setMenuOpen(false); await signOut(); void navigate({ to: "/" }); };
+  if (reference) return <>
+    <header className="topbar sticky top-0 z-40"><div className="shell flex h-full items-center justify-between gap-2">
+      <Logo /><div className="reference-header-tools">
+        <Button variant="ghost" size="icon" title="Diffuser la vidéo" aria-label="Diffuser la vidéo" onClick={() => { void navigate({to:'/movie-box'}); }}><Cast /></Button>
+        <Link to="/search" title="Rechercher" aria-label="Rechercher"><Search /></Link>
+        {user ? <NotificationBell /> : <Button asChild variant="ghost" size="icon"><Link to="/sign-in" title="Notifications" aria-label="Notifications"><Bell /></Link></Button>}
+        <Link to="/profile" className="reference-header-avatar" aria-label="Mon profil"><Avatar name={mine.data?.displayName ?? 'GENOS'} url={mine.data?.avatarUrl ?? null} /></Link>
+        <Button variant="ghost" size="icon" aria-label="Menu du compte" title="Menu du compte" onClick={() => setMenuOpen(!menuOpen)}><MoreVertical /></Button>
+      </div>
+    </div>{menuOpen && <div className="shell flex flex-wrap justify-end gap-2 border-b bg-background py-3">
+      <Button asChild variant="ghost"><Link to="/studio">IA Studio</Link></Button><Button asChild variant="ghost"><Link to="/shorts" search={{contentId:undefined}}>Shorts</Link></Button>
+      <Button asChild variant="ghost"><Link to="/profile">Profil</Link></Button>
+      {user ? <Button variant="ghost" onClick={() => void doSignOut()}><LogOut />Déconnexion</Button> : <Button asChild><Link to="/sign-in">Se connecter</Link></Button>}
+    </div>}</header><Navigation current={current} />
+  </>;
   return (
     <header className="topbar sticky top-0 z-40">
       <div className="shell flex h-full items-center justify-between">
@@ -81,12 +96,12 @@ function Header() {
   );
 }
 
-export function Shell({ children, immersive = false }: { children: ReactNode; immersive?: boolean }) {
+export function Shell({ children, immersive = false, reference = false }: { children: ReactNode; immersive?: boolean; reference?: boolean }) {
   return (
-    <div className="min-h-[100dvh] bg-[#08080D] text-[#F7F5FA]">
-      <Header />
-      <main className={immersive ? "overflow-hidden" : "pb-24 md:pb-10"}>{children}</main>
-      {!immersive && (
+    <div className={`min-h-[100dvh] bg-background text-foreground ${reference ? "reference-page" : ""}`}>
+      <Header reference={reference} />
+      <main className={immersive ? "overflow-hidden" : "pb-28"}>{children}</main>
+      {!immersive && !reference && (
         <footer className="shell hidden border-t border-white/[.07] py-8 text-xs text-zinc-600 md:flex md:items-center md:justify-between">
           <Logo /><span>Un espace pour les histoires qui n’attendent qu’à exister.</span><Link to="/search" className="hover:text-zinc-300">Explorer les créateurs</Link>
         </footer>

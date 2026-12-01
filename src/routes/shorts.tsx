@@ -15,7 +15,7 @@ import { contentsQuery } from "@/lib/social-api";
 
 export const Route = createFileRoute("/shorts")({
   validateSearch: (search: Record<string, unknown>) => {
-    const contentId = Number(search.contentId);
+    const contentId = Number(search['contentId']);
     return {
       contentId:
         Number.isSafeInteger(contentId) && contentId > 0

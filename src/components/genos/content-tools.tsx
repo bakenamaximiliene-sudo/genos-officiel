@@ -103,7 +103,7 @@ export function Comments({id,mode='embedded',enabled=true}:{id:number;mode?:'emb
      <article key={comment.id} className="comments-panel__row">
       <Avatar
        name={comment.author?.display_name??comment.author?.username??'Compte GENOS'}
-       url={comment.author?.avatar_url}
+       url={comment.author?.avatar_url ?? null}
        size="md"
       />
       <div className="comments-panel__body">
@@ -164,9 +164,8 @@ function formatCommentTime(value:string) {
   [60,'second'],[60,'minute'],[24,'hour'],[7,'day'],[4.345,'week'],[12,'month'],[Number.POSITIVE_INFINITY,'year'],
  ];
  let amount=seconds;
- for(let index=0;index<units.length;index++){
-  const [limit,unit]=units[index];
-  if(amount<limit||index===units.length-1){
+ for(const [limit,unit] of units){
+  if(amount<limit||unit==='year'){
    return new Intl.RelativeTimeFormat('fr',{numeric:'auto'}).format(-Math.round(amount),unit);
   }
   amount/=limit;
