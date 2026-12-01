@@ -1,146 +1,112 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowDownRight, ArrowRight, MessageCircle, Play } from "lucide-react";
+import { ArrowRight, Clapperboard, Film, Flame, Play, Sparkles, Users } from "lucide-react";
 import { Avatar, CreatorTile, QueryError, Shell, Skeletons, Verified, seo } from "@/components/genos/ui";
 import { homeOverviewQuery, myProfileQuery } from "@/lib/genos-api";
 import { useAuth } from "@/hooks/use-auth";
-import { homeFeedQuery, type HomeFeedItem, typeLabel } from "@/lib/social-api";
+import { contentsQuery, homeFeedQuery, type ContentItem, type HomeFeedItem, typeLabel } from "@/lib/social-api";
 import { CreatorFollowButton } from "@/components/genos/social-tools";
-import { CommentsDialog, ContentLink } from "@/components/genos/content-tools";
+import { ContentLink } from "@/components/genos/content-tools";
 
 export const Route = createFileRoute("/")({
-  head: () => seo("GENOS — Les histoires n’ont pas de frontières", "La maison des images indépendantes : découvrez les créateurs d’aujourd’hui et préparez les histoires de demain."),
+  head: () => seo("Accueil — GENOS", "Découvrez les films, séries, animés et créateurs de GENOS."),
   component: Home,
 });
 
-const categories = ["Tout", "Films", "Dramas", "Animés", "Dessins animés", "Mangas", "Shorts"];
+const categories = ["Accueil", "Abonnements", "Manga", "Animé", "Drama", "Shorts"];
+const categoryTypes: Record<string, string | null> = { Manga: "manga", Animé: "anime", Drama: "drama", Shorts: "short" };
 
 function Home() {
   const { user, loading: authLoading } = useAuth();
+  const viewer = user?.id ?? null;
   const overview = useQuery(homeOverviewQuery());
-  const mine = useQuery(myProfileQuery(user?.id ?? null));
-  const feed = useQuery({
-    ...homeFeedQuery(mine.data?.id ?? null, user?.id ?? null),
+  const mine = useQuery(myProfileQuery(viewer));
+  const following = useQuery({
+    ...homeFeedQuery(mine.data?.id ?? null, viewer),
     enabled: !authLoading && (!user || mine.isSuccess),
   });
-  const [category, setCategory] = useState("Tout");
+  const trending = useQuery(contentsQuery({ sort: "trending", limit: 24 }, viewer));
+  const shorts = useQuery(contentsQuery({ type: "short", sort: "new", limit: 12 }, viewer));
+  const [category, setCategory] = useState("Accueil");
+  const type = categoryTypes[category] ?? null;
+  const source = type === "short" ? shorts.data ?? [] : trending.data ?? [];
+  const visible = type ? source.filter((item) => item.contentType === type) : source;
+  const feature = category === "Abonnements" ? null : visible[0] ?? null;
+  const showFollowing = category === "Accueil" || category === "Abonnements";
+  const showShorts = category === "Accueil" || category === "Shorts";
+  const showForYou = category !== "Abonnements" && category !== "Shorts";
+
   return (
-    <Shell>
-      <section className="hero-glow relative overflow-hidden">
-        <div className="hero-art absolute inset-0 opacity-90" />
-        <div className="shell relative flex min-h-[520px] items-end pb-14 pt-20 sm:min-h-[590px] sm:pb-20">
-          <div className="max-w-[650px] fade-up">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-violet-300/20 bg-[#120e1c]/80 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[.2em] text-violet-200"><span className="h-1.5 w-1.5 rounded-full bg-violet-400" />Le cinéma commence ici</div>
-            <h1 className="genos-display max-w-[600px] text-[clamp(3.4rem,9vw,6.8rem)] font-extrabold leading-[.91] text-white">Les histoires<br /><span className="text-violet-300">n’ont pas</span><br />de frontières.</h1>
-            <p className="mt-6 max-w-[440px] text-sm leading-7 text-zinc-300 sm:text-base">GENOS est la maison des images indépendantes — découvrez les créateurs d’aujourd’hui, et préparez les histoires de demain.</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/search" className="purple-button inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold">Découvrir les créateurs <ArrowRight size={16} /></Link>
-              <Link to="/studio" className="inline-flex h-11 items-center gap-2 rounded-full border border-white/15 bg-white/[.04] px-5 text-sm font-medium text-white hover:bg-white/[.08]">Entrer dans le studio <ArrowDownRight size={16} /></Link>
-            </div>
+    <Shell reference>
+      <section className="shell reference-content">
+        <nav className="reference-tabs" aria-label="Catégories d’accueil" role="tablist">
+          {categories.map((item) => <button key={item} type="button" role="tab" aria-selected={category === item} data-active={category === item} className="reference-tab" onClick={() => setCategory(item)}>{item}</button>)}
+        </nav>
+
+        {category !== "Abonnements" && (trending.isLoading || (category === "Shorts" && shorts.isLoading)) ? (
+          <div className="reference-feature"><Skeletons count={1} /></div>
+        ) : category !== "Abonnements" && feature ? <FeaturedContent item={feature} /> : category !== "Abonnements" ? (
+          <div className="reference-banner">
+            <div className="absolute inset-0 bg-gradient-to-r from-[#100b1f] via-[#23104a] to-[#09080e]" />
+            <div className="reference-banner-copy"><h1>GENOS<br /><span>Les histoires n’ont pas de frontières.</span></h1><p>Films, séries, animés et créations indépendantes.</p><Link to="/movie-box" className="reference-cta mt-4 inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold">Explorer <ArrowRight size={15} /></Link></div>
           </div>
-        </div>
-      </section>
-      <section className="shell pt-11 sm:pt-16">
-        <div className="mb-5 flex items-end justify-between gap-3"><div><p className="mb-2 text-[10px] font-semibold uppercase tracking-[.2em] text-zinc-500">Choisir un univers</p><h2 className="genos-display text-xl font-bold text-white sm:text-2xl">À explorer sur GENOS</h2></div><Link to="/movie-box" className="hidden items-center gap-1 text-xs text-zinc-400 hover:text-violet-300 sm:flex">Movie Box <ArrowRight size={14} /></Link></div>
-        <div className="horizontal-scroll flex gap-2 overflow-x-auto pb-2" aria-label="Catégories de découverte">
-          {categories.map((item) => <button key={item} onClick={() => setCategory(item)} aria-pressed={category === item} className={`pill shrink-0 rounded-full px-4 py-2 text-xs transition ${category === item ? "border-[#8B5CF6] bg-[#8B5CF6] text-white" : "text-zinc-400 hover:text-white"}`}>{item}</button>)}
-        </div>
-        <p className="mt-3 text-[11px] text-zinc-600">Les rayons se rempliront à mesure que les créateurs publieront leurs œuvres.</p>
-      </section>
-      <section className="shell pt-12 sm:pt-16">
-        <div className="mb-6 flex items-end justify-between gap-3">
-          <div>
-            <p className="mb-2 text-[10px] font-semibold uppercase tracking-[.2em] text-violet-300">Publications récentes</p>
-            <h2 className="genos-display text-2xl font-bold sm:text-3xl">{feed.data?.followedCreatorCount ? "Le fil de tes abonnements" : "À découvrir"}</h2>
-            <p className="mt-2 text-xs text-zinc-500">{feed.data?.followedCreatorCount ? "Les nouvelles publications des créateurs que tu suis." : "Suis un créateur pour retrouver ses publications dans ton fil."}</p>
-          </div>
-          <Link to="/search" className="shrink-0 text-xs text-zinc-400 hover:text-white">Trouver des créateurs <ArrowRight size={14} className="ml-1 inline" /></Link>
-        </div>
-        {authLoading || (user && mine.isLoading) || feed.isLoading ? (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 9 }, (_, i) => <div key={i} className="soft-card h-56 animate-pulse rounded-2xl" />)}</div>
-        ) : user && mine.isError ? <QueryError retry={() => void mine.refetch()} /> : feed.isError ? <QueryError retry={() => void feed.refetch()} /> : feed.data?.items.length ? (
-          <HomeFeedGrid items={feed.data.items} />
-        ) : (
-          <div className="soft-card rounded-2xl px-6 py-9 text-center">
-            <p className="text-sm font-medium text-white">{feed.data?.followedCreatorCount ? "Les comptes suivis n’ont rien publié récemment." : "Aucune publication n’est encore disponible."}</p>
-            <p className="mt-2 text-xs text-zinc-500">Explore les profils GENOS et suis les créateurs dont tu veux voir les prochaines publications.</p>
-            <Link to="/search" className="mt-5 inline-flex text-xs font-semibold text-violet-300 hover:text-violet-200">Explorer les créateurs <ArrowRight size={14} className="ml-1" /></Link>
-          </div>
+        ) : null}
+
+        {showShorts && <ContentShelf title="Shorts" items={shorts.data ?? []} loading={shorts.isLoading} error={shorts.isError} retry={() => void shorts.refetch()} kind="short" href="/shorts" />}
+        {showForYou && <ContentShelf title="Pour vous sur GENOS" items={visible} loading={trending.isLoading} error={trending.isError} retry={() => void trending.refetch()} kind="wide" href="/movie-box" />}
+        {showFollowing && (
+          <section className="reference-section">
+            <div className="reference-section-heading"><h2><Users />Abonnements</h2><Link to="/search">Trouver des créateurs <ArrowRight size={14} /></Link></div>
+            {authLoading || (user && mine.isLoading) || following.isLoading ? <Skeletons count={2} /> : user && mine.isError ? <QueryError retry={() => void mine.refetch()} /> : following.isError ? <QueryError retry={() => void following.refetch()} /> : following.data?.followedCreatorCount && following.data.items.length ? <FollowingShelf items={following.data.items} /> : <div className="reference-empty">Suis des créateurs pour retrouver leurs nouveautés ici.</div>}
+          </section>
         )}
-      </section>
-      <section className="shell pt-14 sm:pt-20">
-        <div className="mb-6 flex items-end justify-between"><div><p className="mb-2 text-[10px] font-semibold uppercase tracking-[.2em] text-violet-300">Nouveaux regards</p><h2 className="genos-display text-2xl font-bold sm:text-3xl">Créateurs récemment arrivés</h2></div><Link to="/search" className="flex items-center gap-1 text-xs text-zinc-400 hover:text-white">Tous les créateurs <ArrowRight size={14} /></Link></div>
-        {overview.isLoading ? <Skeletons /> : overview.isError ? <QueryError retry={() => void overview.refetch()} /> : overview.data?.recentlyJoined.length ? (
-          <div className="horizontal-scroll flex gap-3 overflow-x-auto pb-4">{overview.data.recentlyJoined.map((p) => <CreatorTile key={p.id} person={p} />)}</div>
-        ) : (
-          <div className="soft-card rounded-2xl px-6 py-9 text-center"><p className="text-sm font-medium text-white">Les premiers créateurs arrivent bientôt.</p><p className="mt-2 text-xs text-zinc-500">Aucun profil public n’a encore été publié. Vous pouvez être parmi les premiers.</p><Link to="/onboarding" className="mt-5 inline-flex text-xs font-semibold text-violet-300 hover:text-violet-200">Créer mon profil <ArrowRight size={14} className="ml-1" /></Link></div>
-        )}
-      </section>
-      <section className="shell pt-12 sm:pt-16">
-        <div className="soft-card relative overflow-hidden rounded-3xl p-6 sm:p-10">
-          <div className="absolute -right-12 -top-28 h-64 w-64 rounded-full bg-violet-700/10 blur-3xl" />
-          <div className="relative max-w-2xl">
-            <span className="mb-4 inline-flex rounded-full border border-violet-300/15 bg-violet-300/[.06] px-3 py-1 text-[10px] uppercase tracking-[.18em] text-violet-200">À vous de jouer</span>
-            <h2 className="genos-display text-3xl font-bold sm:text-4xl">Votre prochaine histoire<br className="hidden sm:block" /> a besoin d’un point de départ.</h2>
-            <p className="mt-4 max-w-lg text-sm leading-6 text-zinc-400">Présentez votre regard au monde. Créez un profil de créateur et rejoignez une communauté qui croit aux histoires indépendantes.</p>
-            <Link to="/onboarding" className="purple-button mt-6 inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold">Créer mon profil <ArrowRight size={16} /></Link>
-          </div>
-        </div>
+        {overview.isLoading ? <section className="reference-section"><Skeletons /></section> : overview.isError ? <section className="reference-section"><QueryError retry={() => void overview.refetch()} /></section> : overview.data?.recentlyJoined.length ? (
+          <section className="reference-section"><div className="reference-section-heading"><h2><Sparkles />Créateurs à découvrir</h2><Link to="/search">Tout voir <ArrowRight size={14} /></Link></div><div className="reference-rail reference-rail--wide">{overview.data.recentlyJoined.map((person) => <CreatorTile key={person.id} person={person} />)}</div></section>
+        ) : null}
       </section>
     </Shell>
   );
 }
 
-function HomeFeedGrid({ items }: { items: HomeFeedItem[] }) {
-  const [commentTarget, setCommentTarget] = useState<HomeFeedItem | null>(null);
-
+function FeaturedContent({ item }: { item: ContentItem }) {
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {items.map((item) => (
-        <article key={item.id} className="soft-card overflow-hidden rounded-2xl">
-          <ContentLink item={item} className="block">
-            <div className="relative aspect-video overflow-hidden bg-white/[.04]">
-              {item.posterUrl || item.imageUrl ? (
-                <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} className="h-full w-full object-cover" loading="lazy" />
-              ) : item.playbackUrl ? (
-                <video src={item.playbackUrl} preload="metadata" muted playsInline className="h-full w-full object-cover" />
-              ) : <div className="grid h-full place-items-center"><Play size={24} className="text-violet-300" /></div>}
-              {item.playbackUrl && <span className="absolute bottom-3 right-3 rounded-full bg-black/70 px-2.5 py-1 text-[10px] font-semibold text-white">{typeLabel(item.contentType)}</span>}
-            </div>
-            <h3 className="truncate px-4 pt-4 text-sm font-semibold text-white">{item.title}</h3>
-          </ContentLink>
-          <div className="flex items-center justify-between gap-2 px-4 pb-4 pt-3">
-            <Link to="/@{$username}" params={{ username: item.creatorUsername }} className="flex min-w-0 items-center gap-2">
-              <Avatar name={item.creatorName} url={item.creatorAvatar} />
-              <span className="min-w-0">
-                <span className="flex items-center text-xs font-medium text-zinc-200">{item.creatorName}{item.creatorVerified && <Verified />}</span>
-                <span className="block truncate text-[11px] text-zinc-500">@{item.creatorUsername}</span>
-              </span>
-            </Link>
-            <CreatorFollowButton profileId={item.creatorId} username={item.creatorUsername} compact />
-            <button
-              type="button"
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/10 text-zinc-300 transition hover:bg-white/[.08] hover:text-white"
-              onClick={() => setCommentTarget(item)}
-              aria-label={`Voir les commentaires de ${item.title}`}
-              title="Commentaires"
-            >
-              <MessageCircle size={18} />
-            </button>
-          </div>
-        </article>
-      ))}
-      {commentTarget && (
-        <CommentsDialog
-          id={commentTarget.id}
-          title={commentTarget.title}
-          open
-          onOpenChange={(open) => {
-            if (!open) setCommentTarget(null);
-          }}
-        />
-      )}
-    </div>
+    <article className="reference-feature">
+      <ContentLink item={item} className="block">
+        <div className="reference-card-media">
+          {item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="eager" /> : item.playbackUrl ? <video src={item.playbackUrl} preload="metadata" muted playsInline /> : <div className="grid h-full place-items-center"><Play size={40} /></div>}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/5 to-black/20" />
+          <span className="absolute bottom-3 left-3 rounded-full bg-violet-700/90 px-3 py-1 text-[10px] font-semibold">{typeLabel(item.contentType)}</span>
+          <Play className="reference-play" size={38} />
+        </div>
+        <h1>{item.title}</h1>
+        <p>{item.synopsis}</p>
+      </ContentLink>
+      <div className="reference-feature-author">
+        <Link to="/@{$username}" params={{ username: item.creatorUsername }}><Avatar name={item.creatorName} url={item.creatorAvatar} /></Link>
+        <div><p><Link to="/@{$username}" params={{ username: item.creatorUsername }}>{item.creatorName}</Link>{item.creatorVerified && <Verified />}</p><small>{item.viewsCount.toLocaleString("fr-FR")} vues · {item.likesCount.toLocaleString("fr-FR")} j’aime</small></div>
+        <CreatorFollowButton profileId={item.creatorId} username={item.creatorUsername} compact />
+      </div>
+    </article>
   );
+}
+
+function ContentShelf({ title, items, loading, error, retry, kind, href }: { title: string; items: ContentItem[]; loading: boolean; error: boolean; retry: () => void; kind: "short" | "wide"; href: "/shorts" | "/movie-box" }) {
+  return (
+    <section className="reference-section">
+      <div className="reference-section-heading"><h2>{kind === "short" ? <Clapperboard /> : <Flame />}{title}</h2><Link to={href}>Tout voir <ArrowRight size={14} /></Link></div>
+      {loading ? <Skeletons count={3} /> : error ? <QueryError retry={retry} /> : items.length ? (
+        <div className={kind === "short" ? "reference-rail" : "reference-rail reference-rail--wide"}>
+          {items.slice(0, 12).map((item) => <ContentLink key={item.id} item={item} className={kind === "short" ? "reference-card reference-card--short" : "reference-card"}>
+            <div className="reference-card-media">{item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" /> : item.playbackUrl ? <video src={item.playbackUrl} preload="metadata" muted playsInline /> : <div className="grid h-full place-items-center"><Play size={26} /></div>}<Play className="reference-play" size={24} /></div>
+            <h3>{item.title}</h3><p>{item.viewsCount.toLocaleString("fr-FR")} vues · {typeLabel(item.contentType)}</p>
+          </ContentLink>)}
+        </div>
+      ) : <div className="reference-empty">Aucun contenu dans ce rayon pour le moment.</div>}
+    </section>
+  );
+}
+
+function FollowingShelf({ items }: { items: HomeFeedItem[] }) {
+  return <div className="reference-rail reference-rail--wide">{items.slice(0, 12).map((item) => <ContentLink key={item.id} item={item} className="reference-card"><div className="reference-card-media">{item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" /> : item.playbackUrl ? <video src={item.playbackUrl} preload="metadata" muted playsInline /> : <div className="grid h-full place-items-center"><Play size={24} /></div>}<Play className="reference-play" size={24} /></div><h3>{item.title}</h3><p>{item.creatorName}</p></ContentLink>)}</div>;
 }
