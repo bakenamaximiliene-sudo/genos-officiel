@@ -22,6 +22,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id: string
           message?: string | null
@@ -48,6 +49,7 @@ export type Database = {
           priority: number
           status: string
         }
+        ComputedFields: never
         Insert: {
           capabilities?: string[]
           id: string
@@ -75,6 +77,7 @@ export type Database = {
           used: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           daily_limit?: number
           day?: string
@@ -101,6 +104,7 @@ export type Database = {
           visual_prompt: string
           voice: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -141,6 +145,7 @@ export type Database = {
           id: number
           profile_id: number
         }
+        ComputedFields: never
         Insert: {
           body: string
           content_id: number
@@ -182,6 +187,7 @@ export type Database = {
           playback_url: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           content_id: number
           created_at?: string
@@ -217,6 +223,7 @@ export type Database = {
           id: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content_id: number
           created_at?: string
@@ -246,6 +253,7 @@ export type Database = {
           follower_profile_id: number
           id: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           followed_profile_id: number
@@ -292,6 +300,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           character_id?: string | null
           created_at?: string
@@ -355,6 +364,7 @@ export type Database = {
           id: number
           profile_id: number
         }
+        ComputedFields: never
         Insert: {
           content_id: number
           created_at?: string
@@ -394,6 +404,7 @@ export type Database = {
           recipient_profile_id: number
           type: string
         }
+        ComputedFields: never
         Insert: {
           actor_profile_id?: number | null
           content_id?: number | null
@@ -454,6 +465,7 @@ export type Database = {
           user_id: string | null
           username: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           banner_url?: string | null
@@ -505,6 +517,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           brief?: string
           cover_url?: string | null
@@ -555,6 +568,7 @@ export type Database = {
           synopsis: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           content_type: string
@@ -612,6 +626,7 @@ export type Database = {
           target_content_id: number | null
           target_profile_id: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: number
@@ -660,6 +675,7 @@ export type Database = {
           video_url: string | null
           visual_prompt: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -705,6 +721,7 @@ export type Database = {
           created_at: string
           id: number
         }
+        ComputedFields: never
         Insert: {
           blocked_profile_id: number
           blocker_profile_id: number
@@ -740,6 +757,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -771,6 +789,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           aspect_ratio?: string
           created_at?: string
@@ -834,6 +853,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content_id: number
           duration_seconds?: number | null
@@ -882,7 +902,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      home_overview: { Args: never; Returns: Json }
+      home_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       is_blocked_between: { Args: { a: number; b: number }; Returns: boolean }
       list_contents: {
         Args: {
@@ -895,7 +915,7 @@ export type Database = {
         }
         Returns: Json
       }
-      my_profile_id: { Args: never; Returns: number }
+      my_profile_id: { Args: Record<PropertyKey, never>; Returns: number }
       public_profile: { Args: { p_username: string }; Returns: Json }
       reserve_ai_quota: { Args: { p_user: string }; Returns: boolean }
       search_profiles: {
