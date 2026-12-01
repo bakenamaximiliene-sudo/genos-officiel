@@ -12,6 +12,7 @@ import { Shell, seo } from "@/components/genos/ui";
 import { ShortsFeed } from "@/components/genos/shorts-feed";
 import { useAuth } from "@/hooks/use-auth";
 import { contentsQuery } from "@/lib/social-api";
+import { useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/shorts")({
   validateSearch: (search: Record<string, unknown>) => {
@@ -32,6 +33,7 @@ export const Route = createFileRoute("/shorts")({
 });
 
 function Shorts() {
+  const { t } = useLanguage();
   const { user } = useAuth();
   const { contentId } = Route.useSearch();
   const shorts = useQuery(
@@ -44,22 +46,22 @@ function Shorts() {
         <header className="shorts-feed-toolbar">
           <h1>
             <Clapperboard size={20} />
-            Shorts
+            {t("nav.shorts")}
           </h1>
           <nav
             className="shorts-feed-toolbar__actions"
-            aria-label="Actions Shorts"
+            aria-label={t("shorts.actions")}
           >
-            <Link to="/" aria-label="Retour à l'accueil">
+            <Link to="/" aria-label={t("shorts.backHome")}>
               <House size={19} />
             </Link>
-            <Link to="/publish" aria-label="Publier une vidéo">
+            <Link to="/publish" aria-label={t("shorts.publish")}>
               <Camera size={19} />
             </Link>
-            <Link to="/search" aria-label="Rechercher">
+            <Link to="/search" aria-label={t("header.search")}>
               <Search size={19} />
             </Link>
-            <Link to="/profile" aria-label="Mon profil">
+            <Link to="/profile" aria-label={t("shorts.profile")}>
               <UserRound size={19} />
             </Link>
           </nav>
@@ -68,16 +70,16 @@ function Shorts() {
         {shorts.isLoading ? (
           <div className="shorts-feed-state" role="status">
             <LoaderCircle className="animate-spin text-violet-300" size={28} />
-            <p>Chargement des Shorts…</p>
+            <p>{t("shorts.loading")}</p>
           </div>
         ) : shorts.isError ? (
           <div className="shorts-feed-state" role="alert">
-            <p>Impossible de charger les Shorts pour le moment.</p>
+            <p>{t("shorts.loadError")}</p>
             <button
               className="text-violet-300 underline underline-offset-4"
               onClick={() => void shorts.refetch()}
             >
-              Réessayer
+              {t("common.retry")}
             </button>
           </div>
         ) : shorts.data?.length ? (
@@ -85,16 +87,15 @@ function Shorts() {
         ) : (
           <div className="shorts-feed-state">
             <Clapperboard className="text-violet-300" size={30} />
-            <h2>Aucun Short pour le moment</h2>
+            <h2>{t("shorts.emptyTitle")}</h2>
             <p>
-              Les vidéos courtes publiées par les créateurs GENOS apparaîtront
-              ici.
+              {t("shorts.emptyDescription")}
             </p>
             <Link
               to="/publish"
               className="purple-button rounded-full px-5 py-2.5 text-sm font-semibold"
             >
-              Publier une vidéo
+              {t("shorts.publish")}
             </Link>
           </div>
         )}

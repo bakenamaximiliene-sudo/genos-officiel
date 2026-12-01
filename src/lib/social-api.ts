@@ -21,22 +21,112 @@ export type ContentItem = {
   likesCount: number; commentsCount: number; viewsCount: number; episodesCount: number; likedByMe: boolean;
 };
 
-export type ListArgs = { type?: string | null; sort?: "new" | "trending" | "popular"; limit?: number; offset?: number; creator?: number | null; query?: string | null };
+export type ListArgs = {
+  type?: string | null;
+  sort?: "new" | "trending" | "popular";
+  limit?: number;
+  offset?: number;
+  creator?: number | null;
+  query?: string | null;
+  genre?: string | null;
+  types?: string[];
+};
+
+export async function fetchContents(a: ListArgs): Promise<ContentItem[]> {
+  const args: {
+    p_type?: string;
+    p_sort?: string;
+    p_limit?: number;
+    p_offset?: number;
+    p_creator?: number;
+    p_query?: string;
+  } = {
+    p_sort: a.sort ?? "new",
+    p_limit: a.limit ?? 20,
+    p_offset: a.offset ?? 0,
+  };
+  if (a.type) args.p_type = a.type;
+  if (a.creator != null) args.p_creator = a.creator;
+  if (a.query) args.p_query = a.query;
+  const { data, error } = await supabase.rpc("list_contents", args);
+  if (error) throw error;
+  return data as unknown as ContentItem[];
+}
+
 export const contentsQuery = (a: ListArgs, viewer: string | null = null) =>
   queryOptions({
     queryKey: ["contents", a, viewer],
-    queryFn: async () => {
-      const args: { p_type?: string; p_sort?: string; p_limit?: number; p_offset?: number; p_creator?: number; p_query?: string } = {
-        p_sort: a.sort ?? "new", p_limit: a.limit ?? 20, p_offset: a.offset ?? 0,
-      };
-      if (a.type) args.p_type = a.type;
-      if (a.creator != null) args.p_creator = a.creator;
-      if (a.query) args.p_query = a.query;
-      const { data, error } = await supabase.rpc("list_contents", args);
-      if (error) throw error;
-      return data as unknown as ContentItem[];
-    },
+    queryFn: () => fetchContents(a),
   });
+
+type StudioContentRecord = {
+  id: number;
+  slug: string | null;
+  title: string;
+  synopsis: string | null;
+  content_type: string;
+  genre: string | null;
+  poster_path: string | null;
+  image_url: string | null;
+  playback_url: string | null;
+  body: string | null;
+  published_at: string | null;
+  creator_profile_id: number | null;
+  creator: {
+    username: string;
+    display_name: string;
+    avatar_url: string | null;
+    is_verified: boolean;
+  } | null;
+};
+
+export async function fetchStudioContents(a: ListArgs): Promise<ContentItem[]> {
+  let request = supabase
+    .from("published_contents")
+    .select(
+      "id, slug, title, synopsis, content_type, genre, poster_path, image_url, playback_url, body, published_at, creator_profile_id, creator:profiles!published_contents_creator_profile_id_fkey(username, display_name, avatar_url, is_verified)",
+    )
+    .not("project_id", "is", null)
+    .eq("status", "published")
+    .eq("rights_confirmed", true)
+    .order("published_at", { ascending: false, nullsFirst: false })
+    .order("created_at", { ascending: false });
+
+  if (a.type) request = request.eq("content_type", a.type);
+  else if (a.types?.length) request = request.in("content_type", a.types);
+  if (a.genre) request = request.ilike("genre", `%${a.genre.trim()}%`);
+  const search = a.query?.trim().replace(/[%_,]/g, " ");
+  if (search) request = request.ilike("title", `%${search}%`);
+
+  const offset = Math.max(0, a.offset ?? 0);
+  const limit = Math.min(100, Math.max(1, a.limit ?? 24));
+  const { data, error } = await request.range(offset, offset + limit - 1);
+  if (error) throw error;
+
+  return ((data ?? []) as unknown as StudioContentRecord[]).map((row) => ({
+    id: row.id,
+    slug: row.slug ?? String(row.id),
+    title: row.title,
+    synopsis: row.synopsis ?? "",
+    contentType: row.content_type,
+    genre: row.genre,
+    posterUrl: row.poster_path,
+    imageUrl: row.image_url,
+    playbackUrl: row.playback_url,
+    body: row.body,
+    publishedAt: row.published_at,
+    creatorId: row.creator_profile_id ?? 0,
+    creatorUsername: row.creator?.username ?? "genos",
+    creatorName: row.creator?.display_name || row.creator?.username || "GENOS",
+    creatorAvatar: row.creator?.avatar_url ?? null,
+    creatorVerified: row.creator?.is_verified ?? false,
+    likesCount: 0,
+    commentsCount: 0,
+    viewsCount: 0,
+    episodesCount: 0,
+    likedByMe: false,
+  }));
+}
 
 export type HomeFeedItem = {
   id: number;

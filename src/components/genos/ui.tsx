@@ -11,11 +11,13 @@ import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { myProfileQuery } from "@/lib/genos-api";
 import { GENOS_NAVIGATION } from "@/lib/genos-navigation";
+import { useLanguage } from "@/lib/language";
 import "./reference-layout.css";
 
 export function Logo() {
+  const { t } = useLanguage();
   return (
-    <Link to="/" aria-label="GENOS, accueil" className="brand-mark inline-flex items-center gap-2.5">
+    <Link to="/" aria-label={`GENOS, ${t("nav.home")}`} className="brand-mark inline-flex items-center gap-2.5">
       <img src={officialLogo.url} alt="GENOS" className="h-14 w-14 object-contain" />
       <span className="text-foreground">GENOS</span>
     </Link>
@@ -23,22 +25,24 @@ export function Logo() {
 }
 
 const nav = [
-  { label: "Accueil", href: "/", icon: Compass },
-  { label: "AI Studio", href: "/studio", icon: Sparkles },
-  { label: "Movie Box", href: "/movie-box", icon: Film },
-  { label: "Shorts", href: "/shorts", icon: Clapperboard },
-  { label: "Communauté", href: "/search", icon: Users },
-  { label: "Profil", href: "/profile", icon: UserRound },
+  { label: "nav.home", href: "/", icon: Compass },
+  { label: "header.studio", href: "/studio", icon: Sparkles },
+  { label: "nav.movieBox", href: "/movie-box", icon: Film },
+  { label: "nav.shorts", href: "/shorts", icon: Clapperboard },
+  { label: "home.discoverCreators", href: "/search", icon: Users },
+  { label: "nav.profile", href: "/profile", icon: UserRound },
 ] as const;
 
 function Navigation({ current }: { current: string }) {
-  const icons = { home: House, compass: Compass, plus: Plus, movie: Clapperboard, profile: UserRound };
-  return <nav className="genos-bottom-nav" aria-label="Navigation principale"><div className="genos-bottom-nav-inner">
+  const { t } = useLanguage();
+  const icons = { home: House, compass: Compass, shorts: Clapperboard, plus: Plus, movie: Clapperboard, profile: UserRound };
+  return <nav className="genos-bottom-nav" aria-label={t("common.navigation")}><div className="genos-bottom-nav-inner">
     {GENOS_NAVIGATION.map(({label,href,symbol}) => {
       const Icon = icons[symbol];
       const active = current === href || (href === '/profile' && current.startsWith('/@'));
-      return <Link key={href} to={href} className="genos-bottom-link" aria-label={symbol === 'plus' ? 'Créer dans le Studio' : label} aria-current={active ? 'page' : undefined}>
-        {symbol === 'plus' ? <div className="genos-create-symbol"><Icon /></div> : <Icon />}<span>{label}</span>
+      const translatedLabel = symbol === "home" ? t("nav.home") : symbol === "shorts" ? t("nav.shorts") : symbol === "plus" ? t("nav.create") : symbol === "movie" ? t("nav.movieBox") : t("nav.profile");
+      return <Link key={href} to={href} className="genos-bottom-link" aria-label={symbol === 'plus' ? `${translatedLabel} — Studio` : translatedLabel} aria-current={active ? 'page' : undefined}>
+        {symbol === 'plus' ? <div className="genos-create-symbol"><Icon /></div> : <Icon />}<span>{translatedLabel}</span>
       </Link>;
     })}
   </div></nav>;
@@ -48,6 +52,7 @@ function Header({ reference = false }: { reference?: boolean }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { signOut, user } = useAuth();
+  const { language, setLanguage, t } = useLanguage();
   const mine = useQuery(myProfileQuery(user?.id ?? null));
   const [menuOpen, setMenuOpen] = useState(false);
   const current = location.pathname;
@@ -55,16 +60,22 @@ function Header({ reference = false }: { reference?: boolean }) {
   if (reference) return <>
     <header className="topbar sticky top-0 z-40"><div className="shell flex h-full items-center justify-between gap-2">
       <Logo /><div className="reference-header-tools">
-        <Button variant="ghost" size="icon" title="Diffuser la vidéo" aria-label="Diffuser la vidéo" onClick={() => { void navigate({to:'/movie-box'}); }}><Cast /></Button>
-        <Link to="/search" title="Rechercher" aria-label="Rechercher"><Search /></Link>
-        {user ? <NotificationBell /> : <Button asChild variant="ghost" size="icon"><Link to="/sign-in" title="Notifications" aria-label="Notifications"><Bell /></Link></Button>}
-        <Link to="/profile" className="reference-header-avatar" aria-label="Mon profil"><Avatar name={mine.data?.displayName ?? 'GENOS'} url={mine.data?.avatarUrl ?? null} /></Link>
-        <Button variant="ghost" size="icon" aria-label="Menu du compte" title="Menu du compte" onClick={() => setMenuOpen(!menuOpen)}><MoreVertical /></Button>
+        <Button variant="ghost" size="icon" title={t("header.cast")} aria-label={t("header.cast")} onClick={() => { void navigate({to:'/movie-box'}); }}><Cast /></Button>
+        <Link to="/search" title={t("header.search")} aria-label={t("header.search")}><Search /></Link>
+        {user ? <NotificationBell /> : <Button asChild variant="ghost" size="icon"><Link to="/sign-in" title={t("header.notifications")} aria-label={t("header.notifications")}><Bell /></Link></Button>}
+        <Link to="/profile" className="reference-header-avatar" aria-label={t("header.profile")}><Avatar name={mine.data?.displayName ?? 'GENOS'} url={mine.data?.avatarUrl ?? null} /></Link>
+        <Button variant="ghost" size="icon" aria-label={t("header.menu")} title={t("header.menu")} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><MoreVertical /></Button>
       </div>
-    </div>{menuOpen && <div className="shell flex flex-wrap justify-end gap-2 border-b bg-background py-3">
-      <Button asChild variant="ghost"><Link to="/studio">IA Studio</Link></Button><Button asChild variant="ghost"><Link to="/shorts" search={{contentId:undefined}}>Shorts</Link></Button>
-      <Button asChild variant="ghost"><Link to="/profile">Profil</Link></Button>
-      {user ? <Button variant="ghost" onClick={() => void doSignOut()}><LogOut />Déconnexion</Button> : <Button asChild><Link to="/sign-in">Se connecter</Link></Button>}
+    </div>{menuOpen && <div className="shell reference-menu-panel">
+      <div className="genos-language-switch" role="group" aria-label={t("header.language")}>
+        <span>{t("header.language")}</span>
+        <button type="button" data-active={language === "fr"} aria-pressed={language === "fr"} onClick={() => setLanguage("fr")}>{t("header.french")}</button>
+        <button type="button" data-active={language === "en"} aria-pressed={language === "en"} onClick={() => setLanguage("en")}>{t("header.english")}</button>
+      </div>
+      <Button asChild variant="ghost"><Link to="/studio">{t("header.studio")}</Link></Button>
+      <Button asChild variant="ghost"><Link to="/shorts" search={{contentId:undefined}}>{t("nav.shorts")}</Link></Button>
+      <Button asChild variant="ghost"><Link to="/profile">{t("nav.profile")}</Link></Button>
+      {user ? <Button variant="ghost" onClick={() => void doSignOut()}><LogOut />{t("header.signOut")}</Button> : <Button asChild><Link to="/sign-in">{t("header.signIn")}</Link></Button>}
     </div>}</header><Navigation current={current} />
   </>;
   return (
@@ -73,21 +84,21 @@ function Header({ reference = false }: { reference?: boolean }) {
         <Logo />
         <div className="flex items-center gap-2">
           <SignedIn><NotificationBell /></SignedIn>
-          <Link to="/search" className="grid h-10 w-10 place-items-center rounded-full text-zinc-400 transition hover:bg-white/[.06] hover:text-white" aria-label="Rechercher un créateur"><Search size={19} /></Link>
-          <SignedOut><Link to="/sign-in" className="hidden rounded-full border border-white/10 px-4 py-2 text-[12px] font-semibold text-zinc-200 transition hover:border-violet-400/40 hover:text-white sm:inline-flex">Se connecter</Link></SignedOut>
-          <SignedIn><button onClick={() => void doSignOut()} className="hidden items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-[12px] font-medium text-zinc-300 hover:text-white sm:flex"><LogOut size={14} /> Déconnexion</button></SignedIn>
-          <button className="grid h-9 w-9 place-items-center rounded-full text-zinc-400 md:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={menuOpen}>{menuOpen ? <X size={18} /> : <Menu size={18} />}</button>
+          <Link to="/search" className="grid h-10 w-10 place-items-center rounded-full text-zinc-400 transition hover:bg-white/[.06] hover:text-white" aria-label={t("header.search")}><Search size={19} /></Link>
+          <SignedOut><Link to="/sign-in" className="hidden rounded-full border border-white/10 px-4 py-2 text-[12px] font-semibold text-zinc-200 transition hover:border-violet-400/40 hover:text-white sm:inline-flex">{t("header.signIn")}</Link></SignedOut>
+          <SignedIn><button onClick={() => void doSignOut()} className="hidden items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-[12px] font-medium text-zinc-300 hover:text-white sm:flex"><LogOut size={14} /> {t("header.signOut")}</button></SignedIn>
+          <button className="grid h-9 w-9 place-items-center rounded-full text-zinc-400 md:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? t("header.closeMenu") : t("header.openMenu")} aria-expanded={menuOpen}>{menuOpen ? <X size={18} /> : <Menu size={18} />}</button>
         </div>
       </div>
       {menuOpen && (
         <div className="absolute inset-x-0 top-full border-b border-white/10 bg-[#0d0d14] p-4 md:hidden">
           <nav className="mx-auto flex max-w-4xl flex-wrap gap-2">
             {nav.map(({ label, href, icon: Icon }) => (
-              <Link key={href} to={href} onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-zinc-300 hover:bg-white/[.05]"><Icon size={16} />{label}</Link>
+              <Link key={href} to={href} onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-zinc-300 hover:bg-white/[.05]"><Icon size={16} />{t(label)}</Link>
             ))}
-            <Link to="/search" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-zinc-300 hover:bg-white/[.05]"><Search size={16} />Créateurs</Link>
-            <SignedOut><Link to="/sign-in" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-violet-200 hover:bg-violet-400/[.08]">Se connecter</Link></SignedOut>
-            <SignedIn><button onClick={() => void doSignOut()} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-zinc-300 hover:bg-white/[.05]"><LogOut size={16} />Déconnexion</button></SignedIn>
+            <Link to="/search" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-zinc-300 hover:bg-white/[.05]"><Search size={16} />{t("home.discoverCreators")}</Link>
+            <SignedOut><Link to="/sign-in" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-violet-200 hover:bg-violet-400/[.08]">{t("header.signIn")}</Link></SignedOut>
+            <SignedIn><button onClick={() => void doSignOut()} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-zinc-300 hover:bg-white/[.05]"><LogOut size={16} />{t("header.signOut")}</button></SignedIn>
           </nav>
         </div>
       )}

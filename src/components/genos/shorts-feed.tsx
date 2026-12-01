@@ -26,6 +26,7 @@ import {
   toggleLike,
   type ContentItem,
 } from "@/lib/social-api";
+import { useLanguage } from "@/lib/language";
 import "./shorts-feed.css";
 
 type ShortsFeedProps = {
@@ -34,6 +35,7 @@ type ShortsFeedProps = {
 };
 
 export function ShortsFeed({ items, initialItemId }: ShortsFeedProps) {
+  const { t } = useLanguage();
   const feedRef = useRef<HTMLDivElement>(null);
   const [activeId, setActiveId] = useState<number | null>(
     initialItemId ?? items[0]?.id ?? null,
@@ -87,7 +89,7 @@ export function ShortsFeed({ items, initialItemId }: ShortsFeedProps) {
     <div
       ref={feedRef}
       className="shorts-reel-feed"
-      aria-label="Fil de vidéos Shorts"
+      aria-label={t("shorts.feedLabel")}
     >
       {items.map((item) => (
         <ShortReel key={item.id} item={item} active={activeId === item.id} />
@@ -97,6 +99,7 @@ export function ShortsFeed({ items, initialItemId }: ShortsFeedProps) {
 }
 
 function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
+  const { language, t } = useLanguage();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -131,7 +134,7 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
     } catch (error) {
       setLiked(!next);
       toast.error(
-        error instanceof Error ? error.message : "Action impossible.",
+        error instanceof Error ? error.message : t("shorts.actionError"),
       );
     }
   }
@@ -143,7 +146,7 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
       await queryClient.invalidateQueries({ queryKey: ["favorites", user.id] });
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Enregistrement impossible.",
+        error instanceof Error ? error.message : t("shorts.saveError"),
       );
     }
   }
@@ -154,9 +157,9 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
         `/shorts?contentId=${item.id}`,
         item.title,
       );
-      if (result === "copied") toast.success("Lien de la vidéo copié.");
+      if (result === "copied") toast.success(t("shorts.shareCopied"));
     } catch {
-      toast.error("Partage indisponible.");
+      toast.error(t("shorts.shareUnavailable"));
     }
   }
 
@@ -174,7 +177,7 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
           playsInline
           preload={active ? "metadata" : "none"}
           onClick={() => setPaused((value) => !value)}
-          aria-label={`Vidéo : ${item.title}`}
+          aria-label={`${t("shorts.play")} : ${item.title}`}
         />
       ) : item.posterUrl || item.imageUrl ? (
         <img
@@ -185,7 +188,7 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
       ) : (
         <div
           className="shorts-reel__placeholder"
-          aria-label="Aperçu vidéo indisponible"
+          aria-label={t("shorts.previewUnavailable")}
         >
           <Play size={36} />
         </div>
@@ -197,25 +200,26 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
           type="button"
           className="shorts-reel__play"
           onClick={() => setPaused(false)}
-          aria-label="Lire la vidéo"
+          aria-label={t("shorts.play")}
         >
           <Play size={26} fill="white" />
         </button>
       )}
 
-      <aside className="shorts-reel__actions" aria-label="Actions sur la vidéo">
+      <aside className="shorts-reel__actions" aria-label={t("shorts.videoActions")}>
         {user ? (
           <button
             type="button"
             className="shorts-reel__action"
             onClick={() => void onToggleLike()}
-            aria-label={liked ? "Retirer le j’aime" : "J’aime"}
+            aria-label={liked ? t("shorts.removeLike") : t("shorts.like")}
             aria-pressed={liked}
           >
             <Heart className={liked ? "is-liked" : ""} size={30} />
             <span>
               {formatCount(
                 Math.max(0, item.likesCount + likeDelta(liked, item.likedByMe)),
+                language,
               )}
             </span>
           </button>
@@ -223,10 +227,10 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
           <Link
             className="shorts-reel__action"
             to="/sign-in"
-            aria-label="Se connecter pour aimer"
+            aria-label={t("shorts.signInLike")}
           >
             <Heart size={30} />
-            <span>{formatCount(item.likesCount)}</span>
+            <span>{formatCount(item.likesCount, language)}</span>
           </Link>
         )}
 
@@ -234,20 +238,20 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
           type="button"
           className="shorts-reel__action"
           onClick={() => setCommentsOpen(true)}
-          aria-label="Voir les commentaires"
+          aria-label={t("shorts.comments")}
         >
           <MessageCircle size={29} />
-          <span>{formatCount(item.commentsCount)}</span>
+          <span>{formatCount(item.commentsCount, language)}</span>
         </button>
 
         <button
           type="button"
           className="shorts-reel__action"
           onClick={() => void onShare()}
-          aria-label="Partager"
+          aria-label={t("shorts.share")}
         >
           <Share2 size={28} />
-          <span>Partager</span>
+          <span>{t("shorts.share")}</span>
         </button>
 
         {user ? (
@@ -256,21 +260,21 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
             className="shorts-reel__action"
             onClick={() => void onToggleSaved()}
             aria-label={
-              saved ? "Retirer des favoris" : "Enregistrer dans les favoris"
+              saved ? t("shorts.removeSaved") : t("shorts.save")
             }
             aria-pressed={saved}
           >
             <Bookmark size={27} fill={saved ? "currentColor" : "none"} />
-            <span>{saved ? "Enregistré" : "Favoris"}</span>
+            <span>{saved ? t("shorts.saved") : t("shorts.favorites")}</span>
           </button>
         ) : (
           <Link
             className="shorts-reel__action"
             to="/sign-in"
-            aria-label="Se connecter pour enregistrer"
+            aria-label={t("shorts.signInSave")}
           >
             <Bookmark size={27} />
-            <span>Favoris</span>
+            <span>{t("shorts.favorites")}</span>
           </Link>
         )}
 
@@ -304,7 +308,7 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
             <button
               type="button"
               onClick={() => setMuted((value) => !value)}
-              aria-label={muted ? "Activer le son" : "Couper le son"}
+              aria-label={muted ? t("shorts.soundOn") : t("shorts.soundOff")}
             >
               {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
             </button>
@@ -325,8 +329,8 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
   );
 }
 
-function formatCount(value: number) {
-  return new Intl.NumberFormat("fr-FR", {
+function formatCount(value: number, language: "fr" | "en") {
+  return new Intl.NumberFormat(language === "fr" ? "fr-FR" : "en-US", {
     notation: "compact",
     maximumFractionDigits: 1,
   }).format(value);

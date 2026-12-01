@@ -7,4 +7,11 @@ describe('GENOS navigation', () => {
     expect(create?.href).toBe('/studio');
     expect(GENOS_NAVIGATION[2]).toBe(create);
   });
+
+  it('replaces discovery with the Shorts destination', () => {
+    const shorts = GENOS_NAVIGATION.find(item => item.symbol === 'shorts');
+    expect(shorts?.label).toBe('Shorts');
+    expect(shorts?.href).toBe('/shorts');
+    expect(GENOS_NAVIGATION).toHaveLength(5);
+  });
 });
