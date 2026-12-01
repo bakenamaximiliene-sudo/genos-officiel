@@ -71,7 +71,6 @@ function Header({ reference = false }: { reference?: boolean }) {
     <header className="topbar sticky top-0 z-40">
       <div className="shell flex h-full items-center justify-between">
         <Logo />
-        <Navigation current={current} />
         <div className="flex items-center gap-2">
           <SignedIn><NotificationBell /></SignedIn>
           <Link to="/search" className="grid h-10 w-10 place-items-center rounded-full text-zinc-400 transition hover:bg-white/[.06] hover:text-white" aria-label="Rechercher un créateur"><Search size={19} /></Link>
@@ -97,10 +96,12 @@ function Header({ reference = false }: { reference?: boolean }) {
 }
 
 export function Shell({ children, immersive = false, reference = false }: { children: ReactNode; immersive?: boolean; reference?: boolean }) {
+  const current = useLocation().pathname;
   return (
     <div className={`min-h-[100dvh] bg-background text-foreground ${reference ? "reference-page" : ""}`}>
       <Header reference={reference} />
       <main className={immersive ? "overflow-hidden" : "pb-28"}>{children}</main>
+      {!immersive && !reference && <Navigation current={current} />}
       {!immersive && !reference && (
         <footer className="shell hidden border-t border-white/[.07] py-8 text-xs text-zinc-600 md:flex md:items-center md:justify-between">
           <Logo /><span>Un espace pour les histoires qui n’attendent qu’à exister.</span><Link to="/search" className="hover:text-zinc-300">Explorer les créateurs</Link>
