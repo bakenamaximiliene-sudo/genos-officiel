@@ -507,12 +507,22 @@ export type Database = {
           brief: string
           cover_url: string | null
           created_at: string
+          episode_number: number
           episodes_count: number
+          genres: string[]
           id: string
+          intro_audio_url: string | null
+          intro_lyrics: string
           kind: string
+          montage_order: string[]
+          outro_audio_url: string | null
+          outro_lyrics: string
+          publication_title: string | null
           status: string
+          style: string | null
           subgenre: string | null
           synopsis: string
+          target_duration: number
           title: string
           updated_at: string
           user_id: string
@@ -522,12 +532,22 @@ export type Database = {
           brief?: string
           cover_url?: string | null
           created_at?: string
+          episode_number?: number
           episodes_count?: number
+          genres?: string[]
           id?: string
+          intro_audio_url?: string | null
+          intro_lyrics?: string
           kind: string
+          montage_order?: string[]
+          outro_audio_url?: string | null
+          outro_lyrics?: string
+          publication_title?: string | null
           status?: string
+          style?: string | null
           subgenre?: string | null
           synopsis?: string
+          target_duration?: number
           title: string
           updated_at?: string
           user_id: string
@@ -536,12 +556,22 @@ export type Database = {
           brief?: string
           cover_url?: string | null
           created_at?: string
+          episode_number?: number
           episodes_count?: number
+          genres?: string[]
           id?: string
+          intro_audio_url?: string | null
+          intro_lyrics?: string
           kind?: string
+          montage_order?: string[]
+          outro_audio_url?: string | null
+          outro_lyrics?: string
+          publication_title?: string | null
           status?: string
+          style?: string | null
           subgenre?: string | null
           synopsis?: string
+          target_duration?: number
           title?: string
           updated_at?: string
           user_id?: string
