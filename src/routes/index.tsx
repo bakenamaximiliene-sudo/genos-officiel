@@ -159,7 +159,7 @@ function ContentShelf({ title, items, loading, error, retry, kind, href }: { tit
 function selectShorts(items: ContentItem[], selectionIndex: number) {
   const count = Math.min(3, items.length);
   const start = (selectionIndex * 3) % items.length;
-  return Array.from({ length: count }, (_, offset) => items[(start + offset) % items.length]);
+  return Array.from({ length: count }, (_, offset) => items[(start + offset) % items.length]).filter((item): item is ContentItem => item !== undefined);
 }
 
 function ShortsSelection({ items }: { items: ContentItem[] }) {
@@ -168,7 +168,7 @@ function ShortsSelection({ items }: { items: ContentItem[] }) {
     <section className="reference-feed-short-selection">
       <div className="reference-section-heading">
         <h2><Clapperboard />{t("home.shorts")}</h2>
-        <Link to="/shorts">{t("common.viewAll")} <ArrowRight size={14} /></Link>
+        <Link to="/shorts" search={{ contentId: undefined }}>{t("common.viewAll")} <ArrowRight size={14} /></Link>
       </div>
       <div className="reference-rail">
         {items.map((item) => (
