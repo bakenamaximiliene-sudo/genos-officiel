@@ -6,7 +6,6 @@ import {
   Heart,
   MessageCircle,
   Pause,
-  Play,
   Share2,
   Volume2,
   VolumeX,
@@ -104,7 +103,7 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
   const queryClient = useQueryClient();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [liked, setLiked] = useState(item.likedByMe);
-  const [muted, setMuted] = useState(true);
+  const [muted, setMuted] = useState(false);
   const [paused, setPaused] = useState(false);
   const [commentsOpen, setCommentsOpen] = useState(false);
   const favorites = useQuery(favoritesQuery(user?.id ?? null));
@@ -118,11 +117,19 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
     const video = videoRef.current;
     if (!video) return;
     if (active && !paused && !commentsOpen) {
-      void video.play().catch(() => setPaused(true));
+      video.muted = muted;
+      void video.play().catch(() => {
+        if (!muted) {
+          video.muted = true;
+          setMuted(true);
+          return;
+        }
+        setPaused(true);
+      });
     } else {
       video.pause();
     }
-  }, [active, paused, commentsOpen, item.playbackUrl]);
+  }, [active, paused, commentsOpen, muted, item.playbackUrl]);
 
   async function onToggleLike() {
     if (!user) return;
@@ -186,25 +193,10 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
           alt={item.title}
         />
       ) : (
-        <div
-          className="shorts-reel__placeholder"
-          aria-label={t("shorts.previewUnavailable")}
-        >
-          <Play size={36} />
-        </div>
+        <div className="shorts-reel__placeholder" aria-label={t("shorts.previewUnavailable")} />
       )}
       <div className="shorts-reel__shade" />
 
-      {item.playbackUrl && paused && active && (
-        <button
-          type="button"
-          className="shorts-reel__play"
-          onClick={() => setPaused(false)}
-          aria-label={t("shorts.play")}
-        >
-          <Play size={26} fill="white" />
-        </button>
-      )}
 
       <aside className="shorts-reel__actions" aria-label={t("shorts.videoActions")}>
         {user ? (
