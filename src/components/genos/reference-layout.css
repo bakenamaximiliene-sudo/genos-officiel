@@ -57,7 +57,7 @@
 .reference-feed-more { position: relative; }
 .reference-feed-more summary { list-style: none; }
 .reference-feed-more summary::-webkit-details-marker { display: none; }
-.reference-feed-more-menu { position: absolute; z-index: 20; top: calc(100% + 6px); right: 0; display: grid; min-width: 150px; border: 1px solid var(--border); border-radius: 12px; padding: 8px; background: var(--card); box-shadow: 0 12px 32px rgb(0 0 0 / 25%); }
+.reference-feed-more-menu { position: absolute; z-index: 20; right: 0; bottom: calc(100% + 6px); display: grid; min-width: 150px; border: 1px solid var(--border); border-radius: 12px; padding: 8px; background: var(--card); box-shadow: 0 12px 32px rgb(0 0 0 / 25%); }
 .reference-feed-more-menu a { padding: 9px 10px; color: var(--foreground); font-size: 13px; text-decoration: none; }
 .reference-feed-more-menu a:hover { background: color-mix(in oklab, var(--accent) 12%, transparent); }
 .reference-media-placeholder { width: 100%; height: 100%; background: radial-gradient(ellipse at 68% 24%, rgb(236 72 153 / 42%), transparent 22%), radial-gradient(ellipse at 35% 64%, rgb(124 58 237 / 56%), transparent 42%), linear-gradient(155deg, #46355b, #111018 74%); }
