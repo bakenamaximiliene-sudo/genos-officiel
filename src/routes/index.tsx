@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { ArrowRight, Clapperboard, Film, Flame, Play, Sparkles, Users } from "lucide-react";
+import { ArrowRight, Clapperboard, Flame, Sparkles, Users } from "lucide-react";
 import { Avatar, CreatorTile, QueryError, Shell, Skeletons, Verified, seo } from "@/components/genos/ui";
 import { homeOverviewQuery, myProfileQuery } from "@/lib/genos-api";
 import { useAuth } from "@/hooks/use-auth";
@@ -86,6 +86,8 @@ function Home() {
           {categories.map((item) => <button key={item.id} type="button" role="tab" aria-selected={category === item.id} data-active={category === item.id} className="reference-tab" onClick={() => setCategory(item.id)}>{t(item.key)}</button>)}
         </nav>
 
+{showForYou && <ContentFeed title={searchQuery ? t("search.contentLabel") : t("home.feed")} description={searchQuery ? "" : t("home.feedDescription")} items={feedItems} shorts={shorts.data ?? []} loading={feed.isLoading} error={feed.isError} retry={() => void feed.refetch()} hasMore={Boolean(feed.hasNextPage)} loadingMore={feed.isFetchingNextPage} loadMore={() => void feed.fetchNextPage()} searching={Boolean(searchQuery)} />}
+
         {category !== "following" && (trending.isLoading || (category === "shorts" && shorts.isLoading)) ? (
           <div className="reference-feature"><Skeletons count={1} /></div>
         ) : category !== "following" && feature ? <FeaturedContent item={feature} /> : category !== "following" ? (
@@ -96,7 +98,7 @@ function Home() {
         ) : null}
 
         {showShorts && <ContentShelf title={t("home.shorts")} items={shorts.data ?? []} loading={shorts.isLoading} error={shorts.isError} retry={() => void shorts.refetch()} kind="short" href="/shorts" />}
-        {showForYou && <ContentFeed title={searchQuery ? t("search.contentLabel") : t("home.feed")} description={searchQuery ? "" : t("home.feedDescription")} items={feedItems} loading={feed.isLoading} error={feed.isError} retry={() => void feed.refetch()} hasMore={Boolean(feed.hasNextPage)} loadingMore={feed.isFetchingNextPage} loadMore={() => void feed.fetchNextPage()} searching={Boolean(searchQuery)} />}
+
         {showFollowing && (
           <section className="reference-section">
             <div className="reference-section-heading"><h2><Users />{t("home.following")}</h2><Link to="/search">{t("home.findCreators")} <ArrowRight size={14} /></Link></div>
@@ -117,10 +119,10 @@ function FeaturedContent({ item }: { item: ContentItem }) {
     <article className="reference-feature">
       <ContentLink item={item} className="block">
         <div className="reference-card-media">
-          {item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="eager" /> : item.playbackUrl ? <video src={item.playbackUrl} preload="metadata" muted playsInline /> : <div className="grid h-full place-items-center"><Play size={40} /></div>}
+          {item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="eager" /> : item.playbackUrl ? <video src={item.playbackUrl} poster={item.posterUrl ?? item.imageUrl ?? undefined} preload="metadata" muted playsInline /> : <div className="reference-media-placeholder" aria-hidden="true" />}
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/5 to-black/20" />
           <span className="absolute bottom-3 left-3 rounded-full bg-violet-700/90 px-3 py-1 text-[10px] font-semibold">{translateContentType(item.contentType, language)}</span>
-          <Play className="reference-play" size={38} />
+          
         </div>
         <h1>{item.title}</h1>
         <p>{item.synopsis}</p>
@@ -142,7 +144,7 @@ function ContentShelf({ title, items, loading, error, retry, kind, href }: { tit
       {loading ? <Skeletons count={3} /> : error ? <QueryError retry={retry} /> : items.length ? (
         <div className={kind === "short" ? "reference-rail" : "reference-rail reference-rail--wide"}>
           {items.slice(0, 12).map((item) => <ContentLink key={item.id} item={item} className={kind === "short" ? "reference-card reference-card--short" : "reference-card"}>
-            <div className="reference-card-media">{item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" /> : item.playbackUrl ? <video src={item.playbackUrl} preload="metadata" muted playsInline /> : <div className="grid h-full place-items-center"><Play size={26} /></div>}<Play className="reference-play" size={24} /></div>
+            <div className="reference-card-media">{item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" /> : item.playbackUrl ? <video src={item.playbackUrl} poster={item.posterUrl ?? item.imageUrl ?? undefined} preload="metadata" muted playsInline /> : <div className="reference-media-placeholder" aria-hidden="true" />}</div>
             <h3>{item.title}</h3><p>{item.viewsCount.toLocaleString()} {t("common.views")} · {translateContentType(item.contentType, language)}</p>
           </ContentLink>)}
         </div>
@@ -151,14 +153,44 @@ function ContentShelf({ title, items, loading, error, retry, kind, href }: { tit
   );
 }
 
+
+function selectShorts(items: ContentItem[], selectionIndex: number) {
+  const count = Math.min(3, items.length);
+  const start = (selectionIndex * 3) % items.length;
+  return Array.from({ length: count }, (_, offset) => items[(start + offset) % items.length]);
+}
+
+function ShortsSelection({ items }: { items: ContentItem[] }) {
+  const { t } = useLanguage();
+  return (
+    <section className="reference-feed-short-selection">
+      <div className="reference-section-heading">
+        <h2><Clapperboard />{t("home.shorts")}</h2>
+        <Link to="/shorts">{t("common.viewAll")} <ArrowRight size={14} /></Link>
+      </div>
+      <div className="reference-rail">
+        {items.map((item) => (
+          <ContentLink key={item.id} item={item} className="reference-card reference-card--short">
+            <div className="reference-card-media">
+              {item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" /> : item.playbackUrl ? <video src={item.playbackUrl} poster={item.posterUrl ?? item.imageUrl ?? undefined} preload="metadata" muted playsInline /> : <div className="reference-media-placeholder" aria-hidden="true" />}
+            </div>
+            <h3>{item.title}</h3>
+          </ContentLink>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function FollowingShelf({ items }: { items: HomeFeedItem[] }) {
-  return <div className="reference-rail reference-rail--wide">{items.slice(0, 12).map((item) => <ContentLink key={item.id} item={item} className="reference-card"><div className="reference-card-media">{item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" /> : item.playbackUrl ? <video src={item.playbackUrl} preload="metadata" muted playsInline /> : <div className="grid h-full place-items-center"><Play size={24} /></div>}<Play className="reference-play" size={24} /></div><h3>{item.title}</h3><p>{item.creatorName}</p></ContentLink>)}</div>;
+  return <div className="reference-rail reference-rail--wide">{items.slice(0, 12).map((item) => <ContentLink key={item.id} item={item} className="reference-card"><div className="reference-card-media">{item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" /> : item.playbackUrl ? <video src={item.playbackUrl} poster={item.posterUrl ?? item.imageUrl ?? undefined} preload="metadata" muted playsInline /> : <div className="reference-media-placeholder" aria-hidden="true" />}</div><h3>{item.title}</h3><p>{item.creatorName}</p></ContentLink>)}</div>;
 }
 
 function ContentFeed({
   title,
   description,
   items,
+  shorts,
   loading,
   error,
   retry,
@@ -170,6 +202,7 @@ function ContentFeed({
   title: string;
   description: string;
   items: ContentItem[];
+  shorts: ContentItem[];
   loading: boolean;
   error: boolean;
   retry: () => void;
@@ -188,18 +221,22 @@ function ContentFeed({
       {loading ? <Skeletons count={3} /> : error ? <QueryError retry={retry} /> : items.length ? (
         <>
           <div className="reference-feed-grid">
-            {items.map((item) => (
-              <ContentLink key={item.id} item={item} className="reference-feed-card">
-                <div className="reference-feed-media">
-                  {item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" /> : item.playbackUrl ? <video src={item.playbackUrl} preload="metadata" muted playsInline /> : <div className="grid h-full place-items-center"><Play size={28} /></div>}
-                  <Play className="reference-play" size={22} />
-                </div>
-                <div className="reference-feed-copy">
-                  <h3>{item.title}</h3>
-                  <p>{item.creatorName} · {translateContentType(item.contentType, language)}</p>
-                  {item.synopsis && <p className="reference-feed-synopsis">{item.synopsis}</p>}
-                </div>
-              </ContentLink>
+            {items.map((item, index) => (
+              <Fragment key={item.id}>
+                <ContentLink item={item} className="reference-feed-card">
+                  <div className="reference-feed-media">
+                    {item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" /> : item.playbackUrl ? <video src={item.playbackUrl} poster={item.posterUrl ?? item.imageUrl ?? undefined} preload="metadata" muted playsInline /> : <div className="reference-media-placeholder" aria-hidden="true" />}
+                  </div>
+                  <div className="reference-feed-copy">
+                    <h3>{item.title}</h3>
+                    <p>{item.creatorName} · {translateContentType(item.contentType, language)}</p>
+                    {item.synopsis && <p className="reference-feed-synopsis">{item.synopsis}</p>}
+                  </div>
+                </ContentLink>
+                {shorts.length > 0 && (index + 1) % 10 === 0 && (
+                  <ShortsSelection items={selectShorts(shorts, Math.floor((index + 1) / 10) - 1)} />
+                )}
+              </Fragment>
             ))}
           </div>
           {hasMore && <button type="button" className="reference-load-more" onClick={loadMore} disabled={loadingMore}>{loadingMore ? t("common.loading") : t("common.loadMore")}</button>}
