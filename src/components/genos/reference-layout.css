@@ -10,6 +10,9 @@
   --reference-shade: linear-gradient(0deg, var(--background), transparent 85%);
   background: var(--background);
   color: var(--foreground);
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
 }
 .reference-page .shell { width: min(100% - 36px, 1180px); }
 .reference-page .topbar { height: 88px; border: 0; background: color-mix(in oklab, var(--background) 94%, transparent); }
@@ -70,8 +73,8 @@
 .movie-box-card { min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
 .movie-box-card .reference-card-media { aspect-ratio: 3/4; border: 0; border-radius: 0; }
 .movie-box-card h3, .movie-box-card p { margin: 8px 9px 0; overflow: hidden; text-overflow: ellipsis; }
-.movie-box-card h3 { font-size: 14px; font-weight: 700; white-space: nowrap; }
-.movie-box-card p { margin-top: 3px; margin-bottom: 10px; color: var(--muted-foreground); font-size: 11px; white-space: nowrap; }
+.movie-box-card h3 { display: -webkit-box; min-height: 2.5em; font-size: 14px; font-weight: 700; line-height: 1.25; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.movie-box-card p { display: -webkit-box; min-height: 2.4em; margin-top: 3px; margin-bottom: 10px; color: var(--muted-foreground); font-size: 11px; line-height: 1.2; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .reference-menu-panel { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; border-bottom: 1px solid var(--border); background: var(--background); padding-top: 10px; padding-bottom: 10px; }
 .genos-language-switch { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-right: auto; color: var(--muted-foreground); font-size: 12px; }
 .genos-language-switch span { margin-right: 4px; }
@@ -91,7 +94,7 @@
 .reference-card--short .reference-card-media { aspect-ratio: 9/15; }
 .reference-card h3 { font-size: 14px; font-weight: 650; line-height: 1.4; margin-top: 8px; overflow-wrap: anywhere; }
 .reference-card p { color: var(--muted-foreground); font-size: 12px; margin-top: 4px; }
-.reference-card--short h3 { position: absolute; inset: auto 10px 16px; z-index: 1; }
+.reference-card--short h3 { position: absolute; inset: auto 10px 12px; z-index: 1; display: -webkit-box; overflow: hidden; color: #fff; font-size: 14px; line-height: 1.25; text-shadow: 0 1px 4px rgb(0 0 0 / 85%); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .reference-card--short .reference-card-media:after { content: ''; position: absolute; inset: 30% 0 0; background: var(--reference-shade); pointer-events: none; }
 .reference-rank { position: absolute; left: 8px; bottom: 4px; font-size: 56px; font-weight: 850; color: var(--accent); text-shadow: var(--reference-glow); }
 .reference-feature .reference-card-media { aspect-ratio: 16/8.4; }
@@ -115,8 +118,8 @@
 .reference-profile-banner .reference-banner-copy { max-width: 60%; }
 .reference-profile-banner h2 { font-size: 38px; font-weight: 850; font-style: italic; text-shadow: var(--reference-glow); }
 .reference-profile-identity { display: grid; grid-template-columns: 160px minmax(0,1fr); gap: 22px; margin-top: -25px; position: relative; align-items: start; }
-.reference-profile-avatar { position: relative; padding: 4px; border: 3px solid var(--accent); border-radius: 50%; box-shadow: var(--reference-glow); background: var(--background); aspect-ratio: 1; }
-.reference-profile-avatar img, .reference-profile-avatar > div { height: 100%; width: 100%; font-size: 48px; }
+.reference-profile-avatar { position: relative; width: min(100%, 128px); padding: 4px; border: 3px solid var(--accent); border-radius: 50%; box-shadow: var(--reference-glow); background: var(--background); aspect-ratio: 1; }
+.reference-profile-avatar img, .reference-profile-avatar > div { display: block; height: 100%; width: 100%; max-width: none; object-fit: cover; font-size: 36px; }
 .reference-camera { position: absolute; bottom: 0; right: 0; border-radius: 50%; background: var(--card); border: 1px solid var(--border); }
 .reference-profile-text { padding-top: 38px; min-width: 0; }
 .reference-profile-text h1 { display: flex; align-items: center; gap: 6px; font-size: 29px; font-weight: 750; overflow-wrap: anywhere; }
@@ -156,8 +159,8 @@
 }
 @media(max-width: 480px) {
   .reference-feed-meta { gap: 6px; padding-inline: 10px; }
-  .reference-feed-actions { gap: 4px; }
-  .reference-feed-action { width: 30px; height: 30px; }
+  .reference-feed-actions { gap: 3px; }
+  .reference-feed-action { width: 28px; height: 30px; }
   .reference-feed-copy { padding-inline: 12px; }
   .reference-page .shell { width: calc(100% - 24px); }
   .reference-page .topbar { height: 70px; }
@@ -173,24 +176,30 @@
   .reference-section-heading > a { font-size: 11px; }
   .reference-rail { grid-auto-columns: 39%; }
   .reference-rail--wide { grid-auto-columns: 64%; }
-  .reference-banner { min-height: 190px; }
+  .reference-banner { aspect-ratio: 16/9; min-height: 180px; max-height: 240px; }
   .reference-banner:after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in oklab, var(--background) 92%, transparent), color-mix(in oklab, var(--background) 65%, transparent) 68%, transparent); pointer-events: none; }
   .reference-banner-copy { padding: 18px; max-width: 82%; }
   .reference-banner-copy h1 { font-size: 24px; }
   .reference-banner-copy p { font-size: 12px; }
   .reference-category-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
-  .reference-category-grid .reference-category { height: 72px; font-size: 12px; }
+  .reference-category-grid .reference-category { height: auto; min-height: 80px; justify-content: center; font-size: 12px; line-height: 1.2; }
   .reference-category-grid .reference-category span { max-width: 100%; overflow-wrap: anywhere; text-align: center; }
+  .reference-category svg { width: 24px; height: 24px; }
   .movie-box-grid { gap: 12px 8px; }
-  .reference-profile-banner { min-height: 140px; }
+  .reference-profile-banner { aspect-ratio: 3/1; min-height: 128px; max-height: 170px; }
   .reference-profile-banner h2 { font-size: 28px; }
-  .reference-profile-identity { grid-template-columns: 98px minmax(0,1fr); gap: 12px; margin-top: -20px; }
-  .reference-profile-text { padding-top: 30px; }
+  .reference-profile-identity { grid-template-columns: 76px minmax(0,1fr); gap: 10px; margin-top: -16px; }
+  .reference-profile-avatar { width: 76px; }
+  .reference-profile-text { padding-top: 22px; }
   .reference-profile-text h1 { font-size: 21px; }
   .reference-profile-text > p { font-size: 12px; }
   .reference-profile-bio { font-size: 13px; }
-  .reference-profile-menu { gap: 5px; }
-  .reference-profile-menu .reference-menu-item { height: 74px; font-size: 10px; }
+  .reference-profile-actions { justify-content: flex-start; }
+  .reference-stats { gap: 6px 10px; }
+  .reference-stats > span, .reference-stats button { font-size: 11px; }
+  .reference-profile-menu { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; margin-top: 18px; }
+  .reference-profile-menu .reference-menu-item { height: auto; min-height: 68px; justify-content: center; gap: 7px; padding: 8px 5px; font-size: 10px; line-height: 1.15; text-align: center; }
+  .reference-menu-item svg { width: 22px; height: 22px; }
   .reference-profile-row { gap: 12px; }
   .reference-profile-row h3 { font-size: 15px; }
   .reference-profile-row p { font-size: 11px; }
@@ -203,6 +212,9 @@
 }
 @media(max-width: 360px) {
   .reference-page .shell { width: calc(100% - 20px); }
+  .reference-profile-identity { grid-template-columns: 68px minmax(0,1fr); gap: 8px; }
+  .reference-profile-avatar { width: 68px; }
+  .reference-profile-text { padding-top: 20px; }
   .reference-page .brand-mark { gap: 1px; font-size: 20px; }
   .reference-page .brand-mark img { width: 36px; height: 36px; }
   .reference-page .reference-header-tools { gap: 1px; }
