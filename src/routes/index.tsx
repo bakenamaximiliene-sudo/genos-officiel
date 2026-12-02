@@ -1,15 +1,16 @@
 import { Fragment, useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { ArrowRight, Clapperboard, Flame, Sparkles, Users } from "lucide-react";
+import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowRight, Bookmark, Clapperboard, Flame, MessageCircle, MoreHorizontal, Sparkles, ThumbsDown, ThumbsUp, Users } from "lucide-react";
 import { Avatar, CreatorTile, QueryError, Shell, Skeletons, Verified, seo } from "@/components/genos/ui";
 import { homeOverviewQuery, myProfileQuery } from "@/lib/genos-api";
 import { useAuth } from "@/hooks/use-auth";
-import { contentsQuery, fetchContents, homeFeedQuery, type ContentItem, type HomeFeedItem } from "@/lib/social-api";
-import { CreatorFollowButton } from "@/components/genos/social-tools";
-import { ContentLink } from "@/components/genos/content-tools";
+import { contentsQuery, favoritesQuery, fetchContents, homeFeedQuery, toggleFavorite, toggleLike, type ContentItem, type HomeFeedItem } from "@/lib/social-api";
+import { CreatorFollowButton, SafetyTools } from "@/components/genos/social-tools";
+import { CommentsDialog, ContentLink } from "@/components/genos/content-tools";
 import { ContentSearchBar } from "@/components/genos/content-search";
 import { translateContentType, useLanguage } from "@/lib/language";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/")({
   head: () => seo("Accueil — GENOS", "Découvrez les films, séries, animés et créateurs de GENOS."),
@@ -211,28 +212,47 @@ function ContentFeed({
   loadMore: () => void;
   searching: boolean;
 }) {
+  const { user } = useAuth();
   const { language, t } = useLanguage();
+  const favorites = useQuery(favoritesQuery(user?.id ?? null));
+  const [hiddenIds, setHiddenIds] = useState<number[]>([]);
+  const visibleItems = items.filter((item) => !hiddenIds.includes(item.id));
 
   return (
     <section className="reference-section">
       <div className="reference-section-heading reference-feed-heading">
         <div><h2><Flame />{title}</h2>{description && <p>{description}</p>}</div>
       </div>
-      {loading ? <Skeletons count={3} /> : error ? <QueryError retry={retry} /> : items.length ? (
+      {loading ? <Skeletons count={3} /> : error ? <QueryError retry={retry} /> : visibleItems.length ? (
         <>
           <div className="reference-feed-grid">
-            {items.map((item, index) => (
+            {visibleItems.map((item, index) => (
               <Fragment key={item.id}>
-                <ContentLink item={item} className="reference-feed-card">
-                  <div className="reference-feed-media">
-                    {item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" /> : item.playbackUrl ? <video src={item.playbackUrl} poster={item.posterUrl ?? item.imageUrl ?? undefined} preload="metadata" muted playsInline /> : <div className="reference-media-placeholder" aria-hidden="true" />}
+                <article className="reference-feed-card">
+                  <ContentLink item={item} className="reference-feed-post-link">
+                    <div className="reference-feed-media">
+                      {item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" /> : item.playbackUrl ? <video src={item.playbackUrl} poster={item.posterUrl ?? item.imageUrl ?? undefined} preload="metadata" muted playsInline /> : <div className="reference-media-placeholder" aria-hidden="true" />}
+                    </div>
+                    <div className="reference-feed-copy">
+                      <h3>{item.title}</h3>
+                      {item.synopsis && <p className="reference-feed-synopsis">{item.synopsis}</p>}
+                    </div>
+                  </ContentLink>
+                  <div className="reference-feed-meta">
+                    <Link to="/@{$username}" params={{ username: item.creatorUsername }} className="reference-feed-creator">
+                      <span className="reference-feed-avatar"><Avatar name={item.creatorName} url={item.creatorAvatar} /></span>
+                      <span className="reference-feed-creator-copy">
+                        <strong>{item.creatorName}{item.creatorVerified && <Verified />}</strong>
+                        <span>{formatCount(item.viewsCount, language)} {t("common.views")}{formatRelativeTime(item.publishedAt, language) && <> · {formatRelativeTime(item.publishedAt, language)}</>}</span>
+                      </span>
+                    </Link>
+                    <FeedPostActions
+                      item={item}
+                      saved={favorites.data?.includes(item.id) ?? false}
+                      onNotInterested={() => setHiddenIds((current) => current.includes(item.id) ? current : [...current, item.id])}
+                    />
                   </div>
-                  <div className="reference-feed-copy">
-                    <h3>{item.title}</h3>
-                    <p>{item.creatorName} · {translateContentType(item.contentType, language)}</p>
-                    {item.synopsis && <p className="reference-feed-synopsis">{item.synopsis}</p>}
-                  </div>
-                </ContentLink>
+                </article>
                 {shorts.length > 0 && (index + 1) % 10 === 0 && (
                   <ShortsSelection items={selectShorts(shorts, Math.floor((index + 1) / 10) - 1)} />
                 )}
@@ -244,4 +264,108 @@ function ContentFeed({
       ) : <div className="reference-empty">{searching ? t("common.noResults") : t("home.noFeed")}</div>}
     </section>
   );
+}
+
+function FeedPostActions({ item, saved, onNotInterested }: { item: ContentItem; saved: boolean; onNotInterested: () => void }) {
+  const { user } = useAuth();
+  const { language, t } = useLanguage();
+  const queryClient = useQueryClient();
+  const [liked, setLiked] = useState(item.likedByMe);
+  const [isSaved, setIsSaved] = useState(saved);
+  const [commentsOpen, setCommentsOpen] = useState(false);
+
+  useEffect(() => setLiked(item.likedByMe), [item.id, item.likedByMe]);
+  useEffect(() => setIsSaved(saved), [saved]);
+
+  async function onToggleLike() {
+    if (!user) return;
+    const next = !liked;
+    setLiked(next);
+    try {
+      await toggleLike(item.id, liked);
+      await queryClient.invalidateQueries({ queryKey: ["contents"] });
+    } catch (error) {
+      setLiked(!next);
+      toast.error(error instanceof Error ? error.message : t("shorts.actionError"));
+    }
+  }
+
+  async function onToggleSaved() {
+    if (!user) return;
+    const next = !isSaved;
+    setIsSaved(next);
+    try {
+      await toggleFavorite(user.id, item.id, isSaved);
+      await queryClient.invalidateQueries({ queryKey: ["favorites", user.id] });
+    } catch (error) {
+      setIsSaved(!next);
+      toast.error(error instanceof Error ? error.message : t("shorts.saveError"));
+    }
+  }
+
+  const likeLabel = liked ? t("shorts.removeLike") : t("shorts.like");
+  const commentLabel = t("shorts.comments");
+  const saveLabel = isSaved ? t("shorts.removeSaved") : t("shorts.save");
+  const hideLabel = language === "fr" ? "Masquer cette publication" : "Hide this post";
+  const moreLabel = language === "fr" ? "Plus d’options" : "More options";
+
+  return (
+    <>
+      <div className="reference-feed-actions" aria-label={language === "fr" ? "Actions de la publication" : "Post actions"}>
+        {user ? (
+          <button type="button" className="reference-feed-action" onClick={() => void onToggleLike()} aria-label={likeLabel} title={likeLabel} aria-pressed={liked}>
+            <ThumbsUp size={20} />
+          </button>
+        ) : (
+          <Link to="/sign-in" className="reference-feed-action" aria-label={t("shorts.signInLike")} title={t("shorts.signInLike")}>
+            <ThumbsUp size={20} />
+          </Link>
+        )}
+        <button type="button" className="reference-feed-action" onClick={onNotInterested} aria-label={hideLabel} title={hideLabel}>
+          <ThumbsDown size={20} />
+        </button>
+        <button type="button" className="reference-feed-action" onClick={() => setCommentsOpen(true)} aria-label={commentLabel} title={commentLabel}>
+          <MessageCircle size={20} />
+        </button>
+        {user ? (
+          <button type="button" className="reference-feed-action" onClick={() => void onToggleSaved()} aria-label={saveLabel} title={saveLabel} aria-pressed={isSaved}>
+            <Bookmark size={20} fill={isSaved ? "currentColor" : "none"} />
+          </button>
+        ) : (
+          <Link to="/sign-in" className="reference-feed-action" aria-label={t("shorts.signInSave")} title={t("shorts.signInSave")}>
+            <Bookmark size={20} />
+          </Link>
+        )}
+        <details className="reference-feed-more">
+          <summary className="reference-feed-action" aria-label={moreLabel} title={moreLabel}><MoreHorizontal size={22} /></summary>
+          <div className="reference-feed-more-menu">
+            {user ? <SafetyTools contentId={item.id} /> : <Link to="/sign-in">{t("header.signIn")}</Link>}
+          </div>
+        </details>
+      </div>
+      <CommentsDialog id={item.id} title={item.title} open={commentsOpen} onOpenChange={setCommentsOpen} />
+    </>
+  );
+}
+
+function formatCount(value: number, language: "fr" | "en") {
+  return new Intl.NumberFormat(language === "fr" ? "fr-FR" : "en-US", { notation: "compact", maximumFractionDigits: 1 }).format(value);
+}
+
+function formatRelativeTime(value: string | null, language: "fr" | "en") {
+  if (!value) return "";
+  const timestamp = new Date(value).getTime();
+  if (!Number.isFinite(timestamp)) return "";
+  const seconds = Math.max(1, Math.round((Date.now() - timestamp) / 1000));
+  const units: [number, Intl.RelativeTimeFormatUnit][] = [
+    [60, "second"], [60, "minute"], [24, "hour"], [7, "day"], [4.345, "week"], [12, "month"], [Number.POSITIVE_INFINITY, "year"],
+  ];
+  let amount = seconds;
+  for (const [limit, unit] of units) {
+    if (amount < limit || unit === "year") {
+      return new Intl.RelativeTimeFormat(language === "fr" ? "fr-FR" : "en-US", { numeric: "auto" }).format(-Math.round(amount), unit);
+    }
+    amount /= limit;
+  }
+  return "";
 }

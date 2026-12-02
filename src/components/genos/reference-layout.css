@@ -35,18 +35,35 @@
 .reference-feed-heading { grid-template-columns: minmax(0,1fr); }
 .reference-feed-heading h2 { margin: 0; }
 .reference-feed-heading p { margin-top: 4px; color: var(--muted-foreground); font-size: 13px; }
-.reference-feed-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 20px; width: min(100%, 52rem); margin-inline: auto; }
-.reference-feed-card { position: relative; display: flex; min-width: 0; min-height: min(78svh, 52rem); flex-direction: column; justify-content: flex-end; overflow: hidden; isolation: isolate; border: 1px solid var(--border); border-radius: 18px; background: var(--card); }
-.reference-feed-media { position: absolute; inset: 0; overflow: hidden; background: var(--secondary); }
-.reference-feed-media img, .reference-feed-media video { width: 100%; height: 100%; object-fit: cover; }
-.reference-feed-media::after { content: ''; position: absolute; inset: 35% 0 0; background: linear-gradient(180deg, transparent, rgb(0 0 0 / 78%)); pointer-events: none; }
-.reference-feed-copy { position: relative; z-index: 1; min-width: 0; padding: 22px; color: var(--foreground); text-shadow: 0 1px 6px rgb(0 0 0 / 75%); }
-.reference-feed-copy h3 { overflow: hidden; font-size: clamp(18px, 3vw, 24px); font-weight: 750; line-height: 1.3; text-overflow: ellipsis; }
-.reference-feed-copy p { margin-top: 7px; color: color-mix(in oklab, var(--foreground) 78%, transparent); font-size: 13px; }
-.reference-feed-copy .reference-feed-synopsis { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.reference-feed-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 18px; width: min(100%, 52rem); margin-inline: auto; }
+.reference-feed-card { min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 16px; background: var(--card); }
+.reference-feed-post-link { display: block; color: inherit; text-decoration: none; }
+.reference-feed-media { position: relative; width: 100%; aspect-ratio: 16/9; overflow: hidden; background: var(--secondary); }
+.reference-feed-media img, .reference-feed-media video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.reference-feed-copy { min-width: 0; padding: 12px 14px 0; color: var(--foreground); }
+.reference-feed-copy h3 { overflow: hidden; font-size: 17px; font-weight: 700; line-height: 1.35; text-overflow: ellipsis; }
+.reference-feed-copy p { margin-top: 6px; color: var(--muted-foreground); font-size: 13px; }
+.reference-feed-copy .reference-feed-synopsis { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.reference-feed-meta { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 12px; padding: 12px 14px 14px; }
+.reference-feed-creator { display: flex; min-width: 0; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
+.reference-feed-avatar { display: block; width: 40px; height: 40px; flex: none; overflow: hidden; border-radius: 50%; }
+.reference-feed-avatar img, .reference-feed-avatar [aria-label^="Avatar"] { width: 40px !important; height: 40px !important; }
+.reference-feed-creator-copy { display: grid; min-width: 0; gap: 3px; }
+.reference-feed-creator-copy strong { display: flex; min-width: 0; align-items: center; overflow: hidden; font-size: 13px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.reference-feed-creator-copy > span { overflow: hidden; color: var(--muted-foreground); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.reference-feed-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.reference-feed-action { display: grid; width: 34px; height: 34px; flex: none; place-items: center; border: 0; border-radius: 50%; padding: 0; background: transparent; color: var(--foreground); cursor: pointer; text-decoration: none; }
+.reference-feed-action:hover, .reference-feed-action[aria-pressed="true"] { background: color-mix(in oklab, var(--accent) 14%, transparent); color: var(--accent); }
+.reference-feed-more { position: relative; }
+.reference-feed-more summary { list-style: none; }
+.reference-feed-more summary::-webkit-details-marker { display: none; }
+.reference-feed-more-menu { position: absolute; z-index: 20; top: calc(100% + 6px); right: 0; display: grid; min-width: 150px; border: 1px solid var(--border); border-radius: 12px; padding: 8px; background: var(--card); box-shadow: 0 12px 32px rgb(0 0 0 / 25%); }
+.reference-feed-more-menu a { padding: 9px 10px; color: var(--foreground); font-size: 13px; text-decoration: none; }
+.reference-feed-more-menu a:hover { background: color-mix(in oklab, var(--accent) 12%, transparent); }
+.reference-media-placeholder { width: 100%; height: 100%; background: radial-gradient(ellipse at 68% 24%, rgb(236 72 153 / 42%), transparent 22%), radial-gradient(ellipse at 35% 64%, rgb(124 58 237 / 56%), transparent 42%), linear-gradient(155deg, #46355b, #111018 74%); }
 .reference-media-placeholder { width: 100%; height: 100%; background: radial-gradient(ellipse at 68% 24%, rgb(236 72 153 / 42%), transparent 22%), radial-gradient(ellipse at 35% 64%, rgb(124 58 237 / 56%), transparent 42%), linear-gradient(155deg, #46355b, #111018 74%); }
 .reference-feed-short-selection { min-width: 0; border: 1px solid var(--border); border-radius: 18px; padding: clamp(12px, 2vw, 20px); background: color-mix(in oklab, var(--card) 92%, var(--primary)); }
-.reference-feed-short-selection .reference-rail { grid-auto-columns: minmax(9rem, 22%); }
+.reference-feed-short-selection .reference-rail { grid-auto-columns: calc((100% - 12px) / 2); }
 .reference-load-more { display: block; min-height: 44px; margin: 18px auto 0; padding: 0 22px; border: 1px solid var(--border); border-radius: 999px; background: var(--secondary); color: var(--foreground); font-size: 13px; font-weight: 650; }
 .reference-load-more:disabled { cursor: wait; opacity: .65; }
 .movie-box-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px 10px; }
@@ -135,10 +152,13 @@
   .reference-home-layout { display: grid; grid-template-columns: minmax(0,1.65fr) minmax(0,1fr); gap: 28px; }
   .reference-home-layout > .reference-section { margin-top: 0; }
   .reference-home-layout .reference-rail { grid-auto-columns: calc((100% - 12px) / 2); }
-  .reference-feed-grid { grid-template-columns: minmax(0,1fr); }
   .movie-box-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 18px; }
 }
 @media(max-width: 480px) {
+  .reference-feed-meta { gap: 6px; padding-inline: 10px; }
+  .reference-feed-actions { gap: 4px; }
+  .reference-feed-action { width: 30px; height: 30px; }
+  .reference-feed-copy { padding-inline: 12px; }
   .reference-page .shell { width: calc(100% - 24px); }
   .reference-page .topbar { height: 70px; }
   .reference-page .brand-mark { font-size: 23px; }
