@@ -250,21 +250,6 @@
   color: white;
 }
 
-.shorts-reel__play {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  display: grid;
-  width: 3.5rem;
-  height: 3.5rem;
-  place-items: center;
-  transform: translate(-50%, -50%);
-  border: 1px solid rgb(255 255 255 / 35%);
-  border-radius: 50%;
-  background: rgb(0 0 0 / 42%);
-  color: white;
-}
-
 .shorts-feed-state {
   display: grid;
   min-height: calc(100dvh - 180px);
