@@ -593,10 +593,12 @@ export type Database = {
           project_id: string | null
           published_at: string | null
           rights_confirmed: boolean
+          season_number: number | null
           slug: string
           status: Database["public"]["Enums"]["content_status"]
           synopsis: string
           title: string
+          views_count: number
         }
         ComputedFields: never
         Insert: {
@@ -613,10 +615,12 @@ export type Database = {
           project_id?: string | null
           published_at?: string | null
           rights_confirmed?: boolean
+          season_number?: number | null
           slug: string
           status?: Database["public"]["Enums"]["content_status"]
           synopsis?: string
           title: string
+          views_count?: number
         }
         Update: {
           body?: string | null
@@ -632,10 +636,12 @@ export type Database = {
           project_id?: string | null
           published_at?: string | null
           rights_confirmed?: boolean
+          season_number?: number | null
           slug?: string
           status?: Database["public"]["Enums"]["content_status"]
           synopsis?: string
           title?: string
+          views_count?: number
         }
         Relationships: [
           {
@@ -947,6 +953,7 @@ export type Database = {
       }
       my_profile_id: { Args: Record<PropertyKey, never>; Returns: number }
       public_profile: { Args: { p_username: string }; Returns: Json }
+      record_content_view: { Args: { _content_id: number }; Returns: number }
       reserve_ai_quota: { Args: { p_user: string }; Returns: boolean }
       search_profiles: {
         Args: { page?: number; page_size?: number; q: string }
