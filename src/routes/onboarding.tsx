@@ -1,3 +1,4 @@
+import { FileButton } from "@/components/genos/file-button";
 import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -119,7 +120,7 @@ function Onboarding() {
               <div className="rounded-xl border border-white/10 p-4">
                 <p className="text-sm font-medium">Photo de profil</p>
                 {mine.data?.avatarUrl && !avatarToRemove && <img src={mine.data.avatarUrl} alt="Photo de profil actuelle" className="mt-3 h-20 w-20 rounded-full object-cover" />}
-                <input type="file" accept="image/png,image/jpeg,image/webp" className="mt-3 block w-full text-xs" onChange={e => { const file=e.currentTarget.files?.[0] ?? null; if(file && validateProfileImage(file)){const message=validateProfileImage(file);e.currentTarget.value="";setNotice(message!);setAvatar(null);return;} selectImage("avatar",file); }} />
+                <FileButton className="mt-3" label="Ajouter une photo de profil" accept="image/png,image/jpeg,image/webp" onFile={file => { if(file && validateProfileImage(file)){setNotice(validateProfileImage(file)!);setAvatar(null);return;} selectImage("avatar",file); }} />
                 <p className="mt-2 text-[10px] text-zinc-500">JPG, PNG ou WebP · 5 Mo maximum</p>
                 {avatar && <p className="mt-2 truncate text-xs text-zinc-400">Sélection : {avatar.name}</p>}
                 {mine.data?.avatarUrl && <button type="button" disabled={saving} onClick={() => {setAvatar(null);setAvatarToRemove(!avatarToRemove);}} className="mt-3 text-xs text-violet-300 hover:text-violet-200">{avatarToRemove ? "Annuler le retrait" : "Retirer la photo actuelle"}</button>}
@@ -128,7 +129,7 @@ function Onboarding() {
               <div className="rounded-xl border border-white/10 p-4">
                 <p className="text-sm font-medium">Photo de couverture</p>
                 {mine.data?.bannerUrl && !bannerToRemove && <img src={mine.data.bannerUrl} alt="Couverture actuelle" className="mt-3 h-20 w-full rounded-lg object-cover" />}
-                <input type="file" accept="image/png,image/jpeg,image/webp" className="mt-3 block w-full text-xs" onChange={e => { const file=e.currentTarget.files?.[0] ?? null; if(file && validateProfileImage(file)){const message=validateProfileImage(file);e.currentTarget.value="";setNotice(message!);setBanner(null);return;} selectImage("banner",file); }} />
+                <FileButton className="mt-3" label="Ajouter une bannière" accept="image/png,image/jpeg,image/webp" onFile={file => { if(file && validateProfileImage(file)){setNotice(validateProfileImage(file)!);setBanner(null);return;} selectImage("banner",file); }} />
                 <p className="mt-2 text-[10px] text-zinc-500">JPG, PNG ou WebP · 5 Mo maximum</p>
                 {banner && <p className="mt-2 truncate text-xs text-zinc-400">Sélection : {banner.name}</p>}
                 {mine.data?.bannerUrl && <button type="button" disabled={saving} onClick={() => {setBanner(null);setBannerToRemove(!bannerToRemove);}} className="mt-3 text-xs text-violet-300 hover:text-violet-200">{bannerToRemove ? "Annuler le retrait" : "Retirer la couverture actuelle"}</button>}

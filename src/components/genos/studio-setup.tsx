@@ -1,3 +1,4 @@
+import { FileButton } from "./file-button";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -68,7 +69,7 @@ export function NewProjectWizard({ userId, onCreated }: { userId: string; onCrea
           <div className="flex gap-2"><Button type="button" size="sm" variant={c.mode === "ai" ? "default" : "outline"} onClick={() => setChars(chars.map((x, j) => j === i ? { ...x, mode: "ai" } : x))}><Sparkles />Créer avec l’IA</Button><Button type="button" size="sm" variant={c.mode === "import" ? "default" : "outline"} onClick={() => setChars(chars.map((x, j) => j === i ? { ...x, mode: "import" } : x))}><Upload />Importer</Button></div>
           <input aria-label="Nom du personnage" placeholder="Nom" maxLength={80} className="genos-input" value={c.name} onChange={(e) => setChars(chars.map((x, j) => j === i ? { ...x, name: e.target.value } : x))} />
           <textarea aria-label="Description du personnage" placeholder="Visage, vêtements, voix…" className="genos-input h-20 py-2" value={c.description} onChange={(e) => setChars(chars.map((x, j) => j === i ? { ...x, description: e.target.value } : x))} />
-          {c.mode === "import" && <input aria-label="Image du personnage" type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; setChars(chars.map((x, j) => j === i ? (f ? { ...x, file: f } : x) : x)); }} />}
+          {c.mode === "import" && <FileButton label="Ajouter l’image du personnage" accept="image/*" onFile={(f) => setChars(chars.map((x, j) => j === i ? (f ? { ...x, file: f } : x) : x))} />}
         </div>)}
         <Button type="button" variant="outline" onClick={() => setChars([...chars, { name: "", description: "", mode: "ai" }])}><Plus />Ajouter un personnage</Button>
       </fieldset>
@@ -106,7 +107,7 @@ export function CreationSteps({ project: p, scenes, userId, onSaved }: { project
       <section className={step}><h3 className="font-semibold">2. Générique de début et de fin</h3>
         {([["Début", introLyrics, setIntroLyrics, introAudio, setIntroAudio], ["Fin", outroLyrics, setOutroLyrics, outroAudio, setOutroAudio]] as const).map(([label, lyr, setLyr, audio, setAudio]) => <div key={label} className="space-y-2">
           <label className="block">Paroles du générique de {label.toLowerCase()}<textarea className="genos-input mt-2 h-24 py-2" value={lyr} onChange={(e) => setLyr(e.target.value)} /></label>
-          <label className="block text-sm">Ou importer la musique<input type="file" accept="audio/*" className="mt-1 block" onChange={(e) => void upload(e.target.files?.[0], setAudio)} /></label>
+          <FileButton label={`Ajouter la musique du générique de ${label.toLowerCase()}`} accept="audio/*" onFile={(f) => void upload(f ?? undefined, setAudio)} />
           {audio ? <audio src={audio} controls className="w-full" /> : lyr.trim() && <p className="text-sm text-muted-foreground">Mélodie automatique : en attente — aucun service de composition musicale n’est encore connecté. Importez un son pour l’instant.</p>}
         </div>)}
         <p className="text-sm text-muted-foreground">Le générique utilise les meilleures scènes : la première scène du montage sert de fond au générique de début, la dernière à celui de fin.</p>

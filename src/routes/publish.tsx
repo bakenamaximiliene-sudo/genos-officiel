@@ -1,3 +1,4 @@
+import { FileButton } from "@/components/genos/file-button";
 import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -155,17 +156,7 @@ function Publish() {
                 <Upload />
                 Photo ou vidéo
               </span>
-              <input
-                required
-                type="file"
-                accept="image/*,video/*"
-                onChange={(event) => {
-                  setFile(event.target.files?.[0] ?? null);
-                  setBannerFile(null);
-                  setShort(false);
-                }}
-                className="block w-full text-sm"
-              />
+              <FileButton required variant="default" label="Ajouter une photo ou une vidéo" accept="image/*,video/*" onFile={(f) => { setFile(f); setBannerFile(null); setShort(false); }} />
             </label>
 
             {preview &&
@@ -221,14 +212,7 @@ function Publish() {
                       <span className="font-medium">
                         Ajouter une bannière (facultatif)
                       </span>
-                      <input
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        onChange={(event) =>
-                          setBannerFile(event.target.files?.[0] ?? null)
-                        }
-                        className="mt-3 block w-full text-sm"
-                      />
+                      <FileButton className="mt-3" label="Ajouter une bannière" accept="image/jpeg,image/png,image/webp" onFile={setBannerFile} />
                     </label>
                     <p className="text-xs text-muted-foreground">
                       Elle servira d’image de couverture de la vidéo dans le

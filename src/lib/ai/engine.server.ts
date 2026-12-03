@@ -36,8 +36,52 @@ async function call(path: string, body: unknown): Promise<any> {
   return json;
 }
 
+// ---------- OpenRouter (user's own key), tried first when configured ----------
+const OPENROUTER = "https://openrouter.ai/api/v1";
+async function callOpenRouter(body: unknown): Promise<any> {
+  const k = process.env["OPENROUTER_API_KEY"];
+  if (!k) throw new EngineError("unavailable", "OpenRouter non configuré.");
+  const res = await fetch(`${OPENROUTER}/chat/completions`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${k}`, "Content-Type": "application/json", "X-Title": "GENOS Studio" },
+    body: JSON.stringify(body),
+  });
+  const text = await res.text();
+  let json: any = null;
+  try { json = JSON.parse(text); } catch { /* non-JSON */ }
+  // OpenRouter failures (its own credits included) fall through to the next provider.
+  if (!res.ok) throw new EngineError("unavailable", json?.error?.message ?? `OpenRouter ${res.status}`, res.status);
+  return json;
+}
+const hasOpenRouter = () => Boolean(process.env["OPENROUTER_API_KEY"]);
+
 // ---------- Text adapters (structured JSON) ----------
+type ImageAdapter = { provider: string; model: string; run: (prompt: string) => Promise<string> };
 type TextAdapter = { provider: string; model: string; run: (system: string, prompt: string, schema: object) => Promise<string> };
+
+const openRouterText: TextAdapter = {
+  provider: "openrouter", model: "openai/gpt-4o-mini",
+  run: async (system, prompt, schema) => {
+    const d = await callOpenRouter({
+      model: "openai/gpt-4o-mini",
+      messages: [{ role: "system", content: system }, { role: "user", content: prompt }],
+      response_format: { type: "json_schema", json_schema: { name: "genos", strict: true, schema } },
+    });
+    const out = d.choices?.[0]?.message?.content;
+    if (!out) throw new EngineError("unavailable", "Réponse vide d’OpenRouter.");
+    return out;
+  },
+};
+const openRouterImage: ImageAdapter = {
+  provider: "openrouter", model: "google/gemini-2.5-flash-image",
+  run: async (prompt) => {
+    const d = await callOpenRouter({ model: "google/gemini-2.5-flash-image", messages: [{ role: "user", content: prompt }], modalities: ["image", "text"] });
+    const url: string | undefined = d.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+    const b64 = url?.split(",")[1];
+    if (!b64) throw new EngineError("unavailable", "Aucune image produite par OpenRouter.");
+    return b64;
+  },
+};
 
 const textAdapters: TextAdapter[] = [
   {
@@ -82,7 +126,6 @@ const textAdapters: TextAdapter[] = [
 ];
 
 // ---------- Image adapters ----------
-type ImageAdapter = { provider: string; model: string; run: (prompt: string) => Promise<string> };
 const imageAdapters: ImageAdapter[] = [
   { provider: "lovable-openai", model: "openai/gpt-image-2.5-sunburst", run: async (prompt) => {
       const d = await call("/v1/images/generations", { model: "openai/gpt-image-2.5-sunburst", prompt });
@@ -118,8 +161,8 @@ async function withFallback<A extends { provider: string; model: string }, T>(
 }
 
 export function generateJson(system: string, prompt: string, schema: object, onHealth: (p: string, ok: boolean, e?: string) => Promise<void>) {
-  return withFallback(textAdapters, (a) => a.run(system, prompt, schema), onHealth);
+  return withFallback(hasOpenRouter() ? [openRouterText, ...textAdapters] : textAdapters, (a) => a.run(system, prompt, schema), onHealth);
 }
 export function generateImageB64(prompt: string, onHealth: (p: string, ok: boolean, e?: string) => Promise<void>) {
-  return withFallback(imageAdapters, (a) => a.run(prompt), onHealth);
+  return withFallback(hasOpenRouter() ? [openRouterImage, ...imageAdapters] : imageAdapters, (a) => a.run(prompt), onHealth);
 }

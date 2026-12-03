@@ -57,6 +57,13 @@
       "when": 1796299592597,
       "tag": "0007_live_views_and_seasons",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796299697030,
+      "tag": "0008_catalog_uses_live_views",
+      "breakpoints": true
     }
   ]
 }

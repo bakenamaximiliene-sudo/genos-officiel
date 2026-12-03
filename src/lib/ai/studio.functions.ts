@@ -150,7 +150,7 @@ export const generateVisual = createServerFn({ method: "POST" })
 // Publish a studio project to Movie Box (poster + synopsis; episodes added when video files exist).
 export const publishProject = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ projectId: z.string().uuid(), rightsConfirmed: z.literal(true) }).parse(d))
+  .inputValidator((d: unknown) => z.object({ projectId: z.string().uuid(), rightsConfirmed: z.literal(true), seasonNumber: z.number().int().min(1).max(99).nullable().default(null), coverUrl: z.string().url().max(2000).nullable().default(null) }).parse(d))
   .handler(async ({ data, context }): Promise<Outcome> => {
     const { supabase } = context;
     const { data: me } = await supabase.rpc("my_profile_id");
@@ -161,9 +161,9 @@ export const publishProject = createServerFn({ method: "POST" })
     const slug = `${p.title.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").slice(0, 100)}-${p.id.slice(0, 8)}`;
     const { error } = await supabase.from("published_contents").insert({
       creator_profile_id: me, slug, title: p.title, synopsis: p.synopsis, content_type: typeMap[p.kind] ?? "video",
-      genre: p.subgenre, poster_path: p.cover_url, status: "published", rights_confirmed: true, published_at: new Date().toISOString(), project_id: p.id,
+      genre: p.subgenre, poster_path: data.coverUrl ?? p.cover_url, season_number: data.seasonNumber, status: "published", rights_confirmed: true, published_at: new Date().toISOString(), project_id: p.id,
     });
     if (error) return { ok: false, waiting: false, error: error.code === "23505" ? "Ce projet est déjà publié." : "Publication impossible." };
-    await supabase.from("projects").update({ status: "published" }).eq("id", p.id);
+    await supabase.from("projects").update({ status: "published", ...(data.coverUrl ? { cover_url: data.coverUrl } : {}) }).eq("id", p.id);
     return { ok: true };
   });
