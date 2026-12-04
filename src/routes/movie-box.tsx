@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useInfiniteQuery } from "@tanstack/react-query";
-import { Clapperboard, Film, Layers, Play, Sparkles, Tv } from "lucide-react";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { ArrowRight, ChevronLeft, ChevronRight, Clapperboard, Film, Layers, Play, Sparkles, Tv } from "lucide-react";
 import { ContentSearchBar } from "@/components/genos/content-search";
 import { ContentLink } from "@/components/genos/content-tools";
 import { QueryError, Shell, Skeletons, seo } from "@/components/genos/ui";
 import { useAuth } from "@/hooks/use-auth";
 import { translateContentType, useLanguage } from "@/lib/language";
-import { fetchStudioContents, type ListArgs, type ContentItem } from "@/lib/social-api";
+import { fetchMovieBoxHighlights, fetchStudioContents, type ListArgs, type ContentItem, type MovieBoxHighlight } from "@/lib/social-api";
 
 export const Route = createFileRoute("/movie-box")({
   head: () => seo("Movie Box — GENOS", "Films, séries, animés et créations des artistes GENOS."),
@@ -24,8 +24,9 @@ const categories = [
 ] as const;
 
 function MovieBox() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { user } = useAuth();
+  const viewer = user?.id ?? null;
   const [category, setCategory] = useState<(typeof categories)[number]["id"]>("all");
   const [searchText, setSearchText] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
@@ -53,27 +54,81 @@ function MovieBox() {
       lastPage.length === 24 ? pages.length * 24 : undefined,
   });
   const items = catalog.data?.pages.flat() ?? [];
-  const feature = items[0] ?? null;
+    const featureQuery = useQuery({
+      queryKey: ["movie-box-highlights", category, searchQuery, viewer],
+      queryFn: () => fetchMovieBoxHighlights({ ...selected.filter, query: searchQuery || null }),
+      staleTime: 5 * 60 * 1000,
+    });
+    const fallbackHighlights = items.slice(0, 8).map((item) => ({ item, source: "latest" as const }));
+    const highlights: (MovieBoxHighlight | (typeof fallbackHighlights)[number])[] =
+      featureQuery.data?.length ? featureQuery.data : fallbackHighlights;
+    const [featureIndex, setFeatureIndex] = useState(0);
+    const [featureHovered, setFeatureHovered] = useState(false);
+
+    useEffect(() => setFeatureIndex(0), [category, searchQuery]);
+    useEffect(() => {
+      if (highlights.length < 2 || featureHovered || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const timer = window.setInterval(() => setFeatureIndex((index) => (index + 1) % highlights.length), 6500);
+      return () => window.clearInterval(timer);
+    }, [featureHovered, highlights.length]);
+
+    const activeHighlight = highlights[featureIndex] ?? highlights[0] ?? null;
+    const feature = activeHighlight?.item ?? null;
 
   return (
     <Shell reference>
       <section className="shell reference-content">
         <ContentSearchBar value={searchText} onChange={setSearchText} studioOnly />
 
-        <div className="reference-banner">
-          {feature?.posterUrl || feature?.imageUrl ? (
-            <img src={feature.posterUrl || feature.imageUrl || ""} alt="" />
-          ) : (
-            <div className="absolute inset-0 bg-gradient-to-r from-[#100b1f] via-[#251052] to-[#09080e]" />
-          )}
-          <div className="reference-banner-copy">
-            <h1>GENOS<br /><span>Movie Box</span></h1>
-            <p>{t("movie.intro")}</p>
-            <Link to="/studio" className="reference-cta mt-4 inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold">
-              <Play size={15} fill="currentColor" />{t("movie.openStudio")}
-            </Link>
+        <div
+            className="reference-banner movie-box-feature"
+            role="region"
+            aria-roledescription="carrousel"
+            aria-label={language === "fr" ? "Sélection Movie Box" : "Movie Box picks"}
+            onMouseEnter={() => setFeatureHovered(true)}
+            onMouseLeave={() => setFeatureHovered(false)}
+          >
+            {feature?.posterUrl || feature?.imageUrl ? (
+              <img key={feature.id} className="movie-box-feature-image" src={feature.posterUrl || feature.imageUrl || ""} alt="" />
+            ) : (
+              <div className="absolute inset-0 bg-gradient-to-r from-[#100b1f] via-[#251052] to-[#09080e]" />
+            )}
+            <div className="movie-box-feature-shade" aria-hidden="true" />
+            <div className="reference-banner-copy movie-box-feature-copy">
+              <span className="movie-box-feature-eyebrow">
+                {activeHighlight?.source === "trending"
+                  ? (language === "fr" ? "TENDANCE · MOVIE BOX" : "TRENDING · MOVIE BOX")
+                  : activeHighlight?.source === "popular"
+                    ? (language === "fr" ? "POPULAIRE · MOVIE BOX" : "POPULAR · MOVIE BOX")
+                    : (language === "fr" ? "À DÉCOUVRIR · MOVIE BOX" : "FEATURED · MOVIE BOX")}
+              </span>
+              <h1>{feature?.title ?? <>GENOS<br /><span>Movie Box</span></>}</h1>
+              <p>{feature ? (feature.synopsis || feature.creatorName) : t("movie.intro")}</p>
+              <div className="movie-box-feature-links">
+                {feature && (
+                  <ContentLink item={feature} className="reference-cta movie-box-feature-open">
+                    {language === "fr" ? "Voir la publication" : "View title"}<ArrowRight size={16} />
+                  </ContentLink>
+                )}
+                <Link to="/studio" className="movie-box-studio-link">{t("movie.openStudio")}</Link>
+              </div>
+            </div>
+            {highlights.length > 1 && (
+              <div className="movie-box-feature-controls">
+                <button
+                  type="button"
+                  aria-label={language === "fr" ? "Publication précédente" : "Previous title"}
+                  onClick={() => setFeatureIndex((index) => (index - 1 + highlights.length) % highlights.length)}
+                ><ChevronLeft size={20} /></button>
+                <span aria-live="off">{featureIndex + 1} / {highlights.length}</span>
+                <button
+                  type="button"
+                  aria-label={language === "fr" ? "Publication suivante" : "Next title"}
+                  onClick={() => setFeatureIndex((index) => (index + 1) % highlights.length)}
+                ><ChevronRight size={20} /></button>
+              </div>
+            )}
           </div>
-        </div>
 
         <div className="reference-category-grid" role="group" aria-label={t("movie.categoryLabel")}>
           {categories.map(({ id, key, icon: Icon }) => (
