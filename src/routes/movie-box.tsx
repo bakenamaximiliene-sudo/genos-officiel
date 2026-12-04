@@ -170,7 +170,6 @@ function MovieBox() {
 
         <MovieBoxShelf kind="trending" title={language === "fr" ? "Tendances" : "Trending"} items={trendingItems} loading={featureQuery.isLoading} error={featureQuery.isError} retry={() => void featureQuery.refetch()} />
         <MovieBoxShelf kind="popular" title={language === "fr" ? "Populaires" : "Popular"} items={popularItems} loading={featureQuery.isLoading} error={featureQuery.isError} retry={() => void featureQuery.refetch()} />
-        <MovieBoxShelf kind="drama" title="Drama Show !" items={dramaShowQuery.data ?? []} loading={dramaShowQuery.isLoading} error={dramaShowQuery.isError} retry={() => void dramaShowQuery.refetch()} />
 
         <section id="movie-box-publications" className="reference-section">
           <div className="reference-section-heading reference-feed-heading">
@@ -190,9 +189,15 @@ function MovieBox() {
                       hasProfile={Boolean(profile.data)}
                     />
                     {isAdPosition(index + 1) && <MovieBoxAdSlot language={language} />}
+                    {index === 4 && (
+                      <MovieBoxShelf kind="drama" title="Drama Show !" items={dramaShowQuery.data ?? []} loading={dramaShowQuery.isLoading} error={dramaShowQuery.isError} retry={() => void dramaShowQuery.refetch()} />
+                    )}
                   </Fragment>
                 ))}
               </div>
+              {!catalog.hasNextPage && items.length > 0 && items.length < 5 && (
+                <MovieBoxShelf kind="drama" title="Drama Show !" items={dramaShowQuery.data ?? []} loading={dramaShowQuery.isLoading} error={dramaShowQuery.isError} retry={() => void dramaShowQuery.refetch()} />
+              )}
               {catalog.hasNextPage && (
                 <button
                   type="button"
