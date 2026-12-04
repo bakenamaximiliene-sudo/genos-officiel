@@ -1,13 +1,16 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { ArrowRight, ChevronLeft, ChevronRight, Clapperboard, Film, Layers, Play, Sparkles, Tv } from "lucide-react";
+import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowRight, Bookmark, ChevronLeft, ChevronRight, Clapperboard, Film, Layers, MessageCircle, MoreHorizontal, Play, Sparkles, ThumbsUp, Tv } from "lucide-react";
 import { ContentSearchBar } from "@/components/genos/content-search";
-import { ContentLink } from "@/components/genos/content-tools";
-import { QueryError, Shell, Skeletons, seo } from "@/components/genos/ui";
+import { CommentsDialog, ContentLink } from "@/components/genos/content-tools";
+import { SafetyTools } from "@/components/genos/social-tools";
+import { Avatar, QueryError, Shell, Skeletons, Verified, seo } from "@/components/genos/ui";
 import { useAuth } from "@/hooks/use-auth";
+import { myProfileQuery } from "@/lib/genos-api";
 import { translateContentType, useLanguage } from "@/lib/language";
-import { fetchMovieBoxHighlights, fetchStudioContents, type ListArgs, type ContentItem, type MovieBoxHighlight } from "@/lib/social-api";
+import { toast } from "sonner";
+import { favoritesQuery, fetchMovieBoxHighlights, fetchStudioContents, likedContentIdsQuery, toggleFavorite, toggleLike, type ListArgs, type ContentItem, type MovieBoxHighlight } from "@/lib/social-api";
 
 export const Route = createFileRoute("/movie-box")({
   head: () => seo("Movie Box — GENOS", "Films, séries, animés et créations des artistes GENOS."),
@@ -54,6 +57,9 @@ function MovieBox() {
       lastPage.length === 24 ? pages.length * 24 : undefined,
   });
   const items = catalog.data?.pages.flat() ?? [];
+  const profile = useQuery(myProfileQuery(viewer));
+  const favorites = useQuery(favoritesQuery(viewer));
+  const likedContentIds = useQuery(likedContentIdsQuery(profile.data?.id ?? null, items.map((item) => item.id), viewer));
   const featureQuery = useQuery({
     queryKey: ["movie-box-highlights", category, searchQuery, viewer],
     queryFn: () => fetchMovieBoxHighlights({ ...selected.filter, query: searchQuery || null }),
@@ -155,8 +161,18 @@ function MovieBox() {
             <QueryError retry={() => void catalog.refetch()} />
           ) : items.length ? (
             <>
-              <div className="movie-box-grid">
-                {items.map((item) => <MovieCard key={item.id} item={item} />)}
+              <div className="movie-box-feed">
+                {items.map((item, index) => (
+                  <Fragment key={item.id}>
+                    <MovieBoxPost
+                      item={item}
+                      liked={likedContentIds.data?.includes(item.id) ?? false}
+                      saved={favorites.data?.includes(item.id) ?? false}
+                      hasProfile={Boolean(profile.data)}
+                    />
+                    {isAdPosition(index + 1) && <MovieBoxAdSlot language={language} />}
+                  </Fragment>
+                ))}
               </div>
               {catalog.hasNextPage && (
                 <button
@@ -191,22 +207,148 @@ function MovieBox() {
   );
 }
 
-function MovieCard({ item }: { item: ContentItem }) {
+function isAdPosition(position: number) {
+  // Repeat the requested 1, 5, 8 rhythm with alternating gaps of four and three posts.
+  return position % 7 === 1 || position % 7 === 5;
+}
+
+function MovieBoxAdSlot({ language }: { language: "fr" | "en" }) {
+  return (
+    <aside className="movie-box-ad-slot" aria-label={language === "fr" ? "Espace publicitaire" : "Advertising space"}>
+      <span className="movie-box-ad-label">{language === "fr" ? "PUBLICITÉ" : "ADVERTISEMENT"}</span>
+      <p>{language === "fr" ? "Emplacement réservé à une annonce." : "Reserved space for an advertisement."}</p>
+    </aside>
+  );
+}
+
+function MovieBoxPost({ item, liked, saved, hasProfile }: { item: ContentItem; liked: boolean; saved: boolean; hasProfile: boolean }) {
   const { language } = useLanguage();
   return (
-    <ContentLink item={item} className="movie-box-card">
-      <div className="reference-card-media">
-        {item.posterUrl || item.imageUrl ? (
-          <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" />
-        ) : item.playbackUrl ? (
-          <video src={item.playbackUrl} preload="metadata" muted playsInline />
-        ) : (
-          <div className="grid h-full place-items-center"><Play size={26} /></div>
-        )}
-        <Play className="reference-play" size={22} />
+    <article className="reference-feed-card movie-box-post-card">
+      <ContentLink item={item} className="reference-feed-post-link">
+        <div className="reference-feed-media">
+          {item.posterUrl || item.imageUrl ? (
+            <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" />
+          ) : item.playbackUrl ? (
+            <video src={item.playbackUrl} poster={item.posterUrl ?? item.imageUrl ?? undefined} preload="metadata" muted playsInline />
+          ) : (
+            <div className="reference-media-placeholder" aria-hidden="true" />
+          )}
+          <span className="movie-box-type-badge">{translateContentType(item.contentType, language)}</span>
+        </div>
+        <div className="reference-feed-copy">
+          <h3>{item.title}</h3>
+          {item.synopsis && <p className="reference-feed-synopsis">{item.synopsis}</p>}
+        </div>
+      </ContentLink>
+      <div className="reference-feed-meta">
+        <Link to="/@{$username}" params={{ username: item.creatorUsername }} className="reference-feed-creator">
+          <span className="reference-feed-avatar"><Avatar name={item.creatorName} url={item.creatorAvatar} /></span>
+          <span className="reference-feed-creator-copy">
+            <strong>{item.creatorName}{item.creatorVerified && <Verified />}</strong>
+            <span>{formatMovieBoxMeta(item, language)}</span>
+          </span>
+        </Link>
+        <MovieBoxPostActions item={item} likedInitially={liked} savedInitially={saved} hasProfile={hasProfile} />
       </div>
-      <h3>{item.title}</h3>
-      <p>{translateContentType(item.contentType, language)} · {item.creatorName}</p>
-    </ContentLink>
+    </article>
   );
+}
+
+function MovieBoxPostActions({ item, likedInitially, savedInitially, hasProfile }: { item: ContentItem; likedInitially: boolean; savedInitially: boolean; hasProfile: boolean }) {
+  const { user } = useAuth();
+  const { language, t } = useLanguage();
+  const queryClient = useQueryClient();
+  const [liked, setLiked] = useState(likedInitially);
+  const [saved, setSaved] = useState(savedInitially);
+  const [commentsOpen, setCommentsOpen] = useState(false);
+
+  useEffect(() => setLiked(likedInitially), [item.id, likedInitially]);
+  useEffect(() => setSaved(savedInitially), [item.id, savedInitially]);
+
+  async function onToggleLike() {
+    if (!user || !hasProfile) return;
+    const next = !liked;
+    setLiked(next);
+    try {
+      await toggleLike(item.id, liked);
+      await queryClient.invalidateQueries({ queryKey: ["liked-content-ids"] });
+      await queryClient.invalidateQueries({ queryKey: ["movie-box-highlights"] });
+    } catch (error) {
+      setLiked(!next);
+      toast.error(error instanceof Error ? error.message : (language === "fr" ? "Action impossible." : "Action failed."));
+    }
+  }
+
+  async function onToggleSaved() {
+    if (!user || !hasProfile) return;
+    const next = !saved;
+    setSaved(next);
+    try {
+      await toggleFavorite(user.id, item.id, saved);
+      await queryClient.invalidateQueries({ queryKey: ["favorites", user.id] });
+    } catch (error) {
+      setSaved(!next);
+      toast.error(error instanceof Error ? error.message : (language === "fr" ? "Enregistrement impossible." : "Could not save."));
+    }
+  }
+
+  const likeLabel = liked ? (language === "fr" ? "Retirer le J’aime" : "Remove like") : (language === "fr" ? "J’aime" : "Like");
+  const commentLabel = language === "fr" ? "Commentaires" : "Comments";
+  const saveLabel = saved ? (language === "fr" ? "Retirer des favoris" : "Remove from saved") : (language === "fr" ? "Enregistrer" : "Save");
+  const moreLabel = language === "fr" ? "Plus d’options" : "More options";
+  const accountPath = user ? "/profile" : "/sign-in";
+  const accountLabel = user ? (language === "fr" ? "Créer un profil GENOS" : "Create a GENOS profile") : t("header.signIn");
+
+  return (
+    <>
+      <div className="reference-feed-actions" aria-label={language === "fr" ? "Actions de la publication" : "Post actions"}>
+        {user && hasProfile ? (
+          <button type="button" className="reference-feed-action" onClick={() => void onToggleLike()} aria-label={likeLabel} title={likeLabel} aria-pressed={liked}>
+            <ThumbsUp size={20} fill={liked ? "currentColor" : "none"} />
+          </button>
+        ) : (
+          <Link to={accountPath} className="reference-feed-action" aria-label={accountLabel} title={accountLabel}><ThumbsUp size={20} /></Link>
+        )}
+        <button type="button" className="reference-feed-action" onClick={() => setCommentsOpen(true)} aria-label={commentLabel} title={commentLabel}>
+          <MessageCircle size={20} />
+        </button>
+        {user && hasProfile ? (
+          <button type="button" className="reference-feed-action" onClick={() => void onToggleSaved()} aria-label={saveLabel} title={saveLabel} aria-pressed={saved}>
+            <Bookmark size={20} fill={saved ? "currentColor" : "none"} />
+          </button>
+        ) : (
+          <Link to={accountPath} className="reference-feed-action" aria-label={accountLabel} title={accountLabel}><Bookmark size={20} /></Link>
+        )}
+        <details className="reference-feed-more">
+          <summary className="reference-feed-action" aria-label={moreLabel} title={moreLabel}><MoreHorizontal size={22} /></summary>
+          <div className="reference-feed-more-menu">
+            {user && hasProfile ? <SafetyTools contentId={item.id} /> : <Link to={accountPath}>{accountLabel}</Link>}
+          </div>
+        </details>
+      </div>
+      <CommentsDialog id={item.id} title={item.title} open={commentsOpen} onOpenChange={setCommentsOpen} />
+    </>
+  );
+}
+
+function formatMovieBoxMeta(item: ContentItem, language: "fr" | "en") {
+  const count = new Intl.NumberFormat(language === "fr" ? "fr-FR" : "en-US", { notation: "compact", maximumFractionDigits: 1 }).format(item.viewsCount);
+  const views = language === "fr" ? "vues" : "views";
+  const time = formatMovieBoxRelativeTime(item.publishedAt, language);
+  return `${count} ${views}${time ? ` · ${time}` : ""}`;
+}
+
+function formatMovieBoxRelativeTime(value: string | null, language: "fr" | "en") {
+  if (!value) return "";
+  const timestamp = new Date(value).getTime();
+  if (!Number.isFinite(timestamp)) return "";
+  const seconds = Math.max(1, Math.round((Date.now() - timestamp) / 1000));
+  const units: [number, Intl.RelativeTimeFormatUnit][] = [[60, "second"], [60, "minute"], [24, "hour"], [7, "day"], [4.345, "week"], [12, "month"], [Number.POSITIVE_INFINITY, "year"]];
+  let amount = seconds;
+  for (const [limit, unit] of units) {
+    if (amount < limit || unit === "year") return new Intl.RelativeTimeFormat(language === "fr" ? "fr-FR" : "en-US", { numeric: "auto" }).format(-Math.round(amount), unit);
+    amount /= limit;
+  }
+  return "";
 }
