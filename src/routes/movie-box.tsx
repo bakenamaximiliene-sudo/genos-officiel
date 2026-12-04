@@ -54,26 +54,28 @@ function MovieBox() {
       lastPage.length === 24 ? pages.length * 24 : undefined,
   });
   const items = catalog.data?.pages.flat() ?? [];
-    const featureQuery = useQuery({
-      queryKey: ["movie-box-highlights", category, searchQuery, viewer],
-      queryFn: () => fetchMovieBoxHighlights({ ...selected.filter, query: searchQuery || null }),
-      staleTime: 5 * 60 * 1000,
-    });
-    const fallbackHighlights = items.slice(0, 8).map((item) => ({ item, source: "latest" as const }));
-    const highlights: (MovieBoxHighlight | (typeof fallbackHighlights)[number])[] =
-      featureQuery.data?.length ? featureQuery.data : fallbackHighlights;
-    const [featureIndex, setFeatureIndex] = useState(0);
-    const [featureHovered, setFeatureHovered] = useState(false);
+  const featureQuery = useQuery({
+    queryKey: ["movie-box-highlights", category, searchQuery, viewer],
+    queryFn: () => fetchMovieBoxHighlights({ ...selected.filter, query: searchQuery || null }),
+    staleTime: 5 * 60 * 1000,
+  });
+  const fallbackHighlights = items.slice(0, 8).map((item) => ({ item, source: "latest" as const }));
+  const highlights: (MovieBoxHighlight | (typeof fallbackHighlights)[number])[] =
+    featureQuery.data?.length ? featureQuery.data : fallbackHighlights;
+  const [activeSlideIndex, setActiveSlideIndex] = useState(0);
+  const [featureHovered, setFeatureHovered] = useState(false);
 
-    useEffect(() => setFeatureIndex(0), [category, searchQuery]);
-    useEffect(() => {
-      if (highlights.length < 2 || featureHovered || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      const timer = window.setInterval(() => setFeatureIndex((index) => (index + 1) % highlights.length), 6500);
-      return () => window.clearInterval(timer);
-    }, [featureHovered, highlights.length]);
+  useEffect(() => setActiveSlideIndex(0), [category, searchQuery]);
+  useEffect(() => {
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    if (highlights.length < 2 || featureHovered || reduceMotion) return;
+    const timer = window.setInterval(() => setActiveSlideIndex((index) => (index + 1) % highlights.length), 6500);
+    return () => window.clearInterval(timer);
+  }, [featureHovered, highlights.length]);
 
-    const activeHighlight = highlights[featureIndex] ?? highlights[0] ?? null;
-    const feature = activeHighlight?.item ?? null;
+  const featureIndex = highlights.length ? activeSlideIndex % highlights.length : 0;
+  const activeHighlight = highlights[featureIndex] ?? null;
+  const feature = activeHighlight?.item ?? null;
 
   return (
     <Shell reference>
@@ -81,54 +83,54 @@ function MovieBox() {
         <ContentSearchBar value={searchText} onChange={setSearchText} studioOnly />
 
         <div
-            className="reference-banner movie-box-feature"
-            role="region"
-            aria-roledescription="carrousel"
-            aria-label={language === "fr" ? "Sélection Movie Box" : "Movie Box picks"}
-            onMouseEnter={() => setFeatureHovered(true)}
-            onMouseLeave={() => setFeatureHovered(false)}
-          >
-            {feature?.posterUrl || feature?.imageUrl ? (
-              <img key={feature.id} className="movie-box-feature-image" src={feature.posterUrl || feature.imageUrl || ""} alt="" />
-            ) : (
-              <div className="absolute inset-0 bg-gradient-to-r from-[#100b1f] via-[#251052] to-[#09080e]" />
-            )}
-            <div className="movie-box-feature-shade" aria-hidden="true" />
-            <div className="reference-banner-copy movie-box-feature-copy">
-              <span className="movie-box-feature-eyebrow">
-                {activeHighlight?.source === "trending"
-                  ? (language === "fr" ? "TENDANCE · MOVIE BOX" : "TRENDING · MOVIE BOX")
-                  : activeHighlight?.source === "popular"
-                    ? (language === "fr" ? "POPULAIRE · MOVIE BOX" : "POPULAR · MOVIE BOX")
-                    : (language === "fr" ? "À DÉCOUVRIR · MOVIE BOX" : "FEATURED · MOVIE BOX")}
-              </span>
-              <h1>{feature?.title ?? <>GENOS<br /><span>Movie Box</span></>}</h1>
-              <p>{feature ? (feature.synopsis || feature.creatorName) : t("movie.intro")}</p>
-              <div className="movie-box-feature-links">
-                {feature && (
-                  <ContentLink item={feature} className="reference-cta movie-box-feature-open">
-                    {language === "fr" ? "Voir la publication" : "View title"}<ArrowRight size={16} />
-                  </ContentLink>
-                )}
-                <Link to="/studio" className="movie-box-studio-link">{t("movie.openStudio")}</Link>
-              </div>
+          className="reference-banner movie-box-feature"
+          role="region"
+          aria-roledescription="carrousel"
+          aria-label={language === "fr" ? "Sélection Movie Box" : "Movie Box picks"}
+          onMouseEnter={() => setFeatureHovered(true)}
+          onMouseLeave={() => setFeatureHovered(false)}
+        >
+          {feature?.posterUrl || feature?.imageUrl ? (
+            <img key={feature.id} className="movie-box-feature-image" src={feature.posterUrl || feature.imageUrl || ""} alt="" />
+          ) : (
+            <div className="absolute inset-0 bg-gradient-to-r from-[#100b1f] via-[#251052] to-[#09080e]" />
+          )}
+          <div className="movie-box-feature-shade" aria-hidden="true" />
+          <div className="reference-banner-copy movie-box-feature-copy">
+            <span className="movie-box-feature-eyebrow">
+              {activeHighlight?.source === "trending"
+                ? (language === "fr" ? "TENDANCE · MOVIE BOX" : "TRENDING · MOVIE BOX")
+                : activeHighlight?.source === "popular"
+                  ? (language === "fr" ? "POPULAIRE · MOVIE BOX" : "POPULAR · MOVIE BOX")
+                  : (language === "fr" ? "À DÉCOUVRIR · MOVIE BOX" : "FEATURED · MOVIE BOX")}
+            </span>
+            <h1>{feature?.title ?? <>GENOS<br /><span>Movie Box</span></>}</h1>
+            <p>{feature ? (feature.synopsis || feature.creatorName) : t("movie.intro")}</p>
+            <div className="movie-box-feature-links">
+              {feature && (
+                <ContentLink item={feature} className="reference-cta movie-box-feature-open">
+                  {language === "fr" ? "Voir la publication" : "View title"}<ArrowRight size={16} />
+                </ContentLink>
+              )}
+              <Link to="/studio" className="movie-box-studio-link">{t("movie.openStudio")}</Link>
             </div>
-            {highlights.length > 1 && (
-              <div className="movie-box-feature-controls">
-                <button
-                  type="button"
-                  aria-label={language === "fr" ? "Publication précédente" : "Previous title"}
-                  onClick={() => setFeatureIndex((index) => (index - 1 + highlights.length) % highlights.length)}
-                ><ChevronLeft size={20} /></button>
-                <span aria-live="off">{featureIndex + 1} / {highlights.length}</span>
-                <button
-                  type="button"
-                  aria-label={language === "fr" ? "Publication suivante" : "Next title"}
-                  onClick={() => setFeatureIndex((index) => (index + 1) % highlights.length)}
-                ><ChevronRight size={20} /></button>
-              </div>
-            )}
           </div>
+          {highlights.length > 1 && (
+            <div className="movie-box-feature-controls">
+              <button
+                type="button"
+                aria-label={language === "fr" ? "Publication précédente" : "Previous title"}
+                onClick={() => setActiveSlideIndex((index) => (index - 1 + highlights.length) % highlights.length)}
+              ><ChevronLeft size={20} /></button>
+              <span aria-live="off">{featureIndex + 1} / {highlights.length}</span>
+              <button
+                type="button"
+                aria-label={language === "fr" ? "Publication suivante" : "Next title"}
+                onClick={() => setActiveSlideIndex((index) => (index + 1) % highlights.length)}
+              ><ChevronRight size={20} /></button>
+            </div>
+          )}
+        </div>
 
         <div className="reference-category-grid" role="group" aria-label={t("movie.categoryLabel")}>
           {categories.map(({ id, key, icon: Icon }) => (
