@@ -39,7 +39,7 @@ function safeFallback(error: unknown) {
 }
 export async function generateJson(system: string, prompt: string, schema: Record<string, unknown>, onHealth: (p: string, ok: boolean, e?: string) => Promise<void>) {
   try {
-    const stream = await streamResponse({ model: 'openai/gpt-6-astra', store: false, reasoning: { effort: 'low' },
+    const stream = await streamResponse({ model: 'openai/gpt-6-astra', reasoning: { effort: 'low' },
       input: [{ role: 'system', content: system }, { role: 'user', content: prompt }],
       text: { format: { type: 'json_schema', name: 'genos', strict: true, schema } } });
     let value = '';

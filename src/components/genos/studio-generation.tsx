@@ -16,7 +16,9 @@ export function StudioGeneration({project:p,userId,onSaved}:{project:Project;use
   const stage=async(id:string)=>{if(stop.current)throw new Error('Génération arrêtée après la tâche en cours.');setActive(id);const {error:e}=await supabase.from('projects').update({pipeline_stage:id}).eq('id',p.id);if(e)throw e;};
   const check=(r:{ok:boolean;error?:string})=>{if(!r.ok)throw new Error(r.error??'Génération interrompue.');};
   const makeVideo=async(purpose:'scene'|'intro'|'outro',prompt:string,sceneId?:string)=>{
-    const {data:existing,error:e}=await supabase.from('video_jobs').select('*').eq('project_id',p.id).eq('episode_number',p.episode_number).eq('purpose',purpose).eq('scene_id',sceneId??null).order('created_at',{ascending:false}).limit(1);
+    let existingQuery=supabase.from('video_jobs').select('*').eq('project_id',p.id).eq('episode_number',p.episode_number).eq('purpose',purpose);
+    existingQuery=sceneId?existingQuery.eq('scene_id',sceneId):existingQuery.is('scene_id',null);
+    const {data:existing,error:e}=await existingQuery.order('created_at',{ascending:false}).limit(1);
     if(e)throw e;const old=existing?.[0];
     if(old?.status==='completed')return;
     if(old&&['failed','paused','creating'].includes(old.status))throw new Error(old.error||'Une tâche est interrompue. Vérifiez son résultat avant toute nouvelle génération.');
