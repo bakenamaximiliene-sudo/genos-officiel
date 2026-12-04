@@ -599,3 +599,21 @@
     bottom: calc(0.7rem + env(safe-area-inset-bottom, 0px));
   }
 }
+
+
+/* Keep the full comment sheet and composer visible on phones. */
+@media (max-width: 639px) {
+  .genos-comments-sheet {
+    inset: env(safe-area-inset-top, 0px) 0 0 !important;
+    height: auto !important;
+    min-height: 0;
+    max-height: none !important;
+    transform: none !important;
+    box-sizing: border-box;
+    border-radius: 1rem 1rem 0 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+  .genos-comments-sheet > .comments-panel { min-height: 0; flex: 1; }
+  .genos-comments-sheet .comments-panel__footer { padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px)); }
+}
