@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, Bookmark, ChevronLeft, ChevronRight, Clapperboard, Film, Layers, MessageCircle, MoreHorizontal, Play, Sparkles, ThumbsUp, Tv } from "lucide-react";
+import { ArrowRight, Bookmark, ChevronLeft, ChevronRight, Clapperboard, Film, Flame, Layers, MessageCircle, MoreHorizontal, Play, Sparkles, Star, ThumbsUp, Tv } from "lucide-react";
 import { ContentSearchBar } from "@/components/genos/content-search";
 import { CommentsDialog, ContentLink } from "@/components/genos/content-tools";
 import { SafetyTools } from "@/components/genos/social-tools";
@@ -65,6 +65,21 @@ function MovieBox() {
     queryFn: () => fetchMovieBoxHighlights({ ...selected.filter, query: searchQuery || null }),
     staleTime: 5 * 60 * 1000,
   });
+  const dramaShowQuery = useQuery({
+    queryKey: ["movie-box-drama-show", searchQuery, viewer],
+    queryFn: () => fetchStudioContents({ type: "drama", query: searchQuery || null, limit: 12 }),
+    staleTime: 5 * 60 * 1000,
+  });
+  const trendingItems = (featureQuery.data ?? [])
+    .filter((highlight) => highlight.source === "trending")
+    .map((highlight) => highlight.item)
+    .filter((item) => item.contentType !== "short" && item.contentType !== "post")
+    .slice(0, 12);
+  const popularItems = (featureQuery.data ?? [])
+    .filter((highlight) => highlight.source === "popular")
+    .map((highlight) => highlight.item)
+    .filter((item) => item.contentType !== "short" && item.contentType !== "post")
+    .slice(0, 12);
   const fallbackHighlights = items.slice(0, 8).map((item) => ({ item, source: "latest" as const }));
   const highlights: (MovieBoxHighlight | (typeof fallbackHighlights)[number])[] =
     featureQuery.data?.length ? featureQuery.data : fallbackHighlights;
@@ -153,7 +168,11 @@ function MovieBox() {
           ))}
         </div>
 
-        <section className="reference-section">
+        <MovieBoxShelf kind="trending" title={language === "fr" ? "Tendances" : "Trending"} items={trendingItems} loading={featureQuery.isLoading} error={featureQuery.isError} retry={() => void featureQuery.refetch()} />
+        <MovieBoxShelf kind="popular" title={language === "fr" ? "Populaires" : "Popular"} items={popularItems} loading={featureQuery.isLoading} error={featureQuery.isError} retry={() => void featureQuery.refetch()} />
+        <MovieBoxShelf kind="drama" title="Drama Show !" items={dramaShowQuery.data ?? []} loading={dramaShowQuery.isLoading} error={dramaShowQuery.isError} retry={() => void dramaShowQuery.refetch()} />
+
+        <section id="movie-box-publications" className="reference-section">
           <div className="reference-section-heading reference-feed-heading">
             <div><h2><Clapperboard />{searchQuery ? t("search.contentLabel") : t("movie.latest")}</h2></div>
           </div>
@@ -204,6 +223,51 @@ function MovieBox() {
         </section>
       </section>
     </Shell>
+  );
+}
+
+function MovieBoxShelf({ kind, title, items, loading, error, retry }: {
+  kind: "trending" | "popular" | "drama";
+  title: string;
+  items: ContentItem[];
+  loading: boolean;
+  error: boolean;
+  retry: () => void;
+}) {
+  const { language } = useLanguage();
+  const Icon = kind === "trending" ? Flame : kind === "popular" ? Star : Clapperboard;
+  return (
+    <section className={`reference-section movie-box-shelf movie-box-shelf--${kind}`}>
+      <div className="reference-section-heading">
+        <h2><Icon />{title}</h2>
+        <a href="#movie-box-publications" className="movie-box-shelf-more">{language === "fr" ? "Tout voir" : "View all"}<ArrowRight size={14} /></a>
+      </div>
+      {loading ? <Skeletons count={4} /> : error ? <QueryError retry={retry} /> : items.length ? (
+        <div className="reference-rail movie-box-shelf-rail">
+          {items.map((item, index) => <MovieBoxShelfCard key={item.id} item={item} kind={kind} rank={index + 1} />)}
+        </div>
+      ) : <div className="reference-empty">{language === "fr" ? "Aucun contenu disponible pour le moment." : "No content available yet."}</div>}
+    </section>
+  );
+}
+
+function MovieBoxShelfCard({ item, kind, rank }: { item: ContentItem; kind: "trending" | "popular" | "drama"; rank: number }) {
+  const { language } = useLanguage();
+  return (
+    <ContentLink item={item} className={`reference-card reference-card--portrait movie-box-shelf-card movie-box-shelf-card--${kind}`}>
+      <div className="reference-card-media movie-box-shelf-media">
+        {item.posterUrl || item.imageUrl ? (
+          <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" />
+        ) : item.playbackUrl ? (
+          <video src={item.playbackUrl} poster={item.posterUrl ?? item.imageUrl ?? undefined} preload="metadata" muted playsInline />
+        ) : <div className="reference-media-placeholder" aria-hidden="true" />}
+        {kind === "trending" && <span className="movie-box-trend-rank">{rank}</span>}
+        {kind === "popular" && <span className="movie-box-popular-mark" aria-label={language === "fr" ? "Populaire" : "Popular"}><Star size={12} fill="currentColor" /></span>}
+        {kind === "drama" && <div className="movie-box-drama-caption"><h3>{item.title}</h3></div>}
+      </div>
+      {kind !== "drama" && <h3>{item.title}</h3>}
+      <p>{kind === "trending" ? translateContentType(item.contentType, language) : item.creatorName}</p>
+    </ContentLink>
   );
 }
 
