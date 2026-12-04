@@ -410,6 +410,17 @@ export const isBlockedQuery = (targetProfileId: number, viewer: string | null) =
     },
   });
 
+export const likedContentIdsQuery = (profileId: number | null, contentIds: number[], viewer: string | null) =>
+  queryOptions({
+    queryKey: ["liked-content-ids", profileId, contentIds, viewer],
+    enabled: profileId !== null && contentIds.length > 0,
+    queryFn: async () => {
+      if (profileId === null || !contentIds.length) return [];
+      const { data, error } = await supabase.from("likes").select("content_id").eq("profile_id", profileId).in("content_id", contentIds);
+      if (error) throw error;
+      return [...new Set((data ?? []).map((row) => row.content_id))];
+    },
+  });
 export const favoritesQuery = (userId: string | null) =>
   queryOptions({
     queryKey: ["favorites", userId],
