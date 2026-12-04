@@ -9,6 +9,9 @@ import officialLogo from "@/assets/genos-official.png.asset.json";
 import { CreatorFollowButton, NotificationBell } from "./social-tools";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { getAdminAccess } from "@/lib/admin.functions";
+import { useLiveViews } from "@/hooks/use-live-views";
 import { myProfileQuery } from "@/lib/genos-api";
 import { GENOS_NAVIGATION } from "@/lib/genos-navigation";
 import { useLanguage } from "@/lib/language";
@@ -54,6 +57,8 @@ function Header({ reference = false }: { reference?: boolean }) {
   const { signOut, user } = useAuth();
   const { language, setLanguage, t } = useLanguage();
   const mine = useQuery(myProfileQuery(user?.id ?? null));
+  const adminAccessFn = useServerFn(getAdminAccess);
+  const adminAccess = useQuery({ queryKey: ["admin-access", user?.id], enabled: reference && Boolean(user), queryFn: () => adminAccessFn(), retry: false });
   const [menuOpen, setMenuOpen] = useState(false);
   const current = location.pathname;
   const doSignOut = async () => { setMenuOpen(false); await signOut(); void navigate({ to: "/" }); };
@@ -73,6 +78,7 @@ function Header({ reference = false }: { reference?: boolean }) {
         <button type="button" data-active={language === "en"} aria-pressed={language === "en"} onClick={() => setLanguage("en")}>{t("header.english")}</button>
       </div>
       <Button asChild variant="ghost"><Link to="/studio">{t("header.studio")}</Link></Button>
+      {adminAccess.data?.isAdmin && <Button asChild variant="ghost"><Link to="/admin" onClick={() => setMenuOpen(false)}>Administration</Link></Button>}
       <Button asChild variant="ghost"><Link to="/shorts" search={{contentId:undefined}}>{t("nav.shorts")}</Link></Button>
       <Button asChild variant="ghost"><Link to="/profile">{t("nav.profile")}</Link></Button>
       {user ? <Button variant="ghost" onClick={() => void doSignOut()}><LogOut />{t("header.signOut")}</Button> : <Button asChild><Link to="/sign-in">{t("header.signIn")}</Link></Button>}
@@ -108,6 +114,7 @@ function Header({ reference = false }: { reference?: boolean }) {
 
 export function Shell({ children, immersive = false, reference = false }: { children: ReactNode; immersive?: boolean; reference?: boolean }) {
   const current = useLocation().pathname;
+  useLiveViews();
   return (
     <div className={`min-h-[100dvh] bg-background text-foreground ${reference ? "reference-page" : ""}`}>
       <Header reference={reference} />
