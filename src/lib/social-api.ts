@@ -131,51 +131,51 @@ export async function fetchStudioContents(a: ListArgs): Promise<ContentItem[]> {
 
 export type MovieBoxHighlight = { item: ContentItem; source: "trending" | "popular" };
 
-    export async function fetchMovieBoxHighlights(a: ListArgs): Promise<MovieBoxHighlight[]> {
-    const queryTypes = a.type ? [a.type] : a.types?.length ? a.types : [null];
-    const loadSorted = async (sort: "trending" | "popular") => {
-      const groups = await Promise.all(queryTypes.map((type) =>
-        fetchContents({ type, query: a.query ?? null, sort, limit: 50 }),
-      ));
-      return groups.flat().filter((item) => {
-        if (a.types?.length && !a.types.includes(item.contentType)) return false;
-        if (a.genre && !item.genre?.toLocaleLowerCase().includes(a.genre.trim().toLocaleLowerCase())) return false;
-        return true;
-      });
-    };
+export async function fetchMovieBoxHighlights(a: ListArgs): Promise<MovieBoxHighlight[]> {
+  const queryTypes = a.type ? [a.type] : a.types?.length ? a.types : [null];
+  const loadSorted = async (sort: "trending" | "popular") => {
+    const groups = await Promise.all(queryTypes.map((type) =>
+      fetchContents({ type, query: a.query ?? null, sort, limit: 50 }),
+    ));
+    return groups.flat().filter((item) => {
+      if (a.types?.length && !a.types.includes(item.contentType)) return false;
+      if (a.genre && !item.genre?.toLocaleLowerCase().includes(a.genre.trim().toLocaleLowerCase())) return false;
+      return true;
+    });
+  };
 
-    const [trending, popular] = await Promise.all([loadSorted("trending"), loadSorted("popular")]);
-    const candidateIds = [...new Set([...trending, ...popular].map((item) => item.id))];
-    if (!candidateIds.length) return [];
+  const [trending, popular] = await Promise.all([loadSorted("trending"), loadSorted("popular")]);
+  const candidateIds = [...new Set([...trending, ...popular].map((item) => item.id))];
+  if (!candidateIds.length) return [];
 
-    const { data, error } = await supabase
-      .from("published_contents")
-      .select("id")
-      .in("id", candidateIds)
-      .not("project_id", "is", null)
-      .eq("status", "published")
-      .eq("rights_confirmed", true);
-    if (error) throw error;
-    const movieBoxIds = new Set((data ?? []).map((row) => row.id));
-    const seen = new Set<number>();
-    const highlights: MovieBoxHighlight[] = [];
-    const filteredTrending = trending.filter((item) => movieBoxIds.has(item.id));
-    const filteredPopular = popular.filter((item) => movieBoxIds.has(item.id));
+  const { data, error } = await supabase
+    .from("published_contents")
+    .select("id")
+    .in("id", candidateIds)
+    .not("project_id", "is", null)
+    .eq("status", "published")
+    .eq("rights_confirmed", true);
+  if (error) throw error;
+  const movieBoxIds = new Set((data ?? []).map((row) => row.id));
+  const seen = new Set<number>();
+  const highlights: MovieBoxHighlight[] = [];
+  const filteredTrending = trending.filter((item) => movieBoxIds.has(item.id));
+  const filteredPopular = popular.filter((item) => movieBoxIds.has(item.id));
 
-    for (let index = 0; index < Math.max(filteredTrending.length, filteredPopular.length); index += 1) {
-      for (const [items, source] of [[filteredTrending, "trending"], [filteredPopular, "popular"]] as const) {
-        const item = items[index];
-        if (item && !seen.has(item.id)) {
-          seen.add(item.id);
-          highlights.push({ item, source });
-        }
+  for (let index = 0; index < Math.max(filteredTrending.length, filteredPopular.length); index += 1) {
+    for (const [items, source] of [[filteredTrending, "trending"], [filteredPopular, "popular"]] as const) {
+      const item = items[index];
+      if (item && !seen.has(item.id)) {
+        seen.add(item.id);
+        highlights.push({ item, source });
       }
     }
+  }
 
-    return highlights;
-    }
+  return highlights;
+}
 
-    export type HomeFeedItem = {
+export type HomeFeedItem = {
   id: number;
   title: string;
   contentType: string;
