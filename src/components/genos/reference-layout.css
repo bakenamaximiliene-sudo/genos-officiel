@@ -275,3 +275,32 @@
     .movie-box-ad-slot { min-height: 112px; }
     }
     
+
+    .movie-box-shelf .reference-section-heading { margin-bottom: 12px; }
+    .movie-box-shelf .reference-section-heading h2 { display: flex; align-items: center; gap: 8px; font-size: 20px; }
+    .movie-box-shelf .reference-section-heading h2 svg { width: 22px; height: 22px; color: var(--accent); }
+    .movie-box-shelf-more { display: inline-flex; align-items: center; gap: 4px; color: var(--foreground); font-size: 11px; font-weight: 650; text-decoration: none; white-space: nowrap; }
+    .movie-box-shelf-rail { grid-auto-columns: calc((100% - 36px) / 4); gap: 12px; scroll-snap-type: x mandatory; }
+    .movie-box-shelf-card { overflow: hidden; border: 1px solid var(--border); border-radius: 10px; background: var(--card); scroll-snap-align: start; text-decoration: none; }
+    .movie-box-shelf-card .movie-box-shelf-media { aspect-ratio: 3/4; border: 0; border-radius: 8px; }
+    .movie-box-shelf-media > img, .movie-box-shelf-media > video { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .movie-box-shelf-card > h3 { display: -webkit-box; overflow: hidden; margin: 8px 8px 0; color: var(--foreground); font-size: 12px; font-weight: 700; line-height: 1.25; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .movie-box-shelf-card > p { overflow: hidden; margin: 4px 8px 9px; color: var(--muted-foreground); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .movie-box-trend-rank { position: absolute; z-index: 2; left: 6px; bottom: 2px; color: var(--accent); font-size: 38px; font-weight: 900; line-height: 1; text-shadow: 0 2px 8px rgb(0 0 0 / 90%); }
+    .movie-box-popular-mark { position: absolute; z-index: 2; right: 7px; bottom: 7px; display: grid; width: 23px; height: 23px; place-items: center; border-radius: 50%; background: var(--primary); color: #fff; box-shadow: var(--reference-glow); }
+    .movie-box-drama-caption { position: absolute; inset: 35% 0 0; display: flex; align-items: flex-end; padding: 8px; background: linear-gradient(transparent, rgb(0 0 0 / 88%)); }
+    .movie-box-drama-caption h3 { display: -webkit-box; overflow: hidden; color: #fff; font-size: 11px; font-weight: 750; line-height: 1.15; text-shadow: 0 1px 4px rgb(0 0 0 / 90%); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    @media(max-width: 480px) {
+    .movie-box-shelf .reference-section-heading h2 { font-size: 17px; }
+    .movie-box-shelf .reference-section-heading h2 svg { width: 20px; height: 20px; }
+    .movie-box-shelf-rail { grid-auto-columns: calc((100% - 24px) / 4); gap: 8px; }
+    .movie-box-shelf--drama .movie-box-shelf-rail { grid-auto-columns: calc((100% - 32px) / 5); gap: 8px; }
+    .movie-box-shelf-card { border-radius: 8px; }
+    .movie-box-shelf-card .movie-box-shelf-media { border-radius: 7px; }
+    .movie-box-shelf-card > h3 { margin: 6px 6px 0; font-size: 10px; }
+    .movie-box-shelf-card > p { margin: 3px 6px 7px; font-size: 9px; }
+    .movie-box-trend-rank { font-size: 31px; }
+    .movie-box-drama-caption { padding: 6px; }
+    .movie-box-drama-caption h3 { font-size: 9px; }
+    }
+    
