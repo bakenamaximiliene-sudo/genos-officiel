@@ -15,12 +15,9 @@ async function health(provider: string, ok: boolean, err?: string) {
 
 async function consumeQuota(userId: string): Promise<boolean> {
   const db = await admin();
-  const day = new Date().toISOString().slice(0, 10);
-  const { data } = await db.from("ai_quotas").select("used, daily_limit").eq("user_id", userId).eq("day", day).maybeSingle();
-  if (data && data.used >= data.daily_limit) return false;
-  if (data) await db.from("ai_quotas").update({ used: data.used + 1 }).eq("user_id", userId).eq("day", day).eq("used", data.used);
-  else await db.from("ai_quotas").insert({ user_id: userId, day, used: 1 });
-  return true;
+  const { data, error } = await db.rpc('reserve_ai_quota', { p_user: userId });
+  if (error) throw new Error('Quota indisponible.');
+  return Boolean(data);
 }
 
 async function startGeneration(row: { user_id: string; project_id: string; kind: "text" | "image"; prompt: string; scene_id?: string; character_id?: string }) {
@@ -57,17 +54,20 @@ export const planProject = createServerFn({ method: "POST" })
     const { data: project } = await supabase.from("projects").select("*").eq("id", data.projectId).maybeSingle();
     if (!project) return { ok: false, waiting: false, error: "Projet introuvable." };
     if (!(await consumeQuota(userId))) return { ok: false, waiting: false, error: "Limite quotidienne de générations atteinte. Réessayez demain." };
-    const prompt = `Type : ${KIND_LABEL[project.kind]}${project.subgenre ? ` (${project.subgenre})` : ""}\nNombre d'épisodes : ${project.episodes_count}\nIdée : ${project.brief}\n${project.synopsis ? `Synopsis actuel : ${project.synopsis}\n` : ""}${data.instruction ? `Demande de l'utilisateur : ${data.instruction}` : ""}`;
+    const { data: existingCharacters } = await supabase.from('characters').select('name, description').eq('project_id', project.id);
+    const prompt = `Type : ${KIND_LABEL[project.kind]} ${project.style ?? ''}\nÉcris uniquement l'épisode ${project.episode_number}, durée cible ${project.target_duration} secondes. Style musical : ${project.music_style}.\nIdée : ${project.brief}\nScénario fourni : ${project.synopsis}\nPersonnages à conserver : ${JSON.stringify(existingCharacters ?? [])}\n${data.instruction}`;
     const genId = await startGeneration({ user_id: userId, project_id: project.id, kind: "text", prompt });
     try {
       const r = await generateJsonSafe(prompt);
       const plan = JSON.parse(r.value) as { title: string; synopsis: string; characters: any[]; scenes: any[] };
-      await supabase.from("projects").update({ title: plan.title.slice(0, 120) || project.title, synopsis: plan.synopsis, status: "planned", updated_at: new Date().toISOString() }).eq("id", project.id);
-      await supabase.from("scenes").delete().eq("project_id", project.id).is("image_url", null);
-      await supabase.from("characters").delete().eq("project_id", project.id).is("image_url", null);
-      if (plan.characters.length) await supabase.from("characters").insert(plan.characters.slice(0, 12).map((c) => ({ project_id: project.id, user_id: userId, name: String(c.name).slice(0, 80), description: c.description, visual_prompt: c.visual_prompt, voice: String(c.voice).slice(0, 120) })));
+      const saved = await supabase.from("projects").update({ synopsis: plan.synopsis, status: "planned", updated_at: new Date().toISOString() }).eq("id", project.id);
+      if (saved.error) throw saved.error;
+      const removed = await supabase.from("scenes").delete().eq("project_id", project.id).eq('episode', project.episode_number).is("image_url", null).is('video_url', null);
+      if (removed.error) throw removed.error;
+      const newCharacters = plan.characters.filter(c => !(existingCharacters ?? []).some(old => old.name.toLowerCase() === String(c.name).toLowerCase()));
+      if (newCharacters.length) { const result = await supabase.from("characters").insert(newCharacters.slice(0, 12).map((c) => ({ project_id: project.id, user_id: userId, name: String(c.name).slice(0, 80), description: c.description, visual_prompt: c.visual_prompt, voice: String(c.voice).slice(0, 120) }))); if (result.error) throw result.error; }
       const { count } = await supabase.from("scenes").select("id", { count: "exact", head: true }).eq("project_id", project.id);
-      if (plan.scenes.length) await supabase.from("scenes").insert(plan.scenes.slice(0, 60).map((s, i) => ({ project_id: project.id, user_id: userId, episode: Math.max(1, s.episode | 0), position: (count ?? 0) + i, title: String(s.title).slice(0, 160), description: s.description, dialogue: s.dialogue, visual_prompt: s.visual_prompt })));
+      if (plan.scenes.length) { const result = await supabase.from("scenes").insert(plan.scenes.slice(0, 60).map((s, i) => ({ project_id: project.id, user_id: userId, episode: project.episode_number, position: (count ?? 0) + i, title: String(s.title).slice(0, 160), description: s.description, dialogue: s.dialogue, visual_prompt: s.visual_prompt }))); if (result.error) throw result.error; }
       await finishGeneration(genId, { status: "succeeded", provider: r.provider, model: r.model });
       return { ok: true, message: `Plan créé par ${r.model}.` };
     } catch (e) {
@@ -129,7 +129,7 @@ export const generateVisual = createServerFn({ method: "POST" })
     const genId = await startGeneration({ user_id: userId, project_id: projectId, kind: "image", prompt, ...(data.target === "scene" ? { scene_id: data.id } : data.target === "character" ? { character_id: data.id } : {}) });
     try {
       const { generateImageB64 } = await import("./engine.server");
-      const r = await generateImageB64(prompt, health);
+      const r = await generateImageB64(prompt, health, data.target === 'cover');
       const bytes = Uint8Array.from(atob(r.value), (ch) => ch.charCodeAt(0));
       const db = await admin();
       const path = `${userId}/studio/${projectId}/${genId}.png`;
@@ -139,7 +139,8 @@ export const generateVisual = createServerFn({ method: "POST" })
       if (!signed.data) throw new Error("Lien de l’image indisponible.");
       const url = signed.data.signedUrl;
       const col = data.target === "cover" ? "cover_url" : "image_url";
-      await supabase.from(table as "scenes").update({ [col]: url } as never).eq("id", data.id);
+      const saved = await supabase.from(table as "scenes").update({ [col]: url } as never).eq("id", data.id);
+      if (saved.error) throw new Error('Image non rattachée au projet.');
       await finishGeneration(genId, { status: "succeeded", provider: r.provider, model: r.model, output_url: url });
       return { ok: true };
     } catch (e) {
@@ -161,7 +162,7 @@ export const publishProject = createServerFn({ method: "POST" })
     const slug = `${p.title.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").slice(0, 100)}-${p.id.slice(0, 8)}`;
     const { error } = await supabase.from("published_contents").insert({
       creator_profile_id: me, slug, title: p.title, synopsis: p.synopsis, content_type: typeMap[p.kind] ?? "video",
-      genre: p.subgenre, poster_path: data.coverUrl ?? p.cover_url, season_number: data.seasonNumber, status: "published", rights_confirmed: true, published_at: new Date().toISOString(), project_id: p.id,
+      genre: p.subgenre, poster_path: data.coverUrl ?? p.cover_url, playback_url: p.final_video_url, duration_seconds: p.final_video_url ? p.target_duration : null, season_number: data.seasonNumber, status: "published", rights_confirmed: true, published_at: new Date().toISOString(), project_id: p.id,
     });
     if (error) return { ok: false, waiting: false, error: error.code === "23505" ? "Ce projet est déjà publié." : "Publication impossible." };
     await supabase.from("projects").update({ status: "published", ...(data.coverUrl ? { cover_url: data.coverUrl } : {}) }).eq("id", p.id);

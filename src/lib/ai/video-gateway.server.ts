@@ -1,108 +1,18 @@
-export type VideoConfig = { baseURL: string; apiKey: string; model: string };
-export type VideoJob = {
-  id: string;
-  status: "queued" | "in_progress" | "completed" | "failed";
-  progress?: number;
-  error?: { code: string; message: string };
-};
-export type VeoInput = { prompt: string; [key: string]: unknown };
-export type SeedanceRequest = {
-  input: {
-    duration: number;
-    resolution: "480p" | "720p";
-    prompt?: string;
-    image?: string;
-    last_frame_image?: string;
-    reference_images?: string[];
-    reference_videos?: string[];
-    reference_audios?: string[];
-    output_format?: "mp4";
-    [key: string]: unknown;
-  };
-};
-export type TopazUpscaleRequest = {
-  input: { video: string; target_resolution: "720p" | "1080p" | "4k"; target_fps: number };
-};
-export type StarlightUpscaleRequest = {
-  input: {
-    video_uri: string;
-    target_resolution: "1920x1080" | "3840x2160";
-    source_container: string;
-    source_width: number;
-    source_height: number;
-    frame_count: number;
-    frame_rate: number;
-    upscaling_factor: 1;
-    start_index: number;
-    end_index: number;
-  };
-};
-export type VideoRequest =
-  | SeedanceRequest
-  | TopazUpscaleRequest
-  | StarlightUpscaleRequest
-  | {
-      input: string | Record<string, unknown>[];
-      response_format: { type: "video"; resolution: string; duration: string; aspect_ratio?: string };
-      generation_config?: Record<string, unknown>;
-    }
-  | {
-      instances: [VeoInput];
-      parameters: {
-        durationSeconds: number;
-        resolution: string;
-        sampleCount: 1;
-        generateAudio: boolean;
-        [key: string]: unknown;
-      };
-    };
-
-export class VideoGatewayError extends Error {
-  status: number;
-  constructor(status: number, message: string) {
-    super(message);
-    this.status = status;
-  }
+import { z } from 'zod';
+import { openRouterFetch } from './engine.server';
+const jobSchema = z.object({ id: z.string(), status: z.enum(['pending', 'queued', 'processing', 'in_progress', 'completed', 'failed', 'cancelled', 'expired']), progress: z.number().optional(), unsigned_urls: z.array(z.string()).optional(), error: z.unknown().optional() });
+export type VideoJob = z.infer<typeof jobSchema>;
+export function normalizedVideoStatus(status: VideoJob['status']) {
+  if (['pending','queued','processing'].includes(status)) return 'in_progress';
+  if (['cancelled','expired'].includes(status)) return 'failed';
+  return status;
 }
-
-async function jobResponse(response: Response): Promise<VideoJob> {
-  if (!response.ok) {
-    const body = (await response.json().catch(() => null)) as { message?: string } | null;
-    throw new VideoGatewayError(response.status, body?.message ?? `Video request failed: ${response.status}`);
-  }
-  return response.json() as Promise<VideoJob>;
-}
-
-export async function createVideo(config: VideoConfig, request: VideoRequest) {
-  return jobResponse(
-    await fetch(`${config.baseURL}/v1/videos`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${config.apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ ...request, model: config.model }),
-    }),
-  );
-}
-
-export async function pollVideo(config: VideoConfig, id: string) {
-  return jobResponse(
-    await fetch(`${config.baseURL}/v1/videos/${encodeURIComponent(id)}`, {
-      headers: { Authorization: `Bearer ${config.apiKey}` },
-    }),
-  );
-}
-
-export async function storeCompletedVideo(
-  config: VideoConfig,
-  job: VideoJob,
-  saveOnce: (id: string, download: () => Promise<ReadableStream<Uint8Array>>) => Promise<string>,
-) {
-  if (job.status === "failed") throw new Error(job.error?.message ?? "Video generation failed");
-  if (job.status !== "completed") throw new Error("Video is not complete");
-  return saveOnce(job.id, async () => {
-    const response = await fetch(`${config.baseURL}/v1/videos/${encodeURIComponent(job.id)}/content`, {
-      headers: { Authorization: `Bearer ${config.apiKey}` },
-    });
-    if (!response.ok || !response.body) throw new Error(`Video download failed: ${response.status}`);
-    return response.body;
-  });
+export async function createVideo(request: object) { return jobSchema.parse(await (await openRouterFetch('/videos', request)).json()); }
+export async function pollVideo(id: string) { return jobSchema.parse(await (await openRouterFetch(`/videos/${encodeURIComponent(id)}`)).json()); }
+export async function downloadVideo(job: VideoJob) {
+  const link = job.unsigned_urls?.[0];
+  if (!link) throw new Error('Le fichier vidéo est indisponible.');
+  const url = new URL(link);
+  if (url.origin !== 'https://openrouter.ai' || !url.pathname.startsWith('/api/v1/videos/')) throw new Error('Lien vidéo non reconnu.');
+  return (await openRouterFetch(url.pathname.replace('/api/v1', '') + url.search)).arrayBuffer();
 }

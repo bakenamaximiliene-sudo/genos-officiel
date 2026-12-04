@@ -1,0 +1,12 @@
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS music_style text NOT NULL DEFAULT 'Cinématique';
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS music_description text NOT NULL DEFAULT '';
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS steps_saved boolean NOT NULL DEFAULT false;
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS intro_video_url text;
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS outro_video_url text;
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS final_video_url text;
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS pipeline_stage text NOT NULL DEFAULT 'idle';
+ALTER TABLE public.video_jobs ADD COLUMN IF NOT EXISTS purpose text NOT NULL DEFAULT 'scene';
+ALTER TABLE public.video_jobs ADD COLUMN IF NOT EXISTS episode_number integer NOT NULL DEFAULT 1;
+CREATE OR REPLACE FUNCTION public.notify_public_view_counts() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$ BEGIN PERFORM realtime.send('{}'::jsonb, 'views_changed', 'genos-public-views', true); RETURN NULL; END; $$;
+CREATE TRIGGER genos_public_view_counts AFTER UPDATE OF views_count ON public.published_contents FOR EACH STATEMENT EXECUTE FUNCTION public.notify_public_view_counts();
+CREATE POLICY "Authenticated can listen to public view counts" ON realtime.messages FOR SELECT TO authenticated USING (realtime.topic() = 'genos-public-views');

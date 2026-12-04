@@ -8,3 +8,4 @@
 - [ ] P5: Shorts vertical feed, likes, comments
 - [ ] Multi-provider (10 external AI vendors): blocked — needs user API keys; Lovable AI Gateway used (Google/OpenAI/Anthropic) with fallback
 - [ ] Long video generation/timeline export: video clip per scene only (cost), montage export pending
+- [ ] Current Studio completion: live view counts, Lovable/OpenRouter-only routing, music style and automatic credits, ordered generation, final montage, compact next-episode form and end-to-end checks.

@@ -509,16 +509,23 @@ export type Database = {
           created_at: string
           episode_number: number
           episodes_count: number
+          final_video_url: string | null
           genres: string[]
           id: string
           intro_audio_url: string | null
           intro_lyrics: string
+          intro_video_url: string | null
           kind: string
           montage_order: string[]
+          music_description: string
+          music_style: string
           outro_audio_url: string | null
           outro_lyrics: string
+          outro_video_url: string | null
+          pipeline_stage: string
           publication_title: string | null
           status: string
+          steps_saved: boolean
           style: string | null
           subgenre: string | null
           synopsis: string
@@ -534,16 +541,23 @@ export type Database = {
           created_at?: string
           episode_number?: number
           episodes_count?: number
+          final_video_url?: string | null
           genres?: string[]
           id?: string
           intro_audio_url?: string | null
           intro_lyrics?: string
+          intro_video_url?: string | null
           kind: string
           montage_order?: string[]
+          music_description?: string
+          music_style?: string
           outro_audio_url?: string | null
           outro_lyrics?: string
+          outro_video_url?: string | null
+          pipeline_stage?: string
           publication_title?: string | null
           status?: string
+          steps_saved?: boolean
           style?: string | null
           subgenre?: string | null
           synopsis?: string
@@ -558,16 +572,23 @@ export type Database = {
           created_at?: string
           episode_number?: number
           episodes_count?: number
+          final_video_url?: string | null
           genres?: string[]
           id?: string
           intro_audio_url?: string | null
           intro_lyrics?: string
+          intro_video_url?: string | null
           kind?: string
           montage_order?: string[]
+          music_description?: string
+          music_style?: string
           outro_audio_url?: string | null
           outro_lyrics?: string
+          outro_video_url?: string | null
+          pipeline_stage?: string
           publication_title?: string | null
           status?: string
+          steps_saved?: boolean
           style?: string | null
           subgenre?: string | null
           synopsis?: string
@@ -811,6 +832,7 @@ export type Database = {
           aspect_ratio: string
           created_at: string
           duration: number
+          episode_number: number
           error: string | null
           gateway_id: string | null
           id: string
@@ -819,6 +841,7 @@ export type Database = {
           progress: number
           project_id: string | null
           prompt: string
+          purpose: string
           run_id: string | null
           scene_id: string | null
           status: string
@@ -830,6 +853,7 @@ export type Database = {
           aspect_ratio?: string
           created_at?: string
           duration?: number
+          episode_number?: number
           error?: string | null
           gateway_id?: string | null
           id?: string
@@ -838,6 +862,7 @@ export type Database = {
           progress?: number
           project_id?: string | null
           prompt: string
+          purpose?: string
           run_id?: string | null
           scene_id?: string | null
           status?: string
@@ -848,6 +873,7 @@ export type Database = {
           aspect_ratio?: string
           created_at?: string
           duration?: number
+          episode_number?: number
           error?: string | null
           gateway_id?: string | null
           id?: string
@@ -856,6 +882,7 @@ export type Database = {
           progress?: number
           project_id?: string | null
           prompt?: string
+          purpose?: string
           run_id?: string | null
           scene_id?: string | null
           status?: string
