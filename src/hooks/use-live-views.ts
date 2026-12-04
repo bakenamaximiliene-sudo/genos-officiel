@@ -19,7 +19,7 @@ export function useLiveViews() {
           });
         }
         if (timer) return;
-        timer = setTimeout(() => { timer = null; void client.invalidateQueries({ queryKey: ["contents"] }); void client.invalidateQueries({ queryKey: ["profile-publications"] }); }, 3000);
+        timer = setTimeout(() => { timer = null; void client.invalidateQueries({ queryKey: ["contents"] }); void client.invalidateQueries({ queryKey: ["profile-publications"] }); void client.invalidateQueries({ queryKey: ["home-feed"] }); void client.invalidateQueries({ queryKey: ["home-stream"] }); }, 3000);
       })
       .subscribe();
     return () => { if (timer) clearTimeout(timer); void supabase.removeChannel(channel); };
