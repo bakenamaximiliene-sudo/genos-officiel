@@ -12,7 +12,9 @@ export async function openRouterFetch(path: string, body?: unknown) {
   const key = process.env['OPENROUTER_API_KEY'];
   if (!key) throw new EngineError('invalid', 'Ajoutez votre clé OpenRouter dans les paramètres du projet.');
   const response = await fetch(`https://openrouter.ai/api/v1${path}`, {
-    method: body === undefined ? 'GET' : 'POST', redirect: 'error',
+    method: body === undefined ? 'GET' : 'POST',
+    // Keep the bearer key from being forwarded to an unexpected redirect target.
+    redirect: 'manual',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', 'X-Title': 'GENOS Studio' },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
