@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, Bookmark, Clapperboard, Flame, MessageCircle, MoreHorizontal, Sparkles, ThumbsDown, ThumbsUp, Users } from "lucide-react";
@@ -78,6 +78,19 @@ function Home() {
     enabled: showForYou,
   });
   const feedItems = feed.data?.pages.flat() ?? [];
+  const creatorDiscovery =
+    category === "home" && !searchQuery ? (
+      overview.isLoading ? (
+        <section className="reference-section reference-feed-discovery"><Skeletons /></section>
+      ) : overview.isError ? (
+        <section className="reference-section reference-feed-discovery"><QueryError retry={() => void overview.refetch()} /></section>
+      ) : overview.data?.recentlyJoined.length ? (
+        <section className="reference-section reference-feed-discovery">
+          <div className="reference-section-heading"><h2><Sparkles />{t("home.discoverCreators")}</h2><Link to="/search">{t("common.viewAll")} <ArrowRight size={14} /></Link></div>
+          <div className="reference-rail reference-rail--wide">{overview.data.recentlyJoined.map((person) => <CreatorTile key={person.id} person={person} />)}</div>
+        </section>
+      ) : null
+    ) : null;
 
   return (
     <Shell reference>
@@ -89,7 +102,7 @@ function Home() {
 
         {showShorts && <ContentShelf title={t("home.shorts")} items={shorts.data ?? []} loading={shorts.isLoading} error={shorts.isError} retry={() => void shorts.refetch()} kind="short" href="/shorts" />}
 
-        {showForYou && <ContentFeed title={searchQuery ? t("search.contentLabel") : t("home.feed")} description={searchQuery ? "" : t("home.feedDescription")} items={feedItems} shorts={shorts.data ?? []} loading={feed.isLoading} error={feed.isError} retry={() => void feed.refetch()} hasMore={Boolean(feed.hasNextPage)} loadingMore={feed.isFetchingNextPage} loadMore={() => void feed.fetchNextPage()} searching={Boolean(searchQuery)} />}
+        {showForYou && <ContentFeed title={searchQuery ? t("search.contentLabel") : t("home.feed")} description={searchQuery ? "" : t("home.feedDescription")} items={feedItems} shorts={shorts.data ?? []} loading={feed.isLoading} error={feed.isError} retry={() => void feed.refetch()} hasMore={Boolean(feed.hasNextPage)} loadingMore={feed.isFetchingNextPage} loadMore={() => void feed.fetchNextPage()} searching={Boolean(searchQuery)} discoverCreators={creatorDiscovery} />}
 
         {category !== "following" && (trending.isLoading || (category === "shorts" && shorts.isLoading)) ? (
           <div className="reference-feature"><Skeletons count={1} /></div>
@@ -107,9 +120,6 @@ function Home() {
             {authLoading || (user && mine.isLoading) || following.isLoading ? <Skeletons count={2} /> : user && mine.isError ? <QueryError retry={() => void mine.refetch()} /> : following.isError ? <QueryError retry={() => void following.refetch()} /> : following.data?.followedCreatorCount && following.data.items.length ? <FollowingShelf items={following.data.items} /> : <div className="reference-empty">{t("home.followPrompt")}</div>}
           </section>
         )}
-        {overview.isLoading ? <section className="reference-section"><Skeletons /></section> : overview.isError ? <section className="reference-section"><QueryError retry={() => void overview.refetch()} /></section> : overview.data?.recentlyJoined.length ? (
-          <section className="reference-section"><div className="reference-section-heading"><h2><Sparkles />{t("home.discoverCreators")}</h2><Link to="/search">{t("common.viewAll")} <ArrowRight size={14} /></Link></div><div className="reference-rail reference-rail--wide">{overview.data.recentlyJoined.map((person) => <CreatorTile key={person.id} person={person} />)}</div></section>
-        ) : null}
       </section>
     </Shell>
   );
@@ -200,6 +210,7 @@ function ContentFeed({
   loadingMore,
   loadMore,
   searching,
+  discoverCreators,
 }: {
   title: string;
   description: string;
@@ -212,6 +223,7 @@ function ContentFeed({
   loadingMore: boolean;
   loadMore: () => void;
   searching: boolean;
+  discoverCreators: ReactNode;
 }) {
   const { user } = useAuth();
   const { language, t } = useLanguage();
@@ -256,6 +268,9 @@ function ContentFeed({
                 </article>
                 {shorts.length > 0 && (index + 1) % 10 === 0 && (
                   <ShortsSelection items={selectShorts(shorts, Math.floor((index + 1) / 10) - 1)} />
+                )}
+                {discoverCreators && (index === 2 || (visibleItems.length < 3 && index === visibleItems.length - 1)) && (
+                  <div className="reference-feed-discovery">{discoverCreators}</div>
                 )}
               </Fragment>
             ))}
