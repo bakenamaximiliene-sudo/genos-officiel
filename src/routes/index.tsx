@@ -9,6 +9,7 @@ import { contentsQuery, favoritesQuery, fetchContents, homeFeedQuery, toggleFavo
 import { CreatorFollowButton, SafetyTools } from "@/components/genos/social-tools";
 import { CommentsDialog, ContentLink } from "@/components/genos/content-tools";
 import { ContentSearchBar } from "@/components/genos/content-search";
+import { AAdsPlacement } from "@/components/genos/aads-ad";
 import { translateContentType, useLanguage } from "@/lib/language";
 import { toast } from "sonner";
 
@@ -272,6 +273,7 @@ function ContentFeed({
                 {discoverCreators && (index === 2 || (visibleItems.length < 3 && index === visibleItems.length - 1)) && (
                   <div className="reference-feed-discovery">{discoverCreators}</div>
                 )}
+                {(index + 1) % 8 === 0 && <AAdsPlacement placement="feed" />}
               </Fragment>
             ))}
           </div>

@@ -1,0 +1,43 @@
+.genos-aads {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.4rem;
+  color: #fff;
+}
+
+.genos-aads__label {
+  align-self: flex-end;
+  border: 1px solid rgb(196 181 253 / 48%);
+  border-radius: 999px;
+  padding: 0.2rem 0.5rem;
+  background: #24143d;
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+}
+
+.genos-aads__iframe {
+  display: block;
+  width: 70%;
+  max-width: 280px;
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0 0 0 auto;
+  overflow: hidden;
+  border: 0;
+  padding: 0;
+  background: #100d16;
+}
+
+.genos-aads--feed {
+  width: min(83vw, 400px);
+  justify-self: end;
+  margin-inline-start: auto;
+}
+
+.genos-aads--shorts {
+  width: min(83vw, 400px);
+}

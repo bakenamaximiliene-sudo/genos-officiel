@@ -72,6 +72,14 @@
   color: white;
 }
 
+.shorts-reel--ad {
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at 72% 24%, rgb(124 58 237 / 24%), transparent 38%),
+    #08070c;
+}
+
 .shorts-reel__video,
 .shorts-reel__placeholder {
   position: absolute;

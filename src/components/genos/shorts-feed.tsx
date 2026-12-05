@@ -14,6 +14,7 @@ import {
 import { toast } from "sonner";
 import { Avatar } from "@/components/genos/ui";
 import { CommentsDialog } from "@/components/genos/content-tools";
+import { AAdsPlacement } from "@/components/genos/aads-ad";
 import {
   CreatorFollowButton,
   SafetyTools,
@@ -40,6 +41,16 @@ export function ShortsFeed({ items, initialItemId }: ShortsFeedProps) {
   const [activeId, setActiveId] = useState<number | null>(
     initialItemId ?? items[0]?.id ?? null,
   );
+  const slides: Array<
+    | { type: "short"; item: ContentItem }
+    | { type: "ad"; position: number }
+  > = [];
+  items.forEach((item, index) => {
+    slides.push({ type: "short", item });
+    if ((index + 1) % 5 === 0) {
+      slides.push({ type: "ad", position: (index + 1) / 5 });
+    }
+  });
 
   useEffect(() => {
     const feed = feedRef.current;
@@ -72,7 +83,12 @@ export function ShortsFeed({ items, initialItemId }: ShortsFeedProps) {
           .filter((entry) => entry.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
         if (visible) {
-          const id = Number((visible.target as HTMLElement).dataset['contentId']);
+          const target = visible.target as HTMLElement;
+          if (target.dataset["shortAd"] === "true") {
+            setActiveId(null);
+            return;
+          }
+          const id = Number(target.dataset["contentId"]);
           if (Number.isFinite(id)) setActiveId(id);
         }
       },
@@ -80,7 +96,7 @@ export function ShortsFeed({ items, initialItemId }: ShortsFeedProps) {
     );
 
     feed
-      .querySelectorAll("[data-short-reel]")
+      .querySelectorAll("[data-short-reel], [data-short-ad]")
       .forEach((reel) => observer.observe(reel));
     return () => observer.disconnect();
   }, [items]);
@@ -91,8 +107,23 @@ export function ShortsFeed({ items, initialItemId }: ShortsFeedProps) {
       className="shorts-reel-feed"
       aria-label={t("shorts.feedLabel")}
     >
-      {items.map((item) => (
-        <ShortReel key={item.id} item={item} active={activeId === item.id} />
+      {slides.map((slide) =>
+        slide.type === "ad" ? (
+          <article
+            key={`aads-shorts-${slide.position}`}
+            className="shorts-reel shorts-reel--ad"
+            data-short-ad="true"
+            aria-label="Publicité"
+          >
+            <AAdsPlacement placement="shorts" />
+          </article>
+        ) : (
+          <ShortReel
+            key={slide.item.id}
+            item={slide.item}
+            active={activeId === slide.item.id}
+          />
+        ),
       ))}
     </div>
   );
