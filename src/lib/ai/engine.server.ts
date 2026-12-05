@@ -25,13 +25,13 @@ export async function openRouterFetch(path: string, body?: unknown) {
 }
 async function routerJson(system: string, prompt: string, schema: object): Promise<EngineResult<string>> {
   const response = await openRouterFetch('/chat/completions', {
-    model: 'openai/gpt-4o-mini', messages: [{ role: 'system', content: system }, { role: 'user', content: prompt }],
+    model: 'mistralai/mistral-small-24b-instruct-2501', messages: [{ role: 'system', content: system }, { role: 'user', content: prompt }],
     response_format: { type: 'json_schema', json_schema: { name: 'genos', strict: true, schema } },
   });
   const data = completionSchema.parse(await response.json());
   const value = data.choices[0]?.message.content;
   if (!value) throw new EngineError('refused', 'OpenRouter n’a pas fourni de scénario.');
-  return { value, provider: 'openrouter', model: 'openai/gpt-4o-mini' };
+  return { value, provider: 'openrouter', model: 'mistralai/mistral-small-24b-instruct-2501' };
 }
 function safeFallback(error: unknown) {
   // An ambiguous failure or provider refusal must never trigger a second billed call.
@@ -66,10 +66,10 @@ export async function generateImageB64(prompt: string, onHealth: (p: string, ok:
       return { value, provider: 'lovable-openai', model: 'openai/gpt-image-2.5-sunburst' };
     } catch (error) { if (!safeFallback(error)) throw error; }
   }
-  const response = await openRouterFetch('/chat/completions', { model: 'google/gemini-2.5-flash-image', messages: [{ role: 'user', content: prompt }], modalities: ['image', 'text'] });
+  const response = await openRouterFetch('/chat/completions', { model: 'google/gemini-3.1-flash-lite-image', messages: [{ role: 'user', content: prompt }], modalities: ['image', 'text'] });
   const data = completionSchema.parse(await response.json());
   const url = data.choices[0]?.message.images?.[0]?.image_url.url;
   const value = url?.startsWith('data:image/') ? url.split(',')[1] : undefined;
   if (!value) throw new EngineError('refused', 'Aucune image produite par OpenRouter.');
-  return { value, provider: 'openrouter', model: 'google/gemini-2.5-flash-image' };
+  return { value, provider: 'openrouter', model: 'google/gemini-3.1-flash-lite-image' };
 }
