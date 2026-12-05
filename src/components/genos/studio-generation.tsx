@@ -22,7 +22,7 @@ export function StudioGeneration({project:p,userId,onSaved}:{project:Project;use
     if(e)throw e;const old=existing?.[0];
     if(old?.status==='completed')return;
     if(old&&['failed','paused','creating'].includes(old.status))throw new Error(old.error||'Une tâche est interrompue. Vérifiez son résultat avant toute nouvelle génération.');
-    const id=old?.id??(await request({data:{projectId:p.id,purpose,prompt,model:'google/gemini-omni-1.1-flash',duration:8,ratio:'16:9',...(sceneId?{sceneId}:{})}})).id;
+    const id=old?.id??(await request({data:{projectId:p.id,purpose,prompt,model:'alibaba/wan-3.0',duration:8,ratio:'16:9',...(sceneId?{sceneId}:{})}})).id;
     while(true){ const job=await poll({data:{id}});if(job.status==='completed')return;if(['failed','paused'].includes(job.status))throw new Error(job.error??'Vidéo interrompue.'); if(stop.current)throw new Error('Arrêt demandé. Le clip déjà lancé reste enregistré.');await new Promise(resolve=>setTimeout(resolve,30000)); }
   };
   const assemble=async()=>{
