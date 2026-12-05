@@ -124,7 +124,7 @@ export function ShortsFeed({ items, initialItemId }: ShortsFeedProps) {
             active={activeId === slide.item.id}
           />
         ),
-      ))}
+      )}
     </div>
   );
 }
