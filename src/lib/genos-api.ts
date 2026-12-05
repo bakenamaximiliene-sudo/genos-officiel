@@ -116,3 +116,12 @@ export async function setFollow(viewerProfileId: number, creatorProfileId: numbe
     : await supabase.from("follows").delete().eq("follower_profile_id", viewerProfileId).eq("followed_profile_id", creatorProfileId);
   if (error) throw error;
 }
+
+/** Counts one view per content per browser session (server function enforces published-only). */
+export function recordContentView(id: number) {
+  if (typeof window === "undefined" || !Number.isSafeInteger(id) || id <= 0) return;
+  const key = `genos-view-${id}`;
+  if (sessionStorage.getItem(key)) return;
+  sessionStorage.setItem(key, "1");
+  void supabase.rpc("record_content_view", { _content_id: id });
+}

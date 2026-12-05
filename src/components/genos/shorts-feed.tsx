@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { recordContentView } from "@/lib/genos-api";
 import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -98,6 +99,7 @@ export function ShortsFeed({ items, initialItemId }: ShortsFeedProps) {
 }
 
 function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
+  useEffect(() => { if (active) recordContentView(item.id); }, [active, item.id]);
   const { language, t } = useLanguage();
   const { user } = useAuth();
   const queryClient = useQueryClient();
