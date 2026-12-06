@@ -92,9 +92,6 @@
   width: min(100%, 400px, calc(100dvh - 15rem));
 }
 
-.shorts-ad-media .genos-aads--shorts {
-  width: min(100%, 400px, calc(100dvh - 15rem));
-}
 
 .shorts-ad-action {
   height: auto;
