@@ -41,3 +41,25 @@
 .genos-aads--shorts {
   width: min(83vw, 400px);
 }
+
+.genos-aads--home {
+  width: 100%;
+  margin-block: 2rem;
+  align-items: center;
+  color: var(--foreground);
+}
+
+.genos-aads--home .genos-aads__label {
+  align-self: center;
+  border-color: var(--border);
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  letter-spacing: 0;
+}
+
+.genos-aads--home .genos-aads__iframe {
+  width: min(100%, 400px);
+  max-width: 400px;
+  margin: 0;
+  background: var(--background);
+}

@@ -1,6 +1,6 @@
 import "./aads-ad.css";
 
-type AAdsPlacementKind = "feed" | "shorts";
+type AAdsPlacementKind = "home" | "feed" | "shorts";
 
 const AADS_UNIT_ID = "2464265";
 
@@ -17,9 +17,9 @@ export function AAdsPlacement({
       <span className="genos-aads__label">PUBLICITÉ</span>
       <iframe
         data-aa={AADS_UNIT_ID}
-        src={`//acceptable.a-ads.com/${AADS_UNIT_ID}/?size=Adaptive`}
+        src={`https://acceptable.a-ads.com/${AADS_UNIT_ID}/?size=Adaptive`}
         title={
-          placement === "feed"
+          placement !== "shorts"
             ? "Publicité A-ADS dans le fil"
             : "Publicité A-ADS dans les Shorts"
         }

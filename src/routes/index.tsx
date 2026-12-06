@@ -121,6 +121,7 @@ function Home() {
             {authLoading || (user && mine.isLoading) || following.isLoading ? <Skeletons count={2} /> : user && mine.isError ? <QueryError retry={() => void mine.refetch()} /> : following.isError ? <QueryError retry={() => void following.refetch()} /> : following.data?.followedCreatorCount && following.data.items.length ? <FollowingShelf items={following.data.items} /> : <div className="reference-empty">{t("home.followPrompt")}</div>}
           </section>
         )}
+        <AAdsPlacement placement="home" />
       </section>
     </Shell>
   );
@@ -273,7 +274,6 @@ function ContentFeed({
                 {discoverCreators && (index === 2 || (visibleItems.length < 3 && index === visibleItems.length - 1)) && (
                   <div className="reference-feed-discovery">{discoverCreators}</div>
                 )}
-                {(index + 1) % 8 === 0 && <AAdsPlacement placement="feed" />}
               </Fragment>
             ))}
           </div>
