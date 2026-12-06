@@ -1,0 +1,19 @@
+.genos-player-wrap{position:relative;width:100%;overflow:hidden;background:#050508;isolation:isolate}
+.genos-player-wrap video{display:block;max-height:80vh;object-fit:contain}
+.genos-intro-start{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(ellipse at center,rgba(49,20,91,.38),rgba(0,0,0,.94) 68%);color:#fff;font-size:13px;font-weight:700;letter-spacing:.08em}
+.genos-intro-start-icon{display:grid;width:62px;height:62px;place-items:center;padding-left:4px;border:1px solid rgba(196,155,255,.7);border-radius:50%;background:rgba(116,56,211,.25);box-shadow:0 0 32px rgba(151,71,255,.45);font-size:23px;transition:transform .2s ease}
+.genos-intro-start:hover .genos-intro-start-icon{transform:scale(1.08)}
+.genos-intro-overlay{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:hidden;background:#030306;animation:genos-intro-fade 1.35s ease both}
+.genos-intro-logo{width:min(34vw,190px);height:min(34vw,190px);object-fit:contain;filter:drop-shadow(0 0 18px rgba(160,78,255,.68));animation:genos-intro-g-form 1.1s cubic-bezier(.16,.76,.25,1) both}
+.genos-intro-wordmark{margin-top:-10px;color:#fff;font-family:var(--font-display);font-size:clamp(17px,3vw,26px);font-weight:900;letter-spacing:.28em;text-shadow:0 0 18px rgba(177,115,255,.6);animation:genos-intro-word 1.1s ease both}
+.genos-intro-sound-label{position:absolute;bottom:12%;color:rgba(210,190,255,.58);font-size:9px;font-weight:700;letter-spacing:.42em;animation:genos-intro-word .8s ease both}
+.genos-intro-overlay--drama{gap:14px;animation:genos-intro-drama-fade .85s ease both}
+.genos-intro-overlay--drama .genos-intro-logo{width:min(26vw,132px);height:min(26vw,132px);animation:genos-intro-drama-mark .85s ease both}
+.genos-intro-official{display:flex;align-items:center;gap:7px;color:#fff;font-size:clamp(12px,2.4vw,16px);font-weight:800;letter-spacing:.18em;animation:genos-intro-word .7s ease both}
+.genos-intro-verified{display:inline-grid;width:17px;height:17px;place-items:center;border-radius:50%;background:#1877f2;color:#fff;font-size:11px;letter-spacing:0}
+@keyframes genos-intro-g-form{0%{opacity:0;transform:scale(.45) rotate(-12deg);filter:blur(16px) drop-shadow(0 0 0 rgba(160,78,255,0))}58%{opacity:1;transform:scale(1.08) rotate(2deg);filter:blur(0) drop-shadow(0 0 25px rgba(160,78,255,.8))}100%{opacity:1;transform:scale(1);filter:blur(0) drop-shadow(0 0 16px rgba(160,78,255,.55)}}
+@keyframes genos-intro-word{0%{opacity:0;transform:translateY(8px);letter-spacing:.55em}60%{opacity:0}100%{opacity:1;transform:translateY(0);letter-spacing:.28em}}
+@keyframes genos-intro-fade{0%,78%{opacity:1}100%{opacity:0}}
+@keyframes genos-intro-drama-mark{0%{opacity:0;transform:scale(.82)}45%{opacity:1;transform:scale(1.04)}100%{opacity:1;transform:scale(1)}}
+@keyframes genos-intro-drama-fade{0%,65%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.genos-intro-logo,.genos-intro-wordmark,.genos-intro-sound-label,.genos-intro-official,.genos-intro-overlay{animation-duration:.01ms!important;animation-iteration-count:1!important}}
