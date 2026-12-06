@@ -1,4 +1,4 @@
-import { useState, useRef, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, useRef, type FormEvent, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Heart, Bookmark, MessageCircle, Play, Trash2 } from 'lucide-react';
@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
 import { Avatar } from '@/components/genos/ui';
+import officialLogo from '@/assets/genos-official.png.asset.json';
 import { myProfileQuery } from '@/lib/genos-api';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { contentsQuery, commentsQuery, addComment, deleteComment, toggleLike, toggleFavorite, saveProgress, favoritesQuery, historyQuery, type ContentItem } from '@/lib/social-api';
@@ -172,9 +173,58 @@ function formatCommentTime(value:string) {
  }
  return '';
 }
-export function Player({url,id,episodeId=null,resume=0}:{url:string;id:number;episodeId?:number|null;resume?:number}) {
- const {user}=useAuth();const last=useRef(0);
- return <video key={url} src={url} controls playsInline preload="metadata" className="aspect-video w-full bg-background" onLoadedMetadata={e=>{if(resume>0&&resume<e.currentTarget.duration)e.currentTarget.currentTime=resume;}} onTimeUpdate={e=>{const v=e.currentTarget;if(user&&v.currentTime-last.current>10){last.current=v.currentTime;void saveProgress(user.id,id,v.currentTime,Number.isFinite(v.duration)?v.duration:null,episodeId);}}} onPause={e=>{const v=e.currentTarget;if(user)void saveProgress(user.id,id,v.currentTime,Number.isFinite(v.duration)?v.duration:null,episodeId);}} />;
+export function Player({url,id,episodeId=null,resume=0,contentType}:{url:string;id:number;episodeId?:number|null;resume?:number;contentType?:string}) {
+ const {user}=useAuth();const last=useRef(0);const videoRef=useRef<HTMLVideoElement>(null);const timerRef=useRef<number|null>(null);
+ const [introPending,setIntroPending]=useState(false);const [introPlaying,setIntroPlaying]=useState(false);
+ const normalizedType=(contentType??"").toLowerCase();
+ const isMovieBoxTitle=["film","manga","anime","cartoon","video"].includes(normalizedType);
+ const isDrama=normalizedType==="drama";
+ const sessionKey=`genos-moviebox-intro:${id}`;
+ useEffect(()=>{
+  if(!isMovieBoxTitle)return;
+  try{setIntroPending(window.sessionStorage.getItem(sessionKey)!=="shown");}
+  catch{setIntroPending(true);}
+ },[isMovieBoxTitle,sessionKey]);
+ useEffect(()=>()=>{if(timerRef.current!==null)window.clearTimeout(timerRef.current);},[]);
+ function playOuKling(){
+  const AudioContextClass=window.AudioContext;
+  if(!AudioContextClass)return;
+  const context=new AudioContextClass();
+  void context.resume();
+  const now=context.currentTime;
+  // Stable synthesized low "Ou" vowel, followed by a bright metallic three-part chime.
+  const voice=context.createOscillator();const voiceGain=context.createGain();const voiceFilter=context.createBiquadFilter();
+  voice.type="sawtooth";voice.frequency.setValueAtTime(112,now);voice.frequency.exponentialRampToValueAtTime(96,now+0.48);
+  voiceFilter.type="lowpass";voiceFilter.frequency.setValueAtTime(720,now);voiceFilter.Q.value=0.7;
+  voiceGain.gain.setValueAtTime(0.0001,now);voiceGain.gain.exponentialRampToValueAtTime(0.16,now+0.12);voiceGain.gain.setValueAtTime(0.13,now+0.34);voiceGain.gain.exponentialRampToValueAtTime(0.0001,now+0.62);
+  voice.connect(voiceFilter);voiceFilter.connect(voiceGain);voiceGain.connect(context.destination);voice.start(now);voice.stop(now+0.64);
+  [880,1320,1760].forEach((frequency,index)=>{
+   const chime=context.createOscillator();const gain=context.createGain();const start=now+0.52+index*0.018;
+   chime.type="sine";chime.frequency.setValueAtTime(frequency,start);
+   gain.gain.setValueAtTime(0.0001,start);gain.gain.exponentialRampToValueAtTime(index===0?0.12:0.065,start+0.012);gain.gain.exponentialRampToValueAtTime(0.0001,start+0.62-index*0.08);
+   chime.connect(gain);gain.connect(context.destination);chime.start(start);chime.stop(start+0.66);
+  });
+  window.setTimeout(()=>void context.close(),1800);
+ }
+ function beginPlayback(){
+  const video=videoRef.current;if(!video)return;
+  if(!introPending){void video.play().catch(()=>undefined);return;}
+  setIntroPlaying(true);
+  if(!isDrama)playOuKling();
+  timerRef.current=window.setTimeout(()=>{
+   try{window.sessionStorage.setItem(sessionKey,"shown");}catch{/* Session storage can be disabled. */}
+   setIntroPending(false);setIntroPlaying(false);
+   void video.play().catch(()=>undefined);
+  },isDrama?850:1350);
+ }
+ return <div className="genos-player-wrap">
+  <video ref={videoRef} key={url} src={url} controls={!introPending&&!introPlaying} playsInline preload="metadata" className="aspect-video w-full bg-background" onLoadedMetadata={e=>{if(resume>0&&resume<e.currentTarget.duration)e.currentTarget.currentTime=resume;}} onTimeUpdate={e=>{const v=e.currentTarget;if(user&&v.currentTime-last.current>10){last.current=v.currentTime;void saveProgress(user.id,id,v.currentTime,Number.isFinite(v.duration)?v.duration:null,episodeId);}}} onPause={e=>{const v=e.currentTarget;if(user)void saveProgress(user.id,id,v.currentTime,Number.isFinite(v.duration)?v.duration:null,episodeId);}} />
+  {introPending&&!introPlaying&&<button type="button" className="genos-intro-start" onClick={beginPlayback} aria-label="Lancer la vidéo"><span className="genos-intro-start-icon">▶</span><span>Lire</span></button>}
+  {introPlaying&&<div className={`genos-intro-overlay ${isDrama?"genos-intro-overlay--drama":"genos-intro-overlay--oukling"}`} role="status" aria-label={isDrama?"Signature officielle GENOS":"Signature GENOS OUKLING"}>
+   <img src={officialLogo.url} alt="GENOS" className="genos-intro-logo" />
+   {isDrama?<span className="genos-intro-official">GENOS OFFICIEL <span className="genos-intro-verified">✓</span></span>:<><span className="genos-intro-wordmark">GENOS</span><span className="genos-intro-sound-label">OUKLING</span></>}
+  </div>}
+ </div>;
 }
 export function MyLibrary() {
  const {user}=useAuth();const fav=useQuery(favoritesQuery(user?.id??null));const history=useQuery(historyQuery(user?.id??null));const all=useQuery(contentsQuery({limit:50},user?.id??null));const [tab,setTab]=useState('history');
