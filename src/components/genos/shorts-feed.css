@@ -80,10 +80,16 @@
 
 .shorts-ad-media {
   position: absolute;
+  z-index: 1;
   inset: 4rem 5rem 10rem 1rem;
   display: flex;
   align-items: center;
   justify-content: center;
+  pointer-events: auto;
+}
+
+.shorts-ad-media .genos-aads--shorts {
+  width: min(100%, 400px, calc(100dvh - 15rem));
 }
 
 .shorts-ad-media .genos-aads--shorts {
