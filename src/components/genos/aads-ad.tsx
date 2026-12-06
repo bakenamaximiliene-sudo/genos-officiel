@@ -24,7 +24,7 @@ export function AAdsPlacement({
             : "Publicité A-ADS dans les Shorts"
         }
         className="genos-aads__iframe"
-        loading="lazy"
+        loading="eager"
       />
     </aside>
   );
