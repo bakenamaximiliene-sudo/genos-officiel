@@ -2,7 +2,7 @@ import "./aads-ad.css";
 
 type AAdsPlacementKind = "home" | "feed" | "shorts";
 
-const AADS_UNIT_ID = "2464265";
+const AADS_UNIT_ID = "2464558";
 
 export function AAdsPlacement({
   placement,
