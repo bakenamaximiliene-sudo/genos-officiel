@@ -1,4 +1,6 @@
 # GENOS roadmap (from master prompt)
+- [ ] Current request: publication-style Shorts ads and reliable individual live view counters.
+- [ ] Additional request: more ads within application content feeds, not at the bottom.
 - [ ] Reference redesign only: home feed, Movie Box, own/public profiles and bottom navigation with + linking to Studio.
 - [ ] Navigation always at bottom; official verified GENOS page owned by requested account; server-verified admin dashboard; multiple video models.
 - [ ] Current request: official uploaded logo/favicon, profile Publish button, immediate photo/video publishing, avatar uploads, connected video creation.

@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Bookmark,
+  Eye,
   Heart,
   MessageCircle,
   Pause,
@@ -14,7 +15,7 @@ import {
 import { toast } from "sonner";
 import { Avatar } from "@/components/genos/ui";
 import { CommentsDialog } from "@/components/genos/content-tools";
-import { AAdsPlacement } from "@/components/genos/aads-ad";
+import { ShortsAd } from "@/components/genos/shorts-ad";
 import {
   CreatorFollowButton,
   SafetyTools,
@@ -28,6 +29,7 @@ import {
   type ContentItem,
 } from "@/lib/social-api";
 import { useLanguage } from "@/lib/language";
+import { syncViewCount } from "@/lib/view-counts";
 import "./shorts-feed.css";
 
 type ShortsFeedProps = {
@@ -109,14 +111,7 @@ export function ShortsFeed({ items, initialItemId }: ShortsFeedProps) {
     >
       {slides.map((slide) =>
         slide.type === "ad" ? (
-          <article
-            key={`aads-shorts-${slide.position}`}
-            className="shorts-reel shorts-reel--ad"
-            data-short-ad="true"
-            aria-label="Publicité"
-          >
-            <AAdsPlacement placement="shorts" />
-          </article>
+          <ShortsAd key={`aads-shorts-${slide.position}`} />
         ) : (
           <ShortReel
             key={slide.item.id}
@@ -130,10 +125,19 @@ export function ShortsFeed({ items, initialItemId }: ShortsFeedProps) {
 }
 
 function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
-  useEffect(() => { if (active) recordContentView(item.id); }, [active, item.id]);
   const { language, t } = useLanguage();
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  useEffect(() => {
+    if (!active) return;
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      void recordContentView(item.id).then((count) => {
+        if (!cancelled && count !== null) syncViewCount(queryClient, item.id, count);
+      });
+    }, 500);
+    return () => { cancelled = true; window.clearTimeout(timer); };
+  }, [active, item.id, queryClient]);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [liked, setLiked] = useState(item.likedByMe);
   const [muted, setMuted] = useState(false);
@@ -325,6 +329,7 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
           />
         </div>
         <h2>{item.title}</h2>
+        <div className="shorts-reel__views" aria-live="polite"><Eye size={14} /><span>{formatCount(item.viewsCount, language)} {t("common.views")}</span></div>
         {item.synopsis && <p>{item.synopsis}</p>}
         <div className="shorts-reel__audio">
           <span aria-hidden="true">♫</span>

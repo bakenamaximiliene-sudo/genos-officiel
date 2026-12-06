@@ -14,6 +14,61 @@ export type Database = {
   }
   public: {
     Tables: {
+      ad_comments: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          profile_id: number
+          unit_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          profile_id: number
+          unit_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          profile_id?: number
+          unit_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_comments_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ad_reactions: {
+        Row: {
+          liked: boolean
+          saved: boolean
+          unit_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          liked?: boolean
+          saved?: boolean
+          unit_id: string
+          user_id: string
+        }
+        Update: {
+          liked?: boolean
+          saved?: boolean
+          unit_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       ai_gateway_state: {
         Row: {
           id: string
@@ -957,6 +1012,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      ad_social_counts: { Args: { _unit_id: string }; Returns: Json }
       claim_video_job: { Args: { p_id: string }; Returns: boolean }
       has_role: {
         Args: {

@@ -75,9 +75,39 @@
 .shorts-reel--ad {
   align-items: center;
   justify-content: center;
-  background:
-    radial-gradient(ellipse at 72% 24%, rgb(124 58 237 / 24%), transparent 38%),
-    #08070c;
+  background: var(--background);
+}
+
+.shorts-ad-media {
+  position: absolute;
+  inset: 4rem 5rem 10rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shorts-ad-media .genos-aads--shorts {
+  width: min(100%, 400px, calc(100dvh - 15rem));
+}
+
+.shorts-ad-action {
+  height: auto;
+  width: auto;
+  border-radius: 0;
+}
+
+.shorts-ad-action svg {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+
+.shorts-reel__views {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-block: 0.35rem;
+  font-size: 0.75rem;
+  color: var(--foreground);
 }
 
 .shorts-reel__video,

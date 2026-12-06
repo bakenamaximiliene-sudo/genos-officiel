@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, Bookmark, ChevronLeft, ChevronRight, Clapperboard, Film, Flame, Layers, MessageCircle, MoreHorizontal, Play, Sparkles, Star, ThumbsUp, Tv } from "lucide-react";
 import { ContentSearchBar } from "@/components/genos/content-search";
+import { AAdsPlacement } from "@/components/genos/aads-ad";
 import { CommentsDialog, ContentLink } from "@/components/genos/content-tools";
 import { SafetyTools } from "@/components/genos/social-tools";
 import { Avatar, QueryError, Shell, Skeletons, Verified, seo } from "@/components/genos/ui";
@@ -169,6 +170,7 @@ function MovieBox() {
         </div>
 
         <MovieBoxShelf kind="trending" title={language === "fr" ? "Tendances" : "Trending"} items={trendingItems} loading={featureQuery.isLoading} error={featureQuery.isError} retry={() => void featureQuery.refetch()} />
+        <AAdsPlacement placement="feed" />
         <MovieBoxShelf kind="popular" title={language === "fr" ? "Populaires" : "Popular"} items={popularItems} loading={featureQuery.isLoading} error={featureQuery.isError} retry={() => void featureQuery.refetch()} />
 
         <section id="movie-box-publications" className="reference-section">
@@ -188,7 +190,7 @@ function MovieBox() {
                       saved={favorites.data?.includes(item.id) ?? false}
                       hasProfile={Boolean(profile.data)}
                     />
-                    {isAdPosition(index + 1) && <MovieBoxAdSlot language={language} />}
+                    {isAdPosition(index + 1) && index < items.length - 1 && <AAdsPlacement placement="feed" />}
                     {index === 4 && (
                       <MovieBoxShelf kind="drama" title="Drama Show !" items={dramaShowQuery.data ?? []} loading={dramaShowQuery.isLoading} error={dramaShowQuery.isError} retry={() => void dramaShowQuery.refetch()} />
                     )}
@@ -279,15 +281,6 @@ function MovieBoxShelfCard({ item, kind, rank }: { item: ContentItem; kind: "tre
 function isAdPosition(position: number) {
   // Repeat the requested 1, 5, 8 rhythm with alternating gaps of four and three posts.
   return position % 7 === 1 || position % 7 === 5;
-}
-
-function MovieBoxAdSlot({ language }: { language: "fr" | "en" }) {
-  return (
-    <aside className="movie-box-ad-slot" aria-label={language === "fr" ? "Espace publicitaire" : "Advertising space"}>
-      <span className="movie-box-ad-label">{language === "fr" ? "PUBLICITÉ" : "ADVERTISEMENT"}</span>
-      <p>{language === "fr" ? "Emplacement réservé à une annonce." : "Reserved space for an advertisement."}</p>
-    </aside>
-  );
 }
 
 function MovieBoxPost({ item, liked, saved, hasProfile }: { item: ContentItem; liked: boolean; saved: boolean; hasProfile: boolean }) {

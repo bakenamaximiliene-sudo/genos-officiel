@@ -78,6 +78,13 @@
       "when": 1796430112002,
       "tag": "0010_restrict_ai_tables_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796560787414,
+      "tag": "0011_shorts_ad_social_actions",
+      "breakpoints": true
     }
   ]
 }

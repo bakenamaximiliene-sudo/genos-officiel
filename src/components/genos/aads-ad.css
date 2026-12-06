@@ -33,9 +33,17 @@
 }
 
 .genos-aads--feed {
-  width: min(83vw, 400px);
-  justify-self: end;
-  margin-inline-start: auto;
+  width: 100%;
+  grid-column: 1 / -1;
+  align-items: center;
+  margin-block: 1rem;
+}
+
+.genos-aads--feed .genos-aads__iframe,
+.genos-aads--shorts .genos-aads__iframe {
+  width: 100%;
+  max-width: 400px;
+  margin: 0;
 }
 
 .genos-aads--shorts {

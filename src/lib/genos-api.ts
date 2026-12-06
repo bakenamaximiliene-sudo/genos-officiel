@@ -117,11 +117,32 @@ export async function setFollow(viewerProfileId: number, creatorProfileId: numbe
   if (error) throw error;
 }
 
-/** Counts one view per content per browser session (server function enforces published-only). */
-export function recordContentView(id: number) {
-  if (typeof window === "undefined" || !Number.isSafeInteger(id) || id <= 0) return;
-  const key = `genos-view-${id}`;
-  if (sessionStorage.getItem(key)) return;
-  sessionStorage.setItem(key, "1");
-  void supabase.rpc("record_content_view", { _content_id: id });
+const pendingViews = new Map<number, Promise<number | null>>();
+const recordedViews = new Map<number, number>();
+
+/** Count once per publication per tab session, and mark it only after server success. */
+export function recordContentView(id: number): Promise<number | null> {
+  if (typeof window === "undefined" || !Number.isSafeInteger(id) || id <= 0) return Promise.resolve(null);
+  const pending = pendingViews.get(id);
+  if (pending) return pending;
+  const key = `genos-view-v2-${id}`;
+  const recorded = recordedViews.get(id);
+  if (recorded !== undefined) return Promise.resolve(recorded);
+  try {
+    const stored = sessionStorage.getItem(key);
+    if (stored !== null && Number.isFinite(Number(stored))) return Promise.resolve(Number(stored));
+  } catch { /* Storage can be unavailable; the in-memory guard still prevents duplicates. */ }
+  const request = (async () => {
+    try {
+      // PostgREST builders are lazy: awaiting is required to send the request.
+      const { data, error } = await supabase.rpc("record_content_view", { _content_id: id });
+      if (error || typeof data !== "number") return null;
+      recordedViews.set(id, data);
+      try { sessionStorage.setItem(key, String(data)); } catch { /* Keep the memory guard. */ }
+      return data;
+    } catch { return null; }
+    finally { pendingViews.delete(id); }
+  })();
+  pendingViews.set(id, request);
+  return request;
 }

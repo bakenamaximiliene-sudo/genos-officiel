@@ -30,7 +30,9 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## GENOS architecture
-- Render the home ad once, outside data-dependent content lists, so public HTML contains it even while content is loading or unavailable.
+- Keep one SSR-visible home ad between sections and use stable keyed ad slots inside feeds; avoid ads after the last publication.
+- Await the view RPC before marking a publication counted; share successful counts across list/detail caches so every counter shows its own server value.
+- Keep ad social interactions separate from creator publications and scope member writes to their own identity.
 - Data access goes through Lovable Cloud with RLS; aggregated public reads (home overview, search, public profile) are SQL functions in `public` called via `supabase.rpc` — keeps counts consistent without a separate API server.
 - Profiles link to auth users via `profiles.user_id`; imported legacy profiles carry `legacy_email` and are linked by a trigger only after the account email is verified (unique match) — never trust client-supplied identity.
 - Shared GENOS layout/components live in `src/components/genos/`, data queries in `src/lib/genos-api.ts`, auth state in `src/hooks/use-auth.tsx`.
