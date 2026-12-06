@@ -178,7 +178,7 @@ export function Player({url,id,episodeId=null,resume=0,contentType}:{url:string;
  const {user}=useAuth();const last=useRef(0);const videoRef=useRef<HTMLVideoElement>(null);const timerRef=useRef<number|null>(null);
  const [introPending,setIntroPending]=useState(false);const [introPlaying,setIntroPlaying]=useState(false);
  const normalizedType=(contentType??"").toLowerCase();
- const isMovieBoxTitle=["film","manga","anime","cartoon","video"].includes(normalizedType);
+ const isMovieBoxTitle=["film","drama","manga","anime","cartoon","video"].includes(normalizedType);
  const isDrama=normalizedType==="drama";
  const sessionKey=`genos-moviebox-intro:${id}`;
  useEffect(()=>{
