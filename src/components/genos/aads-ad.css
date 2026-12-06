@@ -1,13 +1,17 @@
 .genos-aads {
+  position: relative;
+  isolation: isolate;
   display: flex;
   min-width: 0;
   flex-direction: column;
+  align-items: center;
   gap: 0.4rem;
+  overflow: visible;
   color: #fff;
 }
 
 .genos-aads__label {
-  align-self: flex-end;
+  align-self: center;
   border: 1px solid rgb(196 181 253 / 48%);
   border-radius: 999px;
   padding: 0.2rem 0.5rem;
@@ -21,11 +25,12 @@
 
 .genos-aads__iframe {
   display: block;
-  width: 70%;
-  max-width: 280px;
-  height: auto;
-  aspect-ratio: 1;
-  margin: 0 0 0 auto;
+  flex: 0 0 auto;
+  width: min(100%, 400px);
+  max-width: 400px;
+  height: 250px;
+  min-height: 250px;
+  margin: 0 auto;
   overflow: hidden;
   border: 0;
   padding: 0;
@@ -34,40 +39,37 @@
 
 .genos-aads--feed {
   width: 100%;
+  min-height: 250px;
   grid-column: 1 / -1;
-  align-items: center;
+  justify-content: center;
   margin-block: 1rem;
 }
 
-.genos-aads--feed .genos-aads__iframe,
-.genos-aads--shorts .genos-aads__iframe {
-  width: 100%;
-  max-width: 400px;
-  margin: 0;
-}
-
 .genos-aads--shorts {
-  width: min(83vw, 400px);
+  width: min(100%, 400px);
+  min-height: 250px;
+  justify-content: center;
 }
 
 .genos-aads--home {
   width: 100%;
+  min-height: 250px;
+  justify-content: center;
   margin-block: 2rem;
-  align-items: center;
   color: var(--foreground);
 }
 
 .genos-aads--home .genos-aads__label {
-  align-self: center;
   border-color: var(--border);
   background: var(--secondary);
   color: var(--secondary-foreground);
   letter-spacing: 0;
 }
 
-.genos-aads--home .genos-aads__iframe {
-  width: min(100%, 400px);
-  max-width: 400px;
-  margin: 0;
-  background: var(--background);
+@media (max-height: 620px) and (max-width: 480px) {
+  .genos-aads--shorts,
+  .genos-aads--shorts .genos-aads__iframe {
+    min-height: 220px;
+    height: 220px;
+  }
 }
