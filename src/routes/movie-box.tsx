@@ -2,7 +2,6 @@ import { Fragment, useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, Bookmark, ChevronLeft, ChevronRight, Clapperboard, Film, Flame, Layers, MessageCircle, MoreHorizontal, Play, Sparkles, Star, ThumbsUp, Tv } from "lucide-react";
-import { fetchJikanCatalog, type JikanAnime, type JikanCatalogKind } from "@/lib/jikan-api";
 import { ContentSearchBar } from "@/components/genos/content-search";
 import { AAdsPlacement } from "@/components/genos/aads-ad";
 import { CommentsDialog, ContentLink } from "@/components/genos/content-tools";
@@ -58,7 +57,7 @@ function MovieBox() {
     getNextPageParam: (lastPage, pages) =>
       lastPage.length === 24 ? pages.length * 24 : undefined,
   });
-  const items = catalog.data?.pages.flat() ?? [];
+  const items = (catalog.data?.pages.flat() ?? []).filter((item) => Boolean(item.playbackUrl));
   const profile = useQuery(myProfileQuery(viewer));
   const favorites = useQuery(favoritesQuery(viewer));
   const likedContentIds = useQuery(likedContentIdsQuery(profile.data?.id ?? null, items.map((item) => item.id), viewer));
@@ -75,12 +74,12 @@ function MovieBox() {
   const trendingItems = (featureQuery.data ?? [])
     .filter((highlight) => highlight.source === "trending")
     .map((highlight) => highlight.item)
-    .filter((item) => item.contentType !== "short" && item.contentType !== "post")
+    .filter((item) => item.contentType !== "short" && item.contentType !== "post" && Boolean(item.playbackUrl))
     .slice(0, 12);
   const popularItems = (featureQuery.data ?? [])
     .filter((highlight) => highlight.source === "popular")
     .map((highlight) => highlight.item)
-    .filter((item) => item.contentType !== "short" && item.contentType !== "post")
+    .filter((item) => item.contentType !== "short" && item.contentType !== "post" && Boolean(item.playbackUrl))
     .slice(0, 12);
   const fallbackHighlights = items.slice(0, 8).map((item) => ({ item, source: "latest" as const }));
   const highlights: (MovieBoxHighlight | (typeof fallbackHighlights)[number])[] =
@@ -169,8 +168,6 @@ function MovieBox() {
             </button>
           ))}
         </div>
-
-        <JikanMovieBoxCatalog searchQuery={searchQuery} language={language} />
 
         <MovieBoxShelf kind="trending" title={language === "fr" ? "Tendances" : "Trending"} items={trendingItems} loading={featureQuery.isLoading} error={featureQuery.isError} retry={() => void featureQuery.refetch()} />
         <AAdsPlacement placement="feed" />
@@ -418,96 +415,3 @@ function formatMovieBoxRelativeTime(value: string | null, language: "fr" | "en")
   return "";
 }
 
-
-function JikanMovieBoxCatalog({ searchQuery, language }: { searchQuery: string; language: "fr" | "en" }) {
-  const [kind, setKind] = useState<JikanCatalogKind>("popular");
-  const labels: Array<{ id: JikanCatalogKind; label: string }> = [
-    { id: "popular", label: language === "fr" ? "Populaires" : "Popular" },
-    { id: "movies", label: language === "fr" ? "Films animés" : "Anime films" },
-    { id: "series", label: language === "fr" ? "Séries anime" : "Anime series" },
-    { id: "airing", label: language === "fr" ? "En cours" : "Currently airing" },
-    { id: "upcoming", label: language === "fr" ? "À venir" : "Upcoming" },
-  ];
-  const catalog = useQuery({
-    queryKey: ["jikan-movie-box", kind, searchQuery],
-    queryFn: ({ signal }) => fetchJikanCatalog(kind, searchQuery, signal),
-    staleTime: 30 * 60 * 1000,
-    gcTime: 60 * 60 * 1000,
-    retry: 1,
-  });
-
-  return (
-    <section className="reference-section movie-box-shelf">
-      <div className="reference-section-heading">
-        <h2><Film />{searchQuery
-          ? (language === "fr" ? "Résultats anime" : "Anime search results")
-          : (language === "fr" ? "Catalogue animé · Jikan" : "Anime catalogue · Jikan")}</h2>
-      </div>
-      <div className="flex flex-wrap gap-2 pb-4" role="group" aria-label={language === "fr" ? "Filtres du catalogue anime" : "Anime catalogue filters"}>
-        {labels.map((label) => (
-          <button
-            key={label.id}
-            type="button"
-            onClick={() => setKind(label.id)}
-            aria-pressed={kind === label.id}
-            className={`rounded-full border px-3 py-2 text-xs font-semibold transition-colors ${kind === label.id
-              ? "border-violet-400 bg-violet-500/20 text-white"
-              : "border-white/10 bg-white/[0.03] text-zinc-400 hover:border-violet-400/50 hover:text-white"}`}
-          >
-            {label.label}
-          </button>
-        ))}
-      </div>
-      {catalog.isLoading ? (
-        <Skeletons count={5} />
-      ) : catalog.isError ? (
-        <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm text-zinc-300">
-          <p>{catalog.error instanceof Error ? catalog.error.message : (language === "fr" ? "Impossible de charger le catalogue." : "Could not load the catalogue.")}</p>
-          <button type="button" className="mt-3 text-violet-300 underline" onClick={() => void catalog.refetch()}>
-            {language === "fr" ? "Réessayer" : "Try again"}
-          </button>
-        </div>
-      ) : catalog.data?.length ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-          {catalog.data.map((anime) => <JikanAnimeCard key={anime.mal_id} anime={anime} language={language} />)}
-        </div>
-      ) : (
-        <div className="reference-empty">{language === "fr" ? "Aucun résultat trouvé." : "No results found."}</div>
-      )}
-      <p className="mt-3 text-xs text-zinc-500">
-        {language === "fr"
-          ? "Informations et affiches fournies par Jikan / MyAnimeList. La présence d’un titre ici ne garantit pas sa disponibilité en streaming."
-          : "Metadata and posters provided by Jikan / MyAnimeList. Listing a title here does not guarantee streaming availability."}
-      </p>
-    </section>
-  );
-}
-
-function JikanAnimeCard({ anime, language }: { anime: JikanAnime; language: "fr" | "en" }) {
-  const poster = anime.images?.jpg?.large_image_url || anime.images?.jpg?.image_url;
-  const title = anime.title_english || anime.title;
-  const score = anime.score ? anime.score.toFixed(1) : null;
-  const metadata = [anime.type, anime.year ?? anime.aired?.string, anime.episodes ? `${anime.episodes} ${language === "fr" ? "ép." : "eps"}` : null]
-    .filter(Boolean)
-    .join(" · ");
-
-  return (
-    <article className="group min-w-0 overflow-hidden rounded-xl border border-white/10 bg-zinc-950/80 transition-colors hover:border-violet-400/50">
-      <a href={anime.url} target="_blank" rel="noreferrer" className="block" aria-label={`${title} — MyAnimeList`}>
-        <div className="relative aspect-[2/3] overflow-hidden bg-zinc-900">
-          {poster ? (
-            <img src={poster} alt={title} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
-          ) : (
-            <div className="flex h-full items-center justify-center px-3 text-center text-xs text-zinc-500">{title}</div>
-          )}
-          {score && <span className="absolute right-2 top-2 rounded-md bg-black/80 px-2 py-1 text-xs font-bold text-amber-300">★ {score}</span>}
-        </div>
-        <div className="space-y-1 p-3">
-          <h3 className="line-clamp-2 text-sm font-semibold text-white">{title}</h3>
-          <p className="text-[11px] text-zinc-400">{metadata || (language === "fr" ? "Anime" : "Anime")}</p>
-          {anime.genres?.length ? <p className="line-clamp-1 text-[10px] text-violet-300">{anime.genres.slice(0, 2).map((genre) => genre.name).join(" · ")}</p> : null}
-        </div>
-      </a>
-    </article>
-  );
-}
