@@ -1,0 +1,100 @@
+import { useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, CalendarDays, CheckCircle2, Clock3, Crown, LockKeyhole, Trophy } from "lucide-react";
+import { toast } from "sonner";
+import { Shell, seo } from "@/components/genos/ui";
+import { useAuth } from "@/hooks/use-auth";
+import { castMonthlyAnimeVote, monthlyAnimeVoteQuery } from "@/lib/anime-vote-api";
+
+export const Route = createFileRoute("/vote")({
+  head: () => seo("Vote Anime du Mois — GENOS", "Choisissez votre anime préféré sur GENOS."),
+  component: AnimeVotePage,
+});
+
+function AnimeVotePage() {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const vote = useQuery(monthlyAnimeVoteQuery());
+  const [sending, setSending] = useState<"left" | "right" | null>(null);
+  const event = vote.data?.event;
+
+  async function cast(option: "left" | "right") {
+    if (!user) {
+      toast.error("Connectez-vous pour participer au vote.");
+      return;
+    }
+    setSending(option);
+    try {
+      const result = await castMonthlyAnimeVote(option);
+      queryClient.setQueryData(["monthly-anime-vote"], result);
+      await queryClient.invalidateQueries({ queryKey: ["monthly-anime-vote"] });
+      toast.success("Votre vote a bien été enregistré !");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Vote impossible.");
+    } finally {
+      setSending(null);
+    }
+  }
+
+  if (vote.isLoading) return <Shell reference><main className="shell py-16 text-center text-sm text-muted-foreground">Chargement du vote mensuel…</main></Shell>;
+  if (vote.isError) return <Shell reference><main className="shell py-16 text-center"><p>Le vote est momentanément indisponible.</p><button className="mt-3 text-violet-300 underline" onClick={() => void vote.refetch()}>Réessayer</button></main></Shell>;
+  if (!event) return <Shell reference><main className="shell max-w-2xl py-16 text-center"><Trophy className="mx-auto mb-4 text-violet-400" size={42} /><h1 className="text-2xl font-extrabold">Vote Anime du Mois</h1><p className="mt-3 text-sm text-muted-foreground">GENOS prépare le prochain duel. Les deux animés sélectionnés seront annoncés ici.</p><Link to="/" className="mt-6 inline-flex items-center gap-2 text-sm text-violet-300"><ArrowLeft size={16} /> Retour à l’accueil</Link></main></Shell>;
+
+  const total = vote.data.totalVotes;
+  const leftPercent = total ? Math.round((vote.data.leftVotes / total) * 100) : 0;
+  const rightPercent = total ? 100 - leftPercent : 0;
+  const canVote = vote.data.status === "open" && vote.data.remainingVotes > 0;
+  const end = new Date(event.endsAt);
+  const results = new Date(event.resultsAt);
+
+  return (
+    <Shell reference>
+      <main className="shell anime-vote-page">
+        <Link to="/" className="anime-vote-back"><ArrowLeft size={17} /> Retour</Link>
+        <section className="anime-vote-hero">
+          <div className="anime-vote-hero__cup"><Trophy size={42} /></div>
+          <div><span><CalendarDays size={13} /> ÉVÉNEMENT MENSUEL</span><h1>{event.title}</h1><p>Choisissez votre anime préféré parmi les deux sélectionnés par GENOS.</p></div>
+          <strong>11 <small>votes / compte</small></strong>
+        </section>
+
+        <section className="anime-vote-duel">
+          <AnimeOption name={event.leftName} tagline={event.leftTagline} image={event.leftImageUrl} votes={vote.data.leftVotes} percent={leftPercent} onVote={() => void cast("left")} disabled={!canVote || sending !== null} loading={sending === "left"} />
+          <div className="anime-vote-vs">VS</div>
+          <AnimeOption name={event.rightName} tagline={event.rightTagline} image={event.rightImageUrl} votes={vote.data.rightVotes} percent={rightPercent} onVote={() => void cast("right")} disabled={!canVote || sending !== null} loading={sending === "right"} />
+        </section>
+
+        <section className="anime-vote-quota">
+          <div><strong>{vote.data.remainingVotes}</strong><span>votes restants</span></div>
+          <div className="anime-vote-quota__track"><span style={{ width: `${(vote.data.myVotes / 11) * 100}%` }} /></div>
+          <small>{vote.data.myVotes} / 11 votes utilisés sur ce compte</small>
+        </section>
+
+        <section className="anime-vote-results">
+          <div className="anime-vote-results__heading"><h2>Résultats du duel</h2><span><i /> Actualisés automatiquement</span></div>
+          <VoteResult name={event.leftName} count={vote.data.leftVotes} percent={leftPercent} />
+          <VoteResult name={event.rightName} count={vote.data.rightVotes} percent={rightPercent} />
+          <p>{total.toLocaleString("fr-FR")} votes enregistrés</p>
+        </section>
+
+        <section className="anime-vote-notice">
+          {vote.data.status === "open" ? <><CheckCircle2 size={18} /><span>Le vote est ouvert jusqu’au {end.toLocaleDateString("fr-FR")}.</span></> : vote.data.status === "upcoming" ? <><Clock3 size={18} /><span>Le vote ouvre le {new Date(event.startsAt).toLocaleDateString("fr-FR")}.</span></> : <><Crown size={18} /><span>Le vote est terminé. Résultats officiels le {results.toLocaleDateString("fr-FR")}.</span></>}
+        </section>
+        {!user && <p className="anime-vote-login"><LockKeyhole size={15} /> <Link to="/sign-in">Connectez-vous</Link> pour utiliser vos 11 votes mensuels.</p>}
+      </main>
+    </Shell>
+  );
+}
+
+function AnimeOption({ name, tagline, image, votes, percent, onVote, disabled, loading }: { name: string; tagline: string | null; image: string | null; votes: number; percent: number; onVote: () => void; disabled: boolean; loading: boolean }) {
+  return (
+    <article className="anime-vote-option">
+      <div className="anime-vote-option__poster">{image ? <img src={image} alt={name} /> : <div className="anime-vote-option__placeholder"><Trophy size={30} /></div>}<span>{percent}%</span></div>
+      <div className="anime-vote-option__body"><h2>{name}</h2>{tagline && <p>{tagline}</p>}<small>{votes.toLocaleString("fr-FR")} votes</small><button type="button" onClick={onVote} disabled={disabled}>{loading ? "Enregistrement…" : "Voter pour " + name}</button></div>
+    </article>
+  );
+}
+
+function VoteResult({ name, count, percent }: { name: string; count: number; percent: number }) {
+  return <div className="anime-vote-result"><div><strong>{name}</strong><b>{percent}% <small>({count.toLocaleString("fr-FR")})</small></b></div><span><i style={{ width: `${percent}%` }} /></span></div>;
+}
