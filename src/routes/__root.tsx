@@ -15,6 +15,7 @@ import { LanguageProvider } from "@/lib/language";
 import { Toaster } from "sonner";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { AnimeVoteCelebration } from "@/components/genos/anime-vote-celebration";
 
 function NotFoundComponent() {
   return (
@@ -131,6 +132,7 @@ function RootComponent() {
       <LanguageProvider>
         <AuthProvider>
           <Outlet />
+          <AnimeVoteCelebration />
           <Toaster theme="dark" />
         </AuthProvider>
       </LanguageProvider>
