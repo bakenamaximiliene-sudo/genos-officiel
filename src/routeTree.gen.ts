@@ -196,6 +196,7 @@ export interface FileRoutesById {
   '/movie-box': typeof MovieBoxRoute
   '/onboarding': typeof OnboardingRoute
   '/profile': typeof ProfileRoute
+  '/premium': typeof PremiumRoute
   '/publish': typeof PublishRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
@@ -220,6 +221,7 @@ export interface FileRouteTypes {
     | '/movie-box'
     | '/onboarding'
     | '/profile'
+    | '/premium'
     | '/publish'
     | '/reset-password'
     | '/search'
