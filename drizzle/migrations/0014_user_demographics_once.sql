@@ -18,14 +18,14 @@ CREATE POLICY "Users read own demographics" ON public.user_demographics
 CREATE POLICY "Users submit demographics once" ON public.user_demographics
   FOR INSERT TO authenticated WITH CHECK (user_id = auth.uid());
 
--- Defense in depth: even privileged application paths cannot revise or remove submitted data.
+-- Defense in depth: even privileged application paths cannot revise submitted values. Account deletion may still cascade normally.
 CREATE OR REPLACE FUNCTION public.prevent_demographics_changes()
 RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $$
 BEGIN
   RAISE EXCEPTION 'Account demographic information is immutable';
 END $$;
 CREATE TRIGGER user_demographics_immutable
-  BEFORE UPDATE OR DELETE ON public.user_demographics
+  BEFORE UPDATE ON public.user_demographics
   FOR EACH ROW EXECUTE FUNCTION public.prevent_demographics_changes();
 
 -- Preserve details already collected by the older signup flow where the user supplied all fields.
