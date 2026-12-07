@@ -3,7 +3,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import {
-  Activity, ArrowRight, BadgeCheck, Ban, Bell, ChartNoAxesColumnIncreasing,
+  Activity, ArrowRight, BadgeCheck, Ban, Bell, ChartNoAxesColumnIncreasing, Trophy,
   CheckCircle2, Clapperboard, CreditCard, Eye, Flag, Gem, Home, Megaphone, Rocket,
   Search, Settings, ShieldCheck, Users, Wallet, RefreshCw,
 } from 'lucide-react';
@@ -19,7 +19,7 @@ export const Route = createFileRoute('/admin')({
   component: Admin,
 });
 
-type AdminTab = 'home' | 'users' | 'contents' | 'reports' | 'ai' | 'settings' | 'profile';
+type AdminTab = 'home' | 'users' | 'contents' | 'reports' | 'ai' | 'votes' | 'settings' | 'profile';
 
 function StatCard({ label, value, icon: Icon, color, trend }: {
   label: string; value: number | string; icon: typeof Users; color: string; trend?: string;
@@ -92,6 +92,7 @@ function Admin() {
     { id: 'home', label: 'Accueil', icon: Home },
     { id: 'users', label: 'Gestion', icon: Wallet },
     { id: 'reports', label: 'Rapports', icon: ChartNoAxesColumnIncreasing },
+    { id: 'votes', label: 'Votes', icon: Trophy },
     { id: 'settings', label: 'Paramètres', icon: Settings },
     { id: 'profile', label: 'Profil', icon: Users },
   ];
@@ -165,13 +166,15 @@ function Admin() {
 
           {tab === 'ai' && <section className="space-y-4"><div><h1 className="text-2xl font-extrabold">Studio IA</h1><p className="mt-1 text-sm text-slate-400">État du service et dernières tâches vidéo.</p></div><div className="rounded-2xl border border-white/10 bg-[#11101b] p-5"><div className="flex items-center justify-between gap-3"><div><p className="text-xs text-slate-400">Service de génération</p><h2 className="mt-1 text-lg font-bold">{aiPaused ? 'Service en pause' : 'Service actif'}</h2></div><span className={`rounded-full px-3 py-1 text-xs ${aiPaused ? 'bg-orange-500/10 text-orange-300' : 'bg-emerald-500/10 text-emerald-300'}`}>{aiPaused ? 'À vérifier' : 'En ligne'}</span></div>{q.data?.ai?.message && <p className="mt-3 text-sm text-red-300">{q.data.ai.message}</p>}{aiPaused && <Button className="mt-4" disabled={busy} onClick={() => void run({ action: 'resumeAI' })}><RefreshCw size={15} />Reprendre le service</Button>}</div><div className="overflow-hidden rounded-2xl border border-white/10 bg-[#11101b]"><h2 className="border-b border-white/10 p-4 text-sm font-bold">Dernières tâches vidéo</h2>{q.data?.jobs.length ? q.data.jobs.map((j) => <div key={j.id} className="border-b border-white/10 p-4"><div className="flex justify-between gap-3 text-sm"><span>{j.model}</span><span className="text-slate-400">{j.status}</span></div>{j.error && <p className="mt-2 text-xs text-red-300">{j.error}</p>}</div>) : <p className="p-8 text-center text-sm text-slate-400">Aucune tâche vidéo récente.</p>}</div></section>}
 
-          {tab === 'settings' && <section className="space-y-3"><h1 className="text-2xl font-extrabold">Paramètres</h1><div className="rounded-2xl border border-white/10 bg-[#11101b] p-4"><p className="font-semibold">Sécurité administrateur</p><p className="mt-1 text-sm text-slate-400">L’accès à cette page reste contrôlé côté serveur. Les comptes non autorisés ne peuvent pas consulter les outils d’administration.</p></div><div className="rounded-2xl border border-white/10 bg-[#11101b] p-4"><p className="font-semibold">Actualisation des données</p><p className="mt-1 text-sm text-slate-400">Les données affichées proviennent des services GENOS actuellement connectés.</p><Button className="mt-3" variant="outline" disabled={q.isFetching} onClick={() => void q.refetch()}><RefreshCw size={15} />Actualiser</Button></div><AdminAnimeVoteSettings /></section>}
+          {tab === 'settings' && <section className="space-y-3"><h1 className="text-2xl font-extrabold">Paramètres</h1><div className="rounded-2xl border border-white/10 bg-[#11101b] p-4"><p className="font-semibold">Sécurité administrateur</p><p className="mt-1 text-sm text-slate-400">L’accès à cette page reste contrôlé côté serveur. Les comptes non autorisés ne peuvent pas consulter les outils d’administration.</p></div><div className="rounded-2xl border border-white/10 bg-[#11101b] p-4"><p className="font-semibold">Actualisation des données</p><p className="mt-1 text-sm text-slate-400">Les données affichées proviennent des services GENOS actuellement connectés.</p><Button className="mt-3" variant="outline" disabled={q.isFetching} onClick={() => void q.refetch()}><RefreshCw size={15} />Actualiser</Button></div></section>}
+
+          {tab === 'votes' && <section className="space-y-4"><div><h1 className="text-2xl font-extrabold">Vote Anime du Mois</h1><p className="mt-1 text-sm text-slate-400">Configurez le duel mensuel, les deux affiches et le calendrier de vote. Cette rubrique est maintenant directement accessible depuis la navigation administrateur.</p></div><AdminAnimeVoteSettings /></section>}
 
           {tab === 'profile' && <section className="space-y-4"><h1 className="text-2xl font-extrabold">Profil administrateur</h1><div className="flex items-center gap-4 rounded-2xl border border-violet-500/25 bg-[#151020] p-5"><div className="flex h-14 w-14 items-center justify-center rounded-full bg-violet-600/20 text-violet-300"><ShieldCheck size={28} /></div><div><p className="font-bold">Administrateur GENOS</p><p className="text-xs text-slate-400">Session authentifiée</p><span className="mt-2 inline-flex rounded-full bg-emerald-500/10 px-2.5 py-1 text-[10px] text-emerald-300"><CheckCircle2 size={12} className="mr-1" /> Accès vérifié</span></div></div></section>}
         </main>
 
         <nav aria-label="Navigation administration" className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#090812]/95 px-1 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl sm:hidden">
-          <div className="mx-auto grid max-w-lg grid-cols-5 gap-1">{navItems.map(({ id, label, icon: Icon }) => <button key={id} type="button" onClick={() => go(id)} aria-current={tab === id ? 'page' : undefined} className={`flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium transition ${tab === id ? 'text-violet-400' : 'text-slate-500'}`}><Icon size={20} /><span className="truncate">{label}</span>{tab === id && <span className="h-0.5 w-8 rounded-full bg-violet-500" />}</button>)}</div>
+          <div className="mx-auto grid max-w-lg grid-cols-6 gap-1">{navItems.map(({ id, label, icon: Icon }) => <button key={id} type="button" onClick={() => go(id)} aria-current={tab === id ? 'page' : undefined} className={`flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium transition ${tab === id ? 'text-violet-400' : 'text-slate-500'}`}><Icon size={20} /><span className="truncate">{label}</span>{tab === id && <span className="h-0.5 w-8 rounded-full bg-violet-500" />}</button>)}</div>
         </nav>
       </div>
     </Shell>
