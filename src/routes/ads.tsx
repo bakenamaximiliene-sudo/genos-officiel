@@ -1,0 +1,132 @@
+import { useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Megaphone, Plus, ExternalLink, Clock, Eye, LoaderCircle } from "lucide-react";
+import { PageHeading, QueryError, Shell, seo } from "@/components/genos/ui";
+import { useAuth } from "@/hooks/use-auth";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+
+export const Route = createFileRoute("/ads")({
+  head: () => seo("Publicité — GENOS", "Créez et gérez vos campagnes publicitaires GENOS."),
+  component: AdsDashboard,
+});
+
+type Campaign = {
+  id: string; name: string; destination_url: string; call_to_action: string;
+  currency: "USD" | "XAF"; price_per_1000: number; budget: number;
+  estimated_impressions: number; status: string; created_at: string;
+};
+
+const CTA_OPTIONS = ["En savoir plus", "Visiter", "Installer", "Acheter", "S'inscrire", "Nous contacter", "Réserver", "Regarder", "Télécharger", "Suivre"];
+
+function AdsDashboard() {
+  const { user, loading } = useAuth();
+  const client = useQueryClient();
+  const [showForm, setShowForm] = useState(false);
+  const [name, setName] = useState("");
+  const [destination, setDestination] = useState("");
+  const [cta, setCta] = useState(CTA_OPTIONS[0]);
+  const [region, setRegion] = useState<"africa" | "international">("africa");
+  const [budget, setBudget] = useState("10000");
+  const [ageMin, setAgeMin] = useState("18");
+  const [ageMax, setAgeMax] = useState("35");
+  const [countries, setCountries] = useState("Cameroun");
+  const [gender, setGender] = useState("all");
+  const [personType, setPersonType] = useState("");
+  const [saving, setSaving] = useState(false);
+  const db = supabase as any;
+  const campaigns = useQuery({
+    queryKey: ["my-ad-campaigns", user?.id],
+    enabled: Boolean(user),
+    queryFn: async () => {
+      const { data, error } = await db.from("ad_campaigns").select("*").eq("owner_user_id", user!.id).order("created_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as Campaign[];
+    },
+  });
+  const currency = region === "africa" ? "XAF" : "USD";
+  const price = region === "africa" ? 1000 : 2;
+  const numericBudget = Math.max(0, Number(budget) || 0);
+  const estimated = Math.floor((numericBudget / price) * 1000);
+
+  async function createCampaign(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!user) { toast.error("Connectez-vous pour créer une publicité."); return; }
+    if (!/^https?:\/\//i.test(destination.trim())) { toast.error("Ajoutez une URL complète commençant par https://"); return; }
+    if (!numericBudget || numericBudget < price) { toast.error(`Le budget minimum est de ${price.toLocaleString("fr-FR")} ${currency}.`); return; }
+    const min = ageMin ? Number(ageMin) : null;
+    const max = ageMax ? Number(ageMax) : null;
+    if (min !== null && (min < 13 || min > 120) || max !== null && (max < 13 || max > 120) || min !== null && max !== null && min > max) {
+      toast.error("Vérifiez la tranche d'âge sélectionnée."); return;
+    }
+    setSaving(true);
+    const { error } = await db.from("ad_campaigns").insert({
+      owner_user_id: user.id, name: name.trim(), destination_url: destination.trim(),
+      call_to_action: cta, target_age_min: min, target_age_max: max,
+      target_countries: countries.split(",").map((v: string) => v.trim()).filter(Boolean),
+      target_gender: gender, target_person_type: personType.trim() || null,
+      currency, price_per_1000: price, budget: numericBudget,
+      estimated_impressions: estimated, status: "pending_payment",
+    });
+    setSaving(false);
+    if (error) { toast.error("La campagne n'a pas pu être enregistrée. Vérifiez que la migration GENOS Ads est appliquée."); return; }
+    toast.success("Campagne enregistrée. Elle attend la configuration et la confirmation du paiement.");
+    setShowForm(false);
+    setName(""); setDestination(""); setPersonType("");
+    await client.invalidateQueries({ queryKey: ["my-ad-campaigns", user.id] });
+  }
+
+  return (
+    <Shell reference>
+      <section className="shell reference-content">
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <Link to="/profile" className="text-xs text-zinc-400 hover:text-white">← Retour au profil</Link>
+          <span className="rounded-full border border-violet-300/20 bg-violet-400/10 px-3 py-1 text-[10px] font-semibold text-violet-200">Espace annonceur</span>
+        </div>
+        <PageHeading eyebrow="GENOS · AD" title="Faites-vous connaître." description="Créez une campagne, choisissez le public que vous souhaitez toucher et suivez vos impressions." />
+        {!loading && !user ? (
+          <div className="reference-empty"><p>Connectez-vous pour gérer vos campagnes publicitaires.</p><Link to="/sign-in" className="reference-cta mt-4 inline-flex px-5 py-2.5 text-xs font-bold">Se connecter</Link></div>
+        ) : (
+          <>
+            <div className="mb-7 grid gap-3 sm:grid-cols-3">
+              <div className="soft-card rounded-2xl p-4"><Megaphone className="mb-3 text-violet-300" /><p className="text-xs text-zinc-400">Prix Afrique</p><strong className="text-xl text-white">1 000 FCFA</strong><p className="text-[10px] text-zinc-500">pour 1 000 impressions</p></div>
+              <div className="soft-card rounded-2xl p-4"><Eye className="mb-3 text-violet-300" /><p className="text-xs text-zinc-400">Prix international</p><strong className="text-xl text-white">2 $</strong><p className="text-[10px] text-zinc-500">pour 1 000 impressions</p></div>
+              <div className="soft-card rounded-2xl p-4"><Clock className="mb-3 text-violet-300" /><p className="text-xs text-zinc-400">État du paiement</p><strong className="text-sm text-amber-200">À configurer</strong><p className="text-[10px] text-zinc-500">Une campagne reste inactive avant validation.</p></div>
+            </div>
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold text-white">Mes campagnes</h2><button type="button" onClick={() => setShowForm(!showForm)} className="purple-button inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold"><Plus size={15} />Créer une publicité</button></div>
+            {showForm && (
+              <form onSubmit={createCampaign} className="soft-card mb-8 space-y-5 rounded-2xl p-5 sm:p-7">
+                <div><h3 className="text-base font-semibold text-white">Nouvelle campagne</h3><p className="mt-1 text-xs text-zinc-400">Le prix affiché correspond à 1 000 impressions, pas à un abonnement.</p></div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="block"><span className="mb-2 block text-xs text-zinc-300">Nom de la campagne</span><input required maxLength={100} value={name} onChange={e => setName(e.target.value)} className="genos-input" placeholder="Ex. Lancement de mon produit" /></label>
+                  <label className="block"><span className="mb-2 block text-xs text-zinc-300">Zone tarifaire</span><select value={region} onChange={e => setRegion(e.target.value as "africa" | "international")} className="genos-input"><option value="africa">Afrique — 1 000 FCFA / 1 000 vues</option><option value="international">International — 2 $ / 1 000 vues</option></select></label>
+                </div>
+                <label className="block"><span className="mb-2 block text-xs text-zinc-300">Lien de destination</span><input required type="url" value={destination} onChange={e => setDestination(e.target.value)} className="genos-input" placeholder="https://exemple.com" /></label>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="block"><span className="mb-2 block text-xs text-zinc-300">Bouton d'action</span><select value={cta} onChange={e => setCta(e.target.value)} className="genos-input">{CTA_OPTIONS.map(v => <option key={v}>{v}</option>)}</select></label>
+                  <label className="block"><span className="mb-2 block text-xs text-zinc-300">Budget ({currency})</span><input required type="number" min={price} step="1" value={budget} onChange={e => setBudget(e.target.value)} className="genos-input" /></label>
+                </div>
+                <div className="rounded-xl border border-white/10 p-4"><h4 className="mb-3 text-sm font-semibold text-white">Ciblage du public</h4>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <label className="block"><span className="mb-2 block text-xs text-zinc-300">Âge minimum</span><input type="number" min="13" max="120" value={ageMin} onChange={e => setAgeMin(e.target.value)} className="genos-input" /></label>
+                    <label className="block"><span className="mb-2 block text-xs text-zinc-300">Âge maximum</span><input type="number" min="13" max="120" value={ageMax} onChange={e => setAgeMax(e.target.value)} className="genos-input" /></label>
+                    <label className="block"><span className="mb-2 block text-xs text-zinc-300">Pays ciblés (séparés par des virgules)</span><input value={countries} onChange={e => setCountries(e.target.value)} className="genos-input" placeholder="Cameroun, Côte d'Ivoire" /></label>
+                    <label className="block"><span className="mb-2 block text-xs text-zinc-300">Genre</span><select value={gender} onChange={e => setGender(e.target.value)} className="genos-input"><option value="all">Tous</option><option value="male">Hommes</option><option value="female">Femmes</option></select></label>
+                  </div>
+                  <label className="mt-4 block"><span className="mb-2 block text-xs text-zinc-300">Type de personnes (facultatif)</span><input maxLength={100} value={personType} onChange={e => setPersonType(e.target.value)} className="genos-input" placeholder="Ex. étudiants, entrepreneurs, amateurs d'animés…" /></label>
+                </div>
+                <div className="rounded-xl bg-violet-400/[.07] p-4"><div className="flex items-center justify-between gap-3 text-xs text-zinc-300"><span>Impressions estimées</span><strong className="text-lg text-white">{estimated.toLocaleString("fr-FR")}</strong></div><p className="mt-1 text-[10px] text-zinc-500">Estimation indicative : le nombre réel dépendra de la diffusion et du ciblage.</p></div>
+                <div className="flex flex-wrap gap-2"><button disabled={saving} className="purple-button inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-semibold">{saving && <LoaderCircle size={15} className="animate-spin" />}Enregistrer la campagne</button><button type="button" onClick={() => setShowForm(false)} className="h-11 rounded-xl border border-white/10 px-5 text-sm text-zinc-300">Annuler</button></div>
+                <p className="text-[11px] leading-5 text-amber-200/80">L'enregistrement ne déclenche aucun débit. Le paiement et l'activation seront disponibles après connexion du prestataire de paiement et de son webhook.</p>
+              </form>
+            )}
+            {campaigns.isLoading ? <div className="h-24 animate-pulse rounded-2xl bg-white/[.04]" /> : campaigns.isError ? <QueryError retry={() => void campaigns.refetch()} /> : campaigns.data?.length ? (
+              <div className="space-y-3">{campaigns.data.map(c => <article key={c.id} className="soft-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4"><div className="min-w-0"><h3 className="truncate text-sm font-semibold text-white">{c.name}</h3><p className="mt-1 text-xs text-zinc-400">{c.budget.toLocaleString("fr-FR")} {c.currency} · {c.estimated_impressions.toLocaleString("fr-FR")} impressions estimées</p><a href={c.destination_url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-[10px] text-violet-300">Destination <ExternalLink size={11} /></a></div><span className={`rounded-full px-3 py-1 text-[10px] font-semibold ${c.status === "active" ? "bg-emerald-400/10 text-emerald-200" : "bg-amber-300/10 text-amber-200"}`}>{c.status === "active" ? "Active" : "En attente de paiement"}</span></article>)}</div>
+            ) : <div className="reference-empty">Vous n'avez pas encore créé de campagne publicitaire.</div>}
+          </>
+        )}
+      </section>
+    </Shell>
+  );
+}
