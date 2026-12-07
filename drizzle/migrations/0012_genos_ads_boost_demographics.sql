@@ -8,7 +8,7 @@ CREATE TABLE public.profile_ad_demographics (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 ALTER TABLE public.profile_ad_demographics ENABLE ROW LEVEL SECURITY;
-GRANT SELECT, INSERT, UPDATE ON public.profile_ad_demographics TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.profile_ad_demographics TO authenticated;
 CREATE POLICY "Users read own ad demographics" ON public.profile_ad_demographics
   FOR SELECT TO authenticated USING (user_id = auth.uid());
 CREATE POLICY "Users insert own ad demographics" ON public.profile_ad_demographics
