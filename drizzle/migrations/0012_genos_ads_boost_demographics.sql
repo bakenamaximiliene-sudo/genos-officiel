@@ -140,3 +140,89 @@ CREATE TRIGGER ad_campaigns_protect_payment BEFORE UPDATE ON public.ad_campaigns
 CREATE TRIGGER movie_box_boosts_protect_payment BEFORE UPDATE ON public.movie_box_boosts
   FOR EACH ROW EXECUTE FUNCTION public.protect_paid_promotion_status();
 REVOKE ALL ON FUNCTION public.protect_paid_promotion_status() FROM PUBLIC, anon, authenticated;
+
+
+-- Ad creative and delivery counters.
+ALTER TABLE public.ad_campaigns
+  ADD COLUMN creative_description text NOT NULL DEFAULT '',
+  ADD COLUMN impressions_count bigint NOT NULL DEFAULT 0 CHECK (impressions_count >= 0),
+  ADD COLUMN clicks_count bigint NOT NULL DEFAULT 0 CHECK (clicks_count >= 0);
+
+CREATE TABLE public.ad_campaign_impressions (
+  id bigserial PRIMARY KEY,
+  campaign_id uuid NOT NULL REFERENCES public.ad_campaigns(id) ON DELETE CASCADE,
+  user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  impression_day date NOT NULL DEFAULT current_date,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (campaign_id, user_id, impression_day)
+);
+ALTER TABLE public.ad_campaign_impressions ENABLE ROW LEVEL SECURITY;
+GRANT SELECT ON public.ad_campaign_impressions TO authenticated;
+CREATE POLICY "Users read own ad impressions" ON public.ad_campaign_impressions
+  FOR SELECT TO authenticated USING (user_id = auth.uid());
+
+CREATE OR REPLACE FUNCTION public.match_genos_ad_campaigns(p_limit integer DEFAULT 2)
+RETURNS TABLE(id uuid, name text, creative_description text, destination_url text, call_to_action text)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT c.id, c.name::text, c.creative_description, c.destination_url, c.call_to_action
+  FROM public.ad_campaigns c
+  LEFT JOIN public.profile_ad_demographics d ON d.user_id = auth.uid()
+  WHERE c.status = 'active'
+    AND c.impressions_count < c.estimated_impressions
+    AND (c.target_age_min IS NULL OR d.age >= c.target_age_min)
+    AND (c.target_age_max IS NULL OR d.age <= c.target_age_max)
+    AND (cardinality(c.target_countries) = 0 OR d.country = ANY(c.target_countries))
+    AND (c.target_gender IS NULL OR c.target_gender = 'all' OR d.gender = c.target_gender)
+  ORDER BY c.created_at ASC
+  LIMIT LEAST(GREATEST(COALESCE(p_limit, 2), 1), 10);
+$$;
+GRANT EXECUTE ON FUNCTION public.match_genos_ad_campaigns(integer) TO anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.record_genos_ad_impression(p_campaign_id uuid)
+RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE inserted_count integer;
+BEGIN
+  IF auth.uid() IS NULL THEN RETURN false; END IF;
+  INSERT INTO public.ad_campaign_impressions(campaign_id, user_id)
+  SELECT c.id, auth.uid()
+  FROM public.ad_campaigns c
+  LEFT JOIN public.profile_ad_demographics d ON d.user_id = auth.uid()
+  WHERE c.id = p_campaign_id AND c.status = 'active'
+    AND c.impressions_count < c.estimated_impressions
+    AND (c.target_age_min IS NULL OR d.age >= c.target_age_min)
+    AND (c.target_age_max IS NULL OR d.age <= c.target_age_max)
+    AND (cardinality(c.target_countries) = 0 OR d.country = ANY(c.target_countries))
+    AND (c.target_gender IS NULL OR c.target_gender = 'all' OR d.gender = c.target_gender)
+  ON CONFLICT (campaign_id, user_id, impression_day) DO NOTHING;
+  GET DIAGNOSTICS inserted_count = ROW_COUNT;
+  IF inserted_count > 0 THEN
+    UPDATE public.ad_campaigns SET impressions_count = impressions_count + 1, updated_at = now()
+    WHERE id = p_campaign_id;
+  END IF;
+  RETURN inserted_count > 0;
+END;
+$$;
+GRANT EXECUTE ON FUNCTION public.record_genos_ad_impression(uuid) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.list_sponsored_moviebox(p_limit integer DEFAULT 6)
+RETURNS TABLE(
+  id integer, slug text, title text, synopsis text, content_type text, genre text,
+  poster_url text, image_url text, playback_url text, published_at timestamptz,
+  views_count bigint, creator_id integer, creator_username text, creator_name text,
+  creator_avatar text, creator_verified boolean, boost_ends_at timestamptz
+)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT c.id, c.slug::text, c.title::text, c.synopsis, c.content_type, c.genre,
+    c.poster_path, c.image_url, c.playback_url, c.published_at,
+    c.views_count::bigint, p.id, p.username::text, p.display_name::text,
+    p.avatar_url, p.is_verified, b.ends_at
+  FROM public.movie_box_boosts b
+  JOIN public.published_contents c ON c.id = b.content_id
+  JOIN public.profiles p ON p.id = c.creator_profile_id
+  WHERE b.status = 'active' AND b.starts_at <= now() AND b.ends_at > now()
+    AND c.status = 'published' AND c.rights_confirmed = true AND c.project_id IS NOT NULL
+    AND p.status = 'active'
+  ORDER BY b.created_at DESC
+  LIMIT LEAST(GREATEST(COALESCE(p_limit, 6), 1), 20);
+$$;
+GRANT EXECUTE ON FUNCTION public.list_sponsored_moviebox(integer) TO anon, authenticated;
