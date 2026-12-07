@@ -38,7 +38,17 @@ const AtChar123usernameChar125Route =
     path: '/@{$username}',
     getParentRoute: () => rootRouteImport,
   } as any)
-const AdsRoute = AdsRouteImport.update({\n  id: '/ads',\n  path: '/ads',\n  getParentRoute: () => rootRouteImport,\n} as any)\nconst BoostContentIdRoute = BoostContentIdRouteImport.update({\n  id: '/boost/$contentId',\n  path: '/boost/$contentId',\n  getParentRoute: () => rootRouteImport,\n} as any)\nconst AdminRoute = AdminRouteImport.update({
+const AdsRoute = AdsRouteImport.update({
+  id: '/ads',
+  path: '/ads',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BoostContentIdRoute = BoostContentIdRouteImport.update({
+  id: '/boost/$contentId',
+  path: '/boost/$contentId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
   getParentRoute: () => rootRouteImport,
@@ -107,7 +117,9 @@ const ContentIdRoute = ContentIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/@{$username}': typeof AtChar123usernameChar125Route
-  '/admin': typeof AdminRoute\n  '/ads': typeof AdsRoute\n  '/boost/$contentId': typeof BoostContentIdRoute\n  '/ads': typeof AdsRoute\n  '/boost/$contentId': typeof BoostContentIdRoute
+  '/admin': typeof AdminRoute
+  '/ads': typeof AdsRoute
+  '/boost/$contentId': typeof BoostContentIdRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/movie-box': typeof MovieBoxRoute
   '/onboarding': typeof OnboardingRoute
@@ -161,7 +173,9 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/@{$username}'
-    | '/admin'\n    | '/ads'\n    | '/boost/$contentId'
+    | '/admin'
+    | '/ads'
+    | '/boost/$contentId'
     | '/forgot-password'
     | '/movie-box'
     | '/onboarding'
@@ -213,7 +227,9 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AtChar123usernameChar125Route: typeof AtChar123usernameChar125Route
-  AdminRoute: typeof AdminRoute\n  AdsRoute: typeof AdsRoute\n  BoostContentIdRoute: typeof BoostContentIdRoute
+  AdminRoute: typeof AdminRoute
+  AdsRoute: typeof AdsRoute
+  BoostContentIdRoute: typeof BoostContentIdRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   MovieBoxRoute: typeof MovieBoxRoute
   OnboardingRoute: typeof OnboardingRoute
@@ -244,7 +260,21 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AtChar123usernameChar125RouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/ads': {\n      id: '/ads'\n      path: '/ads'\n      fullPath: '/ads'\n      preLoaderRoute: typeof AdsRouteImport\n      parentRoute: typeof rootRouteImport\n    }\n    '/boost/$contentId': {\n      id: '/boost/$contentId'\n      path: '/boost/$contentId'\n      fullPath: '/boost/$contentId'\n      preLoaderRoute: typeof BoostContentIdRouteImport\n      parentRoute: typeof rootRouteImport\n    }\n    '/admin': {
+    '/ads': {
+      id: '/ads'
+      path: '/ads'
+      fullPath: '/ads'
+      preLoaderRoute: typeof AdsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/boost/$contentId': {
+      id: '/boost/$contentId'
+      path: '/boost/$contentId'
+      fullPath: '/boost/$contentId'
+      preLoaderRoute: typeof BoostContentIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
       id: '/admin'
       path: '/admin'
       fullPath: '/admin'
@@ -341,7 +371,9 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AtChar123usernameChar125Route: AtChar123usernameChar125Route,
-  AdminRoute: AdminRoute,\n  AdsRoute: AdsRoute,\n  BoostContentIdRoute: BoostContentIdRoute,
+  AdminRoute: AdminRoute,
+  AdsRoute: AdsRoute,
+  BoostContentIdRoute: BoostContentIdRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   MovieBoxRoute: MovieBoxRoute,
   OnboardingRoute: OnboardingRoute,
