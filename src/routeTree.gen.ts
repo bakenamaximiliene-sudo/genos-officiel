@@ -127,6 +127,8 @@ export interface FileRoutesByFullPath {
   '/ads': typeof AdsRoute
   '/boost/$contentId': typeof BoostContentIdRoute
   '/api/webhooks/payments/$provider': typeof ApiWebhooksPaymentsProviderRoute
+  '/api/webhooks/payments/$provider': typeof ApiWebhooksPaymentsProviderRoute
+  '/api/webhooks/payments/$provider': typeof ApiWebhooksPaymentsProviderRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/movie-box': typeof MovieBoxRoute
   '/onboarding': typeof OnboardingRoute
@@ -187,6 +189,8 @@ export interface FileRouteTypes {
     | '/admin'
     | '/ads'
     | '/boost/$contentId'
+    | '/api/webhooks/payments/$provider'
+    | '/api/webhooks/payments/$provider'
     | '/api/webhooks/payments/$provider'
     | '/forgot-password'
     | '/movie-box'
