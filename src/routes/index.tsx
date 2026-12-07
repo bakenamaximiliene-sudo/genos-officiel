@@ -12,6 +12,7 @@ import { ContentSearchBar } from "@/components/genos/content-search";
 import { AAdsPlacement } from "@/components/genos/aads-ad";
 import { SponsoredAd } from "@/components/genos/sponsored-ad";
 import { SponsoredMovieBoxShelf } from "@/components/genos/sponsored-movie-box";
+import { AnimeVoteBanner } from "@/components/genos/anime-vote-banner";
 import { translateContentType, useLanguage } from "@/lib/language";
 import { toast } from "sonner";
 
@@ -99,6 +100,7 @@ function Home() {
     <Shell reference>
       <section className="shell reference-content">
         <ContentSearchBar value={searchText} onChange={setSearchText} />
+        {category === "home" && !searchQuery && <AnimeVoteBanner placement="home" />}
         <nav className="reference-tabs" aria-label={t("home.categories")} role="tablist">
           {categories.map((item) => <button key={item.id} type="button" role="tab" aria-selected={category === item.id} data-active={category === item.id} className="reference-tab" onClick={() => setCategory(item.id)}>{t(item.key)}</button>)}
         </nav>
