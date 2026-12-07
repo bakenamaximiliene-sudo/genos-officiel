@@ -3,9 +3,9 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import {
-  Activity, ArrowRight, ArrowUpRight, BadgeCheck, Ban, Bell, ChartNoAxesColumnIncreasing,
+  Activity, ArrowRight, BadgeCheck, Ban, Bell, ChartNoAxesColumnIncreasing,
   CheckCircle2, Clapperboard, CreditCard, Eye, Flag, Gem, Home, Megaphone, Rocket,
-  Search, Settings, ShieldCheck, Sparkles, Users, Wallet, RefreshCw,
+  Search, Settings, ShieldCheck, Users, Wallet, RefreshCw,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Shell, seo } from '@/components/genos/ui';
