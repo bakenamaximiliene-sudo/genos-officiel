@@ -75,6 +75,7 @@ function Profile() {
               <Link to="/onboarding" className="reference-menu-item"><Pencil /><span>Modifier</span></Link>
               <Link to="/studio" className="reference-menu-item"><Sparkles /><span>Studio</span></Link>
               <Link to="/premium" className="reference-menu-item"><Crown /><span>Premium</span></Link>
+              <Link to="/club" className="reference-menu-item"><Crown /><span>Mon Club</span></Link>
               <a href="/ads" className="reference-menu-item"><Megaphone /><span>Ad · Publicité</span></a>
               <Link to="/@{$username}" params={{ username: profile.username }} className="reference-menu-item"><UserRound /><span>Profil public</span></Link>
             </nav>
