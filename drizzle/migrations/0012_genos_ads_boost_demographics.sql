@@ -5,7 +5,8 @@ CREATE TABLE public.profile_ad_demographics (
   age smallint NOT NULL CHECK (age BETWEEN 13 AND 120),
   country text NOT NULL CHECK (length(btrim(country)) BETWEEN 2 AND 80),
   gender text NOT NULL CHECK (gender IN ('male','female')),
-  updated_at timestamptz NOT NULL DEFAULT now()
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  consented_at timestamptz NOT NULL DEFAULT now()
 );
 ALTER TABLE public.profile_ad_demographics ENABLE ROW LEVEL SECURITY;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.profile_ad_demographics TO authenticated;
@@ -15,6 +16,8 @@ CREATE POLICY "Users insert own ad demographics" ON public.profile_ad_demographi
   FOR INSERT TO authenticated WITH CHECK (user_id = auth.uid());
 CREATE POLICY "Users update own ad demographics" ON public.profile_ad_demographics
   FOR UPDATE TO authenticated USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());
+CREATE POLICY "Users delete own ad demographics" ON public.profile_ad_demographics
+  FOR DELETE TO authenticated USING (user_id = auth.uid());
 
 -- Capture signup answers in a private table even when email confirmation is enabled.
 CREATE OR REPLACE FUNCTION public.capture_signup_ad_demographics()
@@ -27,7 +30,8 @@ BEGIN
   signup_age := NULLIF(NEW.raw_user_meta_data->>'age', '')::integer;
   signup_country := NULLIF(btrim(NEW.raw_user_meta_data->>'country'), '');
   signup_gender := NULLIF(NEW.raw_user_meta_data->>'gender', '');
-  IF signup_age BETWEEN 13 AND 120
+  IF NEW.raw_user_meta_data->>'ad_personalization_consent' = 'true'
+     AND signup_age BETWEEN 13 AND 120
      AND signup_country IS NOT NULL
      AND signup_gender IN ('male','female') THEN
     INSERT INTO public.profile_ad_demographics(user_id, age, country, gender)
