@@ -150,7 +150,6 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof OnboardingRoute
   '/profile': typeof ProfileRoute
   '/premium': typeof PremiumRoute
-  '/premium': typeof PremiumRoute
   '/publish': typeof PublishRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
