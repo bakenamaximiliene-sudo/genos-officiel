@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Rocket, Clock, Eye, LoaderCircle, ShieldCheck } from "lucide-react";
+import { Rocket, Clock, LoaderCircle, ShieldCheck } from "lucide-react";
 import { PageHeading, QueryError, Shell, seo } from "@/components/genos/ui";
 import { useAuth } from "@/hooks/use-auth";
 import { myProfileQuery } from "@/lib/genos-api";
