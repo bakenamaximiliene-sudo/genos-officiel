@@ -74,8 +74,16 @@ CREATE TABLE public.ad_campaigns (
 CREATE INDEX ad_campaigns_owner_created_idx ON public.ad_campaigns(owner_user_id, created_at DESC);
 ALTER TABLE public.ad_campaigns ENABLE ROW LEVEL SECURITY;
 GRANT SELECT, INSERT, UPDATE ON public.ad_campaigns TO authenticated;
-CREATE POLICY "Advertisers manage own campaigns" ON public.ad_campaigns
-  FOR ALL TO authenticated USING (owner_user_id = auth.uid()) WITH CHECK (owner_user_id = auth.uid());
+CREATE POLICY "Advertisers read own campaigns" ON public.ad_campaigns
+  FOR SELECT TO authenticated USING (owner_user_id = auth.uid());
+CREATE POLICY "Advertisers create pending campaigns" ON public.ad_campaigns
+  FOR INSERT TO authenticated WITH CHECK (
+    owner_user_id = auth.uid() AND status IN ('draft','pending_payment')
+    AND payment_provider IS NULL AND payment_reference IS NULL
+  );
+CREATE POLICY "Advertisers update own campaigns" ON public.ad_campaigns
+  FOR UPDATE TO authenticated USING (owner_user_id = auth.uid())
+  WITH CHECK (owner_user_id = auth.uid());
 
 CREATE TABLE public.movie_box_boosts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -97,17 +105,19 @@ CREATE INDEX movie_box_boosts_content_status_idx ON public.movie_box_boosts(cont
 CREATE INDEX movie_box_boosts_owner_idx ON public.movie_box_boosts(owner_user_id, created_at DESC);
 ALTER TABLE public.movie_box_boosts ENABLE ROW LEVEL SECURITY;
 GRANT SELECT, INSERT, UPDATE ON public.movie_box_boosts TO authenticated;
-CREATE POLICY "Creators manage own boosts" ON public.movie_box_boosts
-  FOR ALL TO authenticated USING (
-    owner_user_id = auth.uid()
-    AND EXISTS (SELECT 1 FROM public.published_contents c
-      WHERE c.id = content_id AND c.creator_profile_id = public.my_profile_id())
-  ) WITH CHECK (
-    owner_user_id = auth.uid()
+CREATE POLICY "Creators read own boosts" ON public.movie_box_boosts
+  FOR SELECT TO authenticated USING (owner_user_id = auth.uid());
+CREATE POLICY "Creators create pending boosts" ON public.movie_box_boosts
+  FOR INSERT TO authenticated WITH CHECK (
+    owner_user_id = auth.uid() AND status = 'pending_payment'
+    AND payment_provider IS NULL AND payment_reference IS NULL
     AND EXISTS (SELECT 1 FROM public.published_contents c
       WHERE c.id = content_id AND c.creator_profile_id = public.my_profile_id()
         AND c.status = 'published' AND c.rights_confirmed = true AND c.project_id IS NOT NULL)
   );
+CREATE POLICY "Creators update own boosts" ON public.movie_box_boosts
+  FOR UPDATE TO authenticated USING (owner_user_id = auth.uid())
+  WITH CHECK (owner_user_id = auth.uid());
 
 -- The browser cannot activate a campaign or boost by changing its status.
 CREATE OR REPLACE FUNCTION public.protect_paid_promotion_status()
