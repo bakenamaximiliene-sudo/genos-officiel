@@ -107,6 +107,7 @@ ALTER TABLE public.movie_box_boosts ENABLE ROW LEVEL SECURITY;
 GRANT SELECT, INSERT, UPDATE ON public.movie_box_boosts TO authenticated;
 CREATE POLICY "Creators read own boosts" ON public.movie_box_boosts
   FOR SELECT TO authenticated USING (owner_user_id = auth.uid());
+ALTER TABLE public.movie_box_boosts ADD COLUMN episode_id integer REFERENCES public.episodes(id) ON DELETE CASCADE;
 CREATE POLICY "Creators create pending boosts" ON public.movie_box_boosts
   FOR INSERT TO authenticated WITH CHECK (
     owner_user_id = auth.uid() AND status = 'pending_payment'
@@ -114,6 +115,8 @@ CREATE POLICY "Creators create pending boosts" ON public.movie_box_boosts
     AND EXISTS (SELECT 1 FROM public.published_contents c
       WHERE c.id = content_id AND c.creator_profile_id = public.my_profile_id()
         AND c.status = 'published' AND c.rights_confirmed = true AND c.project_id IS NOT NULL)
+    AND (episode_id IS NULL OR EXISTS (SELECT 1 FROM public.episodes e
+      WHERE e.id = episode_id AND e.content_id = content_id))
   );
 CREATE POLICY "Creators update own boosts" ON public.movie_box_boosts
   FOR UPDATE TO authenticated USING (owner_user_id = auth.uid())
