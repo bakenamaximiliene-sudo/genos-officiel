@@ -33,16 +33,13 @@ ALTER TABLE public.anime_vote_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.anime_vote_ballots ENABLE ROW LEVEL SECURITY;
 
 GRANT SELECT ON public.anime_vote_events TO anon, authenticated;
-GRANT SELECT, INSERT ON public.anime_vote_ballots TO authenticated;
+GRANT SELECT ON public.anime_vote_ballots TO authenticated;
 
 CREATE POLICY "Published monthly anime votes are public"
 ON public.anime_vote_events FOR SELECT TO anon, authenticated USING (true);
 
 CREATE POLICY "Users can read only their own anime ballots"
 ON public.anime_vote_ballots FOR SELECT TO authenticated USING (user_id = auth.uid());
-
-CREATE POLICY "Users can cast their own anime ballots"
-ON public.anime_vote_ballots FOR INSERT TO authenticated WITH CHECK (user_id = auth.uid());
 
 CREATE OR REPLACE FUNCTION public.get_current_anime_vote()
 RETURNS jsonb
@@ -157,6 +154,14 @@ BEGIN
     OR length(trim(p_left_name)) = 0 OR length(trim(p_right_name)) = 0
     OR p_ends_at <= p_starts_at OR p_results_at < p_ends_at THEN
     RAISE EXCEPTION 'Configuration du vote invalide.';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.anime_vote_ballots b
+    JOIN public.anime_vote_events v ON v.id = b.event_id
+    WHERE v.month_key = p_month_key
+  ) THEN
+    RAISE EXCEPTION 'Ce duel ne peut plus être modifié après le premier vote.';
   END IF;
 
   INSERT INTO public.anime_vote_events(
