@@ -8,6 +8,8 @@ import { Shell, Verified, seo } from "@/components/genos/ui";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { contentDetailQuery } from "@/lib/social-api";
+import { myProfileQuery } from "@/lib/genos-api";
+import { Rocket } from "lucide-react";
 import { Player, ContentActions, Comments } from "@/components/genos/content-tools";
 
 export const Route = createFileRoute("/content/$id")({
@@ -19,6 +21,7 @@ function Content() {
   const { id } = Route.useParams();
   const { user } = useAuth();
   const query = useQuery(contentDetailQuery(Number(id), user?.id ?? null));
+  const profile = useQuery(myProfileQuery(user?.id ?? null));
   const [episode, setEpisode] = useState<number | null>(null);
   const [descriptionExpanded, setDescriptionExpanded] = useState(false);
   const client = useQueryClient();
@@ -80,7 +83,7 @@ function Content() {
               <div className="movie-watch-title-row">
                 <div className="min-w-0">
                   <p className="movie-watch-eyebrow">GENOS ORIGINALS · MOVIE BOX</p>
-                  <h1>{content.title}</h1>
+                  <h1>{content.title}</h1>{profile.data?.id === content.creator_profile_id && <a href={`/boost/${content.id}`} className="mt-2 inline-flex items-center gap-2 rounded-full border border-violet-300/25 bg-violet-500/10 px-3 py-2 text-[11px] font-semibold text-violet-200"><Rocket size={13} />Booster la saison</a>}
                   {activeEpisode && <p className="movie-watch-episode-label">Épisode {activeEpisode.number}{activeEpisode.title ? ` — ${activeEpisode.title}` : ""}</p>}
                 </div>
               </div>
@@ -131,17 +134,19 @@ function Content() {
                   </div>
                   <div className="movie-watch-episode-list">
                     {data.episodes.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        className="movie-watch-episode"
-                        data-active={activeEpisode?.id === item.id}
-                        onClick={() => setEpisode(item.id)}
-                      >
-                        <span className="movie-watch-episode-play"><Play size={15} fill="currentColor" /></span>
-                        <span><strong>Épisode {item.number}</strong><small>{item.title || `Épisode ${item.number}`}</small></span>
-                        {activeEpisode?.id === item.id && <span className="movie-watch-now">En lecture</span>}
-                      </button>
+                      <div key={item.id} className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          className="movie-watch-episode min-w-0 flex-1"
+                          data-active={activeEpisode?.id === item.id}
+                          onClick={() => setEpisode(item.id)}
+                        >
+                          <span className="movie-watch-episode-play"><Play size={15} fill="currentColor" /></span>
+                          <span><strong>Épisode {item.number}</strong><small>{item.title || `Épisode ${item.number}`}</small></span>
+                          {activeEpisode?.id === item.id && <span className="movie-watch-now">En lecture</span>}
+                        </button>
+                        {profile.data?.id === content.creator_profile_id && <a href={`/boost/${content.id}?episodeId=${item.id}`} className="shrink-0 rounded-lg border border-violet-300/20 px-2.5 py-2 text-[10px] font-semibold text-violet-200">Boost</a>}
+                      </div>
                     ))}
                   </div>
                   {nextEpisode && (
