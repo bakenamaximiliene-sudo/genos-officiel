@@ -36,7 +36,17 @@ function AdsDashboard() {
   const [gender, setGender] = useState("all");
   const [personType, setPersonType] = useState("");
   const [saving, setSaving] = useState(false);
+  const [privacyBusy, setPrivacyBusy] = useState(false);
   const db = supabase as any;
+  const personalization = useQuery({
+    queryKey: ["ad-personalization-consent", user?.id],
+    enabled: Boolean(user),
+    queryFn: async () => {
+      const { data, error } = await db.from("profile_ad_demographics").select("user_id").eq("user_id", user!.id).maybeSingle();
+      if (error) throw error;
+      return Boolean(data);
+    },
+  });
   const campaigns = useQuery({
     queryKey: ["my-ad-campaigns", user?.id],
     enabled: Boolean(user),
@@ -50,6 +60,19 @@ function AdsDashboard() {
   const price = region === "africa" ? 1000 : 2;
   const numericBudget = Math.max(0, Number(budget) || 0);
   const estimated = Math.floor((numericBudget / price) * 1000);
+
+  async function disablePersonalization() {
+    if (!user) return;
+    setPrivacyBusy(true);
+    const { error: deleteError } = await db.from("profile_ad_demographics").delete().eq("user_id", user.id);
+    if (deleteError) { setPrivacyBusy(false); toast.error("Impossible de retirer vos données de ciblage."); return; }
+    const { error: metadataError } = await supabase.auth.updateUser({ data: { age: null, country: null, gender: null, ad_personalization_consent: false } });
+    setPrivacyBusy(false);
+    if (metadataError) { toast.error("Les données de ciblage ont été retirées, mais la préférence du compte n’a pas pu être actualisée."); }
+    else toast.success("La personnalisation publicitaire est désactivée.");
+    await client.invalidateQueries({ queryKey: ["ad-personalization-consent", user.id] });
+    await client.invalidateQueries({ queryKey: ["matched-genos-ad", user.id] });
+  }
 
   async function createCampaign(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -95,6 +118,7 @@ function AdsDashboard() {
               <div className="soft-card rounded-2xl p-4"><Eye className="mb-3 text-violet-300" /><p className="text-xs text-zinc-400">Prix international</p><strong className="text-xl text-white">2 $</strong><p className="text-[10px] text-zinc-500">pour 1 000 impressions</p></div>
               <div className="soft-card rounded-2xl p-4"><Clock className="mb-3 text-violet-300" /><p className="text-xs text-zinc-400">État du paiement</p><strong className="text-sm text-amber-200">À configurer</strong><p className="text-[10px] text-zinc-500">Une campagne reste inactive avant validation.</p></div>
             </div>
+            {personalization.data && <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 p-4"><div><p className="text-xs font-semibold text-white">Personnalisation publicitaire activée</p><p className="mt-1 text-[10px] text-zinc-400">Vous pouvez retirer votre accord à tout moment.</p></div><button type="button" disabled={privacyBusy} onClick={() => void disablePersonalization()} className="rounded-full border border-white/15 px-3 py-2 text-[10px] text-zinc-300 disabled:opacity-50">{privacyBusy ? "Mise à jour…" : "Désactiver"}</button></div>}
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold text-white">Mes campagnes</h2><button type="button" onClick={() => setShowForm(!showForm)} className="purple-button inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold"><Plus size={15} />Créer une publicité</button></div>
             {showForm && (
               <form onSubmit={createCampaign} className="soft-card mb-8 space-y-5 rounded-2xl p-5 sm:p-7">
