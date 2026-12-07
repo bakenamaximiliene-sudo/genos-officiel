@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import {
-  Activity, ArrowUpRight, BadgeCheck, Ban, Bell, EyeOff, Film,
-  Flag, LayoutDashboard, RefreshCw, Search, ShieldCheck, Sparkles, Users,
+  Activity, ArrowRight, ArrowUpRight, BadgeCheck, Ban, Bell, ChartNoAxesColumnIncreasing,
+  CheckCircle2, Clapperboard, CreditCard, Eye, Flag, Gem, Home, Megaphone, Rocket,
+  Search, Settings, ShieldCheck, Sparkles, Users, Wallet, RefreshCw,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Shell, seo } from '@/components/genos/ui';
@@ -13,37 +14,34 @@ import { useAuth } from '@/hooks/use-auth';
 import { getAdminAccess, adminOverview, adminAction } from '@/lib/admin.functions';
 
 export const Route = createFileRoute('/admin')({
-  head: () => seo('Administration — GENOS', 'Tableau de bord de gestion de GENOS.'),
+  head: () => seo('Administration — GENOS', 'Tableau de bord administrateur GENOS.'),
   component: Admin,
 });
 
-type AdminTab = 'overview' | 'profiles' | 'contents' | 'reports' | 'ai';
+type AdminTab = 'home' | 'users' | 'contents' | 'reports' | 'ai' | 'settings' | 'profile';
 
-const tabs: { id: AdminTab; label: string; short: string; icon: typeof LayoutDashboard }[] = [
-  { id: 'overview', label: 'Vue générale', short: 'Accueil', icon: LayoutDashboard },
-  { id: 'profiles', label: 'Utilisateurs', short: 'Membres', icon: Users },
-  { id: 'contents', label: 'Publications', short: 'Contenus', icon: Film },
-  { id: 'reports', label: 'Signalements', short: 'Alertes', icon: Flag },
-  { id: 'ai', label: 'Studio IA', short: 'Studio', icon: Sparkles },
-];
-
-function Metric({ label, value, icon: Icon, hint }: {
-  label: string;
-  value: number | null | undefined;
-  icon: typeof Users;
-  hint?: string;
+function StatCard({ label, value, icon: Icon, color, trend }: {
+  label: string; value: number | string; icon: typeof Users; color: string; trend?: string;
 }) {
   return (
-    <article className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.035] p-3 sm:p-4">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <span className="text-xs font-medium text-muted-foreground">{label}</span>
-        <span className="rounded-xl bg-primary/15 p-2 text-primary"><Icon size={17} /></span>
-      </div>
-      <p className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-        {typeof value === 'number' ? value.toLocaleString('fr-FR') : '—'}
-      </p>
-      {hint && <p className="mt-1 text-[11px] text-muted-foreground">{hint}</p>}
+    <article className="relative min-w-0 overflow-hidden rounded-[22px] border border-white/10 bg-[#11101b] p-3.5 shadow-[0_10px_35px_rgba(0,0,0,.18)] sm:p-5">
+      <div className={`mb-3 flex h-9 w-9 items-center justify-center rounded-xl ${color}`}><Icon size={19} /></div>
+      <p className="truncate text-[25px] font-extrabold tracking-tight text-white sm:text-3xl">{value}</p>
+      <p className="mt-1 text-[11px] leading-tight text-slate-400 sm:text-sm">{label}</p>
+      {trend && <p className="mt-2 text-[10px] font-semibold text-emerald-400">{trend}</p>}
     </article>
+  );
+}
+
+function Shortcut({ label, icon: Icon, color, onClick, soon = false }: {
+  label: string; icon: typeof Users; color: string; onClick?: () => void; soon?: boolean;
+}) {
+  return (
+    <button type="button" onClick={onClick} disabled={!onClick} className="relative flex min-w-0 flex-col items-center justify-center gap-2 rounded-[20px] border border-white/10 bg-[#171526] px-1.5 py-4 text-center transition hover:border-violet-500/50 disabled:cursor-default disabled:opacity-75">
+      <Icon size={25} className={color} />
+      <span className="text-[11px] font-semibold text-slate-200">{label}</span>
+      {soon && <span className="absolute right-1.5 top-1.5 rounded-full bg-violet-500/15 px-1.5 py-0.5 text-[8px] text-violet-300">Bientôt</span>}
+    </button>
   );
 }
 
@@ -53,22 +51,12 @@ function Admin() {
   const fetch = useServerFn(adminOverview);
   const act = useServerFn(adminAction);
   const client = useQueryClient();
-  const [tab, setTab] = useState<AdminTab>('overview');
+  const [tab, setTab] = useState<AdminTab>('home');
   const [search, setSearch] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const access = useQuery({
-    queryKey: ['admin-access', user?.id],
-    enabled: !!user,
-    queryFn: () => accessFn(),
-    retry: false,
-  });
-  const q = useQuery({
-    queryKey: ['admin-overview', user?.id],
-    enabled: access.data?.isAdmin === true,
-    queryFn: () => fetch(),
-    retry: false,
-  });
+  const access = useQuery({ queryKey: ['admin-access', user?.id], enabled: !!user, queryFn: () => accessFn(), retry: false });
+  const q = useQuery({ queryKey: ['admin-overview', user?.id], enabled: access.data?.isAdmin === true, queryFn: () => fetch(), retry: false });
 
   const run = async (data: NonNullable<Parameters<typeof act>[0]>['data']) => {
     setBusy(true);
@@ -78,151 +66,111 @@ function Admin() {
       toast.success('Modification enregistrée.');
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Action refusée.');
-    } finally {
-      setBusy(false);
-    }
+    } finally { setBusy(false); }
   };
 
   const profiles = useMemo(() => {
     const term = search.trim().toLocaleLowerCase('fr');
-    return (q.data?.profiles ?? []).filter((p) =>
-      !term || [p.display_name, p.username, p.status].some((v) => v?.toLocaleLowerCase('fr').includes(term)),
-    );
+    return (q.data?.profiles ?? []).filter((p) => !term || [p.display_name, p.username, p.status].some((v) => v?.toLocaleLowerCase('fr').includes(term)));
   }, [q.data?.profiles, search]);
 
   const contents = useMemo(() => {
     const term = search.trim().toLocaleLowerCase('fr');
-    return (q.data?.contents ?? []).filter((c) =>
-      !term || [c.title, c.status].some((v) => v?.toLocaleLowerCase('fr').includes(term)),
-    );
+    return (q.data?.contents ?? []).filter((c) => !term || [c.title, c.status].some((v) => v?.toLocaleLowerCase('fr').includes(term)));
   }, [q.data?.contents, search]);
 
-  const pendingCount = q.data?.reports.length ?? 0;
+  const reports = q.data?.reports ?? [];
   const aiPaused = q.data?.ai?.status === 'paused';
+  const go = (next: AdminTab) => { setTab(next); setSearch(''); };
 
-  if (!user) {
-    return <Shell><div className="mx-auto max-w-md px-4 py-20 text-center"><ShieldCheck className="mx-auto mb-4 text-primary" size={36} /><h1 className="text-2xl font-bold">Espace administrateur</h1><p className="my-3 text-sm text-muted-foreground">Connectez-vous avec votre compte administrateur GENOS.</p><Button asChild className="mt-3"><Link to="/sign-in">Se connecter</Link></Button></div></Shell>;
-  }
+  if (!user) return <Shell><div className="mx-auto max-w-md px-4 py-20 text-center"><ShieldCheck className="mx-auto mb-4 text-violet-500" size={38} /><h1 className="text-2xl font-bold">Espace administrateur</h1><p className="my-3 text-sm text-muted-foreground">Connectez-vous avec votre compte administrateur GENOS.</p><Button asChild className="mt-3"><a href="/sign-in">Se connecter</a></Button></div></Shell>;
+  if (access.isPending) return <Shell><div className="px-4 py-24 text-center text-sm text-muted-foreground">Vérification sécurisée de l’accès administrateur…</div></Shell>;
+  if (!access.data?.isAdmin) return <Shell><div className="mx-auto max-w-md px-4 py-24 text-center"><ShieldCheck className="mx-auto mb-4 text-muted-foreground" size={38} /><h1 className="text-xl font-bold">Accès réservé</h1><p role="alert" className="mt-2 text-sm text-muted-foreground">Ce compte ne possède pas les autorisations administrateur.</p><Button asChild variant="outline" className="mt-5"><a href="/">Retour à GENOS</a></Button></div></Shell>;
 
-  if (access.isPending) {
-    return <Shell><div className="mx-auto max-w-md px-4 py-24 text-center text-sm text-muted-foreground">Vérification sécurisée de l’accès administrateur…</div></Shell>;
-  }
-
-  if (!access.data?.isAdmin) {
-    return <Shell><div className="mx-auto max-w-md px-4 py-24 text-center"><ShieldCheck className="mx-auto mb-4 text-muted-foreground" size={36} /><h1 className="text-xl font-bold">Accès réservé</h1><p role="alert" className="mt-2 text-sm text-muted-foreground">Ce compte ne possède pas les autorisations administrateur.</p><Button asChild variant="outline" className="mt-5"><Link to="/">Retour à GENOS</Link></Button></div></Shell>;
-  }
+  const navItems: { id: AdminTab; label: string; icon: typeof Home }[] = [
+    { id: 'home', label: 'Accueil', icon: Home },
+    { id: 'users', label: 'Gestion', icon: Wallet },
+    { id: 'reports', label: 'Rapports', icon: ChartNoAxesColumnIncreasing },
+    { id: 'settings', label: 'Paramètres', icon: Settings },
+    { id: 'profile', label: 'Profil', icon: Users },
+  ];
 
   return (
     <Shell>
-      <div className="min-h-[calc(100vh-4rem)] bg-background pb-24 sm:pb-10">
-        <header className="sticky top-0 z-30 border-b border-white/10 bg-background/95 px-4 py-3 backdrop-blur-xl sm:px-6">
+      <div className="min-h-screen bg-[#080710] pb-24 text-white sm:pb-10">
+        <header className="sticky top-0 z-30 border-b border-white/10 bg-[#080710]/95 px-4 py-3 backdrop-blur-xl">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary/15 text-primary"><ShieldCheck size={22} /></div>
-              <div className="min-w-0">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">GENOS OFFICIEL</p>
-                <h1 className="truncate text-base font-bold sm:text-lg">Administration</h1>
-              </div>
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-violet-600 text-white shadow-[0_0_24px_rgba(139,92,246,.35)]"><Clapperboard size={23} /></div>
+              <div><p className="text-xl font-black tracking-tight">GENOS</p><p className="-mt-1 text-[11px] text-slate-400">Admin Panel</p></div>
+              <span className="hidden rounded-full border border-violet-500/40 bg-violet-600/20 px-3 py-1.5 text-xs font-bold text-violet-200 sm:inline-flex"><Gem size={13} className="mr-1.5" /> Administrateur</span>
             </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <span className="hidden items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-xs text-emerald-400 sm:inline-flex"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Sécurisé</span>
-              <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl" aria-label="Actualiser" disabled={q.isFetching} onClick={() => void q.refetch()}><RefreshCw size={16} className={q.isFetching ? 'animate-spin' : ''} /></Button>
-              <Button asChild variant="outline" size="sm" className="hidden rounded-xl sm:inline-flex"><Link to="/">Voir GENOS <ArrowUpRight size={14} /></Link></Button>
+            <div className="flex items-center gap-2">
+              <span className="hidden items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1.5 text-[10px] text-emerald-300 sm:inline-flex"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Sécurisé</span>
+              <Button variant="ghost" size="icon" aria-label="Actualiser" className="relative rounded-full text-slate-200" disabled={q.isFetching} onClick={() => void q.refetch()}><Bell size={21} /><span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-fuchsia-500" /></Button>
+              <div className="flex h-9 w-9 items-center justify-center rounded-full border border-violet-500/60 bg-violet-500/15 text-violet-200"><ShieldCheck size={18} /></div>
             </div>
           </div>
         </header>
 
-        <main className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-8">
-          <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-            <div>
-              <p className="mb-1 text-xs font-medium text-muted-foreground">Centre de contrôle</p>
-              <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{tabs.find((item) => item.id === tab)?.label}</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Gérez la plateforme GENOS depuis un seul espace.</p>
-            </div>
-            <div className="flex items-center gap-2 text-xs text-muted-foreground"><Activity size={14} className="text-primary" /> Données synchronisées avec GENOS</div>
-          </div>
+        <main className="mx-auto max-w-6xl space-y-6 px-4 py-5 sm:px-6 sm:py-8">
+          {q.isError && <div role="alert" className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">Le tableau de bord est momentanément indisponible. Vérifiez la connexion puis actualisez.</div>}
 
-          {q.isError && <div role="alert" className="mb-5 rounded-2xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">Le tableau de bord est momentanément indisponible. Vérifiez la connexion puis actualisez.</div>}
-
-          {tab === 'overview' && q.data && (
+          {tab === 'home' && (
             <>
-              <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <Metric label="Comptes inscrits" value={q.data.metrics.users} icon={Users} />
-                <Metric label="Actifs · 7 jours" value={q.data.metrics.active7Days} icon={Activity} />
-                <Metric label="Actifs · 30 jours" value={q.data.metrics.active30Days} icon={Activity} />
-                <Metric label="Publications actives" value={q.data.metrics.publications} icon={Film} />
-                <Metric label="Vues cumulées" value={q.data.metrics.views} icon={ArrowUpRight} />
-                <Metric label="Signalements" value={pendingCount} icon={Flag} />
-                <Metric label="Tâches vidéo IA" value={q.data.jobs.length} icon={Sparkles} />
-                <Metric label="Comptes Premium" value={q.data.metrics.premiumAccounts} icon={BadgeCheck} hint="Donnée de facturation non reliée" />
-              </div>
-              <div className="grid gap-3 md:grid-cols-2">
-                <button onClick={() => { setTab('reports'); setSearch(''); }} className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.035] p-4 text-left transition hover:border-primary/40">
-                  <span className="flex items-center gap-3"><span className="rounded-xl bg-orange-500/10 p-3 text-orange-400"><Flag size={19} /></span><span><strong className="block text-sm">Modération et signalements</strong><span className="text-xs text-muted-foreground">{pendingCount} signalement(s) enregistré(s)</span></span></span><ArrowUpRight size={17} className="text-muted-foreground" />
-                </button>
-                <button onClick={() => { setTab('ai'); setSearch(''); }} className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.035] p-4 text-left transition hover:border-primary/40">
-                  <span className="flex items-center gap-3"><span className="rounded-xl bg-primary/15 p-3 text-primary"><Sparkles size={19} /></span><span><strong className="block text-sm">Service de création IA</strong><span className="text-xs text-muted-foreground">{aiPaused ? 'Service en pause' : 'État du service et tâches'}</span></span></span><ArrowUpRight size={17} className="text-muted-foreground" />
-                </button>
-              </div>
-              <p className="mt-5 text-[11px] leading-relaxed text-muted-foreground">Les chiffres affichés proviennent des données disponibles dans GENOS. Les revenus, la facturation Premium et les statistiques publicitaires ne sont pas encore reliés à cet écran.</p>
+              <section className="flex items-center justify-between gap-3 rounded-[24px] border border-violet-500/30 bg-gradient-to-r from-[#291044] to-[#171126] p-4 sm:p-6">
+                <div className="min-w-0"><p className="text-lg font-extrabold sm:text-2xl">Bonjour Admin !</p><p className="mt-1 text-xs text-violet-100/75 sm:text-sm">Voici l’état général de votre plateforme GENOS</p></div>
+                <div className="shrink-0 rounded-2xl bg-black/20 px-3 py-2 text-right text-[10px] text-violet-100 sm:text-xs"><span className="block font-semibold">GENOS</span><span className="text-violet-200/70">Centre de contrôle</span></div>
+              </section>
+
+              {q.data ? (
+                <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                  <StatCard label="Inscrits" value={q.data.metrics.users.toLocaleString('fr-FR')} icon={Users} color="bg-violet-500/15 text-violet-400" />
+                  <StatCard label="Actifs · 7 jours" value={q.data.metrics.active7Days.toLocaleString('fr-FR')} icon={Activity} color="bg-emerald-500/15 text-emerald-400" />
+                  <StatCard label="Publications" value={q.data.metrics.publications.toLocaleString('fr-FR')} icon={Clapperboard} color="bg-pink-500/15 text-pink-400" />
+                  <StatCard label="Vues totales" value={q.data.metrics.views.toLocaleString('fr-FR')} icon={Eye} color="bg-blue-500/15 text-blue-400" />
+                  <StatCard label="Signalements" value={reports.length.toLocaleString('fr-FR')} icon={Flag} color="bg-rose-500/15 text-rose-400" />
+                  <StatCard label="Comptes Premium" value={q.data.metrics.premiumAccounts.toLocaleString('fr-FR')} icon={BadgeCheck} color="bg-fuchsia-500/15 text-fuchsia-400" />
+                </section>
+              ) : <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{['Inscrits', 'Actifs', 'Publications', 'Vues', 'Signalements', 'Services IA'].map((x) => <div key={x} className="h-28 animate-pulse rounded-[22px] border border-white/10 bg-white/5" />)}</div>}
+
+              <section className="rounded-[24px] border border-violet-500/25 bg-[#100d1b] p-4 sm:p-5">
+                <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-extrabold">Accès rapide</h2><span className="text-xs font-semibold text-violet-400">GENOS Admin <ArrowRight className="ml-1 inline" size={14} /></span></div>
+                <div className="grid grid-cols-4 gap-2.5 sm:gap-3">
+                  <Shortcut label="Utilisateurs" icon={Users} color="text-violet-400" onClick={() => go('users')} />
+                  <Shortcut label="Publications" icon={Clapperboard} color="text-pink-400" onClick={() => go('contents')} />
+                  <Shortcut label="Signalements" icon={Flag} color="text-rose-400" onClick={() => go('reports')} />
+                  <Shortcut label="Studio IA" icon={Rocket} color="text-blue-400" onClick={() => go('ai')} />
+                  <Shortcut label="Publicités" icon={Megaphone} color="text-violet-400" soon />
+                  <Shortcut label="Boosts" icon={Gem} color="text-blue-400" soon />
+                  <Shortcut label="Paiements" icon={CreditCard} color="text-sky-400" soon />
+                  <Shortcut label="Revenus" icon={ChartNoAxesColumnIncreasing} color="text-fuchsia-400" soon />
+                </div>
+                <p className="mt-3 text-[10px] leading-relaxed text-slate-500">Les espaces Publicités, Boosts, Paiements et Revenus sont affichés comme raccourcis de l’interface ; leurs données et actions nécessitent encore leur intégration.</p>
+              </section>
+
+              <section className="flex items-center justify-between gap-3 rounded-[22px] bg-gradient-to-r from-violet-700 to-purple-600 p-4">
+                <div className="min-w-0"><p className="font-extrabold">GENOS grandit chaque jour !</p><p className="mt-1 text-xs text-violet-100">Merci d’être avec nous pour cette aventure.</p></div>
+                <Button variant="secondary" size="sm" className="shrink-0 rounded-full bg-white/15 text-white hover:bg-white/25" onClick={() => go('reports')}>Voir l’activité <ArrowRight size={14} /></Button>
+              </section>
             </>
           )}
 
-          {tab === 'profiles' && (
-            <section className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.025]">
-              <div className="border-b border-white/10 p-3 sm:p-4"><div className="relative"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Rechercher un nom, @pseudo ou statut…" className="h-11 w-full rounded-xl border border-white/10 bg-background pl-10 pr-3 text-sm outline-none transition focus:border-primary" /></div></div>
-              <div className="divide-y divide-white/10">
-                {profiles.map((p) => <div key={p.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-                  <Link to="/@{$username}" params={{ username: p.username }} className="min-w-0">
-                    <span className="flex items-center gap-1.5 font-semibold">{p.display_name || p.username} {p.is_verified && <BadgeCheck size={15} className="shrink-0 text-verified" />}</span>
-                    <span className="mt-0.5 block text-xs text-muted-foreground">@{p.username} · {p.status}</span>
-                  </Link>
-                  {!p.is_official && <div className="flex flex-wrap gap-2">
-                    <Button size="sm" variant="outline" disabled={busy} onClick={() => void run({ action: 'verify', id: p.id, value: !p.is_verified })}><BadgeCheck size={15} />{p.is_verified ? 'Retirer badge' : 'Vérifier'}</Button>
-                    <Button size="sm" variant="outline" disabled={busy} onClick={() => { if (window.confirm(p.status === 'active' ? 'Suspendre ce profil ?' : 'Réactiver ce profil ?')) void run({ action: 'profileStatus', id: p.id, value: p.status === 'active' ? 'suspended' : 'active' }); }}><Ban size={15} />{p.status === 'active' ? 'Suspendre' : 'Réactiver'}</Button>
-                  </div>}
-                </div>)}
-                {!profiles.length && <p className="p-8 text-center text-sm text-muted-foreground">Aucun utilisateur trouvé.</p>}
-              </div>
-              <p className="border-t border-white/10 px-4 py-3 text-xs text-muted-foreground">{profiles.length} profil(s) affiché(s) · liste limitée aux 100 derniers profils chargés</p>
-            </section>
-          )}
+          {tab === 'users' && <section className="space-y-4"><div><h1 className="text-2xl font-extrabold">Gestion des utilisateurs</h1><p className="mt-1 text-sm text-slate-400">Rechercher, vérifier ou suspendre un compte.</p></div><div className="relative"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Nom, @pseudo ou statut…" className="h-11 w-full rounded-xl border border-white/10 bg-[#14121f] pl-10 pr-3 text-sm outline-none focus:border-violet-500" /></div><div className="divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/10 bg-[#11101b]">{profiles.map((p) => <div key={p.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><p className="font-semibold">{p.display_name || p.username} {p.is_verified && <BadgeCheck className="inline text-blue-400" size={15} />}</p><p className="text-xs text-slate-400">@{p.username} · {p.status}</p></div>{!p.is_official && <div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={busy} onClick={() => void run({ action: 'verify', id: p.id, value: !p.is_verified })}><BadgeCheck size={14} />{p.is_verified ? 'Retirer badge' : 'Vérifier'}</Button><Button size="sm" variant="outline" disabled={busy} onClick={() => { if (window.confirm(p.status === 'active' ? 'Suspendre ce profil ?' : 'Réactiver ce profil ?')) void run({ action: 'profileStatus', id: p.id, value: p.status === 'active' ? 'suspended' : 'active' }); }}><Ban size={14} />{p.status === 'active' ? 'Suspendre' : 'Réactiver'}</Button></div>}</div>)}{!profiles.length && <p className="p-8 text-center text-sm text-slate-400">Aucun utilisateur trouvé.</p>}</div></section>}
 
-          {tab === 'contents' && (
-            <section className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.025]">
-              <div className="border-b border-white/10 p-3"><div className="relative"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Rechercher une publication…" className="h-11 w-full rounded-xl border border-white/10 bg-background pl-10 pr-3 text-sm outline-none focus:border-primary" /></div></div>
-              <div className="divide-y divide-white/10">
-                {contents.map((c) => <div key={c.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><p className="break-words text-sm font-semibold">{c.title || 'Publication sans titre'}</p><span className="mt-1 inline-flex rounded-full bg-white/5 px-2.5 py-1 text-[11px] text-muted-foreground">{c.status}</span></div><Button size="sm" variant="outline" disabled={busy} onClick={() => { if (window.confirm(c.status === 'published' ? 'Retirer cette publication ?' : 'Rétablir cette publication ?')) void run({ action: 'contentStatus', id: c.id, value: c.status === 'published' ? 'rejected' : 'published' }); }}><EyeOff size={15} />{c.status === 'published' ? 'Retirer' : 'Rétablir'}</Button></div>)}
-                {!contents.length && <p className="p-8 text-center text-sm text-muted-foreground">Aucune publication trouvée.</p>}
-              </div>
-              <p className="border-t border-white/10 px-4 py-3 text-xs text-muted-foreground">{contents.length} contenu(s) affiché(s) · liste limitée aux 100 derniers contenus chargés</p>
-            </section>
-          )}
+          {tab === 'contents' && <section className="space-y-4"><div><h1 className="text-2xl font-extrabold">Publications</h1><p className="mt-1 text-sm text-slate-400">Contrôler les contenus publiés sur GENOS.</p></div><div className="relative"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Rechercher une publication…" className="h-11 w-full rounded-xl border border-white/10 bg-[#14121f] pl-10 pr-3 text-sm outline-none focus:border-violet-500" /></div><div className="divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/10 bg-[#11101b]">{contents.map((c) => <div key={c.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><p className="break-words text-sm font-semibold">{c.title || 'Publication sans titre'}</p><span className="text-xs text-slate-400">{c.status}</span></div><Button size="sm" variant="outline" disabled={busy} onClick={() => { if (window.confirm(c.status === 'published' ? 'Retirer cette publication ?' : 'Rétablir cette publication ?')) void run({ action: 'contentStatus', id: c.id, value: c.status === 'published' ? 'rejected' : 'published' }); }}>{c.status === 'published' ? 'Retirer' : 'Rétablir'}</Button></div>)}{!contents.length && <p className="p-8 text-center text-sm text-slate-400">Aucune publication trouvée.</p>}</div></section>}
 
-          {tab === 'reports' && (
-            <section className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.025]">
-              {q.data?.reports.length ? <div className="divide-y divide-white/10">{q.data.reports.map((r) => <article key={r.id} className="p-4"><div className="flex items-start gap-3"><span className="rounded-xl bg-orange-500/10 p-2.5 text-orange-400"><Flag size={17} /></span><div className="min-w-0 flex-1"><p className="break-words text-sm font-semibold">{r.reason}</p><p className="mt-1 text-xs text-muted-foreground">{new Date(r.created_at).toLocaleDateString('fr-FR')} · {r.target_content_id ? `Publication ${r.target_content_id}` : `Profil ${r.target_profile_id}`}</p></div></div></article>)}</div> : <p className="p-10 text-center text-sm text-muted-foreground">Aucun signalement enregistré.</p>}
-            </section>
-          )}
+          {tab === 'reports' && <section className="space-y-4"><div><h1 className="text-2xl font-extrabold">Rapports & signalements</h1><p className="mt-1 text-sm text-slate-400">{reports.length} signalement(s) enregistré(s).</p></div><div className="divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/10 bg-[#11101b]">{reports.length ? reports.map((r) => <article key={r.id} className="p-4"><div className="flex items-start gap-3"><Flag className="mt-1 text-rose-400" size={18} /><div><p className="text-sm font-semibold">{r.reason}</p><p className="mt-1 text-xs text-slate-400">{new Date(r.created_at).toLocaleDateString('fr-FR')} · {r.target_content_id ? `Publication ${r.target_content_id}` : `Profil ${r.target_profile_id}`}</p></div></div></article>) : <p className="p-8 text-center text-sm text-slate-400">Aucun signalement enregistré.</p>}</div></section>}
 
-          {tab === 'ai' && (
-            <section className="space-y-4">
-              <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-4 sm:p-5">
-                <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs text-muted-foreground">État du service de génération</p><h3 className="mt-1 text-lg font-bold">{aiPaused ? 'Service en pause' : 'Service actif'}</h3></div><span className={`rounded-full px-3 py-1 text-xs font-semibold ${aiPaused ? 'bg-orange-500/10 text-orange-400' : 'bg-emerald-500/10 text-emerald-400'}`}>{aiPaused ? 'À vérifier' : 'Opérationnel'}</span></div>
-                {q.data?.ai?.message && <p className="mt-3 break-words text-sm text-destructive">{q.data.ai.message}</p>}
-                {aiPaused && <Button className="mt-4 w-full sm:w-auto" disabled={busy} onClick={() => void run({ action: 'resumeAI' })}><RefreshCw size={15} />Reprendre le service</Button>}
-              </div>
-              <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.025]"><div className="border-b border-white/10 px-4 py-3"><h3 className="text-sm font-semibold">Dernières tâches vidéo</h3></div>
-                {q.data?.jobs.length ? <div className="divide-y divide-white/10">{q.data.jobs.map((j) => <article key={j.id} className="p-4"><div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-semibold">{j.model}</p><span className="rounded-full bg-white/5 px-2.5 py-1 text-[11px] text-muted-foreground">{j.status}</span></div>{j.error && <p className="mt-2 break-words text-xs text-destructive">{j.error}</p>}</article>)}</div> : <p className="p-8 text-center text-sm text-muted-foreground">Aucune tâche vidéo récente.</p>}
-              </div>
-            </section>
-          )}
+          {tab === 'ai' && <section className="space-y-4"><div><h1 className="text-2xl font-extrabold">Studio IA</h1><p className="mt-1 text-sm text-slate-400">État du service et dernières tâches vidéo.</p></div><div className="rounded-2xl border border-white/10 bg-[#11101b] p-5"><div className="flex items-center justify-between gap-3"><div><p className="text-xs text-slate-400">Service de génération</p><h2 className="mt-1 text-lg font-bold">{aiPaused ? 'Service en pause' : 'Service actif'}</h2></div><span className={`rounded-full px-3 py-1 text-xs ${aiPaused ? 'bg-orange-500/10 text-orange-300' : 'bg-emerald-500/10 text-emerald-300'}`}>{aiPaused ? 'À vérifier' : 'En ligne'}</span></div>{q.data?.ai?.message && <p className="mt-3 text-sm text-red-300">{q.data.ai.message}</p>}{aiPaused && <Button className="mt-4" disabled={busy} onClick={() => void run({ action: 'resumeAI' })}><RefreshCw size={15} />Reprendre le service</Button>}</div><div className="overflow-hidden rounded-2xl border border-white/10 bg-[#11101b]"><h2 className="border-b border-white/10 p-4 text-sm font-bold">Dernières tâches vidéo</h2>{q.data?.jobs.length ? q.data.jobs.map((j) => <div key={j.id} className="border-b border-white/10 p-4"><div className="flex justify-between gap-3 text-sm"><span>{j.model}</span><span className="text-slate-400">{j.status}</span></div>{j.error && <p className="mt-2 text-xs text-red-300">{j.error}</p>}</div>) : <p className="p-8 text-center text-sm text-slate-400">Aucune tâche vidéo récente.</p>}</div></section>}
+
+          {tab === 'settings' && <section className="space-y-3"><h1 className="text-2xl font-extrabold">Paramètres</h1><div className="rounded-2xl border border-white/10 bg-[#11101b] p-4"><p className="font-semibold">Sécurité administrateur</p><p className="mt-1 text-sm text-slate-400">L’accès à cette page reste contrôlé côté serveur. Les comptes non autorisés ne peuvent pas consulter les outils d’administration.</p></div><div className="rounded-2xl border border-white/10 bg-[#11101b] p-4"><p className="font-semibold">Actualisation des données</p><p className="mt-1 text-sm text-slate-400">Les données affichées proviennent des services GENOS actuellement connectés.</p><Button className="mt-3" variant="outline" disabled={q.isFetching} onClick={() => void q.refetch()}><RefreshCw size={15} />Actualiser</Button></div></section>}
+
+          {tab === 'profile' && <section className="space-y-4"><h1 className="text-2xl font-extrabold">Profil administrateur</h1><div className="flex items-center gap-4 rounded-2xl border border-violet-500/25 bg-[#151020] p-5"><div className="flex h-14 w-14 items-center justify-center rounded-full bg-violet-600/20 text-violet-300"><ShieldCheck size={28} /></div><div><p className="font-bold">Administrateur GENOS</p><p className="text-xs text-slate-400">Session authentifiée</p><span className="mt-2 inline-flex rounded-full bg-emerald-500/10 px-2.5 py-1 text-[10px] text-emerald-300"><CheckCircle2 size={12} className="mr-1" /> Accès vérifié</span></div></div></section>}
         </main>
 
-        <nav aria-label="Navigation administration" className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-background/95 px-1 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl sm:hidden">
-          <div className="mx-auto grid max-w-lg grid-cols-5 gap-1">
-            {tabs.map(({ id, short, icon: Icon }) => <button key={id} onClick={() => { setTab(id); setSearch(''); }} aria-current={tab === id ? 'page' : undefined} className={`flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium transition ${tab === id ? 'bg-primary/15 text-primary' : 'text-muted-foreground'}`}><Icon size={19} /><span className="truncate">{short}</span>{id === 'reports' && pendingCount > 0 && <span className="sr-only">{pendingCount} signalements</span>}</button>)}
-          </div>
+        <nav aria-label="Navigation administration" className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#090812]/95 px-1 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl sm:hidden">
+          <div className="mx-auto grid max-w-lg grid-cols-5 gap-1">{navItems.map(({ id, label, icon: Icon }) => <button key={id} type="button" onClick={() => go(id)} aria-current={tab === id ? 'page' : undefined} className={`flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium transition ${tab === id ? 'text-violet-400' : 'text-slate-500'}`}><Icon size={20} /><span className="truncate">{label}</span>{tab === id && <span className="h-0.5 w-8 rounded-full bg-violet-500" />}</button>)}</div>
         </nav>
       </div>
     </Shell>
