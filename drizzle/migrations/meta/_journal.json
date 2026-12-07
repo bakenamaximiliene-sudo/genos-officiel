@@ -85,13 +85,6 @@
       "when": 1796560787414,
       "tag": "0011_shorts_ad_social_actions",
       "breakpoints": true
-    },
-    {
-      "idx": 12,
-      "version": "7",
-      "when": 1796660000000,
-      "tag": "0012_genos_ads_boost_demographics",
-      "breakpoints": true
     }
   ]
 }
