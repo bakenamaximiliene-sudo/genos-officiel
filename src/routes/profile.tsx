@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Bookmark, Camera, Clapperboard, Heart, MessageCircle, Pencil, Play, Sparkles, UserRound } from "lucide-react";
+import { Bookmark, Camera, Clapperboard, Heart, MessageCircle, Pencil, Play, Sparkles, UserRound, Megaphone } from "lucide-react";
 import { Avatar, QueryError, Shell, Verified, seo } from "@/components/genos/ui";
 import { useAuth } from "@/hooks/use-auth";
 import { myProfileQuery } from "@/lib/genos-api";
@@ -74,6 +74,7 @@ function Profile() {
               <a href="#profile-library" className="reference-menu-item"><Bookmark /><span>Bibliothèque</span></a>
               <Link to="/onboarding" className="reference-menu-item"><Pencil /><span>Modifier</span></Link>
               <Link to="/studio" className="reference-menu-item"><Sparkles /><span>Studio</span></Link>
+              <a href="/ads" className="reference-menu-item"><Megaphone /><span>Ad · Publicité</span></a>
               <Link to="/@{$username}" params={{ username: profile.username }} className="reference-menu-item"><UserRound /><span>Profil public</span></Link>
             </nav>
 
