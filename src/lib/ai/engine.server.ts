@@ -13,30 +13,26 @@ export async function openRouterFetch(path: string, body?: unknown) {
   if (!key) throw new EngineError('invalid', 'Ajoutez votre clé OpenRouter dans les paramètres du projet.');
   const response = await fetch(`https://openrouter.ai/api/v1${path}`, {
     method: body === undefined ? 'GET' : 'POST',
-    // Keep the bearer key from being forwarded to an unexpected redirect target.
     redirect: 'manual',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', 'X-Title': 'GENOS Studio' },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   if (!response.ok) {
-    // Never return provider response bodies (they may contain request details).
     await response.text();
     throw new EngineError(response.status === 402 ? 'credits' : 'unavailable', response.status === 402 ? 'Crédits OpenRouter insuffisants. La génération est en pause.' : `OpenRouter est indisponible (${response.status}). La demande n’est pas relancée automatiquement.`, response.status);
   }
   return response;
 }
-async function routerJson(system: string, prompt: string, schema: object): Promise<EngineResult<string>> {
-  const response = await openRouterFetch('/chat/completions', {
-    model: 'mistralai/mistral-small-24b-instruct-2501', messages: [{ role: 'system', content: system }, { role: 'user', content: prompt }],
-    response_format: { type: 'json_schema', json_schema: { name: 'genos', strict: true, schema } },
-  });
-  const data = completionSchema.parse(await response.json());
-  const value = data.choices[0]?.message.content;
-  if (!value) throw new EngineError('refused', 'OpenRouter n’a pas fourni de scénario.');
-  return { value, provider: 'openrouter', model: 'mistralai/mistral-small-24b-instruct-2501' };
+async function routerJson(system: string, prompt: string, schema: object, onHealth: (p: string, ok: boolean, e?: string) => Promise<void>): Promise<EngineResult<string>> {
+  const { orchestrateJson } = await import('./orchestrator.server');
+  try {
+    const result = await orchestrateJson(system, prompt, schema as Record<string, unknown>, onHealth);
+    return { value: result.value, provider: result.provider, model: result.model };
+  } catch (error) {
+    throw new EngineError('unavailable', error instanceof Error ? error.message : 'Tous les moteurs texte sont indisponibles.');
+  }
 }
 function safeFallback(error: unknown) {
-  // An ambiguous failure or provider refusal must never trigger a second billed call.
   return error instanceof GatewayError && error.outcome === 'not_started' && !['rate_limited'].includes(error.code);
 }
 export async function generateJson(system: string, prompt: string, schema: Record<string, unknown>, onHealth: (p: string, ok: boolean, e?: string) => Promise<void>) {
@@ -55,7 +51,7 @@ export async function generateJson(system: string, prompt: string, schema: Recor
   } catch (error) {
     await onHealth('lovable-openai', false, 'Scénario indisponible');
     if (!safeFallback(error)) throw error;
-    return routerJson(system, prompt, schema);
+    return routerJson(system, prompt, schema, onHealth);
   }
 }
 export async function generateImageB64(prompt: string, onHealth: (p: string, ok: boolean, e?: string) => Promise<void>, preferLovable = true): Promise<EngineResult<string>> {
