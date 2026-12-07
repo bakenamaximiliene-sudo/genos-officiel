@@ -240,7 +240,7 @@ RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE changed_count integer;
 BEGIN
   UPDATE public.ad_campaigns c SET clicks_count = clicks_count + 1, updated_at = now()
-  FROM (SELECT * FROM public.profile_ad_demographics WHERE user_id = auth.uid()) d
+  FROM (SELECT auth.uid() AS user_id) viewer LEFT JOIN public.profile_ad_demographics d ON d.user_id = viewer.user_id
   WHERE c.id = p_campaign_id AND c.status = 'active'
     AND c.impressions_count < c.estimated_impressions
     AND (c.target_age_min IS NULL OR d.age >= c.target_age_min)
