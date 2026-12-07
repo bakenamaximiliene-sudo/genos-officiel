@@ -184,6 +184,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
   '/shorts': typeof ShortsRoute
+  '/vote': typeof VoteRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/studio': typeof StudioRoute
@@ -208,6 +209,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
   '/shorts': typeof ShortsRoute
+  '/vote': typeof VoteRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/studio': typeof StudioRoute
@@ -253,6 +255,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/search'
     | '/shorts'
+    | '/vote'
     | '/sign-in'
     | '/sign-up'
     | '/studio'
@@ -272,6 +275,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/search'
     | '/shorts'
+    | '/vote'
     | '/sign-in'
     | '/sign-up'
     | '/studio'
