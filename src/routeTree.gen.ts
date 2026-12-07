@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AtChar123usernameChar125RouteImport } from './routes/@{$username}'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdsRouteImport } from './routes/ads'
+import { Route as ApiWebhooksPaymentsProviderRouteImport } from './routes/api.webhooks.payments.$provider'
 import { Route as BoostContentIdRouteImport } from './routes/boost.$contentId'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as MovieBoxRouteImport } from './routes/movie-box'
@@ -41,6 +42,11 @@ const AtChar123usernameChar125Route =
 const AdsRoute = AdsRouteImport.update({
   id: '/ads',
   path: '/ads',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWebhooksPaymentsProviderRoute = ApiWebhooksPaymentsProviderRouteImport.update({
+  id: '/api/webhooks/payments/$provider',
+  path: '/api/webhooks/payments/$provider',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BoostContentIdRoute = BoostContentIdRouteImport.update({
@@ -120,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/ads': typeof AdsRoute
   '/boost/$contentId': typeof BoostContentIdRoute
+  '/api/webhooks/payments/$provider': typeof ApiWebhooksPaymentsProviderRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/movie-box': typeof MovieBoxRoute
   '/onboarding': typeof OnboardingRoute
@@ -180,6 +187,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/ads'
     | '/boost/$contentId'
+    | '/api/webhooks/payments/$provider'
     | '/forgot-password'
     | '/movie-box'
     | '/onboarding'
@@ -238,6 +246,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   AdsRoute: typeof AdsRoute
   BoostContentIdRoute: typeof BoostContentIdRoute
+  ApiWebhooksPaymentsProviderRoute: typeof ApiWebhooksPaymentsProviderRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   MovieBoxRoute: typeof MovieBoxRoute
   OnboardingRoute: typeof OnboardingRoute
@@ -273,6 +282,13 @@ declare module '@tanstack/react-router' {
       path: '/ads'
       fullPath: '/ads'
       preLoaderRoute: typeof AdsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/webhooks/payments/$provider': {
+      id: '/api/webhooks/payments/$provider'
+      path: '/api/webhooks/payments/$provider'
+      fullPath: '/api/webhooks/payments/$provider'
+      preLoaderRoute: typeof ApiWebhooksPaymentsProviderRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/boost/$contentId': {
@@ -382,6 +398,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   AdsRoute: AdsRoute,
   BoostContentIdRoute: BoostContentIdRoute,
+  ApiWebhooksPaymentsProviderRoute: ApiWebhooksPaymentsProviderRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   MovieBoxRoute: MovieBoxRoute,
   OnboardingRoute: OnboardingRoute,
