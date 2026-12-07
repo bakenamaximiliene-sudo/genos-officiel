@@ -95,13 +95,13 @@ export function EmailAuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         password,
         options: {
           emailRedirectTo: `${window.location.origin}/profile`,
-          data: { terms_accepted: true, terms_version: "1.0", terms_accepted_at: new Date().toISOString(), ...(adConsent ? { age: Number(age), country: country.trim(), gender, ad_personalization_consent: true } : { ad_personalization_consent: false }) },
+          data: { terms_accepted: true, terms_version: "1.0", terms_accepted_at: new Date().toISOString(), age: Number(age), country: country.trim(), gender, ad_personalization_consent: adConsent },
         },
       });
       setBusy(false);
       if (error) return setMsg({ ok: false, text: error.message });
       setSubmitted(true);
-      setMsg({ ok: true, text: adConsent ? "Inscription envoyée. Vérifiez votre e-mail. La personnalisation publicitaire est activée." : "Inscription envoyée. Vérifiez votre e-mail. Les publicités resteront non personnalisées." });
+      setMsg({ ok: true, text: adConsent ? "Inscription envoyée. Vérifiez votre e-mail. Vos informations sont enregistrées une seule fois." : "Inscription envoyée. Vérifiez votre e-mail. Vos informations sont enregistrées une seule fois. Les publicités resteront non personnalisées." });
     }
   }
 

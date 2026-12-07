@@ -557,6 +557,33 @@ export type Database = {
         }
         Relationships: []
       }
+      user_demographics: {
+        Row: {
+          ad_personalization_consent: boolean
+          age: number
+          country: string
+          created_at: string
+          gender: string
+          user_id: string
+        }
+        Insert: {
+          ad_personalization_consent?: boolean
+          age: number
+          country: string
+          created_at?: string
+          gender: string
+          user_id: string
+        }
+        Update: {
+          ad_personalization_consent?: boolean
+          age?: number
+          country?: string
+          created_at?: string
+          gender?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       projects: {
         Row: {
           brief: string
