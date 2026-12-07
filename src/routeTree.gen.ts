@@ -168,6 +168,7 @@ export interface FileRoutesByFullPath {
   '/shorts': typeof ShortsRoute
   '/vote': typeof VoteRoute
   '/club': typeof ClubRoute
+  '/club': typeof ClubRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/studio': typeof StudioRoute
@@ -192,6 +193,7 @@ export interface FileRoutesByTo {
   '/search': typeof SearchRoute
   '/shorts': typeof ShortsRoute
   '/vote': typeof VoteRoute
+  '/club': typeof ClubRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/studio': typeof StudioRoute
@@ -217,6 +219,7 @@ export interface FileRoutesById {
   '/search': typeof SearchRoute
   '/shorts': typeof ShortsRoute
   '/vote': typeof VoteRoute
+  '/club': typeof ClubRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/studio': typeof StudioRoute
@@ -244,6 +247,7 @@ export interface FileRouteTypes {
     | '/shorts'
     | '/vote'
     | '/club'
+    | '/club'
     | '/sign-in'
     | '/sign-up'
     | '/studio'
@@ -264,6 +268,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/shorts'
     | '/vote'
+    | '/club'
     | '/sign-in'
     | '/sign-up'
     | '/studio'
@@ -284,6 +289,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/shorts'
     | '/vote'
+    | '/club'
     | '/sign-in'
     | '/sign-up'
     | '/studio'
@@ -428,6 +434,13 @@ declare module '@tanstack/react-router' {
       path: '/vote'
       fullPath: '/vote'
       preLoaderRoute: typeof VoteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/club': {
+      id: '/club'
+      path: '/club'
+      fullPath: '/club'
+      preLoaderRoute: typeof ClubRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sign-in': {
