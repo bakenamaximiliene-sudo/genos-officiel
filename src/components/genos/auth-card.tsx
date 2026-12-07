@@ -46,6 +46,8 @@ export function EmailAuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const [age, setAge] = useState("");
   const [country, setCountry] = useState("");
   const [gender, setGender] = useState<"male" | "female" | "">("");
+  const [adConsent, setAdConsent] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -87,7 +89,7 @@ export function EmailAuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         password,
         options: {
           emailRedirectTo: `${window.location.origin}/profile`,
-          data: { age: Number(age), country: country.trim(), gender },
+          data: adConsent ? { age: Number(age), country: country.trim(), gender, ad_personalization_consent: true } : { ad_personalization_consent: false },
         },
       });
       setBusy(false);
@@ -130,7 +132,7 @@ export function EmailAuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         {msg && <p className={`text-xs ${msg.ok ? "text-violet-200" : "text-red-300"}`} role="status">{msg.text}</p>}
         <div className="flex gap-2">
           {mode === "sign-up" && step > 0 && <button type="button" disabled={busy} onClick={() => { setMsg(null); setStep((value) => value - 1); }} className="h-11 flex-1 rounded-xl border border-white/10 text-sm text-zinc-200 hover:bg-white/[.05]">Retour</button>}
-          <button disabled={busy} className="purple-button flex h-11 flex-1 items-center justify-center gap-2 rounded-xl text-sm font-semibold disabled:opacity-60">{busy && <LoaderCircle size={15} className="animate-spin" />}{mode === "sign-in" ? "Se connecter" : step < 3 ? "Continuer" : "Créer mon compte"}</button>
+          <button disabled={busy || submitted} className="purple-button flex h-11 flex-1 items-center justify-center gap-2 rounded-xl text-sm font-semibold disabled:opacity-60">{busy && <LoaderCircle size={15} className="animate-spin" />}{mode === "sign-in" ? "Se connecter" : submitted ? "E-mail à confirmer" : step < 3 ? "Continuer" : "Créer mon compte"}</button>
         </div>
       </form>
       <div className="mt-5 space-y-2 text-center text-xs text-zinc-400">
