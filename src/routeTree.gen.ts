@@ -125,10 +125,8 @@ export interface FileRoutesByFullPath {
   '/@{$username}': typeof AtChar123usernameChar125Route
   '/admin': typeof AdminRoute
   '/ads': typeof AdsRoute
+  '/api/webhooks/payments/$provider': typeof ApiWebhooksPaymentsProviderRoute
   '/boost/$contentId': typeof BoostContentIdRoute
-  '/api/webhooks/payments/$provider': typeof ApiWebhooksPaymentsProviderRoute
-  '/api/webhooks/payments/$provider': typeof ApiWebhooksPaymentsProviderRoute
-  '/api/webhooks/payments/$provider': typeof ApiWebhooksPaymentsProviderRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/movie-box': typeof MovieBoxRoute
   '/onboarding': typeof OnboardingRoute
@@ -147,6 +145,7 @@ export interface FileRoutesByTo {
   '/@{$username}': typeof AtChar123usernameChar125Route
   '/admin': typeof AdminRoute
   '/ads': typeof AdsRoute
+  '/api/webhooks/payments/$provider': typeof ApiWebhooksPaymentsProviderRoute
   '/boost/$contentId': typeof BoostContentIdRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/movie-box': typeof MovieBoxRoute
@@ -167,6 +166,7 @@ export interface FileRoutesById {
   '/@{$username}': typeof AtChar123usernameChar125Route
   '/admin': typeof AdminRoute
   '/ads': typeof AdsRoute
+  '/api/webhooks/payments/$provider': typeof ApiWebhooksPaymentsProviderRoute
   '/boost/$contentId': typeof BoostContentIdRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/movie-box': typeof MovieBoxRoute
@@ -188,10 +188,8 @@ export interface FileRouteTypes {
     | '/@{$username}'
     | '/admin'
     | '/ads'
+    | '/api/webhooks/payments/$provider'
     | '/boost/$contentId'
-    | '/api/webhooks/payments/$provider'
-    | '/api/webhooks/payments/$provider'
-    | '/api/webhooks/payments/$provider'
     | '/forgot-password'
     | '/movie-box'
     | '/onboarding'
@@ -209,8 +207,6 @@ export interface FileRouteTypes {
     | '/'
     | '/@{$username}'
     | '/admin'
-    | '/ads'
-    | '/boost/$contentId'
     | '/forgot-password'
     | '/movie-box'
     | '/onboarding'
@@ -228,8 +224,6 @@ export interface FileRouteTypes {
     | '/'
     | '/@{$username}'
     | '/admin'
-    | '/ads'
-    | '/boost/$contentId'
     | '/forgot-password'
     | '/movie-box'
     | '/onboarding'
@@ -249,8 +243,8 @@ export interface RootRouteChildren {
   AtChar123usernameChar125Route: typeof AtChar123usernameChar125Route
   AdminRoute: typeof AdminRoute
   AdsRoute: typeof AdsRoute
-  BoostContentIdRoute: typeof BoostContentIdRoute
   ApiWebhooksPaymentsProviderRoute: typeof ApiWebhooksPaymentsProviderRoute
+  BoostContentIdRoute: typeof BoostContentIdRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   MovieBoxRoute: typeof MovieBoxRoute
   OnboardingRoute: typeof OnboardingRoute
@@ -401,8 +395,8 @@ const rootRouteChildren: RootRouteChildren = {
   AtChar123usernameChar125Route: AtChar123usernameChar125Route,
   AdminRoute: AdminRoute,
   AdsRoute: AdsRoute,
-  BoostContentIdRoute: BoostContentIdRoute,
   ApiWebhooksPaymentsProviderRoute: ApiWebhooksPaymentsProviderRoute,
+  BoostContentIdRoute: BoostContentIdRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   MovieBoxRoute: MovieBoxRoute,
   OnboardingRoute: OnboardingRoute,
