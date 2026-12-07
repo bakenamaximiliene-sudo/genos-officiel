@@ -1,11 +1,16 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, CalendarDays, Trophy } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import { jikanAnimeQuery, jikanPoster } from "@/lib/jikan-api";
 import { monthlyAnimeVoteQuery } from "@/lib/anime-vote-api";
 
 export function AnimeVoteBanner({ placement = "home" }: { placement?: "home" | "movie" | "shorts" }) {
   const vote = useQuery(monthlyAnimeVoteQuery());
   const event = vote.data?.event;
+  const leftAnime = useQuery({ ...jikanAnimeQuery(event?.leftName ?? ""), enabled: Boolean(event?.leftName) });
+  const rightAnime = useQuery({ ...jikanAnimeQuery(event?.rightName ?? ""), enabled: Boolean(event?.rightName) });
+  const leftPoster = event?.leftImageUrl || jikanPoster(leftAnime.data);
+  const rightPoster = event?.rightImageUrl || jikanPoster(rightAnime.data);
   const isUnavailable = vote.isError;
   const isPreparing = vote.isLoading || !event;
 
@@ -35,10 +40,10 @@ export function AnimeVoteBanner({ placement = "home" }: { placement?: "home" | "
               ? "GENOS prépare les deux animés du mois"
               : "Découvrez le concours mensuel GENOS"}</small>
       </div>
-      {event && (event.leftImageUrl || event.rightImageUrl) && (
+      {event && (leftPoster || rightPoster) && (
         <div className="anime-vote-banner__faces">
-          {event.leftImageUrl && <img src={event.leftImageUrl} alt="" loading="lazy" />}
-          {event.rightImageUrl && <img src={event.rightImageUrl} alt="" loading="lazy" />}
+          {leftPoster && <img src={leftPoster} alt="" loading="lazy" />}
+          {rightPoster && <img src={rightPoster} alt="" loading="lazy" />}
         </div>
       )}
       <span className="anime-vote-banner__cta">{event ? "Voter" : "Voir"} <ArrowRight size={14} /></span>

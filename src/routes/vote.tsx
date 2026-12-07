@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Shell, seo } from "@/components/genos/ui";
 import { useAuth } from "@/hooks/use-auth";
 import { castMonthlyAnimeVote, monthlyAnimeVoteQuery } from "@/lib/anime-vote-api";
+import { jikanAnimeQuery, jikanPoster, jikanSummary } from "@/lib/jikan-api";
 
 export const Route = createFileRoute("/vote")({
   head: () => seo("Vote Anime du Mois — GENOS", "Choisissez votre anime préféré sur GENOS."),
@@ -19,6 +20,8 @@ function AnimeVotePage() {
   const [sending, setSending] = useState<"left" | "right" | null>(null);
   const data = vote.data;
   const event = data?.event;
+  const leftAnime = useQuery({ ...jikanAnimeQuery(event?.leftName ?? ""), enabled: Boolean(event?.leftName) });
+  const rightAnime = useQuery({ ...jikanAnimeQuery(event?.rightName ?? ""), enabled: Boolean(event?.rightName) });
 
   async function cast(option: "left" | "right") {
     if (!user) {
@@ -60,9 +63,9 @@ function AnimeVotePage() {
         </section>
 
         <section className="anime-vote-duel">
-          <AnimeOption name={event.leftName} tagline={event.leftTagline} image={event.leftImageUrl} votes={data.leftVotes} percent={leftPercent} onVote={() => void cast("left")} disabled={!canVote || sending !== null} loading={sending === "left"} />
+          <AnimeOption name={event.leftName} tagline={event.leftTagline} image={event.leftImageUrl || jikanPoster(leftAnime.data)} details={jikanSummary(leftAnime.data)} synopsis={leftAnime.data?.synopsis ?? null} votes={data.leftVotes} percent={leftPercent} onVote={() => void cast("left")} disabled={!canVote || sending !== null} loading={sending === "left"} />
           <div className="anime-vote-vs">VS</div>
-          <AnimeOption name={event.rightName} tagline={event.rightTagline} image={event.rightImageUrl} votes={data.rightVotes} percent={rightPercent} onVote={() => void cast("right")} disabled={!canVote || sending !== null} loading={sending === "right"} />
+          <AnimeOption name={event.rightName} tagline={event.rightTagline} image={event.rightImageUrl || jikanPoster(rightAnime.data)} details={jikanSummary(rightAnime.data)} synopsis={rightAnime.data?.synopsis ?? null} votes={data.rightVotes} percent={rightPercent} onVote={() => void cast("right")} disabled={!canVote || sending !== null} loading={sending === "right"} />
         </section>
 
         <section className="anime-vote-quota">
@@ -87,11 +90,11 @@ function AnimeVotePage() {
   );
 }
 
-function AnimeOption({ name, tagline, image, votes, percent, onVote, disabled, loading }: { name: string; tagline: string | null; image: string | null; votes: number; percent: number; onVote: () => void; disabled: boolean; loading: boolean }) {
+function AnimeOption({ name, tagline, image, details, synopsis, votes, percent, onVote, disabled, loading }: { name: string; tagline: string | null; image: string | null; details: string | null; synopsis: string | null; votes: number; percent: number; onVote: () => void; disabled: boolean; loading: boolean }) {
   return (
     <article className="anime-vote-option">
       <div className="anime-vote-option__poster">{image ? <img src={image} alt={name} /> : <div className="anime-vote-option__placeholder"><Trophy size={30} /></div>}<span>{percent}%</span></div>
-      <div className="anime-vote-option__body"><h2>{name}</h2>{tagline && <p>{tagline}</p>}<small>{votes.toLocaleString("fr-FR")} votes</small><button type="button" onClick={onVote} disabled={disabled}>{loading ? "Enregistrement…" : "Voter pour " + name}</button></div>
+      <div className="anime-vote-option__body"><h2>{name}</h2>{details && <p className="mb-2 text-xs text-violet-300">{details}</p>}{tagline && <p>{tagline}</p>}{synopsis && <p className="mt-2 line-clamp-4 text-xs leading-5 text-zinc-400">{synopsis}</p>}<small>{votes.toLocaleString("fr-FR")} votes</small><button type="button" onClick={onVote} disabled={disabled}>{loading ? "Enregistrement…" : "Voter pour " + name}</button></div>
     </article>
   );
 }
