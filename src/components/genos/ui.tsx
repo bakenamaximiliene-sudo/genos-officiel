@@ -78,6 +78,7 @@ function Header({ reference = false }: { reference?: boolean }) {
         <button type="button" data-active={language === "en"} aria-pressed={language === "en"} onClick={() => setLanguage("en")}>{t("header.english")}</button>
       </div>
       <Button asChild variant="ghost"><Link to="/studio">{t("header.studio")}</Link></Button>
+      {user && <Button asChild variant="ghost"><a href="/ads">Ad — Faites-vous connaître avec GENOS</a></Button>}
       {adminAccess.data?.isAdmin && <Button asChild variant="ghost"><Link to="/admin" onClick={() => setMenuOpen(false)}>Administration</Link></Button>}
       <Button asChild variant="ghost"><Link to="/shorts" search={{contentId:undefined}}>{t("nav.shorts")}</Link></Button>
       <Button asChild variant="ghost"><Link to="/profile">{t("nav.profile")}</Link></Button>

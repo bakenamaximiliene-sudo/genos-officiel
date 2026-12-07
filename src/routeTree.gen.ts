@@ -12,6 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AtChar123usernameChar125RouteImport } from './routes/@{$username}'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AdsRouteImport } from './routes/ads'
+import { Route as ApiWebhooksPaymentsProviderRouteImport } from './routes/api.webhooks.payments.$provider'
+import { Route as BoostContentIdRouteImport } from './routes/boost.$contentId'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as MovieBoxRouteImport } from './routes/movie-box'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
@@ -24,6 +27,8 @@ import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as StudioRouteImport } from './routes/studio'
 import { Route as ContentIdRouteImport } from './routes/content.$id'
+import { Route as ConditionsRouteImport } from './routes/conditions'
+import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -36,6 +41,21 @@ const AtChar123usernameChar125Route =
     path: '/@{$username}',
     getParentRoute: () => rootRouteImport,
   } as any)
+const AdsRoute = AdsRouteImport.update({
+  id: '/ads',
+  path: '/ads',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWebhooksPaymentsProviderRoute = ApiWebhooksPaymentsProviderRouteImport.update({
+  id: '/api/webhooks/payments/$provider',
+  path: '/api/webhooks/payments/$provider',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BoostContentIdRoute = BoostContentIdRouteImport.update({
+  id: '/boost/$contentId',
+  path: '/boost/$contentId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -96,6 +116,16 @@ const StudioRoute = StudioRouteImport.update({
   path: '/studio',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConditionsRoute = ConditionsRouteImport.update({
+  id: '/conditions',
+  path: '/conditions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfidentialiteRoute = ConfidentialiteRouteImport.update({
+  id: '/confidentialite',
+  path: '/confidentialite',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ContentIdRoute = ContentIdRouteImport.update({
   id: '/content/$id',
   path: '/content/$id',
@@ -106,6 +136,9 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/@{$username}': typeof AtChar123usernameChar125Route
   '/admin': typeof AdminRoute
+  '/ads': typeof AdsRoute
+  '/api/webhooks/payments/$provider': typeof ApiWebhooksPaymentsProviderRoute
+  '/boost/$contentId': typeof BoostContentIdRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/movie-box': typeof MovieBoxRoute
   '/onboarding': typeof OnboardingRoute
@@ -118,11 +151,16 @@ export interface FileRoutesByFullPath {
   '/sign-up': typeof SignUpRoute
   '/studio': typeof StudioRoute
   '/content/$id': typeof ContentIdRoute
+  '/conditions': typeof ConditionsRoute
+  '/confidentialite': typeof ConfidentialiteRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/@{$username}': typeof AtChar123usernameChar125Route
   '/admin': typeof AdminRoute
+  '/ads': typeof AdsRoute
+  '/api/webhooks/payments/$provider': typeof ApiWebhooksPaymentsProviderRoute
+  '/boost/$contentId': typeof BoostContentIdRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/movie-box': typeof MovieBoxRoute
   '/onboarding': typeof OnboardingRoute
@@ -135,12 +173,17 @@ export interface FileRoutesByTo {
   '/sign-up': typeof SignUpRoute
   '/studio': typeof StudioRoute
   '/content/$id': typeof ContentIdRoute
+  '/conditions': typeof ConditionsRoute
+  '/confidentialite': typeof ConfidentialiteRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/@{$username}': typeof AtChar123usernameChar125Route
   '/admin': typeof AdminRoute
+  '/ads': typeof AdsRoute
+  '/api/webhooks/payments/$provider': typeof ApiWebhooksPaymentsProviderRoute
+  '/boost/$contentId': typeof BoostContentIdRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/movie-box': typeof MovieBoxRoute
   '/onboarding': typeof OnboardingRoute
@@ -153,6 +196,8 @@ export interface FileRoutesById {
   '/sign-up': typeof SignUpRoute
   '/studio': typeof StudioRoute
   '/content/$id': typeof ContentIdRoute
+  '/conditions': typeof ConditionsRoute
+  '/confidentialite': typeof ConfidentialiteRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -160,6 +205,9 @@ export interface FileRouteTypes {
     | '/'
     | '/@{$username}'
     | '/admin'
+    | '/ads'
+    | '/api/webhooks/payments/$provider'
+    | '/boost/$contentId'
     | '/forgot-password'
     | '/movie-box'
     | '/onboarding'
@@ -172,6 +220,8 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/studio'
     | '/content/$id'
+    | '/conditions'
+    | '/confidentialite'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -189,6 +239,8 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/studio'
     | '/content/$id'
+    | '/conditions'
+    | '/confidentialite'
   id:
     | '__root__'
     | '/'
@@ -206,12 +258,17 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/studio'
     | '/content/$id'
+    | '/conditions'
+    | '/confidentialite'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AtChar123usernameChar125Route: typeof AtChar123usernameChar125Route
   AdminRoute: typeof AdminRoute
+  AdsRoute: typeof AdsRoute
+  ApiWebhooksPaymentsProviderRoute: typeof ApiWebhooksPaymentsProviderRoute
+  BoostContentIdRoute: typeof BoostContentIdRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   MovieBoxRoute: typeof MovieBoxRoute
   OnboardingRoute: typeof OnboardingRoute
@@ -224,6 +281,8 @@ export interface RootRouteChildren {
   SignUpRoute: typeof SignUpRoute
   StudioRoute: typeof StudioRoute
   ContentIdRoute: typeof ContentIdRoute
+  ConditionsRoute: typeof ConditionsRoute
+  ConfidentialiteRoute: typeof ConfidentialiteRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -240,6 +299,27 @@ declare module '@tanstack/react-router' {
       path: '/@{$username}'
       fullPath: '/@{$username}'
       preLoaderRoute: typeof AtChar123usernameChar125RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ads': {
+      id: '/ads'
+      path: '/ads'
+      fullPath: '/ads'
+      preLoaderRoute: typeof AdsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/webhooks/payments/$provider': {
+      id: '/api/webhooks/payments/$provider'
+      path: '/api/webhooks/payments/$provider'
+      fullPath: '/api/webhooks/payments/$provider'
+      preLoaderRoute: typeof ApiWebhooksPaymentsProviderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/boost/$contentId': {
+      id: '/boost/$contentId'
+      path: '/boost/$contentId'
+      fullPath: '/boost/$contentId'
+      preLoaderRoute: typeof BoostContentIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -326,6 +406,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudioRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/conditions': {
+      id: '/conditions'
+      path: '/conditions'
+      fullPath: '/conditions'
+      preLoaderRoute: typeof ConditionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/confidentialite': {
+      id: '/confidentialite'
+      path: '/confidentialite'
+      fullPath: '/confidentialite'
+      preLoaderRoute: typeof ConfidentialiteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/content/$id': {
       id: '/content/$id'
       path: '/content/$id'
@@ -340,6 +434,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AtChar123usernameChar125Route: AtChar123usernameChar125Route,
   AdminRoute: AdminRoute,
+  AdsRoute: AdsRoute,
+  ApiWebhooksPaymentsProviderRoute: ApiWebhooksPaymentsProviderRoute,
+  BoostContentIdRoute: BoostContentIdRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   MovieBoxRoute: MovieBoxRoute,
   OnboardingRoute: OnboardingRoute,
@@ -352,6 +449,8 @@ const rootRouteChildren: RootRouteChildren = {
   SignUpRoute: SignUpRoute,
   StudioRoute: StudioRoute,
   ContentIdRoute: ContentIdRoute,
+  ConditionsRoute: ConditionsRoute,
+  ConfidentialiteRoute: ConfidentialiteRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

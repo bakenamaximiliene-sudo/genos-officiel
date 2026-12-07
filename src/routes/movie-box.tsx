@@ -4,6 +4,7 @@ import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-quer
 import { ArrowRight, Bookmark, ChevronLeft, ChevronRight, Clapperboard, Film, Flame, Layers, MessageCircle, MoreHorizontal, Play, Sparkles, Star, ThumbsUp, Tv } from "lucide-react";
 import { ContentSearchBar } from "@/components/genos/content-search";
 import { AAdsPlacement } from "@/components/genos/aads-ad";
+import { SponsoredAd } from "@/components/genos/sponsored-ad";
 import { CommentsDialog, ContentLink } from "@/components/genos/content-tools";
 import { SafetyTools } from "@/components/genos/social-tools";
 import { Avatar, QueryError, Shell, Skeletons, Verified, seo } from "@/components/genos/ui";
@@ -171,6 +172,7 @@ function MovieBox() {
 
         <MovieBoxShelf kind="trending" title={language === "fr" ? "Tendances" : "Trending"} items={trendingItems} loading={featureQuery.isLoading} error={featureQuery.isError} retry={() => void featureQuery.refetch()} />
         <AAdsPlacement placement="feed" />
+        <SponsoredAd />
         <MovieBoxShelf kind="popular" title={language === "fr" ? "Populaires" : "Popular"} items={popularItems} loading={featureQuery.isLoading} error={featureQuery.isError} retry={() => void featureQuery.refetch()} />
 
         <section id="movie-box-publications" className="reference-section">
@@ -188,7 +190,7 @@ function MovieBox() {
                       item={item}
                       liked={likedContentIds.data?.includes(item.id) ?? false}
                       saved={favorites.data?.includes(item.id) ?? false}
-                      hasProfile={Boolean(profile.data)}
+                      hasProfile={Boolean(profile.data)} profileId={profile.data?.id ?? null}
                     />
                     {isAdPosition(index + 1) && index < items.length - 1 && <AAdsPlacement placement="feed" />}
                     {index === 4 && (
@@ -284,7 +286,7 @@ function isAdPosition(position: number) {
   return position % 7 === 1 || position % 7 === 5;
 }
 
-function MovieBoxPost({ item, liked, saved, hasProfile }: { item: ContentItem; liked: boolean; saved: boolean; hasProfile: boolean }) {
+function MovieBoxPost({ item, liked, saved, hasProfile, profileId }: { item: ContentItem; liked: boolean; saved: boolean; hasProfile: boolean; profileId: number | null }) {
   const { language } = useLanguage();
   return (
     <article className="reference-feed-card movie-box-post-card">
@@ -312,7 +314,7 @@ function MovieBoxPost({ item, liked, saved, hasProfile }: { item: ContentItem; l
             <span>{formatMovieBoxMeta(item, language)}</span>
           </span>
         </Link>
-        <MovieBoxPostActions item={item} likedInitially={liked} savedInitially={saved} hasProfile={hasProfile} />
+        <MovieBoxPostActions item={item} likedInitially={liked} savedInitially={saved} hasProfile={hasProfile} />\n        {profileId !== null && profileId === item.creatorId && <a href={`/boost/${item.id}`} className="inline-flex items-center gap-2 rounded-full border border-violet-300/25 bg-violet-500/10 px-3 py-2 text-[11px] font-semibold text-violet-200 hover:bg-violet-500/20">🚀 GENOS Boost</a>}
       </div>
     </article>
   );
