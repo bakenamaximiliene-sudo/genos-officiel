@@ -226,3 +226,24 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   LIMIT LEAST(GREATEST(COALESCE(p_limit, 6), 1), 20);
 $$;
 GRANT EXECUTE ON FUNCTION public.list_sponsored_moviebox(integer) TO anon, authenticated;
+
+
+CREATE OR REPLACE FUNCTION public.record_genos_ad_click(p_campaign_id uuid)
+RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE changed_count integer;
+BEGIN
+  UPDATE public.ad_campaigns c SET clicks_count = clicks_count + 1, updated_at = now()
+  WHERE c.id = p_campaign_id AND c.status = 'active'
+    AND EXISTS (
+      SELECT 1 FROM public.profile_ad_demographics d
+      WHERE d.user_id = auth.uid()
+        AND (c.target_age_min IS NULL OR d.age >= c.target_age_min)
+        AND (c.target_age_max IS NULL OR d.age <= c.target_age_max)
+        AND (cardinality(c.target_countries) = 0 OR d.country = ANY(c.target_countries))
+        AND (c.target_gender IS NULL OR c.target_gender = 'all' OR d.gender = c.target_gender)
+    );
+  GET DIAGNOSTICS changed_count = ROW_COUNT;
+  RETURN changed_count > 0;
+END;
+$$;
+GRANT EXECUTE ON FUNCTION public.record_genos_ad_click(uuid) TO authenticated;
