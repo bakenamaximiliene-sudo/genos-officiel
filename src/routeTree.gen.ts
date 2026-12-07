@@ -19,6 +19,7 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as MovieBoxRouteImport } from './routes/movie-box'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as PremiumRouteImport } from './routes/premium'
 import { Route as PublishRouteImport } from './routes/publish'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SearchRouteImport } from './routes/search'
@@ -79,6 +80,11 @@ const OnboardingRoute = OnboardingRouteImport.update({
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PremiumRoute = PremiumRouteImport.update({
+  id: '/premium',
+  path: '/premium',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PublishRoute = PublishRouteImport.update({
@@ -143,6 +149,7 @@ export interface FileRoutesByFullPath {
   '/movie-box': typeof MovieBoxRoute
   '/onboarding': typeof OnboardingRoute
   '/profile': typeof ProfileRoute
+  '/premium': typeof PremiumRoute
   '/publish': typeof PublishRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
@@ -165,6 +172,7 @@ export interface FileRoutesByTo {
   '/movie-box': typeof MovieBoxRoute
   '/onboarding': typeof OnboardingRoute
   '/profile': typeof ProfileRoute
+  '/premium': typeof PremiumRoute
   '/publish': typeof PublishRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
@@ -188,6 +196,7 @@ export interface FileRoutesById {
   '/movie-box': typeof MovieBoxRoute
   '/onboarding': typeof OnboardingRoute
   '/profile': typeof ProfileRoute
+  '/premium': typeof PremiumRoute
   '/publish': typeof PublishRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
@@ -212,6 +221,7 @@ export interface FileRouteTypes {
     | '/movie-box'
     | '/onboarding'
     | '/profile'
+    | '/premium'
     | '/publish'
     | '/reset-password'
     | '/search'
@@ -273,6 +283,7 @@ export interface RootRouteChildren {
   MovieBoxRoute: typeof MovieBoxRoute
   OnboardingRoute: typeof OnboardingRoute
   ProfileRoute: typeof ProfileRoute
+  PremiumRoute: typeof PremiumRoute
   PublishRoute: typeof PublishRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SearchRoute: typeof SearchRoute
@@ -355,6 +366,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/premium': {
+      id: '/premium'
+      path: '/premium'
+      fullPath: '/premium'
+      preLoaderRoute: typeof PremiumRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/publish': {
@@ -441,6 +459,7 @@ const rootRouteChildren: RootRouteChildren = {
   MovieBoxRoute: MovieBoxRoute,
   OnboardingRoute: OnboardingRoute,
   ProfileRoute: ProfileRoute,
+  PremiumRoute: PremiumRoute,
   PublishRoute: PublishRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SearchRoute: SearchRoute,
