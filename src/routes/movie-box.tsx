@@ -57,7 +57,7 @@ function MovieBox() {
     getNextPageParam: (lastPage, pages) =>
       lastPage.length === 24 ? pages.length * 24 : undefined,
   });
-  const items = (catalog.data?.pages.flat() ?? []).filter((item) => Boolean(item.playbackUrl));
+  const items = catalog.data?.pages.flat() ?? [];
   const profile = useQuery(myProfileQuery(viewer));
   const favorites = useQuery(favoritesQuery(viewer));
   const likedContentIds = useQuery(likedContentIdsQuery(profile.data?.id ?? null, items.map((item) => item.id), viewer));
@@ -74,12 +74,12 @@ function MovieBox() {
   const trendingItems = (featureQuery.data ?? [])
     .filter((highlight) => highlight.source === "trending")
     .map((highlight) => highlight.item)
-    .filter((item) => item.contentType !== "short" && item.contentType !== "post" && Boolean(item.playbackUrl))
+    .filter((item) => item.contentType !== "short")
     .slice(0, 12);
   const popularItems = (featureQuery.data ?? [])
     .filter((highlight) => highlight.source === "popular")
     .map((highlight) => highlight.item)
-    .filter((item) => item.contentType !== "short" && item.contentType !== "post" && Boolean(item.playbackUrl))
+    .filter((item) => item.contentType !== "short")
     .slice(0, 12);
   const fallbackHighlights = items.slice(0, 8).map((item) => ({ item, source: "latest" as const }));
   const highlights: (MovieBoxHighlight | (typeof fallbackHighlights)[number])[] =
@@ -242,7 +242,7 @@ function MovieBoxShelf({ kind, title, items, loading, error, retry }: {
   retry: () => void;
 }) {
   const { language } = useLanguage();
-  const playableItems = items.filter((item) => Boolean(item.playbackUrl));
+  const playableItems = items;
   const Icon = kind === "trending" ? Flame : kind === "popular" ? Star : Clapperboard;
   return (
     <section className={`reference-section movie-box-shelf movie-box-shelf--${kind}`}>
