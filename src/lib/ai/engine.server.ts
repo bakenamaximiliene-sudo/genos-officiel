@@ -1,4 +1,3 @@
-import { GatewayError, generateImage, streamResponse } from '@lovable.dev/ai-gateway';
 import { z } from 'zod';
 
 export type EngineErrorKind = 'credits' | 'unavailable' | 'invalid' | 'refused';
@@ -6,68 +5,22 @@ export class EngineError extends Error {
   constructor(public kind: EngineErrorKind, message: string, public status?: number) { super(message); }
 }
 export type EngineResult<T> = { value: T; provider: string; model: string };
-const completionSchema = z.object({ choices: z.array(z.object({ message: z.object({ content: z.string().nullish(), images: z.array(z.object({ image_url: z.object({ url: z.string() }) })).optional() }) })) });
 
-export async function openRouterFetch(path: string, body?: unknown) {
-  const key = process.env['OPENROUTER_API_KEY'];
-  if (!key) throw new EngineError('invalid', 'Ajoutez votre clé OpenRouter dans les paramètres du projet.');
-  const response = await fetch(`https://openrouter.ai/api/v1${path}`, {
-    method: body === undefined ? 'GET' : 'POST',
-    redirect: 'manual',
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', 'X-Title': 'GENOS Studio' },
-    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-  });
-  if (!response.ok) {
-    await response.text();
-    throw new EngineError(response.status === 402 ? 'credits' : 'unavailable', response.status === 402 ? 'Crédits OpenRouter insuffisants. La génération est en pause.' : `OpenRouter est indisponible (${response.status}). La demande n’est pas relancée automatiquement.`, response.status);
-  }
-  return response;
-}
-async function routerJson(system: string, prompt: string, schema: object, onHealth: (p: string, ok: boolean, e?: string) => Promise<void>): Promise<EngineResult<string>> {
+export async function generateJson(system: string, prompt: string, schema: Record<string, unknown>, onHealth: (p: string, ok: boolean, e?: string) => Promise<void>) {
   const { orchestrateJson } = await import('./orchestrator.server');
   try {
-    const result = await orchestrateJson(system, prompt, schema as Record<string, unknown>, onHealth);
+    const result = await orchestrateJson(system, prompt, schema, onHealth);
     return { value: result.value, provider: result.provider, model: result.model };
   } catch (error) {
-    throw new EngineError('unavailable', error instanceof Error ? error.message : 'Tous les moteurs texte sont indisponibles.');
+    throw new EngineError('unavailable', error instanceof Error ? error.message : 'Moteur local open source indisponible.');
   }
 }
-function safeFallback(error: unknown) {
-  return error instanceof GatewayError && error.outcome === 'not_started' && !['rate_limited'].includes(error.code);
-}
-export async function generateJson(system: string, prompt: string, schema: Record<string, unknown>, onHealth: (p: string, ok: boolean, e?: string) => Promise<void>) {
-  try {
-    const stream = await streamResponse({ model: 'openai/gpt-6-astra', reasoning: { effort: 'low' },
-      input: [{ role: 'system', content: system }, { role: 'user', content: prompt }],
-      text: { format: { type: 'json_schema', name: 'genos', strict: true, schema } } });
-    let value = '';
-    for await (const event of stream) {
-      if (event.type === 'response.output_text.delta') value += event.delta;
-      if (event.type === 'response.refusal.delta') throw new EngineError('refused', 'Le scénario a été refusé par le service IA.');
-    }
-    if (!value) throw new EngineError('refused', 'Aucun scénario produit.');
-    await onHealth('lovable-openai', true);
-    return { value, provider: 'lovable-openai', model: 'openai/gpt-6-astra' };
-  } catch (error) {
-    await onHealth('lovable-openai', false, 'Scénario indisponible');
-    if (!safeFallback(error)) throw error;
-    return routerJson(system, prompt, schema, onHealth);
-  }
-}
-export async function generateImageB64(prompt: string, onHealth: (p: string, ok: boolean, e?: string) => Promise<void>, preferLovable = true): Promise<EngineResult<string>> {
-  if (preferLovable) {
-    try {
-      const data = await generateImage({ model: 'openai/gpt-image-2.5-sunburst', prompt });
-      const value = data.data?.[0]?.b64_json;
-      if (!value) throw new EngineError('refused', 'Aucune image produite.');
-      await onHealth('lovable-openai', true);
-      return { value, provider: 'lovable-openai', model: 'openai/gpt-image-2.5-sunburst' };
-    } catch (error) { if (!safeFallback(error)) throw error; }
-  }
-  const response = await openRouterFetch('/chat/completions', { model: 'google/gemini-3.1-flash-lite-image', messages: [{ role: 'user', content: prompt }], modalities: ['image', 'text'] });
-  const data = completionSchema.parse(await response.json());
-  const url = data.choices[0]?.message.images?.[0]?.image_url.url;
-  const value = url?.startsWith('data:image/') ? url.split(',')[1] : undefined;
-  if (!value) throw new EngineError('refused', 'Aucune image produite par OpenRouter.');
-  return { value, provider: 'openrouter', model: 'google/gemini-3.1-flash-lite-image' };
+
+/**
+ * Image generation is intentionally fail-closed until a self-hosted ComfyUI worker
+ * with a reviewed workflow is configured. Never call a hosted paid image API.
+ */
+export async function generateImageB64(_prompt: string, onHealth: (p: string, ok: boolean, e?: string) => Promise<void>, _preferLocal = true): Promise<EngineResult<string>> {
+  await onHealth('comfyui-local', false, 'Worker ComfyUI local non configuré');
+  throw new EngineError('unavailable', 'Génération d’image en pause : aucun worker ComfyUI open source auto-hébergé n’est configuré. Aucun service payant ne sera appelé.');
 }
