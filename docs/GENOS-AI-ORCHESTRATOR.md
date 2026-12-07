@@ -1,52 +1,40 @@
-# GENOS AI Orchestrator
+# GENOS — politique IA 100 % open source et sans services payants
 
-## What is connected by this change
+## Règle non négociable
+- Aucun fournisseur propriétaire hébergé, abonnement ou API payante.
+- Aucun basculement automatique vers un fournisseur payant.
+- Les modèles doivent être téléchargeables et leur licence de poids doit autoriser l'usage commercial de GENOS.
+- Un dépôt open source ne garantit pas que les poids du modèle ont la même licence.
+- Une API gratuite hébergée n'est pas considérée comme une solution open source auto-hébergée.
+- GENOS ne doit jamais annoncer une génération terminée si le worker requis n'est pas disponible.
 
-The Studio text-planning fallback now uses a server-side multi-provider router:
-1. Groq (only when GROQ_API_KEY and GENOS_GROQ_MODEL are configured).
-2. Cloudflare Workers AI (only when CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID and GENOS_CLOUDFLARE_MODEL are configured).
-3. OpenRouter (only when OPENROUTER_API_KEY and GENOS_OPENROUTER_FREE_MODEL are configured, and the model ID ends in :free).
+## Texte
+Le routeur serveur utilise uniquement une instance Ollama auto-hébergée et compatible OpenAI.
+Variables serveur :
+```env
+GENOS_LOCAL_LLM_BASE_URL=http://127.0.0.1:11434/v1
+GENOS_LOCAL_LLM_MODEL=qwen2.5:7b
+GENOS_LOCAL_LLM_API_KEY=ollama
+GENOS_ALLOW_REMOTE_SELF_HOSTED=false
+```
+Le modèle exact doit être téléchargé sur l'instance Ollama. Choisir un modèle Qwen dont la licence du checkpoint est compatible avec l'usage commercial, puis vérifier sa carte de modèle.
 
-The existing Lovable AI structured-output path remains the primary path. If it reports a safe "not started" failure, the orchestrator tries the configured fallback providers in order. A failed provider is skipped and health is reported to the existing provider-status table. API keys are read only on the server and are never returned to the browser.
+## Images
+La génération d'images est volontairement en mode fermé (pas de génération) tant qu'un worker ComfyUI auto-hébergé et son workflow validé ne sont pas configurés. Aucun appel à un service d'image hébergé n'est autorisé.
+Modèles candidats à vérifier par checkpoint : FLUX.1-schnell (Apache-2.0), SDXL (OpenRAIL++ avec conditions), Z-Image Turbo (vérifier la licence exacte des poids).
 
-## Server environment variables
+## Vidéo
+Catalogue préparatoire : Wan 2.2 TI2V-5B (Apache-2.0) et Open-Sora (Apache-2.0). Les poids doivent être installés sur un worker GPU privé utilisant ComfyUI. Wan 2.2 TI2V-5B demande une capacité GPU importante; ce n'est pas exécutable sur une fonction serverless standard.
+Aucun endpoint OpenRouter, Wan API ou Gemini n'est autorisé.
 
-Set these in the deployment platform's server environment (Vercel/Lovable secrets), never in client-side VITE_ variables:
+## Voix et audio
+Candidats à valider avant activation : Kokoro (Apache-2.0 selon la distribution officielle), Piper (MIT selon le dépôt actuel; vérifier la voix téléchargée), Whisper (MIT pour le code et poids publiés). Vérifier les licences individuelles des voix et checkpoints. Génération de sous-titres reste une fonction native GENOS.
 
-- GROQ_API_KEY
-- GENOS_GROQ_MODEL (choose a model available to the account's current free/developer quota)
-- CLOUDFLARE_API_TOKEN
-- CLOUDFLARE_ACCOUNT_ID
-- GENOS_CLOUDFLARE_MODEL (for example, an available Workers AI chat model such as @cf/openai/gpt-oss-20b)
-- OPENROUTER_API_KEY (already used by current image/video adapters)
-- GENOS_OPENROUTER_FREE_MODEL (must be an exact model ID ending in :free)
-- GENOS_PUBLIC_URL (optional; OpenRouter attribution)
+## Orchestration et montage
+- Ollama : exécution locale de modèles de langage.
+- ComfyUI : exécution de workflows locaux pour images/vidéos.
+- FFmpeg : assemblage, encodage et mixage.
+- GENOS conserve son moteur natif de sous-titres.
 
-Only configured providers are activated. Missing keys do not break the Studio. Free tiers are rate-limited and can change; the router does not promise unlimited generation.
-
-## Existing modality pipeline
-
-- Text/scenario: existing Lovable structured output, then the new multi-provider text router.
-- Images: existing Lovable image generation with the current OpenRouter image fallback.
-- Video: existing OpenRouter video jobs and polling adapter (Wan/Gemini models selected in Studio).
-- Editing/assembly: existing GENOS browser-side montage pipeline.
-- Subtitles: generated/managed by GENOS itself; no separate subtitle repository or service is introduced.
-
-## Important limits and next integrations
-
-This commit does not claim that every image, video, audio or voice model on GitHub is hosted or callable for free. Open-source model weights are not an API: models such as Wan need GPU compute, storage and a worker that GENOS does not currently operate. Video generation through hosted APIs may consume paid credits even when the model weights are open.
-
-Next adapters should be added behind the same server-side orchestration contract, one modality at a time:
-- Image: Gemini image API / Cloudflare image models / OpenRouter image models, with explicit free-only model allowlists.
-- Video: keep OpenRouter as current adapter; add other providers only after verifying API access, model availability, price and commercial-use rights.
-- Voice: Kokoro or Piper self-hosted only where a compatible worker exists; otherwise a hosted TTS API with a verified free quota.
-- Music/SFX: add a provider only after checking commercial rights for both model and generated output.
-- Local/open-source execution: ComfyUI plus Wan/LTX pipelines require a GPU worker; do not run large weights inside the web app or a phone browser.
-
-## Operational rules
-
-- Never put API keys in frontend code, prompts, logs, GitHub commits or database rows readable by users.
-- No blind retry after an ambiguous video submission; keep the existing remote job ID to avoid duplicate charges.
-- Prefer free-quota models; do not silently fall back to a paid model.
-- Keep provider/model, job status, errors and quota usage observable for administrators.
-- Check each model-weight licence separately from its repository code licence before commercial use.
+## Limitation d'infrastructure
+Le code de GENOS hébergé sur Lovable/serverless ne fournit pas un GPU gratuit. Sans worker GPU privé réellement disponible, les générations image/vidéo restent désactivées. Ne pas remplacer cette absence par une API payante. Une machine locale ou un worker GPU communautaire gratuit et autorisé est nécessaire.
