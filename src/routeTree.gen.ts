@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AtChar123usernameChar125RouteImport } from './routes/@{$username}'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AdsRouteImport } from './routes/ads'
+import { Route as BoostContentIdRouteImport } from './routes/boost.$contentId'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as MovieBoxRouteImport } from './routes/movie-box'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
@@ -36,7 +38,7 @@ const AtChar123usernameChar125Route =
     path: '/@{$username}',
     getParentRoute: () => rootRouteImport,
   } as any)
-const AdminRoute = AdminRouteImport.update({
+const AdsRoute = AdsRouteImport.update({\n  id: '/ads',\n  path: '/ads',\n  getParentRoute: () => rootRouteImport,\n} as any)\nconst BoostContentIdRoute = BoostContentIdRouteImport.update({\n  id: '/boost/$contentId',\n  path: '/boost/$contentId',\n  getParentRoute: () => rootRouteImport,\n} as any)\nconst AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
   getParentRoute: () => rootRouteImport,
@@ -105,7 +107,7 @@ const ContentIdRoute = ContentIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/@{$username}': typeof AtChar123usernameChar125Route
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRoute\n  '/ads': typeof AdsRoute\n  '/boost/$contentId': typeof BoostContentIdRoute\n  '/ads': typeof AdsRoute\n  '/boost/$contentId': typeof BoostContentIdRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/movie-box': typeof MovieBoxRoute
   '/onboarding': typeof OnboardingRoute
@@ -159,7 +161,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/@{$username}'
-    | '/admin'
+    | '/admin'\n    | '/ads'\n    | '/boost/$contentId'
     | '/forgot-password'
     | '/movie-box'
     | '/onboarding'
@@ -211,7 +213,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AtChar123usernameChar125Route: typeof AtChar123usernameChar125Route
-  AdminRoute: typeof AdminRoute
+  AdminRoute: typeof AdminRoute\n  AdsRoute: typeof AdsRoute\n  BoostContentIdRoute: typeof BoostContentIdRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   MovieBoxRoute: typeof MovieBoxRoute
   OnboardingRoute: typeof OnboardingRoute
@@ -242,7 +244,7 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AtChar123usernameChar125RouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin': {
+    '/ads': {\n      id: '/ads'\n      path: '/ads'\n      fullPath: '/ads'\n      preLoaderRoute: typeof AdsRouteImport\n      parentRoute: typeof rootRouteImport\n    }\n    '/boost/$contentId': {\n      id: '/boost/$contentId'\n      path: '/boost/$contentId'\n      fullPath: '/boost/$contentId'\n      preLoaderRoute: typeof BoostContentIdRouteImport\n      parentRoute: typeof rootRouteImport\n    }\n    '/admin': {
       id: '/admin'
       path: '/admin'
       fullPath: '/admin'
@@ -339,7 +341,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AtChar123usernameChar125Route: AtChar123usernameChar125Route,
-  AdminRoute: AdminRoute,
+  AdminRoute: AdminRoute,\n  AdsRoute: AdsRoute,\n  BoostContentIdRoute: BoostContentIdRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   MovieBoxRoute: MovieBoxRoute,
   OnboardingRoute: OnboardingRoute,
