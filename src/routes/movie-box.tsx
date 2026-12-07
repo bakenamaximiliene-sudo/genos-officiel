@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, Bookmark, ChevronLeft, ChevronRight, Clapperboard, Film, Flame, Layers, MessageCircle, MoreHorizontal, Play, Sparkles, Star, ThumbsUp, Tv } from "lucide-react";
 import { ContentSearchBar } from "@/components/genos/content-search";
+import { AnimeVoteBanner } from "@/components/genos/anime-vote-banner";
 import { AAdsPlacement } from "@/components/genos/aads-ad";
 import { SponsoredAd } from "@/components/genos/sponsored-ad";
 import { CommentsDialog, ContentLink } from "@/components/genos/content-tools";
@@ -104,6 +105,7 @@ function MovieBox() {
     <Shell reference>
       <section className="shell reference-content">
         <ContentSearchBar value={searchText} onChange={setSearchText} studioOnly />
+        <AnimeVoteBanner placement="movie" />
 
         <div
           className="reference-banner movie-box-feature"
