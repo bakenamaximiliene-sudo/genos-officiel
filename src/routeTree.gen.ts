@@ -25,6 +25,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as ShortsRouteImport } from './routes/shorts'
 import { Route as VoteRouteImport } from './routes/vote'
+import { Route as ClubRouteImport } from './routes/club'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as StudioRouteImport } from './routes/studio'
@@ -113,6 +114,11 @@ const VoteRoute = VoteRouteImport.update({
   path: '/vote',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ClubRoute = ClubRouteImport.update({
+  id: '/club',
+  path: '/club',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignInRoute = SignInRouteImport.update({
   id: '/sign-in',
   path: '/sign-in',
@@ -161,6 +167,7 @@ export interface FileRoutesByFullPath {
   '/search': typeof SearchRoute
   '/shorts': typeof ShortsRoute
   '/vote': typeof VoteRoute
+  '/club': typeof ClubRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/studio': typeof StudioRoute
@@ -236,6 +243,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/shorts'
     | '/vote'
+    | '/club'
     | '/sign-in'
     | '/sign-up'
     | '/studio'
@@ -484,6 +492,7 @@ const rootRouteChildren: RootRouteChildren = {
   SearchRoute: SearchRoute,
   ShortsRoute: ShortsRoute,
   VoteRoute: VoteRoute,
+  ClubRoute: ClubRoute,
   SignInRoute: SignInRoute,
   SignUpRoute: SignUpRoute,
   StudioRoute: StudioRoute,
