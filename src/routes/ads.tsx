@@ -15,7 +15,7 @@ export const Route = createFileRoute("/ads")({
 type Campaign = {
   id: string; name: string; destination_url: string; call_to_action: string;
   currency: "USD" | "XAF"; price_per_1000: number; budget: number;
-  estimated_impressions: number; status: string; created_at: string;
+  estimated_impressions: number; impressions_count: number; clicks_count: number; status: string; created_at: string;
 };
 
 const CTA_OPTIONS = ["En savoir plus", "Visiter", "Installer", "Acheter", "S'inscrire", "Nous contacter", "Réserver", "Regarder", "Télécharger", "Suivre"];
@@ -124,7 +124,7 @@ function AdsDashboard() {
               </form>
             )}
             {campaigns.isLoading ? <div className="h-24 animate-pulse rounded-2xl bg-white/[.04]" /> : campaigns.isError ? <QueryError retry={() => void campaigns.refetch()} /> : campaigns.data?.length ? (
-              <div className="space-y-3">{campaigns.data.map(c => <article key={c.id} className="soft-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4"><div className="min-w-0"><h3 className="truncate text-sm font-semibold text-white">{c.name}</h3><p className="mt-1 text-xs text-zinc-400">{c.budget.toLocaleString("fr-FR")} {c.currency} · {c.estimated_impressions.toLocaleString("fr-FR")} impressions estimées</p><a href={c.destination_url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-[10px] text-violet-300">Destination <ExternalLink size={11} /></a></div><span className={`rounded-full px-3 py-1 text-[10px] font-semibold ${c.status === "active" ? "bg-emerald-400/10 text-emerald-200" : "bg-amber-300/10 text-amber-200"}`}>{c.status === "active" ? "Active" : "En attente de paiement"}</span></article>)}</div>
+              <div className="space-y-3">{campaigns.data.map(c => <article key={c.id} className="soft-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4"><div className="min-w-0"><h3 className="truncate text-sm font-semibold text-white">{c.name}</h3><p className="mt-1 text-xs text-zinc-400">{c.budget.toLocaleString("fr-FR")} {c.currency} · {c.estimated_impressions.toLocaleString("fr-FR")} impressions estimées · {Number(c.impressions_count ?? 0).toLocaleString("fr-FR")} diffusées · {Number(c.clicks_count ?? 0).toLocaleString("fr-FR")} clics</p><a href={c.destination_url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-[10px] text-violet-300">Destination <ExternalLink size={11} /></a></div><span className={`rounded-full px-3 py-1 text-[10px] font-semibold ${c.status === "active" ? "bg-emerald-400/10 text-emerald-200" : "bg-amber-300/10 text-amber-200"}`}>{c.status === "active" ? "Active" : "En attente de paiement"}</span></article>)}</div>
             ) : <div className="reference-empty">Vous n'avez pas encore créé de campagne publicitaire.</div>}
           </>
         )}
