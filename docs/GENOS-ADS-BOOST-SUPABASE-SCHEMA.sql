@@ -76,7 +76,8 @@ CREATE TABLE public.ad_campaigns (
   CHECK (target_age_max IS NULL OR target_age_max BETWEEN 13 AND 120),
   CHECK (target_age_min IS NULL OR target_age_max IS NULL OR target_age_min <= target_age_max)
 );
-CREATE INDEX ad_campaigns_owner_created_idx ON public.ad_campaigns(owner_user_id, created_at DESC);\nGRANT ALL ON public.ad_campaigns TO service_role;
+CREATE INDEX ad_campaigns_owner_created_idx ON public.ad_campaigns(owner_user_id, created_at DESC);
+GRANT ALL ON public.ad_campaigns TO service_role;
 ALTER TABLE public.ad_campaigns ENABLE ROW LEVEL SECURITY;
 GRANT SELECT, INSERT, UPDATE ON public.ad_campaigns TO authenticated;
 CREATE POLICY "Advertisers read own campaigns" ON public.ad_campaigns
@@ -107,7 +108,8 @@ CREATE TABLE public.movie_box_boosts (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX movie_box_boosts_content_status_idx ON public.movie_box_boosts(content_id, status, ends_at DESC);
-CREATE INDEX movie_box_boosts_owner_idx ON public.movie_box_boosts(owner_user_id, created_at DESC);\nGRANT ALL ON public.movie_box_boosts TO service_role;
+CREATE INDEX movie_box_boosts_owner_idx ON public.movie_box_boosts(owner_user_id, created_at DESC);
+GRANT ALL ON public.movie_box_boosts TO service_role;
 ALTER TABLE public.movie_box_boosts ENABLE ROW LEVEL SECURITY;
 GRANT SELECT, INSERT, UPDATE ON public.movie_box_boosts TO authenticated;
 CREATE POLICY "Creators read own boosts" ON public.movie_box_boosts
@@ -166,6 +168,8 @@ CREATE TABLE public.ad_campaign_impressions (
 );
 ALTER TABLE public.ad_campaign_impressions ENABLE ROW LEVEL SECURITY;
 GRANT SELECT ON public.ad_campaign_impressions TO authenticated;
+GRANT ALL ON public.ad_campaign_impressions TO service_role;
+GRANT USAGE, SELECT ON SEQUENCE public.ad_campaign_impressions_id_seq TO service_role;
 CREATE POLICY "Users read own ad impressions" ON public.ad_campaign_impressions
   FOR SELECT TO authenticated USING (user_id = auth.uid());
 
