@@ -10,6 +10,8 @@ import { CreatorFollowButton, SafetyTools } from "@/components/genos/social-tool
 import { CommentsDialog, ContentLink } from "@/components/genos/content-tools";
 import { ContentSearchBar } from "@/components/genos/content-search";
 import { AAdsPlacement } from "@/components/genos/aads-ad";
+import { SponsoredAd } from "@/components/genos/sponsored-ad";
+import { SponsoredMovieBoxShelf } from "@/components/genos/sponsored-movie-box";
 import { translateContentType, useLanguage } from "@/lib/language";
 import { toast } from "sonner";
 
@@ -101,6 +103,8 @@ function Home() {
           {categories.map((item) => <button key={item.id} type="button" role="tab" aria-selected={category === item.id} data-active={category === item.id} className="reference-tab" onClick={() => setCategory(item.id)}>{t(item.key)}</button>)}
         </nav>
 
+        <SponsoredMovieBoxShelf />
+        <SponsoredAd />
         <AAdsPlacement placement="home" />
 
         {showShorts && <ContentShelf title={t("home.shorts")} items={shorts.data ?? []} loading={shorts.isLoading} error={shorts.isError} retry={() => void shorts.refetch()} kind="short" href="/shorts" />}
