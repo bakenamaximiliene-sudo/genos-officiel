@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, BadgeCheck, Check, Crown, Download, Film, Infinity, LockKeyhole, Sparkles, Tv, WandSparkles } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Check, Crown, Film, Infinity, LockKeyhole, Sparkles, WandSparkles } from "lucide-react";
 import { Shell, seo } from "@/components/genos/ui";
 import { useAuth } from "@/hooks/use-auth";
 
