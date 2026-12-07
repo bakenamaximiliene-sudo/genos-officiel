@@ -183,7 +183,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
     AND c.impressions_count < c.estimated_impressions
     AND (c.target_age_min IS NULL OR d.age >= c.target_age_min)
     AND (c.target_age_max IS NULL OR d.age <= c.target_age_max)
-    AND (cardinality(c.target_countries) = 0 OR d.country = ANY(c.target_countries))
+    AND (cardinality(c.target_countries) = 0 OR EXISTS (SELECT 1 FROM unnest(c.target_countries) country_name WHERE lower(btrim(country_name)) = lower(btrim(d.country))))
     AND (c.target_gender IS NULL OR c.target_gender = 'all' OR d.gender = c.target_gender)
   ORDER BY c.created_at ASC
   LIMIT LEAST(GREATEST(COALESCE(p_limit, 2), 1), 10);
