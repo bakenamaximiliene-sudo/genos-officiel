@@ -242,6 +242,7 @@ function MovieBoxShelf({ kind, title, items, loading, error, retry }: {
   retry: () => void;
 }) {
   const { language } = useLanguage();
+  const playableItems = items.filter((item) => Boolean(item.playbackUrl));
   const Icon = kind === "trending" ? Flame : kind === "popular" ? Star : Clapperboard;
   return (
     <section className={`reference-section movie-box-shelf movie-box-shelf--${kind}`}>
@@ -249,9 +250,9 @@ function MovieBoxShelf({ kind, title, items, loading, error, retry }: {
         <h2><Icon />{title}</h2>
         <a href="#movie-box-publications" className="movie-box-shelf-more">{language === "fr" ? "Tout voir" : "View all"}<ArrowRight size={14} /></a>
       </div>
-      {loading ? <Skeletons count={4} /> : error ? <QueryError retry={retry} /> : items.length ? (
+      {loading ? <Skeletons count={4} /> : error ? <QueryError retry={retry} /> : playableItems.length ? (
         <div className="reference-rail movie-box-shelf-rail">
-          {items.map((item, index) => <MovieBoxShelfCard key={item.id} item={item} kind={kind} rank={index + 1} />)}
+          {playableItems.map((item, index) => <MovieBoxShelfCard key={item.id} item={item} kind={kind} rank={index + 1} />)}
         </div>
       ) : <div className="reference-empty">{language === "fr" ? "Aucun contenu disponible pour le moment." : "No content available yet."}</div>}
     </section>
