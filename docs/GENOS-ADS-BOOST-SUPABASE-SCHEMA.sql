@@ -13,13 +13,10 @@ CREATE TABLE public.profile_ad_demographics (
   consented_at timestamptz NOT NULL DEFAULT now()
 );
 ALTER TABLE public.profile_ad_demographics ENABLE ROW LEVEL SECURITY;
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.profile_ad_demographics TO authenticated;
+GRANT SELECT, DELETE ON public.profile_ad_demographics TO authenticated;
+GRANT ALL ON public.profile_ad_demographics TO service_role;
 CREATE POLICY "Users read own ad demographics" ON public.profile_ad_demographics
   FOR SELECT TO authenticated USING (user_id = auth.uid());
-CREATE POLICY "Users insert own ad demographics" ON public.profile_ad_demographics
-  FOR INSERT TO authenticated WITH CHECK (user_id = auth.uid());
-CREATE POLICY "Users update own ad demographics" ON public.profile_ad_demographics
-  FOR UPDATE TO authenticated USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());
 CREATE POLICY "Users delete own ad demographics" ON public.profile_ad_demographics
   FOR DELETE TO authenticated USING (user_id = auth.uid());
 
@@ -79,7 +76,7 @@ CREATE TABLE public.ad_campaigns (
   CHECK (target_age_max IS NULL OR target_age_max BETWEEN 13 AND 120),
   CHECK (target_age_min IS NULL OR target_age_max IS NULL OR target_age_min <= target_age_max)
 );
-CREATE INDEX ad_campaigns_owner_created_idx ON public.ad_campaigns(owner_user_id, created_at DESC);
+CREATE INDEX ad_campaigns_owner_created_idx ON public.ad_campaigns(owner_user_id, created_at DESC);\nGRANT ALL ON public.ad_campaigns TO service_role;
 ALTER TABLE public.ad_campaigns ENABLE ROW LEVEL SECURITY;
 GRANT SELECT, INSERT, UPDATE ON public.ad_campaigns TO authenticated;
 CREATE POLICY "Advertisers read own campaigns" ON public.ad_campaigns
@@ -110,7 +107,7 @@ CREATE TABLE public.movie_box_boosts (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX movie_box_boosts_content_status_idx ON public.movie_box_boosts(content_id, status, ends_at DESC);
-CREATE INDEX movie_box_boosts_owner_idx ON public.movie_box_boosts(owner_user_id, created_at DESC);
+CREATE INDEX movie_box_boosts_owner_idx ON public.movie_box_boosts(owner_user_id, created_at DESC);\nGRANT ALL ON public.movie_box_boosts TO service_role;
 ALTER TABLE public.movie_box_boosts ENABLE ROW LEVEL SECURITY;
 GRANT SELECT, INSERT, UPDATE ON public.movie_box_boosts TO authenticated;
 CREATE POLICY "Creators read own boosts" ON public.movie_box_boosts
@@ -134,7 +131,7 @@ CREATE POLICY "Creators update own boosts" ON public.movie_box_boosts
 CREATE OR REPLACE FUNCTION public.protect_paid_promotion_status()
 RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $$
 BEGIN
-  IF TG_OP = 'UPDATE' AND auth.role() <> 'service_role' THEN
+  IF TG_OP = 'UPDATE' AND COALESCE(auth.role(), 'anon') <> 'service_role' THEN
     IF NEW.status IS DISTINCT FROM OLD.status
        OR NEW.payment_provider IS DISTINCT FROM OLD.payment_provider
        OR NEW.payment_reference IS DISTINCT FROM OLD.payment_reference
