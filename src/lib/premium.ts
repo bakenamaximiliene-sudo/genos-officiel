@@ -25,7 +25,6 @@ export const GENOS_PREMIUM_PLANS = {
     firstPeriodAmountMinor: 400,
     recurringAmountMinor: 1500,
     currency: "USD",
-    durationDays: 30,
     monetizationAccess: true,
   },
 } as const;
