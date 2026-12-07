@@ -1,18 +1,163 @@
-import { useEffect, useState } from 'react';
-import { Eye } from 'lucide-react';
-import { recordContentView } from '@/lib/genos-api';
-import { syncViewCount } from '@/lib/view-counts';
-import { createFileRoute, Link } from '@tanstack/react-router';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Shell, Verified, seo } from '@/components/genos/ui';
-import { Button } from '@/components/ui/button';
-import { useAuth } from '@/hooks/use-auth';
-import { contentDetailQuery } from '@/lib/social-api';
-import { Player, ContentActions, Comments } from '@/components/genos/content-tools';
-export const Route=createFileRoute('/content/$id')({head:({params})=>seo(`Création ${params.id} — GENOS`,'Regardez et partagez les créations de la communauté GENOS.'),component:Content});
-function Content(){const {id}=Route.useParams();const {user}=useAuth();const q=useQuery(contentDetailQuery(Number(id),user?.id??null));const [episode,setEpisode]=useState<number|null>(null);const d=q.data;const c=d?.content;const ep=d?.episodes.find(e=>e.id===(episode??d.history?.episode_id))??d?.episodes[0];const url=ep?.playback_url??c?.playback_url;
- const client=useQueryClient();
- useEffect(()=>{if(!c)return;void recordContentView(c.id).then(count=>{if(count!==null)syncViewCount(client,c.id,count);});},[c?.id,client]);
- return <Shell><section className="shell py-10">{q.isLoading?<p>Chargement…</p>:q.isError||!c?<p role="alert">Cette création est indisponible.</p>:<><div className="max-w-5xl mx-auto">{url?<Player url={url} id={c.id} episodeId={ep?.id??null} resume={episode===null?d?.history?.position_seconds??0:0} contentType={c.content_type} />:c.image_url||c.poster_path?<img src={c.image_url??c.poster_path??''} alt={c.title} className="max-h-[70vh] w-full object-contain" />:null}
- <h1 className="mt-6 text-3xl font-semibold break-words">{c.title}</h1><Link to="/@{$username}" params={{username:c.creator?.username??''}} className="mt-3 flex items-center gap-1 text-muted-foreground">{c.creator?.display_name}{c.creator?.is_verified&&<Verified />}</Link><p className="mt-2 flex items-center gap-1 text-sm text-muted-foreground" aria-live="polite"><Eye size={16} />{c.views_count.toLocaleString('fr-FR')} vues</p><ContentActions id={c.id} title={c.title} liked={d?.liked??false} favorite={d?.favorite??false} likes={d?.likes??0} /><p className="whitespace-pre-wrap text-muted-foreground">{c.synopsis}</p>{c.body&&<p className="whitespace-pre-wrap mt-4">{c.body}</p>}
- {!!d?.episodes.length&&<div className="my-6 flex flex-wrap gap-2">{d.episodes.map(e=><Button key={e.id} variant={ep?.id===e.id?'default':'outline'} onClick={()=>setEpisode(e.id)}>Épisode {e.number} : {e.title}</Button>)}</div>}<Comments id={c.id} /></div></>}</section></Shell>;}
+import { useEffect, useState } from "react";
+import { ArrowLeft, ChevronDown, ChevronRight, Eye, ListVideo, Play, Share2 } from "lucide-react";
+import { recordContentView } from "@/lib/genos-api";
+import { syncViewCount } from "@/lib/view-counts";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Shell, Verified, seo } from "@/components/genos/ui";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/use-auth";
+import { contentDetailQuery } from "@/lib/social-api";
+import { Player, ContentActions, Comments } from "@/components/genos/content-tools";
+
+export const Route = createFileRoute("/content/$id")({
+  head: ({ params }) => seo(`Lecture — GENOS`, "Regardez les films, séries et épisodes sur GENOS Movie Box."),
+  component: Content,
+});
+
+function Content() {
+  const { id } = Route.useParams();
+  const { user } = useAuth();
+  const query = useQuery(contentDetailQuery(Number(id), user?.id ?? null));
+  const [episode, setEpisode] = useState<number | null>(null);
+  const [descriptionExpanded, setDescriptionExpanded] = useState(false);
+  const client = useQueryClient();
+  const data = query.data;
+  const content = data?.content;
+  const activeEpisode = data?.episodes.find((item) => item.id === (episode ?? data.history?.episode_id)) ?? data?.episodes[0];
+  const playbackUrl = activeEpisode?.playback_url ?? content?.playback_url;
+  const currentEpisodeIndex = data?.episodes.findIndex((item) => item.id === activeEpisode?.id) ?? -1;
+  const nextEpisode = currentEpisodeIndex >= 0 ? data?.episodes[currentEpisodeIndex + 1] : undefined;
+
+  useEffect(() => {
+    if (!content) return;
+    void recordContentView(content.id).then((count) => {
+      if (count !== null) syncViewCount(client, content.id, count);
+    });
+  }, [content?.id, client]);
+
+  return (
+    <Shell>
+      <main className="movie-watch-page">
+        {query.isLoading ? (
+          <p className="movie-watch-status">Chargement de votre vidéo…</p>
+        ) : query.isError || !content ? (
+          <p className="movie-watch-status" role="alert">Cette création est indisponible.</p>
+        ) : (
+          <>
+            <header className="movie-watch-header">
+              <Link to="/movie-box" className="movie-watch-back" aria-label="Retour à Movie Box"><ArrowLeft size={23} /></Link>
+              <Link to="/movie-box" className="movie-watch-brand" aria-label="GENOS Movie Box">
+                <span>GEN<span className="movie-watch-brand-play">▶</span>S</span>
+                <small>Movie Box</small>
+              </Link>
+              <span className="movie-watch-header-spacer" />
+              <span className="movie-watch-quality">GENOS</span>
+            </header>
+
+            <section className="movie-watch-player-section" aria-label="Lecteur vidéo">
+              {playbackUrl ? (
+                <div className="movie-watch-player-frame">
+                  <Player
+                    key={`${content.id}-${activeEpisode?.id ?? "main"}-${playbackUrl}`}
+                    url={playbackUrl}
+                    id={content.id}
+                    episodeId={activeEpisode?.id ?? null}
+                    resume={episode === null ? data?.history?.position_seconds ?? 0 : 0}
+                    contentType={content.content_type}
+                  />
+                  <span className="movie-watch-hd">HD</span>
+                  <span className="movie-watch-watermark">GEN<span>▶</span>S</span>
+                </div>
+              ) : content.image_url || content.poster_path ? (
+                <img src={content.image_url ?? content.poster_path ?? ""} alt={content.title} className="movie-watch-still" />
+              ) : (
+                <div className="movie-watch-no-video">Vidéo non disponible pour le moment</div>
+              )}
+            </section>
+
+            <div className="movie-watch-content">
+              <div className="movie-watch-title-row">
+                <div className="min-w-0">
+                  <p className="movie-watch-eyebrow">GENOS ORIGINALS · MOVIE BOX</p>
+                  <h1>{content.title}</h1>
+                  {activeEpisode && <p className="movie-watch-episode-label">Épisode {activeEpisode.number}{activeEpisode.title ? ` — ${activeEpisode.title}` : ""}</p>}
+                </div>
+              </div>
+
+              <div className="movie-watch-stats">
+                <span><Eye size={19} /> {content.views_count.toLocaleString("fr-FR")} vues</span>
+                <span className="movie-watch-dot">•</span>
+                <span className="movie-watch-type">{content.content_type}</span>
+              </div>
+
+              <div className="movie-watch-creator">
+                <div>
+                  <strong>{content.creator?.display_name ?? "Créateur GENOS"}</strong>
+                  {content.creator?.is_verified && <Verified />}
+                </div>
+                <span>Sur GENOS</span>
+              </div>
+
+              <div className="movie-watch-description">
+                <p className={descriptionExpanded ? "" : "movie-watch-description-clamp"}>
+                  {content.synopsis || content.body || "Découvrez ce contenu sur GENOS Movie Box."}
+                </p>
+                {(content.synopsis || content.body) && (
+                  <button type="button" onClick={() => setDescriptionExpanded((value) => !value)}>
+                    {descriptionExpanded ? "Voir moins" : "Voir plus"} <ChevronDown size={16} className={descriptionExpanded ? "rotate-180" : ""} />
+                  </button>
+                )}
+              </div>
+
+              <div className="movie-watch-actions">
+                <Button className="movie-watch-resume" onClick={() => {
+                  const video = document.querySelector<HTMLVideoElement>(".genos-player-wrap video");
+                  if (video) void video.play().catch(() => undefined);
+                }}><Play size={18} fill="currentColor" /> Reprendre</Button>
+                <Button variant="outline" className="movie-watch-secondary" onClick={() => {
+                  if (navigator.share) void navigator.share({ title: content.title, url: window.location.href }).catch(() => undefined);
+                  else void navigator.clipboard?.writeText(window.location.href);
+                }}><Share2 size={18} /> Partager</Button>
+              </div>
+
+              <ContentActions id={content.id} title={content.title} liked={data?.liked ?? false} favorite={data?.favorite ?? false} likes={data?.likes ?? 0} />
+
+              {!!data?.episodes.length && (
+                <section className="movie-watch-episodes">
+                  <div className="movie-watch-section-heading">
+                    <div><ListVideo size={20} /><h2>Épisodes</h2></div>
+                    <span>{data.episodes.length} épisodes</span>
+                  </div>
+                  <div className="movie-watch-episode-list">
+                    {data.episodes.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className="movie-watch-episode"
+                        data-active={activeEpisode?.id === item.id}
+                        onClick={() => setEpisode(item.id)}
+                      >
+                        <span className="movie-watch-episode-play"><Play size={15} fill="currentColor" /></span>
+                        <span><strong>Épisode {item.number}</strong><small>{item.title || `Épisode ${item.number}`}</small></span>
+                        {activeEpisode?.id === item.id && <span className="movie-watch-now">En lecture</span>}
+                      </button>
+                    ))}
+                  </div>
+                  {nextEpisode && (
+                    <button type="button" className="movie-watch-next" onClick={() => setEpisode(nextEpisode.id)}>
+                      <span><small>PROCHAIN ÉPISODE</small><strong>Épisode {nextEpisode.number} — {nextEpisode.title || "À suivre"}</strong></span>
+                      <span className="movie-watch-next-button"><Play size={15} fill="currentColor" /> Lire <ChevronRight size={16} /></span>
+                    </button>
+                  )}
+                </section>
+              )}
+
+              <Comments id={content.id} />
+            </div>
+          </>
+        )}
+      </main>
+    </Shell>
+  );
+}
