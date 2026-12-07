@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Megaphone, Plus, ExternalLink, Clock, Eye, LoaderCircle } from "lucide-react";
@@ -74,7 +74,7 @@ function AdsDashboard() {
     await client.invalidateQueries({ queryKey: ["matched-genos-ad", user.id] });
   }
 
-  async function createCampaign(event: React.FormEvent<HTMLFormElement>) {
+  async function createCampaign(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!user) { toast.error("Connectez-vous pour créer une publicité."); return; }
     if (!/^https?:\/\//i.test(destination.trim())) { toast.error("Ajoutez une URL complète commençant par https://"); return; }
