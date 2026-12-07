@@ -61,3 +61,24 @@ display-only and must never activate a purchase.
 - Make processing idempotent; return a retryable 5xx response if persistence fails.
 - Do not log credentials, signatures, full payment payloads, or card data.
 - Never collect or store raw card numbers or CVV in GENOS.
+
+
+## GENOS Ad and Boost
+
+The advertiser and creator interfaces save requests in the pending states
+`pending_payment`. They do not activate promotions from a browser redirect.
+A trusted provider adapter must verify a signed webhook, match the provider
+reference, amount and currency to a pending GENOS order, deduplicate event IDs,
+and only then set the campaign or boost to `active`. For a Movie Box boost,
+the server must also set `starts_at` and `ends_at`.
+
+The prepared database requirements are documented in
+`docs/GENOS-ADS-BOOST-SUPABASE-SCHEMA.sql`. They are not yet applied to the
+cloud database. The workspace currently has no Lovable credits available, so
+the schema could not be provisioned during this change.
+
+No ViaziPay adapter is registered. ViaziPay advertises REST API and automatic
+payment notifications, but its public pages do not expose the technical
+request/response and signature contract needed to implement a safe adapter.
+Do not activate paid promotions until ViaziPay supplies its merchant API
+documentation, test credentials and webhook signing details.
