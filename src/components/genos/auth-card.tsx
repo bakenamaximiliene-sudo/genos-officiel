@@ -47,6 +47,7 @@ export function EmailAuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const [country, setCountry] = useState("");
   const [gender, setGender] = useState<"male" | "female" | "">("");
   const [adConsent, setAdConsent] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -79,6 +80,11 @@ export function EmailAuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
       if (error) return setMsg({ ok: false, text: error.message.includes("confirm") ? "Confirmez d’abord votre e-mail via le lien reçu." : "E-mail ou mot de passe incorrect." });
       void navigate({ to: "/profile" });
     } else {
+      if (!acceptedTerms) {
+        setBusy(false);
+        setMsg({ ok: false, text: "Vous devez accepter les Conditions d’utilisation et la Politique de confidentialité pour créer un compte." });
+        return;
+      }
       if (!gender) {
         setBusy(false);
         setMsg({ ok: false, text: "Choisissez votre genre pour terminer l’inscription." });
@@ -89,7 +95,7 @@ export function EmailAuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         password,
         options: {
           emailRedirectTo: `${window.location.origin}/profile`,
-          data: adConsent ? { age: Number(age), country: country.trim(), gender, ad_personalization_consent: true } : { ad_personalization_consent: false },
+          data: { terms_accepted: true, terms_version: "1.0", terms_accepted_at: new Date().toISOString(), ...(adConsent ? { age: Number(age), country: country.trim(), gender, ad_personalization_consent: true } : { ad_personalization_consent: false }) },
         },
       });
       setBusy(false);
@@ -128,7 +134,7 @@ export function EmailAuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         ) : step === 2 ? (
           <div className="space-y-3"><h2 className="text-sm font-semibold text-white">{stepTitles[2]}</h2><p className="text-xs text-zinc-400">{stepDescriptions[2]}</p><label className="block"><span className="mb-2 block text-xs font-medium text-zinc-300">Pays</span><input required minLength={2} maxLength={80} value={country} onChange={(e) => setCountry(e.target.value)} className="genos-input" placeholder="Ex. Cameroun" autoComplete="country-name" /></label></div>
         ) : (
-          <div className="space-y-3"><h2 className="text-sm font-semibold text-white">{stepTitles[3]}</h2><p className="text-xs text-zinc-400">{stepDescriptions[3]}</p><div className="grid grid-cols-2 gap-3"><button type="button" onClick={() => setGender("male")} aria-pressed={gender === "male"} className={`rounded-xl border px-4 py-4 text-sm font-medium transition ${gender === "male" ? "border-violet-400 bg-violet-500/15 text-white" : "border-white/10 bg-white/[.03] text-zinc-300"}`}>Homme</button><button type="button" onClick={() => setGender("female")} aria-pressed={gender === "female"} className={`rounded-xl border px-4 py-4 text-sm font-medium transition ${gender === "female" ? "border-violet-400 bg-violet-500/15 text-white" : "border-white/10 bg-white/[.03] text-zinc-300"}`}>Femme</button></div><label className="mt-4 flex items-start gap-2 rounded-xl border border-white/10 p-3 text-xs leading-5 text-zinc-300"><input type="checkbox" checked={adConsent} onChange={e => setAdConsent(e.target.checked)} className="mt-1 accent-violet-500" /><span>J’accepte que mon âge, mon pays et mon genre servent à personnaliser les publicités. Sans cet accord, je peux quand même créer mon compte et recevrai des publicités non personnalisées.</span></label></div>
+          <div className="space-y-3"><h2 className="text-sm font-semibold text-white">{stepTitles[3]}</h2><p className="text-xs text-zinc-400">{stepDescriptions[3]}</p><div className="grid grid-cols-2 gap-3"><button type="button" onClick={() => setGender("male")} aria-pressed={gender === "male"} className={`rounded-xl border px-4 py-4 text-sm font-medium transition ${gender === "male" ? "border-violet-400 bg-violet-500/15 text-white" : "border-white/10 bg-white/[.03] text-zinc-300"}`}>Homme</button><button type="button" onClick={() => setGender("female")} aria-pressed={gender === "female"} className={`rounded-xl border px-4 py-4 text-sm font-medium transition ${gender === "female" ? "border-violet-400 bg-violet-500/15 text-white" : "border-white/10 bg-white/[.03] text-zinc-300"}`}>Femme</button></div><label className="mt-4 flex items-start gap-2 rounded-xl border border-white/10 p-3 text-xs leading-5 text-zinc-300"><input type="checkbox" required checked={acceptedTerms} onChange={e => setAcceptedTerms(e.target.checked)} className="mt-1 accent-violet-500" /><span>J’accepte les <Link to="/conditions" target="_blank" className="text-violet-300 underline">Conditions d’utilisation</Link> et la <Link to="/confidentialite" target="_blank" className="text-violet-300 underline">Politique de confidentialité</Link> de GENOS.</span></label><label className="mt-3 flex items-start gap-2 rounded-xl border border-white/10 p-3 text-xs leading-5 text-zinc-300"><input type="checkbox" checked={adConsent} onChange={e => setAdConsent(e.target.checked)} className="mt-1 accent-violet-500" /><span>J’accepte que mon âge, mon pays et mon genre servent à personnaliser les publicités. Sans cet accord, je peux quand même créer mon compte et recevrai des publicités non personnalisées.</span></label></div>
         )}
         {msg && <p className={`text-xs ${msg.ok ? "text-violet-200" : "text-red-300"}`} role="status">{msg.text}</p>}
         <div className="flex gap-2">
