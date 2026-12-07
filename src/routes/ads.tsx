@@ -25,6 +25,7 @@ function AdsDashboard() {
   const client = useQueryClient();
   const [showForm, setShowForm] = useState(false);
   const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
   const [destination, setDestination] = useState("");
   const [cta, setCta] = useState(CTA_OPTIONS[0]);
   const [region, setRegion] = useState<"africa" | "international">("africa");
@@ -62,7 +63,7 @@ function AdsDashboard() {
     }
     setSaving(true);
     const { error } = await db.from("ad_campaigns").insert({
-      owner_user_id: user.id, name: name.trim(), destination_url: destination.trim(),
+      owner_user_id: user.id, name: name.trim(), creative_description: description.trim(), destination_url: destination.trim(),
       call_to_action: cta, target_age_min: min, target_age_max: max,
       target_countries: countries.split(",").map((v: string) => v.trim()).filter(Boolean),
       target_gender: gender, target_person_type: personType.trim() || null,
@@ -73,7 +74,7 @@ function AdsDashboard() {
     if (error) { toast.error("La campagne n'a pas pu être enregistrée. Vérifiez que la migration GENOS Ads est appliquée."); return; }
     toast.success("Campagne enregistrée. Elle attend la configuration et la confirmation du paiement.");
     setShowForm(false);
-    setName(""); setDestination(""); setPersonType("");
+    setName(""); setDescription(""); setDestination(""); setPersonType("");
     await client.invalidateQueries({ queryKey: ["my-ad-campaigns", user.id] });
   }
 
@@ -102,6 +103,7 @@ function AdsDashboard() {
                   <label className="block"><span className="mb-2 block text-xs text-zinc-300">Nom de la campagne</span><input required maxLength={100} value={name} onChange={e => setName(e.target.value)} className="genos-input" placeholder="Ex. Lancement de mon produit" /></label>
                   <label className="block"><span className="mb-2 block text-xs text-zinc-300">Zone tarifaire</span><select value={region} onChange={e => setRegion(e.target.value as "africa" | "international")} className="genos-input"><option value="africa">Afrique — 1 000 FCFA / 1 000 vues</option><option value="international">International — 2 $ / 1 000 vues</option></select></label>
                 </div>
+                <label className="block"><span className="mb-2 block text-xs text-zinc-300">Description de la publicité</span><textarea maxLength={500} rows={3} value={description} onChange={e => setDescription(e.target.value)} className="genos-input" placeholder="Présentez brièvement votre offre ou votre service." /></label>
                 <label className="block"><span className="mb-2 block text-xs text-zinc-300">Lien de destination</span><input required type="url" value={destination} onChange={e => setDestination(e.target.value)} className="genos-input" placeholder="https://exemple.com" /></label>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <label className="block"><span className="mb-2 block text-xs text-zinc-300">Bouton d'action</span><select value={cta} onChange={e => setCta(e.target.value)} className="genos-input">{CTA_OPTIONS.map(v => <option key={v}>{v}</option>)}</select></label>
