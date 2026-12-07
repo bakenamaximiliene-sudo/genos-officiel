@@ -65,6 +65,7 @@ function Profile() {
 
             <div className="reference-profile-actions">
               <Link to="/onboarding" className="reference-cta inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold"><Pencil size={15} />Modifier le profil</Link>
+              <Link to="/ads" className="group relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-violet-300/40 bg-gradient-to-r from-violet-700 via-fuchsia-600 to-violet-600 px-5 py-2.5 text-xs font-extrabold text-white shadow-[0_8px_28px_rgba(139,92,246,0.28)] transition duration-200 hover:-translate-y-0.5 hover:border-violet-200 hover:shadow-[0_12px_34px_rgba(168,85,247,0.42)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#08080d]"><span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full" /><Megaphone size={16} className="relative" /><span className="relative">Faire de la publicité</span><span className="relative rounded-full bg-white/20 px-1.5 py-0.5 text-[9px] tracking-wide">AD</span></Link>
               <ShareButton path={"/@" + profile.username} title={profile.displayName} />
               <Link to="/@{$username}" params={{ username: profile.username }} className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.04] px-4 py-2.5 text-xs font-semibold text-white"><UserRound size={15} />Profil public</Link>
             </div>
@@ -76,7 +77,7 @@ function Profile() {
               <Link to="/studio" className="reference-menu-item"><Sparkles /><span>Studio</span></Link>
               <Link to="/premium" className="reference-menu-item"><Crown /><span>Premium</span></Link>
               <Link to="/club" className="reference-menu-item"><Crown /><span>Mon Club</span></Link>
-              <a href="/ads" className="reference-menu-item"><Megaphone /><span>Ad · Publicité</span></a>
+              <Link to="/ads" className="reference-menu-item group relative overflow-hidden !border-violet-400/35 !bg-gradient-to-r !from-violet-500/20 !via-fuchsia-500/15 !to-violet-500/10 !text-violet-100 shadow-[inset_0_0_18px_rgba(139,92,246,0.08)] transition hover:!border-violet-300/60 hover:!from-violet-500/30 hover:!to-fuchsia-500/20"><Megaphone className="text-violet-300 transition-transform group-hover:-rotate-12" /><span className="font-bold">Faire de la publicité</span><span className="ml-auto rounded-full border border-violet-300/30 bg-violet-400/15 px-2 py-0.5 text-[9px] font-black tracking-wider text-violet-200">AD</span></Link>
               <Link to="/@{$username}" params={{ username: profile.username }} className="reference-menu-item"><UserRound /><span>Profil public</span></Link>
             </nav>
 
