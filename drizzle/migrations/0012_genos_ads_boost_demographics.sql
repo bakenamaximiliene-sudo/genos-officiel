@@ -240,15 +240,13 @@ RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE changed_count integer;
 BEGIN
   UPDATE public.ad_campaigns c SET clicks_count = clicks_count + 1, updated_at = now()
+  FROM (SELECT * FROM public.profile_ad_demographics WHERE user_id = auth.uid()) d
   WHERE c.id = p_campaign_id AND c.status = 'active'
-    AND EXISTS (
-      SELECT 1 FROM public.profile_ad_demographics d
-      WHERE d.user_id = auth.uid()
-        AND (c.target_age_min IS NULL OR d.age >= c.target_age_min)
-        AND (c.target_age_max IS NULL OR d.age <= c.target_age_max)
-        AND (cardinality(c.target_countries) = 0 OR d.country = ANY(c.target_countries))
-        AND (c.target_gender IS NULL OR c.target_gender = 'all' OR d.gender = c.target_gender)
-    );
+    AND c.impressions_count < c.estimated_impressions
+    AND (c.target_age_min IS NULL OR d.age >= c.target_age_min)
+    AND (c.target_age_max IS NULL OR d.age <= c.target_age_max)
+    AND (cardinality(c.target_countries) = 0 OR d.country = ANY(c.target_countries))
+    AND (c.target_gender IS NULL OR c.target_gender = 'all' OR d.gender = c.target_gender);
   GET DIAGNOSTICS changed_count = ROW_COUNT;
   RETURN changed_count > 0;
 END;
