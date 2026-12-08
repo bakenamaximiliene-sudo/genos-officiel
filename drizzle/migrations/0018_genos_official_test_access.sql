@@ -21,6 +21,11 @@ $$;
 REVOKE ALL ON FUNCTION public.reserve_ai_quota(uuid) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.reserve_ai_quota(uuid) TO service_role;
 
+-- Keep the published Boost duration selector (2–38 days) consistent with its database constraint.
+ALTER TABLE public.movie_box_boosts DROP CONSTRAINT IF EXISTS movie_box_boosts_duration_days_check;
+ALTER TABLE public.movie_box_boosts ADD CONSTRAINT movie_box_boosts_duration_days_check
+  CHECK (duration_days BETWEEN 2 AND 38);
+
 -- Zero-value boosts are accepted only for server-created official test records.
 ALTER TABLE public.movie_box_boosts DROP CONSTRAINT IF EXISTS movie_box_boosts_amount_check;
 ALTER TABLE public.movie_box_boosts ADD CONSTRAINT movie_box_boosts_amount_check
