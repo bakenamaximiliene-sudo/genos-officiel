@@ -57,7 +57,8 @@ const adPlacementSchema=z.array(z.object({
 })).length(5);
 
 export const getAdPlacementSettings=createServerFn({method:'GET'}).handler(async()=>{
- const {supabaseAdmin:db}=await import('@/integrations/supabase/client.server');
+ const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+ const db=supabaseAdmin as any;
  const {data,error}=await db.from('ad_placement_settings').select('placement_key,network,enabled,aads_unit_id,monetag_zone_id,monetag_script_url,frequency');
  if(error)throw new Error('Configuration publicitaire indisponible.');
  return data??[];
@@ -67,7 +68,8 @@ export const saveAdPlacementSettings=createServerFn({method:'POST'}).middleware(
  const {data:allowed,error}=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'});
  if(error)throw new Error('Accès administrateur indisponible.');
  if(allowed!==true&&!(await isOfficialGenosAccount(context.userId)))throw new Error('Accès administrateur refusé.');
- const {supabaseAdmin:db}=await import('@/integrations/supabase/client.server');
+ const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+ const db=supabaseAdmin as any;
  const {error:saveError}=await db.from('ad_placement_settings').upsert(data.map(item=>({...item,updated_at:new Date().toISOString()})),{onConflict:'placement_key'});
  if(saveError)throw new Error('Enregistrement des emplacements publicitaires impossible.');
  return {ok:true};
