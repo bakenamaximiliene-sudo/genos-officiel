@@ -658,3 +658,24 @@
   .genos-comments-sheet > .comments-panel { min-height: 0; flex: 1; }
   .genos-comments-sheet .comments-panel__footer { padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px)); }
 }
+
+
+.anime-vote-short { align-items:center; justify-content:center; background:#090611; }
+.anime-vote-short__backdrop { position:absolute; inset:-12%; background:radial-gradient(ellipse at 18% 22%,#6d28d9 0,transparent 42%),radial-gradient(ellipse at 82% 72%,#be185d 0,transparent 38%),linear-gradient(145deg,#090611,#211033 55%,#08080d); animation:anime-vote-drift 9s ease-in-out infinite alternate; }
+.anime-vote-short__content { position:relative; z-index:1; width:min(100%,680px); padding:5rem 1rem 2rem; text-align:center; }
+.anime-vote-short__eyebrow,.anime-vote-short__footer span { display:inline-flex; align-items:center; gap:.4rem; color:#ddd6fe; font-size:.7rem; font-weight:800; letter-spacing:.12em; }
+.anime-vote-short__heading { display:flex; justify-content:center; align-items:center; gap:.6rem; margin:1rem 0 .35rem; color:#fff; }
+.anime-vote-short__heading h2 { margin:0; font-size:clamp(1.2rem,5vw,2rem); font-weight:900; }
+.anime-vote-short__subtitle { margin:.4rem 0 1.1rem; color:#e4d9f7; font-size:.85rem; }
+.anime-vote-short__versus { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:.55rem; }
+.anime-vote-short__choice { min-width:0; display:flex; flex-direction:column; align-items:center; gap:.55rem; }
+.anime-vote-short__choice img,.anime-vote-short__placeholder { width:100%; height:clamp(180px,34dvh,340px); object-fit:cover; border-radius:1rem; border:1px solid #a78bfa80; box-shadow:0 12px 40px #0009; }
+.anime-vote-short__placeholder { display:grid; place-items:center; background:#211a30; color:white; font-size:3rem; }
+.anime-vote-short__choice strong { color:white; font-size:.85rem; line-height:1.2; }
+.anime-vote-short__choice button { width:100%; border:0; border-radius:999px; padding:.75rem .3rem; background:linear-gradient(100deg,#7c3aed,#c026d3); color:white; font-size:.75rem; font-weight:900; }
+.anime-vote-short__choice button:disabled { opacity:.48; }
+.anime-vote-short__vs { color:#f0abfc; font-size:1.2rem; font-weight:1000; font-style:italic; text-shadow:0 0 18px #c026d3; }
+.anime-vote-short__footer { display:flex; justify-content:space-between; gap:.5rem; margin-top:1rem; }
+.anime-vote-short__footer span { font-size:.65rem; letter-spacing:0; }
+@keyframes anime-vote-drift { from { transform:scale(1) rotate(0deg); } to { transform:scale(1.12) rotate(3deg); } }
+@media(prefers-reduced-motion:reduce){.anime-vote-short__backdrop{animation:none}}
