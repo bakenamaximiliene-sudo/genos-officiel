@@ -30,7 +30,7 @@ function BoostPage() {
   const [duration, setDuration] = useState(14);
   const [amount, setAmount] = useState(10);
   const [saving, setSaving] = useState(false);
-  const minimumAmount = duration >= 7 ? 10 : 5;
+  const minimumAmount = profile.data?.isOfficial ? 0 : duration >= 7 ? 10 : 5;
   function updateDuration(value: number) {
     const next = Math.min(38, Math.max(2, Math.round(value)));
     setDuration(next);
@@ -74,7 +74,7 @@ function BoostPage() {
   });
   async function requestBoost() {
     if (!user || !content.data) return;
-    if (duration < 2 || duration > 38 || amount < (duration >= 7 ? 10 : 5) || amount > 450) {
+    if (duration < 2 || duration > 38 || (!profile.data?.isOfficial && amount < (duration >= 7 ? 10 : 5)) || amount > 450) {
       toast.error("Vérifiez la durée et le budget de votre Boost.");
       return;
     }
@@ -130,7 +130,7 @@ function BoostPage() {
                   {duration >= 7 && <p className="text-xs text-amber-200/90">À partir de 7 jours, un budget minimum de 10 $ est obligatoire.</p>}
                   <p className="text-[11px] text-zinc-500">Vous pouvez augmenter votre budget jusqu'à 450 $. Une augmentation ne retire ni ne réduit la durée choisie.</p>
                 </div>
-                <div className="rounded-xl border border-white/10 p-4"><div className="flex items-center justify-between"><span className="text-xs text-zinc-400">Budget total demandé</span><strong className="text-xl text-white">${amount.toFixed(2)} USD</strong></div><p className="mt-2 text-[11px] text-zinc-500">Durée : {duration} jours. Aucun paiement n'est débité à cette étape.</p></div>
+                <div className="rounded-xl border border-white/10 p-4"><div className="flex items-center justify-between"><span className="text-xs text-zinc-400">Budget total demandé</span><strong className="text-xl text-white">${amount.toFixed(2)} USD</strong></div><p className="mt-2 text-[11px] text-zinc-500">Durée : {duration} jours. {profile.data?.isOfficial ? "Accès de test GENOS Official : ce Boost sera activé gratuitement." : "Aucun paiement n'est débité à cette étape."}</p></div>
                 <button type="button" disabled={saving || boosts.isLoading || Boolean(episodeId && (episode.isLoading || !episode.data))} onClick={() => void requestBoost()} className="purple-button flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold disabled:opacity-60">{saving ? <LoaderCircle size={15} className="animate-spin" /> : <Rocket size={16} />}Demander le Boost</button>
                 <p className="flex items-start gap-2 text-[11px] leading-5 text-amber-200/80"><ShieldCheck size={15} className="mt-0.5 shrink-0" />Le Boost ne sera pas affiché comme sponsorisé avant la validation du paiement par le serveur. Le prestataire et son webhook restent à connecter.</p>
               </div>
