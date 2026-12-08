@@ -74,14 +74,6 @@
   }
 }
 
-.genos-aads__monetag {
-  display: block;
-  width: min(100%, 400px);
-  min-height: 250px;
-  margin-inline: auto;
-  overflow: hidden;
-}
-
 .genos-aads--moviebox {
   width: 100%;
   min-height: 250px;
