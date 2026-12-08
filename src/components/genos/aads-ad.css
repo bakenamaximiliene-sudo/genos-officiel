@@ -81,3 +81,17 @@
   margin-inline: auto;
   overflow: hidden;
 }
+
+.genos-aads--moviebox {
+  width: 100%;
+  min-height: 250px;
+  grid-column: 1 / -1;
+  justify-content: center;
+  margin-block: 1rem;
+}
+
+.genos-aads--video {
+  width: 100%;
+  justify-content: center;
+  margin-block: 0.75rem;
+}
