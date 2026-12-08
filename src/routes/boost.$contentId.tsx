@@ -10,11 +10,11 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/boost/$contentId")({
   validateSearch: (search: Record<string, unknown>) => ({ episodeId: Number.isSafeInteger(Number(search.episodeId)) && Number(search.episodeId) > 0 ? Number(search.episodeId) : undefined }),
-  head: () => seo("GENOS Boost — Movie Box", "Mettez en avant une publication Movie Box."),
+  head: () => seo("GENOS Boost — Vidéos", "Mettez en avant une vidéo publiée sur GENOS."),
   component: BoostPage,
 });
 
-type OwnedContent = { id: number; title: string; content_type: string; poster_path: string | null; image_url: string | null; playback_url: string | null; status: string; rights_confirmed: boolean; project_id: string | null };
+type OwnedContent = { id: number; title: string; content_type: string; poster_path: string | null; image_url: string | null; playback_url: string | null; status: string; rights_confirmed: boolean };
 type Boost = { id: string; duration_days: number; amount: number; currency: string; status: string; created_at: string };
 
 function BoostPage() {
@@ -32,9 +32,9 @@ function BoostPage() {
     enabled: Boolean(profile.data?.id && Number.isSafeInteger(id) && id > 0),
     queryFn: async () => {
       const { data, error } = await db.from("published_contents")
-        .select("id,title,content_type,poster_path,image_url,playback_url,status,rights_confirmed,project_id")
+        .select("id,title,content_type,poster_path,image_url,playback_url,status,rights_confirmed")
         .eq("id", id).eq("creator_profile_id", profile.data!.id)
-        .eq("status", "published").eq("rights_confirmed", true).not("project_id", "is", null).maybeSingle();
+        .eq("status", "published").eq("rights_confirmed", true).not("playback_url", "is", null).neq("content_type", "post").maybeSingle();
       if (error) throw error;
       return data as OwnedContent | null;
     },
@@ -77,18 +77,18 @@ function BoostPage() {
     <Shell reference>
       <section className="shell reference-content">
         <div className="mb-5"><Link to="/movie-box" className="text-xs text-zinc-400 hover:text-white">← Retour à Movie Box</Link></div>
-        <PageHeading eyebrow="GENOS · BOOST" title="Mettez votre création en avant." description="Le Boost permet de sponsoriser un épisode ou une saison publiée dans Movie Box." />
+        <PageHeading eyebrow="GENOS · BOOST" title="Mettez votre vidéo en avant." description="Le Boost permet de mettre en avant toutes vos vidéos publiées sur GENOS : films, dramas, animés, mangas vidéo, dessins animés, vidéos et Shorts." />
         {!loading && !user ? <div className="reference-empty"><p>Connectez-vous avec le compte qui a publié ce contenu.</p><Link to="/sign-in" className="reference-cta mt-4 inline-flex px-5 py-2.5 text-xs font-bold">Se connecter</Link></div> :
           content.isLoading || profile.isLoading ? <div className="h-32 animate-pulse rounded-2xl bg-white/[.04]" /> :
           content.isError ? <QueryError retry={() => void content.refetch()} /> :
-          !content.data ? <div className="reference-empty">Cette publication n'est pas éligible au Boost. Seules vos créations Movie Box publiées et validées peuvent être sponsorisées.</div> : (
+          !content.data ? <div className="reference-empty">Cette publication n'est pas éligible au Boost. Seules vos vidéos publiées, avec un fichier vidéo et les droits confirmés, peuvent être sponsorisées.</div> : (
             <>
               <article className="soft-card mb-6 overflow-hidden rounded-2xl">
                 {content.data.poster_path || content.data.image_url ? <img src={content.data.poster_path || content.data.image_url || ""} alt="" className="aspect-video w-full object-cover" /> : content.data.playback_url ? <video src={content.data.playback_url} className="aspect-video w-full object-cover" muted playsInline preload="metadata" /> : null}
-                <div className="p-4"><p className="text-[10px] uppercase tracking-wider text-violet-300">Votre publication Movie Box</p><h2 className="mt-1 text-lg font-semibold text-white">{content.data.title}</h2>{episodeId && <p className="mt-1 text-xs text-violet-200">{episode.data?.title || `Épisode ${episode.data?.number ?? ""}`}</p>}</div>
+                <div className="p-4"><p className="text-[10px] uppercase tracking-wider text-violet-300">Votre vidéo GENOS</p><h2 className="mt-1 text-lg font-semibold text-white">{content.data.title}</h2>{episodeId && <p className="mt-1 text-xs text-violet-200">{episode.data?.title || `Épisode ${episode.data?.number ?? ""}`}</p>}</div>
               </article>
               <div className="soft-card space-y-5 rounded-2xl p-5 sm:p-7">
-                <div><h3 className="text-sm font-semibold text-white">Durée de la mise en avant {episodeId ? "de cet épisode" : "de cette saison"}</h3><p className="mt-1 text-xs text-zinc-400">Tarif de référence : 10 $ pour 14 jours, calcul proportionnel pour une durée plus longue.</p></div>
+                <div><h3 className="text-sm font-semibold text-white">Durée de la mise en avant {episodeId ? "de cet épisode" : "de cette vidéo"}</h3><p className="mt-1 text-xs text-zinc-400">Tarif de référence : 10 $ pour 14 jours, calcul proportionnel pour une durée plus longue.</p></div>
                 <div className="grid grid-cols-2 gap-3">{[14,28,38].map(days => <button key={days} type="button" onClick={() => setDuration(days)} aria-pressed={duration === days} className={`rounded-xl border p-4 text-left transition ${duration === days ? "border-violet-400 bg-violet-500/10" : "border-white/10 bg-white/[.02]"}`}><span className="block text-sm font-semibold text-white">{days} jours</span><span className="mt-1 block text-xs text-zinc-400">${(10 * days / 14).toFixed(2)} USD</span></button>)}</div>
                 <div className="rounded-xl border border-white/10 p-4"><div className="flex items-center justify-between"><span className="text-xs text-zinc-400">Total de la demande</span><strong className="text-xl text-white">${amount.toFixed(2)} USD</strong></div><p className="mt-2 text-[11px] text-zinc-500">Le montant est une demande de paiement, aucun débit n'est effectué ici.</p></div>
                 <button type="button" disabled={saving || boosts.isLoading || Boolean(episodeId && (episode.isLoading || !episode.data))} onClick={() => void requestBoost()} className="purple-button flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold disabled:opacity-60">{saving ? <LoaderCircle size={15} className="animate-spin" /> : <Rocket size={16} />}Demander le Boost</button>
