@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Bookmark, Camera, Clapperboard, Heart, MessageCircle, Pencil, Play, Sparkles, UserRound, Megaphone, Crown } from "lucide-react";
+import { Bookmark, Camera, Clapperboard, Heart, MessageCircle, Pencil, Play, Sparkles, UserRound, Megaphone, Crown, Tags } from "lucide-react";
 import { Avatar, QueryError, Shell, Verified, seo } from "@/components/genos/ui";
 import { useAuth } from "@/hooks/use-auth";
 import { myProfileQuery } from "@/lib/genos-api";
@@ -75,6 +75,7 @@ function Profile() {
               <a href="#profile-library" className="reference-menu-item"><Bookmark /><span>Bibliothèque</span></a>
               <Link to="/onboarding" className="reference-menu-item"><Pencil /><span>Modifier</span></Link>
               <Link to="/studio" className="reference-menu-item"><Sparkles /><span>Studio</span></Link>
+              <Link to="/tarifs" className="reference-menu-item"><Tags /><span>Tarifs</span></Link>
               <Link to="/premium" className="reference-menu-item"><Crown /><span>Premium</span></Link>
               <Link to="/club" className="reference-menu-item"><Crown /><span>Mon Club</span></Link>
               <Link to="/ads" className="reference-menu-item group relative overflow-hidden !border-violet-400/35 !bg-gradient-to-r !from-violet-500/20 !via-fuchsia-500/15 !to-violet-500/10 !text-violet-100 shadow-[inset_0_0_18px_rgba(139,92,246,0.08)] transition hover:!border-violet-300/60 hover:!from-violet-500/30 hover:!to-fuchsia-500/20"><Megaphone className="text-violet-300 transition-transform group-hover:-rotate-12" /><span className="font-bold">Faire de la publicité</span><span className="ml-auto rounded-full border border-violet-300/30 bg-violet-400/15 px-2 py-0.5 text-[9px] font-black tracking-wider text-violet-200">AD</span></Link>
