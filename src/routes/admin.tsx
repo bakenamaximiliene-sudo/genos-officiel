@@ -131,7 +131,7 @@ function Admin() {
         </nav>
 
         <main className="mx-auto max-w-6xl space-y-6 px-4 py-5 pb-32 sm:px-6 sm:py-8 sm:pb-12">
-          {q.isError && <div role="alert" className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">Le tableau de bord est momentanément indisponible. Vérifiez la connexion puis actualisez.</div>}
+          {q.isError && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300"><span>Le tableau de bord n’a pas pu charger toutes les données. Vérifiez la connexion puis réessayez.</span><Button type="button" size="sm" variant="outline" disabled={q.isFetching} onClick={() => void q.refetch()}><RefreshCw size={14} className={q.isFetching ? "animate-spin" : ""} />Réessayer</Button></div>}
 
           {tab === 'home' && (
             <>
@@ -147,7 +147,7 @@ function Admin() {
                   <StatCard label="Publications" value={q.data.metrics.publications.toLocaleString('fr-FR')} icon={Clapperboard} color="bg-pink-500/15 text-pink-400" />
                   <StatCard label="Vues totales" value={q.data.metrics.views.toLocaleString('fr-FR')} icon={Eye} color="bg-blue-500/15 text-blue-400" />
                   <StatCard label="Signalements" value={reports.length.toLocaleString('fr-FR')} icon={Flag} color="bg-rose-500/15 text-rose-400" />
-                  <StatCard label="Comptes Premium" value={q.data.metrics.premiumAccounts.toLocaleString('fr-FR')} icon={BadgeCheck} color="bg-fuchsia-500/15 text-fuchsia-400" />
+                  <StatCard label="Comptes Premium" value={q.data.metrics.premiumAccounts == null ? "—" : q.data.metrics.premiumAccounts.toLocaleString('fr-FR')} icon={BadgeCheck} color="bg-fuchsia-500/15 text-fuchsia-400" />
                 </section>
               ) : <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{['Inscrits', 'Actifs', 'Publications', 'Vues', 'Signalements', 'Services IA'].map((x) => <div key={x} className="h-28 animate-pulse rounded-[22px] border border-white/10 bg-white/5" />)}</div>}
 
