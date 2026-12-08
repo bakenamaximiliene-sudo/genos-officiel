@@ -30,6 +30,7 @@ function Content() {
   const playbackUrl = activeEpisode?.playback_url ?? content?.playback_url;
   const currentEpisodeIndex = data?.episodes.findIndex((item) => item.id === activeEpisode?.id) ?? -1;
   const nextEpisode = currentEpisodeIndex >= 0 ? data?.episodes[currentEpisodeIndex + 1] : undefined;
+  const isOwner = Boolean(profile.data?.id && content?.creator_profile_id && Number(profile.data.id) === Number(content.creator_profile_id));
 
   useEffect(() => {
     if (!content) return;
@@ -82,7 +83,7 @@ function Content() {
               <div className="movie-watch-title-row">
                 <div className="min-w-0">
                   <p className="movie-watch-eyebrow">GENOS ORIGINALS · MOVIE BOX</p>
-                  <h1>{content.title}</h1>{profile.data?.id === content.creator_profile_id && <a href={`/boost/${content.id}`} className="mt-2 inline-flex items-center gap-2 rounded-full border border-violet-300/25 bg-violet-500/10 px-3 py-2 text-[11px] font-semibold text-violet-200"><Rocket size={13} />Booster la saison</a>}
+                  <h1>{content.title}</h1>{isOwner && <a href={`/boost/${content.id}`} className="mt-3 inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-violet-300/35 bg-violet-500/15 px-4 py-2 text-xs font-bold text-violet-100 shadow-sm shadow-violet-950/30 hover:bg-violet-500/25"><Rocket size={15} />Booster la saison</a>}
                   {activeEpisode && <p className="movie-watch-episode-label">Épisode {activeEpisode.number}{activeEpisode.title ? ` — ${activeEpisode.title}` : ""}</p>}
                 </div>
               </div>
@@ -144,7 +145,7 @@ function Content() {
                           <span><strong>Épisode {item.number}</strong><small>{item.title || `Épisode ${item.number}`}</small></span>
                           {activeEpisode?.id === item.id && <span className="movie-watch-now">En lecture</span>}
                         </button>
-                        {profile.data?.id === content.creator_profile_id && <a href={`/boost/${content.id}?episodeId=${item.id}`} className="shrink-0 rounded-lg border border-violet-300/20 px-2.5 py-2 text-[10px] font-semibold text-violet-200">Boost</a>}
+                        {profile.data?.id === content.creator_profile_id && <a href={`/boost/${content.id}?episodeId=${item.id}`} className="shrink-0 inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-violet-300/30 bg-violet-500/10 px-3 py-2 text-[11px] font-bold text-violet-100 hover:bg-violet-500/20"><Rocket size={12} />Boost</a>}
                       </div>
                     ))}
                   </div>
