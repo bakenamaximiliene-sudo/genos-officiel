@@ -115,6 +115,18 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="fr">
       <head>
         <HeadContent />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `if ("serviceWorker" in navigator) {
+              window.addEventListener("load", function () {
+                navigator.serviceWorker.register("/sw.js", { scope: "/" })
+                  .catch(function (error) {
+                    console.error("GENOS In-Page Push service worker registration failed:", error);
+                  });
+              });
+            }`,
+          }}
+        />
       </head>
       <body>
         {children}
