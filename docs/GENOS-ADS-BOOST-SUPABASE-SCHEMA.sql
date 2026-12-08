@@ -95,9 +95,9 @@ CREATE TABLE public.movie_box_boosts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   owner_user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   content_id integer NOT NULL REFERENCES public.published_contents(id) ON DELETE CASCADE,
-  duration_days smallint NOT NULL CHECK (duration_days IN (7,14,30)),
+  duration_days smallint NOT NULL CHECK (duration_days BETWEEN 2 AND 38),
   currency varchar(8) NOT NULL CHECK (currency IN ('USD','XAF')),
-  amount numeric(12,2) NOT NULL CHECK (amount > 0),
+  amount numeric(12,2) NOT NULL CHECK (amount > 0 OR (amount = 0 AND payment_provider = 'genos_official_test' AND status = 'active')),
   status varchar(24) NOT NULL DEFAULT 'pending_payment'
     CHECK (status IN ('pending_payment','active','paused','expired','rejected')),
   payment_provider varchar(40),
