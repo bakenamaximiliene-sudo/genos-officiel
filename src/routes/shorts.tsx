@@ -13,7 +13,6 @@ import { ShortsFeed } from "@/components/genos/shorts-feed";
 import { useAuth } from "@/hooks/use-auth";
 import { contentsQuery } from "@/lib/social-api";
 import { useLanguage } from "@/lib/language";
-import { AnimeVoteBanner } from "@/components/genos/anime-vote-banner";
 
 export const Route = createFileRoute("/shorts")({
   validateSearch: (search: Record<string, unknown>) => {
@@ -67,8 +66,6 @@ function Shorts() {
             </Link>
           </nav>
         </header>
-
-        <AnimeVoteBanner placement="shorts" />
 
         {shorts.isLoading ? (
           <div className="shorts-feed-state" role="status">
