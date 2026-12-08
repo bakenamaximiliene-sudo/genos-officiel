@@ -120,6 +120,13 @@
       "when": 1796779800000,
       "tag": "0016_repair_december_2026_anime_duel",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796760276566,
+      "tag": "0017_ad_placement_settings",
+      "breakpoints": true
     }
   ]
 }
