@@ -11,7 +11,7 @@ export const createOfficialTestBoost = createServerFn({ method: "POST" })
   }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const db = supabaseAdmin;
+    const db = supabaseAdmin as any;
     const { data: official } = await db.from("profiles")
       .select("id")
       .eq("user_id", context.userId)
