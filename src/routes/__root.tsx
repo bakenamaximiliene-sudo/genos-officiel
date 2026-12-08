@@ -115,6 +115,13 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="fr">
       <head>
         <HeadContent />
+        {/* Monetag site-wide zone 12453328: install once in the document head. */}
+        <script
+          data-cfasync="false"
+          dangerouslySetInnerHTML={{
+            __html: `(function(s){s.dataset.zone='12453328',s.src='https://nap5k.com/tag.min.js'})((document.documentElement||document.body).appendChild(document.createElement('script')))`,
+          }}
+        />
         <script
           dangerouslySetInnerHTML={{
             __html: `if ("serviceWorker" in navigator) {
