@@ -9,7 +9,7 @@ import { contentsQuery, favoritesQuery, fetchContents, homeFeedQuery, toggleFavo
 import { CreatorFollowButton, SafetyTools } from "@/components/genos/social-tools";
 import { CommentsDialog, ContentLink } from "@/components/genos/content-tools";
 import { ContentSearchBar } from "@/components/genos/content-search";
-import { AAdsPlacement } from "@/components/genos/aads-ad";
+import { AAdsPlacement, useAdPlacementSettings } from "@/components/genos/aads-ad";
 import { SponsoredAd } from "@/components/genos/sponsored-ad";
 import { SponsoredMovieBoxShelf } from "@/components/genos/sponsored-movie-box";
 import { AnimeVoteBanner } from "@/components/genos/anime-vote-banner";
@@ -237,6 +237,8 @@ function ContentFeed({
   const { user } = useAuth();
   const { language, t } = useLanguage();
   const favorites = useQuery(favoritesQuery(user?.id ?? null));
+  const adSettings = useAdPlacementSettings("feed");
+  const adFrequency = Math.max(1, adSettings.data?.frequency ?? 6);
   const [hiddenIds, setHiddenIds] = useState<number[]>([]);
   const visibleItems = items.filter((item) => !hiddenIds.includes(item.id));
 
@@ -281,7 +283,7 @@ function ContentFeed({
                 {discoverCreators && (index === 2 || (visibleItems.length < 3 && index === visibleItems.length - 1)) && (
                   <div className="reference-feed-discovery">{discoverCreators}</div>
                 )}
-                {(index + 1) % 6 === 0 && index < visibleItems.length - 1 && <AAdsPlacement placement="feed" />}
+                {(index + 1) % adFrequency === 0 && index < visibleItems.length - 1 && <AAdsPlacement placement="feed" />}
               </Fragment>
             ))}
           </div>
