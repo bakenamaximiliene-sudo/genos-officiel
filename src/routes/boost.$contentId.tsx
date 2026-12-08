@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { Rocket, Clock, LoaderCircle, ShieldCheck } from "lucide-react";
 import { PageHeading, QueryError, Shell, seo } from "@/components/genos/ui";
 import { useAuth } from "@/hooks/use-auth";
 import { myProfileQuery } from "@/lib/genos-api";
 import { supabase } from "@/integrations/supabase/client";
+import { createOfficialTestBoost } from "@/lib/official-access.functions";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/boost/$contentId")({
@@ -23,6 +25,7 @@ function BoostPage() {
   const id = Number(contentId);
   const { user, loading } = useAuth();
   const client = useQueryClient();
+  const officialBoostFn = useServerFn(createOfficialTestBoost);
   const profile = useQuery(myProfileQuery(user?.id ?? null));
   const [duration, setDuration] = useState(14);
   const [amount, setAmount] = useState(10);
@@ -76,6 +79,19 @@ function BoostPage() {
       return;
     }
     setSaving(true);
+    if (profile.data?.isOfficial) {
+      try {
+        await officialBoostFn({ data: { contentId: content.data.id, durationDays: duration, episodeId: episodeId ?? null } });
+      } catch (error) {
+        setSaving(false);
+        toast.error(error instanceof Error ? error.message : "Boost de test impossible à activer.");
+        return;
+      }
+      setSaving(false);
+      toast.success("Boost de test GENOS Official activé gratuitement.");
+      await client.invalidateQueries({ queryKey: ["my-content-boosts", user.id, id] });
+      return;
+    }
     const { error } = await db.from("movie_box_boosts").insert({
       owner_user_id: user.id, content_id: content.data.id, episode_id: episodeId ?? null, duration_days: duration,
       currency: "USD", amount, status: "pending_payment",
