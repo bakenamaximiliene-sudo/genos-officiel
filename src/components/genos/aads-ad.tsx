@@ -38,7 +38,6 @@ export function AAdsPlacement({ placement }: { placement: AdPlacementKind }) {
   const scriptHost = useRef<HTMLDivElement>(null);
   const query = useAdPlacementSettings(placement);
   const config = query.data ?? DEFAULTS[placement];
-  if (query.isLoading) return null;
   useEffect(() => {
     const host = scriptHost.current;
     if (!host || !config.enabled || config.network !== "monetag" || !config.monetag_script_url) return;
@@ -49,6 +48,7 @@ export function AAdsPlacement({ placement }: { placement: AdPlacementKind }) {
     host.replaceChildren(script);
     return () => { script.remove(); host.replaceChildren(); };
   }, [config.enabled, config.network, config.monetag_script_url, config.monetag_zone_id]);
+  if (query.isLoading) return null;
   if (!config.enabled || config.network === "off") return null;
   if (config.network === "monetag") {
     if (!config.monetag_script_url) return null;
