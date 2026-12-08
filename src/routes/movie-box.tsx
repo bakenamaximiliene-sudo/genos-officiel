@@ -173,7 +173,7 @@ function MovieBox() {
         </div>
 
         <MovieBoxShelf kind="trending" title={language === "fr" ? "Tendances" : "Trending"} items={trendingItems} loading={featureQuery.isLoading} error={featureQuery.isError} retry={() => void featureQuery.refetch()} />
-        <AAdsPlacement placement="feed" />
+        <AAdsPlacement placement="moviebox" />
         <SponsoredAd />
         <MovieBoxShelf kind="popular" title={language === "fr" ? "Populaires" : "Popular"} items={popularItems} loading={featureQuery.isLoading} error={featureQuery.isError} retry={() => void featureQuery.refetch()} />
 
@@ -194,7 +194,7 @@ function MovieBox() {
                       saved={favorites.data?.includes(item.id) ?? false}
                       hasProfile={Boolean(profile.data)} profileId={profile.data?.id ?? null}
                     />
-                    {isAdPosition(index + 1) && index < items.length - 1 && <AAdsPlacement placement="feed" />}
+                    {isAdPosition(index + 1) && index < items.length - 1 && <AAdsPlacement placement="moviebox" />}
                     {index === 4 && (
                       <MovieBoxShelf kind="drama" title="Drama Show !" items={dramaShowQuery.data ?? []} loading={dramaShowQuery.isLoading} error={dramaShowQuery.isError} retry={() => void dramaShowQuery.refetch()} />
                     )}
