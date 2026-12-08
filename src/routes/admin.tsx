@@ -13,13 +13,14 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
 import { getAdminAccess, adminOverview, adminAction } from '@/lib/admin.functions';
 import { AdminAnimeVoteSettings } from '@/components/genos/admin-anime-vote';
+import { AdminAdPlacementManager } from '@/components/genos/admin-ad-placement-manager';
 
 export const Route = createFileRoute('/admin')({
   head: () => seo('Administration — GENOS', 'Tableau de bord administrateur GENOS.'),
   component: Admin,
 });
 
-type AdminTab = 'home' | 'users' | 'contents' | 'reports' | 'ai' | 'votes' | 'settings' | 'profile';
+type AdminTab = 'home' | 'users' | 'contents' | 'reports' | 'ai' | 'votes' | 'ads' | 'settings' | 'profile';
 
 function StatCard({ label, value, icon: Icon, color, trend }: {
   label: string; value: number | string; icon: typeof Users; color: string; trend?: string;
@@ -95,6 +96,7 @@ function Admin() {
     { id: 'reports', label: 'Signalements', icon: Flag },
     { id: 'ai', label: 'Studio IA', icon: Rocket },
     { id: 'votes', label: 'Votes', icon: Trophy },
+    { id: 'ads', label: 'Publicités', icon: Megaphone },
     { id: 'settings', label: 'Paramètres', icon: Settings },
     { id: 'profile', label: 'Profil', icon: ShieldCheck },
   ];
@@ -156,7 +158,7 @@ function Admin() {
                   <Shortcut label="Publications" icon={Clapperboard} color="text-pink-400" onClick={() => go('contents')} />
                   <Shortcut label="Signalements" icon={Flag} color="text-rose-400" onClick={() => go('reports')} />
                   <Shortcut label="Studio IA" icon={Rocket} color="text-blue-400" onClick={() => go('ai')} />
-                  <Shortcut label="Publicités" icon={Megaphone} color="text-violet-400" soon />
+                  <Shortcut label="Publicités" icon={Megaphone} color="text-violet-400" onClick={() => go('ads')} />
                   <Shortcut label="Boosts" icon={Gem} color="text-blue-400" soon />
                   <Shortcut label="Paiements" icon={CreditCard} color="text-sky-400" soon />
                   <Shortcut label="Revenus" icon={ChartNoAxesColumnIncreasing} color="text-fuchsia-400" soon />
@@ -179,6 +181,7 @@ function Admin() {
 
           {tab === 'ai' && <section className="space-y-4"><div><h1 className="text-2xl font-extrabold">Studio IA</h1><p className="mt-1 text-sm text-slate-400">État du service et dernières tâches vidéo.</p></div><div className="rounded-2xl border border-white/10 bg-[#11101b] p-5"><div className="flex items-center justify-between gap-3"><div><p className="text-xs text-slate-400">Service de génération</p><h2 className="mt-1 text-lg font-bold">{aiPaused ? 'Service en pause' : 'Service actif'}</h2></div><span className={`rounded-full px-3 py-1 text-xs ${aiPaused ? 'bg-orange-500/10 text-orange-300' : 'bg-emerald-500/10 text-emerald-300'}`}>{aiPaused ? 'À vérifier' : 'En ligne'}</span></div>{q.data?.ai?.message && <p className="mt-3 text-sm text-red-300">{q.data.ai.message}</p>}{aiPaused && <Button className="mt-4" disabled={busy} onClick={() => void run({ action: 'resumeAI' })}><RefreshCw size={15} />Reprendre le service</Button>}</div><div className="overflow-hidden rounded-2xl border border-white/10 bg-[#11101b]"><h2 className="border-b border-white/10 p-4 text-sm font-bold">Dernières tâches vidéo</h2>{q.data?.jobs.length ? q.data.jobs.map((j) => <div key={j.id} className="border-b border-white/10 p-4"><div className="flex justify-between gap-3 text-sm"><span>{j.model}</span><span className="text-slate-400">{j.status}</span></div>{j.error && <p className="mt-2 text-xs text-red-300">{j.error}</p>}</div>) : <p className="p-8 text-center text-sm text-slate-400">Aucune tâche vidéo récente.</p>}</div></section>}
 
+          {tab === 'ads' && <AdminAdPlacementManager />}
           {tab === 'settings' && <section className="space-y-3"><h1 className="text-2xl font-extrabold">Paramètres</h1><div className="rounded-2xl border border-white/10 bg-[#11101b] p-4"><p className="font-semibold">Sécurité administrateur</p><p className="mt-1 text-sm text-slate-400">L’accès à cette page reste contrôlé côté serveur. Les comptes non autorisés ne peuvent pas consulter les outils d’administration.</p></div><div className="rounded-2xl border border-white/10 bg-[#11101b] p-4"><p className="font-semibold">Actualisation des données</p><p className="mt-1 text-sm text-slate-400">Les données affichées proviennent des services GENOS actuellement connectés.</p><Button className="mt-3" variant="outline" disabled={q.isFetching} onClick={() => void q.refetch()}><RefreshCw size={15} />Actualiser</Button></div></section>}
 
           {tab === 'votes' && <section className="space-y-4"><div><h1 className="text-2xl font-extrabold">Vote Anime du Mois</h1><p className="mt-1 text-sm text-slate-400">Configurez le duel mensuel, les deux affiches et le calendrier de vote. Cette rubrique est maintenant directement accessible depuis la navigation administrateur.</p></div><AdminAnimeVoteSettings /></section>}
