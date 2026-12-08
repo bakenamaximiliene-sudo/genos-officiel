@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { Avatar } from "@/components/genos/ui";
 import { CommentsDialog } from "@/components/genos/content-tools";
 import { ShortsAd } from "@/components/genos/shorts-ad";
+import { useAdPlacementSettings } from "@/components/genos/aads-ad";
 import { AnimeVoteShort } from "@/components/genos/anime-vote-short";
 import {
   CreatorFollowButton,
@@ -40,6 +41,8 @@ type ShortsFeedProps = {
 
 export function ShortsFeed({ items, initialItemId }: ShortsFeedProps) {
   const { t } = useLanguage();
+  const adSettings = useAdPlacementSettings("shorts");
+  const adFrequency = Math.max(1, adSettings.data?.frequency ?? 5);
   const feedRef = useRef<HTMLDivElement>(null);
   const [activeId, setActiveId] = useState<number | null>(
     initialItemId ?? items[0]?.id ?? null,
@@ -51,7 +54,7 @@ export function ShortsFeed({ items, initialItemId }: ShortsFeedProps) {
   > = [{ type: "anime-vote" }];
   items.forEach((item, index) => {
     slides.push({ type: "short", item });
-    if ((index + 1) % 5 === 0) {
+    if ((index + 1) % adFrequency === 0) {
       slides.push({ type: "ad", position: (index + 1) / 5 });
     }
   });
