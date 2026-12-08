@@ -40,8 +40,8 @@ const plans = [
   {
     id: "monthly",
     name: "Premium Mensuel",
-    price: "4 $",
-    period: "le premier mois, puis 15 $/mois",
+    price: "15 $",
+    period: "par mois",
     description: "L'expérience complète pour développer votre univers.",
     featured: false,
     benefits: [
