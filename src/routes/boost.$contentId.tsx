@@ -25,7 +25,18 @@ function BoostPage() {
   const client = useQueryClient();
   const profile = useQuery(myProfileQuery(user?.id ?? null));
   const [duration, setDuration] = useState(14);
+  const [amount, setAmount] = useState(10);
   const [saving, setSaving] = useState(false);
+  const minimumAmount = duration >= 7 ? 10 : 5;
+  function updateDuration(value: number) {
+    const next = Math.min(38, Math.max(2, Math.round(value)));
+    setDuration(next);
+    if (next >= 7 && amount < 10) setAmount(10);
+  }
+  function updateAmount(value: number) {
+    if (!Number.isFinite(value)) return;
+    setAmount(Math.min(450, Math.max(minimumAmount, Math.round(value * 100) / 100)));
+  }
   const db = supabase as any;
   const content = useQuery({
     queryKey: ["boost-owned-content", id, profile.data?.id],
@@ -58,10 +69,12 @@ function BoostPage() {
       return (data ?? []) as Boost[];
     },
   });
-  const amount = Math.round((10 * duration / 14) * 100) / 100;
-
   async function requestBoost() {
     if (!user || !content.data) return;
+    if (duration < 2 || duration > 38 || amount < (duration >= 7 ? 10 : 5) || amount > 450) {
+      toast.error("Vérifiez la durée et le budget de votre Boost.");
+      return;
+    }
     setSaving(true);
     const { error } = await db.from("movie_box_boosts").insert({
       owner_user_id: user.id, content_id: content.data.id, episode_id: episodeId ?? null, duration_days: duration,
@@ -88,9 +101,20 @@ function BoostPage() {
                 <div className="p-4"><p className="text-[10px] uppercase tracking-wider text-violet-300">Votre vidéo GENOS</p><h2 className="mt-1 text-lg font-semibold text-white">{content.data.title}</h2>{episodeId && <p className="mt-1 text-xs text-violet-200">{episode.data?.title || `Épisode ${episode.data?.number ?? ""}`}</p>}</div>
               </article>
               <div className="soft-card space-y-5 rounded-2xl p-5 sm:p-7">
-                <div><h3 className="text-sm font-semibold text-white">Durée de la mise en avant {episodeId ? "de cet épisode" : "de cette vidéo"}</h3><p className="mt-1 text-xs text-zinc-400">Tarif de référence : 10 $ pour 14 jours, calcul proportionnel pour une durée plus longue.</p></div>
-                <div className="grid grid-cols-2 gap-3">{[14,28,38].map(days => <button key={days} type="button" onClick={() => setDuration(days)} aria-pressed={duration === days} className={`rounded-xl border p-4 text-left transition ${duration === days ? "border-violet-400 bg-violet-500/10" : "border-white/10 bg-white/[.02]"}`}><span className="block text-sm font-semibold text-white">{days} jours</span><span className="mt-1 block text-xs text-zinc-400">${(10 * days / 14).toFixed(2)} USD</span></button>)}</div>
-                <div className="rounded-xl border border-white/10 p-4"><div className="flex items-center justify-between"><span className="text-xs text-zinc-400">Total de la demande</span><strong className="text-xl text-white">${amount.toFixed(2)} USD</strong></div><p className="mt-2 text-[11px] text-zinc-500">Le montant est une demande de paiement, aucun débit n'est effectué ici.</p></div>
+                <div><h3 className="text-sm font-semibold text-white">Personnalisez votre Boost</h3><p className="mt-1 text-xs text-zinc-400">Choisissez librement la durée et le budget de votre campagne.</p></div>
+                <div className="space-y-3 rounded-xl border border-white/10 p-4">
+                  <div className="flex items-center justify-between gap-3"><label htmlFor="boost-duration" className="text-sm font-semibold text-white">Durée</label><strong className="text-lg text-violet-200">{duration} jours</strong></div>
+                  <input id="boost-duration" type="range" min={2} max={38} step={1} value={duration} onChange={(event) => updateDuration(Number(event.target.value))} className="w-full accent-violet-500" />
+                  <div className="flex items-center justify-between text-[11px] text-zinc-500"><span>Minimum : 2 jours</span><span>Maximum : 38 jours</span></div>
+                </div>
+                <div className="space-y-3 rounded-xl border border-white/10 p-4">
+                  <div className="flex items-center justify-between gap-3"><label htmlFor="boost-budget" className="text-sm font-semibold text-white">Budget du Boost (USD)</label><strong className="text-lg text-violet-200">${amount.toFixed(2)}</strong></div>
+                  <input id="boost-budget" type="number" min={minimumAmount} max={450} step="0.01" value={amount} onChange={(event) => updateAmount(Number(event.target.value))} className="genos-input w-full" />
+                  <div className="flex items-center justify-between text-[11px] text-zinc-500"><span>Minimum : ${minimumAmount}</span><span>Maximum : 450 $</span></div>
+                  {duration >= 7 && <p className="text-xs text-amber-200/90">À partir de 7 jours, un budget minimum de 10 $ est obligatoire.</p>}
+                  <p className="text-[11px] text-zinc-500">Vous pouvez augmenter votre budget jusqu'à 450 $. Une augmentation ne retire ni ne réduit la durée choisie.</p>
+                </div>
+                <div className="rounded-xl border border-white/10 p-4"><div className="flex items-center justify-between"><span className="text-xs text-zinc-400">Budget total demandé</span><strong className="text-xl text-white">${amount.toFixed(2)} USD</strong></div><p className="mt-2 text-[11px] text-zinc-500">Durée : {duration} jours. Aucun paiement n'est débité à cette étape.</p></div>
                 <button type="button" disabled={saving || boosts.isLoading || Boolean(episodeId && (episode.isLoading || !episode.data))} onClick={() => void requestBoost()} className="purple-button flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold disabled:opacity-60">{saving ? <LoaderCircle size={15} className="animate-spin" /> : <Rocket size={16} />}Demander le Boost</button>
                 <p className="flex items-start gap-2 text-[11px] leading-5 text-amber-200/80"><ShieldCheck size={15} className="mt-0.5 shrink-0" />Le Boost ne sera pas affiché comme sponsorisé avant la validation du paiement par le serveur. Le prestataire et son webhook restent à connecter.</p>
               </div>
