@@ -19,7 +19,7 @@ export type PublicProfile = CreatorSummary & {
   isFollowing: boolean;
   isMine: boolean;
 };
-export type MyProfile = CreatorSummary & { bannerUrl: string | null };
+export type MyProfile = CreatorSummary & { bannerUrl: string | null; isOfficial: boolean };
 
 export const USERNAME_PATTERN = /^[A-Za-z0-9_]{3,24}$/;
 
@@ -62,7 +62,7 @@ export const myProfileQuery = (userId: string | null) =>
       if (!userId) return null;
       const { data, error } = await supabase
         .from("profiles")
-        .select("id, username, display_name, bio, avatar_url, banner_url, is_verified, status")
+        .select("id, username, display_name, bio, avatar_url, banner_url, is_verified, is_official, status")
         .eq("user_id", userId)
         .eq("status", "active")
         .maybeSingle();
@@ -79,6 +79,7 @@ export const myProfileQuery = (userId: string | null) =>
         bio: data.bio,
         avatarUrl: data.avatar_url,
         bannerUrl: data.banner_url,
+        isOfficial: data.is_official === true,
         isVerified: data.is_verified,
         followersCount: count ?? 0,
       };
