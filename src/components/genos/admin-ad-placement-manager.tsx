@@ -56,7 +56,7 @@ export function AdminAdPlacementManager() {
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block text-xs text-slate-400">Réseau publicitaire<select className="genos-input mt-1" value={row.network} onChange={e=>patch(row.placement_key,{network:e.target.value as Placement["network"]})}><option value="off">Désactivé</option><option value="monetag">Monetag</option><option value="aads">A-Ads</option></select></label>
-          <label className="block text-xs text-slate-400">Intervalle entre annonces (publications)<input className="genos-input mt-1" type="number" min="1" max="100" value={row.frequency} onChange={e=>patch(row.placement_key,{frequency:Math.max(1,Math.min(100,Number(e.target.value)||1))})}/></label>
+          {(row.placement_key==="feed"||row.placement_key==="shorts"||row.placement_key==="moviebox")&&<label className="block text-xs text-slate-400">Intervalle entre annonces (publications)<input className="genos-input mt-1" type="number" min="1" max="100" value={row.frequency} onChange={e=>patch(row.placement_key,{frequency:Math.max(1,Math.min(100,Number(e.target.value)||1))})}/></label>}
           {row.network==="aads"&&<label className="block text-xs text-slate-400">Identifiant A-Ads<input className="genos-input mt-1" value={row.aads_unit_id} onChange={e=>patch(row.placement_key,{aads_unit_id:e.target.value})} placeholder="2464558"/></label>}
           {row.network==="monetag"&&<>
             <label className="block text-xs text-slate-400">Zone ID Monetag<input className="genos-input mt-1" value={row.monetag_zone_id} onChange={e=>patch(row.placement_key,{monetag_zone_id:e.target.value})} placeholder="Identifiant de zone"/></label>
