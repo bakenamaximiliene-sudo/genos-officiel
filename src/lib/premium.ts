@@ -22,7 +22,7 @@ export const GENOS_PREMIUM_PLANS = {
   monthly: {
     id: "monthly",
     name: "Premium Mensuel",
-    firstPeriodAmountMinor: 400,
+    firstPeriodAmountMinor: 1500,
     recurringAmountMinor: 1500,
     currency: "USD",
     monetizationAccess: true,
