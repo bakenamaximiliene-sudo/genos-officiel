@@ -11,28 +11,34 @@ type PlacementConfig = {
   aads_unit_id: string;
   monetag_zone_id: string;
   monetag_script_url: string;
+  frequency: number;
 };
 const DEFAULTS: Record<AdPlacementKind, PlacementConfig> = {
-  home: { placement_key: "home", network: "aads", enabled: true, aads_unit_id: "2464558", monetag_zone_id: "", monetag_script_url: "" },
-  feed: { placement_key: "feed", network: "aads", enabled: true, aads_unit_id: "2464558", monetag_zone_id: "", monetag_script_url: "" },
-  shorts: { placement_key: "shorts", network: "aads", enabled: true, aads_unit_id: "2464558", monetag_zone_id: "", monetag_script_url: "" },
-  moviebox: { placement_key: "moviebox", network: "aads", enabled: true, aads_unit_id: "2464558", monetag_zone_id: "", monetag_script_url: "" },
-  video: { placement_key: "video", network: "off", enabled: false, aads_unit_id: "2464558", monetag_zone_id: "", monetag_script_url: "" },
+  home: { placement_key: "home", network: "aads", enabled: true, aads_unit_id: "2464558", monetag_zone_id: "", monetag_script_url: "", frequency: 6 },
+  feed: { placement_key: "feed", network: "aads", enabled: true, aads_unit_id: "2464558", monetag_zone_id: "", monetag_script_url: "", frequency: 6 },
+  shorts: { placement_key: "shorts", network: "aads", enabled: true, aads_unit_id: "2464558", monetag_zone_id: "", monetag_script_url: "", frequency: 6 },
+  moviebox: { placement_key: "moviebox", network: "aads", enabled: true, aads_unit_id: "2464558", monetag_zone_id: "", monetag_script_url: "", frequency: 6 },
+  video: { placement_key: "video", network: "off", enabled: false, aads_unit_id: "2464558", monetag_zone_id: "", monetag_script_url: "", frequency: 6 },
 };
 
-export function AAdsPlacement({ placement }: { placement: AdPlacementKind }) {
-  const scriptHost = useRef<HTMLDivElement>(null);
-  const query = useQuery({
+export function useAdPlacementSettings(placement: AdPlacementKind) {
+  return useQuery({
     queryKey: ["genos-ad-placement-settings", placement],
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from("ad_placement_settings").select("placement_key,network,enabled,aads_unit_id,monetag_zone_id,monetag_script_url").eq("placement_key", placement).maybeSingle();
+      const { data, error } = await (supabase as any).from("ad_placement_settings").select("placement_key,network,enabled,aads_unit_id,monetag_zone_id,monetag_script_url,frequency").eq("placement_key", placement).maybeSingle();
       if (error) throw error;
       return (data as PlacementConfig | null) ?? DEFAULTS[placement];
     },
     staleTime: 60_000,
     retry: 1,
   });
+}
+
+export function AAdsPlacement({ placement }: { placement: AdPlacementKind }) {
+  const scriptHost = useRef<HTMLDivElement>(null);
+  const query = useAdPlacementSettings(placement);
   const config = query.data ?? DEFAULTS[placement];
+  if (query.isLoading) return null;
   useEffect(() => {
     const host = scriptHost.current;
     if (!host || !config.enabled || config.network !== "monetag" || !config.monetag_script_url) return;
