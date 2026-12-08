@@ -2,6 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, BadgeCheck, Check, Crown, Film, Infinity, LockKeyhole, Sparkles, WandSparkles } from "lucide-react";
 import { Shell, seo } from "@/components/genos/ui";
 import { useAuth } from "@/hooks/use-auth";
+import { useQuery } from "@tanstack/react-query";
+import { myProfileQuery } from "@/lib/genos-api";
 
 export const Route = createFileRoute("/premium")({
   head: () => seo("GENOS Premium — Créez sans limites", "Découvrez les abonnements GENOS Premium."),
@@ -58,6 +60,8 @@ const plans = [
 
 function PremiumPage() {
   const { user, loading } = useAuth();
+  const profile = useQuery(myProfileQuery(user?.id ?? null));
+  const officialTestAccess = profile.data?.isOfficial === true;
 
   return (
     <Shell reference>
@@ -82,6 +86,8 @@ function PremiumPage() {
           </div>
         </section>
 
+        {officialTestAccess && <section className="mt-6 rounded-2xl border border-violet-400/30 bg-violet-500/10 p-5 text-center"><p className="font-semibold text-violet-100">Accès de test GENOS Official activé</p><p className="mt-1 text-sm text-violet-200/80">Les outils Premium sont mis à disposition gratuitement pour tester la plateforme avec le compte officiel.</p></section>}
+
         <section className="mt-10">
           <div className="mb-5 text-center">
             <h2 className="text-2xl font-bold text-white">Choisissez votre formule</h2>
@@ -103,9 +109,7 @@ function PremiumPage() {
                 <ul className="flex-1 space-y-3">
                   {plan.benefits.map((benefit) => <li key={benefit} className="flex items-start gap-2.5 text-sm leading-5 text-zinc-300"><Check size={16} className="mt-0.5 shrink-0 text-violet-300" />{benefit}</li>)}
                 </ul>
-                <button type="button" disabled className="mt-7 flex h-11 w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[.06] px-4 text-sm font-semibold text-zinc-400" title="Le paiement Premium doit encore être connecté côté serveur">
-                  <LockKeyhole size={15} />Paiement bientôt disponible
-                </button>
+                {officialTestAccess ? <div className="mt-7 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-violet-400/30 bg-violet-500/10 px-4 text-sm font-semibold text-violet-100"><Check size={16} />Accès test gratuit activé</div> : <button type="button" disabled className="mt-7 flex h-11 w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[.06] px-4 text-sm font-semibold text-zinc-400" title="Le paiement Premium doit encore être connecté côté serveur"><LockKeyhole size={15} />Paiement bientôt disponible</button>}
               </article>
             ))}
           </div>
