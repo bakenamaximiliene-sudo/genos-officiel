@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, Bookmark, ChevronLeft, ChevronRight, Clapperboard, Film, Flame, Layers, MessageCircle, MoreHorizontal, Play, Sparkles, Star, ThumbsUp, Tv } from "lucide-react";
+import { ArrowRight, Bookmark, ChevronLeft, ChevronRight, Clapperboard, Film, Flame, Layers, MessageCircle, MoreHorizontal, Play, Rocket, Sparkles, Star, ThumbsUp, Tv } from "lucide-react";
 import { ContentSearchBar } from "@/components/genos/content-search";
 import { AnimeVoteBanner } from "@/components/genos/anime-vote-banner";
 import { AAdsPlacement } from "@/components/genos/aads-ad";
@@ -316,7 +316,7 @@ function MovieBoxPost({ item, liked, saved, hasProfile, profileId }: { item: Con
             <span>{formatMovieBoxMeta(item, language)}</span>
           </span>
         </Link>
-        <MovieBoxPostActions item={item} likedInitially={liked} savedInitially={saved} hasProfile={hasProfile} />\n        {profileId !== null && profileId === item.creatorId && <a href={`/boost/${item.id}`} className="inline-flex items-center gap-2 rounded-full border border-violet-300/25 bg-violet-500/10 px-3 py-2 text-[11px] font-semibold text-violet-200 hover:bg-violet-500/20">🚀 GENOS Boost</a>}
+        <MovieBoxPostActions item={item} likedInitially={liked} savedInitially={saved} hasProfile={hasProfile} />\n        {profileId !== null && Number(profileId) === Number(item.creatorId) && <a href={`/boost/${item.id}`} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-violet-300/35 bg-violet-500/15 px-4 py-2 text-xs font-bold text-violet-100 shadow-sm shadow-violet-950/30 hover:bg-violet-500/25"><Rocket size={14} />GENOS Boost</a>}
       </div>
     </article>
   );
