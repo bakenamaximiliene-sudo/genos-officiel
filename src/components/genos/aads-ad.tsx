@@ -25,7 +25,7 @@ export function AAdsPlacement({ placement }: { placement: AdPlacementKind }) {
   const query = useQuery({
     queryKey: ["genos-ad-placement-settings", placement],
     queryFn: async () => {
-      const { data, error } = await supabase.from("ad_placement_settings").select("placement_key,network,enabled,aads_unit_id,monetag_zone_id,monetag_script_url").eq("placement_key", placement).maybeSingle();
+      const { data, error } = await (supabase as any).from("ad_placement_settings").select("placement_key,network,enabled,aads_unit_id,monetag_zone_id,monetag_script_url").eq("placement_key", placement).maybeSingle();
       if (error) throw error;
       return (data as PlacementConfig | null) ?? DEFAULTS[placement];
     },
