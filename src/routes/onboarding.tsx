@@ -2,7 +2,7 @@ import { FileButton } from "@/components/genos/file-button";
 import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Check, LoaderCircle, Sparkles } from "lucide-react";
+import { ArrowLeft, Check, LoaderCircle, Sparkles, ShieldCheck } from "lucide-react";
 import { PageHeading, Shell, seo } from "@/components/genos/ui";
 import { SignedIn, SignedOut, useAuth } from "@/hooks/use-auth";
 import { myProfileQuery, saveMyProfile } from "@/lib/genos-api";
@@ -143,8 +143,86 @@ function Onboarding() {
             {statusText && <p className="mb-3 text-xs text-violet-200" role="status" aria-live="polite">{statusText}</p>}
             <Button type="submit" disabled={saving || mine.isLoading}>{saving ? <LoaderCircle size={15} className="animate-spin" /> : <Check size={15} />}{saving ? "Enregistrement…" : "Enregistrer le profil"}</Button>
           </form>
+          <DemographicsCard />
         </SignedIn>
       </section>
     </Shell>
+  );
+}
+
+
+function DemographicsCard() {
+  const { user } = useAuth();
+  const client = useQueryClient();
+  const [age, setAge] = useState("");
+  const [country, setCountry] = useState("");
+  const [gender, setGender] = useState<"male" | "female" | "">("");
+  const [consent, setConsent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const info = useQuery({
+    queryKey: ["mandatory-user-info", user?.id],
+    enabled: Boolean(user),
+    queryFn: async () => {
+      const { data, error } = await supabase.from("user_demographics")
+        .select("age,country,gender,ad_personalization_consent")
+        .eq("user_id", user!.id).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!user) return;
+    const years = Number(age);
+    if (!Number.isInteger(years) || years < 13 || years > 120 || !country.trim() || !gender) {
+      setError("Veuillez renseigner un âge valide, votre pays et votre genre.");
+      return;
+    }
+    setBusy(true); setError("");
+    const { error: saveError } = await supabase.from("user_demographics").insert({
+      user_id: user.id, age: years, country: country.trim(), gender, ad_personalization_consent: consent,
+    });
+    if (saveError) {
+      setError(saveError.code === "23505" ? "Ces informations ont déjà été enregistrées pour ce compte." : "Enregistrement impossible. Vérifiez votre connexion et réessayez.");
+      setBusy(false);
+      return;
+    }
+    await client.invalidateQueries({ queryKey: ["mandatory-user-info", user.id] });
+    setBusy(false);
+  }
+
+  return (
+    <section className="soft-card mt-6 max-w-2xl rounded-3xl p-6 sm:p-8" aria-labelledby="demographics-heading">
+      <div className="mb-5 flex items-center gap-3">
+        <div className="grid h-10 w-10 place-items-center rounded-xl bg-violet-500/15 text-violet-300"><ShieldCheck size={21} /></div>
+        <div><h2 id="demographics-heading" className="font-bold text-white">Informations du compte</h2><p className="text-xs text-zinc-500">Informations privées · saisie unique</p></div>
+      </div>
+      {info.isPending ? <p className="text-sm text-zinc-400">Chargement des informations…</p> : info.isError ? (
+        <div><p className="text-sm text-red-300">Impossible de charger vos informations.</p><Button type="button" variant="outline" className="mt-3" onClick={() => void info.refetch()}>Réessayer</Button></div>
+      ) : info.data ? (
+        <div className="overflow-hidden rounded-xl border border-white/10">
+          <div className="flex items-center justify-between border-b border-white/10 px-4 py-3"><span className="text-xs text-zinc-400">État des informations</span><span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">Enregistrées</span></div>
+          <dl className="divide-y divide-white/10 text-sm">
+            <div className="flex justify-between gap-4 px-4 py-3"><dt className="text-zinc-500">Âge</dt><dd className="text-white">{info.data.age} ans</dd></div>
+            <div className="flex justify-between gap-4 px-4 py-3"><dt className="text-zinc-500">Pays</dt><dd className="text-white">{info.data.country}</dd></div>
+            <div className="flex justify-between gap-4 px-4 py-3"><dt className="text-zinc-500">Genre</dt><dd className="text-white">{info.data.gender === "male" ? "Homme" : "Femme"}</dd></div>
+            <div className="flex justify-between gap-4 px-4 py-3"><dt className="text-zinc-500">Publicités personnalisées</dt><dd className="text-white">{info.data.ad_personalization_consent ? "Acceptées" : "Non acceptées"}</dd></div>
+          </dl>
+          <p className="border-t border-white/10 px-4 py-3 text-[11px] leading-5 text-zinc-500">Ces informations sont privées et ne peuvent pas être modifiées après leur enregistrement.</p>
+        </div>
+      ) : (
+        <form onSubmit={submit} className="space-y-4">
+          <p className="text-xs leading-5 text-zinc-400">Complétez ces informations une seule fois. Elles restent privées et ne seront pas affichées sur votre profil public.</p>
+          <label className="block"><span className="mb-2 block text-xs font-medium text-zinc-300">Votre âge</span><input type="number" min={13} max={120} required value={age} onChange={e => setAge(e.target.value)} className="genos-input" placeholder="Ex. 24" /></label>
+          <label className="block"><span className="mb-2 block text-xs font-medium text-zinc-300">Votre pays</span><input required minLength={2} maxLength={80} value={country} onChange={e => setCountry(e.target.value)} className="genos-input" placeholder="Ex. Cameroun" autoComplete="country-name" /></label>
+          <fieldset><legend className="mb-2 text-xs font-medium text-zinc-300">Votre genre</legend><div className="grid grid-cols-2 gap-3"><button type="button" onClick={() => setGender("male")} aria-pressed={gender === "male"} className={"rounded-xl border px-4 py-3 text-sm font-semibold " + (gender === "male" ? "border-violet-400 bg-violet-500/20 text-white" : "border-white/10 bg-white/[.03] text-zinc-300")}>Homme</button><button type="button" onClick={() => setGender("female")} aria-pressed={gender === "female"} className={"rounded-xl border px-4 py-3 text-sm font-semibold " + (gender === "female" ? "border-violet-400 bg-violet-500/20 text-white" : "border-white/10 bg-white/[.03] text-zinc-300")}>Femme</button></div></fieldset>
+          <label className="flex items-start gap-3 rounded-xl border border-white/10 p-3 text-xs leading-5 text-zinc-300"><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} className="mt-1 accent-violet-500" /><span>J’accepte l’utilisation de ces informations pour personnaliser les publicités. Sans cet accord, les publicités restent non personnalisées.</span></label>
+          {error && <p role="alert" className="text-xs text-red-300">{error}</p>}
+          <Button type="submit" disabled={busy || !gender}>{busy ? <LoaderCircle size={15} className="animate-spin" /> : <Check size={15} />}{busy ? "Enregistrement…" : "Enregistrer mes informations"}</Button>
+        </form>
+      )}
+    </section>
   );
 }
