@@ -8,7 +8,7 @@
 |---|---:|---:|---|
 | Premium Afrique | 3 USD | 14 jours | 5 épisodes IA par semaine, maximum 10 sur la période, badge noir « Créateur vérifié » |
 | Premium Hebdomadaire | 4 USD | 7 jours | Jusqu'à 30 épisodes créés par jour |
-| Premium Mensuel | 4 USD premier mois, puis 15 USD/mois | Mensuel | Création en fair use, dessins animés jusqu'à 1 h 25, dramas, chapitres manga illimités, saisons complètes, continuité des personnages, streaming sans publicité, contenus exclusifs, téléchargements jusqu'à 20 saisons |
+| Premium Mensuel | 15 USD/mois | Mensuel | Création en fair use, dessins animés jusqu'à 1 h 25, dramas, chapitres manga illimités, saisons complètes, continuité des personnages, streaming sans publicité, contenus exclusifs, téléchargements jusqu'à 20 saisons |
 
 Les prix en USD sont des prix catalogue. Ne jamais convertir silencieusement les montants ou inventer un tarif local. Ajouter plus tard les devises locales uniquement après validation d'une grille de prix.
 
