@@ -12,7 +12,6 @@ function monthStart(value: string) {
 }
 
 export function AdminAnimeVoteSettings() {
-  const now = new Date();
   const [month, setMonth] = useState("2026-12-01");
   const [leftName, setLeftName] = useState("Naruto");
   const [leftImage, setLeftImage] = useState("");
