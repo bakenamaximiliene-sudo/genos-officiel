@@ -90,11 +90,13 @@ function Admin() {
 
   const navItems: { id: AdminTab; label: string; icon: typeof Home }[] = [
     { id: 'home', label: 'Accueil', icon: Home },
-    { id: 'users', label: 'Gestion', icon: Wallet },
-    { id: 'reports', label: 'Rapports', icon: ChartNoAxesColumnIncreasing },
+    { id: 'users', label: 'Utilisateurs', icon: Users },
+    { id: 'contents', label: 'Publications', icon: Clapperboard },
+    { id: 'reports', label: 'Signalements', icon: Flag },
+    { id: 'ai', label: 'Studio IA', icon: Rocket },
     { id: 'votes', label: 'Votes', icon: Trophy },
     { id: 'settings', label: 'Paramètres', icon: Settings },
-    { id: 'profile', label: 'Profil', icon: Users },
+    { id: 'profile', label: 'Profil', icon: ShieldCheck },
   ];
 
   return (
@@ -115,7 +117,18 @@ function Admin() {
           </div>
         </header>
 
-        <main className="mx-auto max-w-6xl space-y-6 px-4 py-5 sm:px-6 sm:py-8">
+        <nav aria-label="Navigation administration" className="sticky top-[68px] z-20 hidden border-b border-white/10 bg-[#090812]/95 px-4 py-2 backdrop-blur-xl sm:block">
+          <div className="mx-auto flex max-w-6xl gap-2 overflow-x-auto [scrollbar-width:thin]">
+            {navItems.map(({ id, label, icon: Icon }) => (
+              <button key={id} type="button" onClick={() => go(id)} aria-current={tab === id ? 'page' : undefined}
+                className={`flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${tab === id ? 'bg-violet-600/20 text-violet-300' : 'text-slate-400 hover:bg-white/5 hover:text-white'}`}>
+                <Icon size={16} />{label}
+              </button>
+            ))}
+          </div>
+        </nav>
+
+        <main className="mx-auto max-w-6xl space-y-6 px-4 py-5 pb-32 sm:px-6 sm:py-8 sm:pb-12">
           {q.isError && <div role="alert" className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">Le tableau de bord est momentanément indisponible. Vérifiez la connexion puis actualisez.</div>}
 
           {tab === 'home' && (
@@ -173,8 +186,15 @@ function Admin() {
           {tab === 'profile' && <section className="space-y-4"><h1 className="text-2xl font-extrabold">Profil administrateur</h1><div className="flex items-center gap-4 rounded-2xl border border-violet-500/25 bg-[#151020] p-5"><div className="flex h-14 w-14 items-center justify-center rounded-full bg-violet-600/20 text-violet-300"><ShieldCheck size={28} /></div><div><p className="font-bold">Administrateur GENOS</p><p className="text-xs text-slate-400">Session authentifiée</p><span className="mt-2 inline-flex rounded-full bg-emerald-500/10 px-2.5 py-1 text-[10px] text-emerald-300"><CheckCircle2 size={12} className="mr-1" /> Accès vérifié</span></div></div></section>}
         </main>
 
-        <nav aria-label="Navigation administration" className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#090812]/95 px-1 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl sm:hidden">
-          <div className="mx-auto grid max-w-lg grid-cols-6 gap-1">{navItems.map(({ id, label, icon: Icon }) => <button key={id} type="button" onClick={() => go(id)} aria-current={tab === id ? 'page' : undefined} className={`flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium transition ${tab === id ? 'text-violet-400' : 'text-slate-500'}`}><Icon size={20} /><span className="truncate">{label}</span>{tab === id && <span className="h-0.5 w-8 rounded-full bg-violet-500" />}</button>)}</div>
+        <nav aria-label="Navigation administration" className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#090812]/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl sm:hidden">
+          <div className="mx-auto flex max-w-full gap-1 overflow-x-auto overscroll-x-contain [scrollbar-width:thin]">
+            {navItems.map(({ id, label, icon: Icon }) => (
+              <button key={id} type="button" onClick={() => go(id)} aria-current={tab === id ? 'page' : undefined}
+                className={`flex min-w-[68px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-[10px] font-medium transition ${tab === id ? 'bg-violet-500/10 text-violet-400' : 'text-slate-500'}`}>
+                <Icon size={19} /><span>{label}</span>{tab === id && <span className="h-0.5 w-7 rounded-full bg-violet-500" />}
+              </button>
+            ))}
+          </div>
         </nav>
       </div>
     </Shell>
