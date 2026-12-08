@@ -13,6 +13,7 @@ import { contentsQuery, commentsQuery, addComment, deleteComment, toggleLike, to
 import { ShareButton, SafetyTools } from './social-tools';
 import './shorts-feed.css';
 import './movie-box-intro.css';
+import { AAdsPlacement } from '@/components/genos/aads-ad';
 
 export function ContentGrid({items}:{items:ContentItem[]}) {
  return items.length ? (
@@ -176,7 +177,7 @@ function formatCommentTime(value:string) {
 }
 export function Player({url,id,episodeId=null,resume=0,contentType}:{url:string;id:number;episodeId?:number|null;resume?:number;contentType?:string}) {
  const {user}=useAuth();const last=useRef(0);const videoRef=useRef<HTMLVideoElement>(null);const timerRef=useRef<number|null>(null);
- const [introPending,setIntroPending]=useState(false);const [introPlaying,setIntroPlaying]=useState(false);
+ const [introPending,setIntroPending]=useState(false);const [introPlaying,setIntroPlaying]=useState(false);const [videoAdVisible,setVideoAdVisible]=useState(false);
  const normalizedType=(contentType??"").toLowerCase();
  const isMovieBoxTitle=["film","drama","manga","anime","cartoon","video"].includes(normalizedType);
  const isDrama=normalizedType==="drama";
@@ -219,7 +220,8 @@ export function Player({url,id,episodeId=null,resume=0,contentType}:{url:string;
   },isDrama?850:1350);
  }
  return <div className="genos-player-wrap">
-  <video ref={videoRef} key={url} src={url} controls={!introPending&&!introPlaying} playsInline preload="metadata" className="aspect-video w-full bg-background" onLoadedMetadata={e=>{if(resume>0&&resume<e.currentTarget.duration)e.currentTarget.currentTime=resume;}} onTimeUpdate={e=>{const v=e.currentTarget;if(user&&v.currentTime-last.current>10){last.current=v.currentTime;void saveProgress(user.id,id,v.currentTime,Number.isFinite(v.duration)?v.duration:null,episodeId);}}} onPause={e=>{const v=e.currentTarget;if(user)void saveProgress(user.id,id,v.currentTime,Number.isFinite(v.duration)?v.duration:null,episodeId);}} />
+  <video ref={videoRef} key={url} src={url} controls={!introPending&&!introPlaying} playsInline preload="metadata" className="aspect-video w-full bg-background" onLoadedMetadata={e=>{if(resume>0&&resume<e.currentTarget.duration)e.currentTarget.currentTime=resume;}} onTimeUpdate={e=>{const v=e.currentTarget;if(v.currentTime>=60)setVideoAdVisible(true);if(user&&v.currentTime-last.current>10){last.current=v.currentTime;void saveProgress(user.id,id,v.currentTime,Number.isFinite(v.duration)?v.duration:null,episodeId);}}} onPause={e=>{const v=e.currentTarget;if(user)void saveProgress(user.id,id,v.currentTime,Number.isFinite(v.duration)?v.duration:null,episodeId);}} />
+  {videoAdVisible&&<div className="mt-3"><AAdsPlacement placement="video" /></div>}
   {introPending&&!introPlaying&&<button type="button" className="genos-intro-start" onClick={beginPlayback} aria-label="Lancer la vidéo"><span className="genos-intro-start-icon">▶</span><span>Lire</span></button>}
   {introPlaying&&<div className={`genos-intro-overlay ${isDrama?"genos-intro-overlay--drama":"genos-intro-overlay--oukling"}`} role="status" aria-label={isDrama?"Signature officielle GENOS":"Signature GENOS OUKLING"}>
    <img src={officialLogo.url} alt="GENOS" className="genos-intro-logo" />
