@@ -84,6 +84,7 @@ function AnimeVotePage() {
         <section className="anime-vote-notice">
           {data.status === "open" ? <><CheckCircle2 size={18} /><span>Le vote est ouvert jusqu’au {end.toLocaleDateString("fr-FR")}.</span></> : data.status === "upcoming" ? <><Clock3 size={18} /><span>Le vote ouvre le {new Date(event.startsAt).toLocaleDateString("fr-FR")}.</span></> : <><Crown size={18} /><span>Le vote est terminé. Résultats officiels le {results.toLocaleDateString("fr-FR")}.</span></>}
         </section>
+        {data.myVotes > 0 && <section className="anime-vote-reward-notice"><div className="anime-vote-reward-notice__icon">🎁</div><div><strong>Récompense surprise GENOS : 20 gagnants !</strong><p>Après la clôture, 20 participants ayant utilisé plus de 11 votes seront tirés au sort. Récompenses possibles : badge bleu événement ou badge noir pendant 7 jours, Premium hebdomadaire offert ou mise en avant de 3 publications. Le tirage est aléatoire et chaque compte ne peut gagner qu’une fois.</p></div></section>}
         {!user && <p className="anime-vote-login"><LockKeyhole size={15} /> <Link to="/sign-in">Connectez-vous</Link> pour utiliser vos 11 votes mensuels.</p>}
       </main>
     </Shell>
