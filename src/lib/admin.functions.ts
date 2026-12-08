@@ -44,3 +44,31 @@ export const adminAction=createServerFn({method:'POST'}).middleware([requireSupa
  else {const {data:p}=await db.from('profiles').select('user_id,is_official').eq('id',data.id).single();if(!p)throw new Error('Profil introuvable.');if(p.is_official||p.user_id===context.userId)throw new Error('La page officielle et votre compte sont protégés.');const {error:e}=await db.from('profiles').update(data.action==='verify'?{is_verified:data.value}:{status:data.value}).eq('id',data.id);if(e)throw new Error('Modification impossible.');}
  return {ok:true};
 });
+
+
+const adPlacementSchema=z.array(z.object({
+ placement_key:z.enum(['home','feed','shorts','moviebox','video']),
+ network:z.enum(['off','aads','monetag']),
+ enabled:z.boolean(),
+ aads_unit_id:z.string().max(40),
+ monetag_zone_id:z.string().max(80),
+ monetag_script_url:z.string().max(500),
+ frequency:z.number().int().min(1).max(100),
+})).length(5);
+
+export const getAdPlacementSettings=createServerFn({method:'GET'}).handler(async()=>{
+ const {supabaseAdmin:db}=await import('@/integrations/supabase/client.server');
+ const {data,error}=await db.from('ad_placement_settings').select('placement_key,network,enabled,aads_unit_id,monetag_zone_id,monetag_script_url,frequency');
+ if(error)throw new Error('Configuration publicitaire indisponible.');
+ return data??[];
+});
+
+export const saveAdPlacementSettings=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((d:unknown)=>adPlacementSchema.parse(d)).handler(async({data,context})=>{
+ const {data:allowed,error}=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'});
+ if(error)throw new Error('Accès administrateur indisponible.');
+ if(allowed!==true&&!(await isOfficialGenosAccount(context.userId)))throw new Error('Accès administrateur refusé.');
+ const {supabaseAdmin:db}=await import('@/integrations/supabase/client.server');
+ const {error:saveError}=await db.from('ad_placement_settings').upsert(data.map(item=>({...item,updated_at:new Date().toISOString()})),{onConflict:'placement_key'});
+ if(saveError)throw new Error('Enregistrement des emplacements publicitaires impossible.');
+ return {ok:true};
+});
