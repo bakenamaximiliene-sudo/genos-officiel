@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { Avatar } from "@/components/genos/ui";
 import { CommentsDialog } from "@/components/genos/content-tools";
 import { ShortsAd } from "@/components/genos/shorts-ad";
+import { AnimeVoteShort } from "@/components/genos/anime-vote-short";
 import {
   CreatorFollowButton,
   SafetyTools,
@@ -46,7 +47,8 @@ export function ShortsFeed({ items, initialItemId }: ShortsFeedProps) {
   const slides: Array<
     | { type: "short"; item: ContentItem }
     | { type: "ad"; position: number }
-  > = [];
+    | { type: "anime-vote" }
+  > = [{ type: "anime-vote" }];
   items.forEach((item, index) => {
     slides.push({ type: "short", item });
     if ((index + 1) % 5 === 0) {
@@ -86,7 +88,7 @@ export function ShortsFeed({ items, initialItemId }: ShortsFeedProps) {
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
         if (visible) {
           const target = visible.target as HTMLElement;
-          if (target.dataset["shortAd"] === "true") {
+          if (target.dataset["shortAd"] === "true" || target.dataset["animeVote"] === "true") {
             setActiveId(null);
             return;
           }
@@ -98,7 +100,7 @@ export function ShortsFeed({ items, initialItemId }: ShortsFeedProps) {
     );
 
     feed
-      .querySelectorAll("[data-short-reel], [data-short-ad]")
+      .querySelectorAll("[data-short-reel], [data-short-ad], [data-anime-vote]")
       .forEach((reel) => observer.observe(reel));
     return () => observer.disconnect();
   }, [items]);
@@ -112,6 +114,8 @@ export function ShortsFeed({ items, initialItemId }: ShortsFeedProps) {
       {slides.map((slide) =>
         slide.type === "ad" ? (
           <ShortsAd key={`aads-shorts-${slide.position}`} />
+        ) : slide.type === "anime-vote" ? (
+          <AnimeVoteShort key="monthly-anime-vote-short" />
         ) : (
           <ShortReel
             key={slide.item.id}
