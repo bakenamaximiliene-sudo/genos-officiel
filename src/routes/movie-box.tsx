@@ -4,7 +4,7 @@ import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-quer
 import { ArrowRight, Bookmark, ChevronLeft, ChevronRight, Clapperboard, Film, Flame, Layers, MessageCircle, MoreHorizontal, Play, Rocket, Sparkles, Star, ThumbsUp, Tv } from "lucide-react";
 import { ContentSearchBar } from "@/components/genos/content-search";
 import { AnimeVoteBanner } from "@/components/genos/anime-vote-banner";
-import { AAdsPlacement } from "@/components/genos/aads-ad";
+import { AAdsPlacement, useAdPlacementSettings } from "@/components/genos/aads-ad";
 import { SponsoredAd } from "@/components/genos/sponsored-ad";
 import { CommentsDialog, ContentLink } from "@/components/genos/content-tools";
 import { SafetyTools } from "@/components/genos/social-tools";
@@ -32,6 +32,8 @@ const categories = [
 function MovieBox() {
   const { t, language } = useLanguage();
   const { user } = useAuth();
+  const movieAdSettings = useAdPlacementSettings("moviebox");
+  const movieAdFrequency = Math.max(1, movieAdSettings.data?.frequency ?? 6);
   const viewer = user?.id ?? null;
   const [category, setCategory] = useState<(typeof categories)[number]["id"]>("all");
   const [searchText, setSearchText] = useState("");
@@ -194,7 +196,7 @@ function MovieBox() {
                       saved={favorites.data?.includes(item.id) ?? false}
                       hasProfile={Boolean(profile.data)} profileId={profile.data?.id ?? null}
                     />
-                    {isAdPosition(index + 1) && index < items.length - 1 && <AAdsPlacement placement="moviebox" />}
+                    {(index + 1) % movieAdFrequency === 0 && index < items.length - 1 && <AAdsPlacement placement="moviebox" />}
                     {index === 4 && (
                       <MovieBoxShelf kind="drama" title="Drama Show !" items={dramaShowQuery.data ?? []} loading={dramaShowQuery.isLoading} error={dramaShowQuery.isError} retry={() => void dramaShowQuery.refetch()} />
                     )}
@@ -281,11 +283,6 @@ function MovieBoxShelfCard({ item, kind, rank }: { item: ContentItem; kind: "tre
       <p>{kind === "trending" ? translateContentType(item.contentType, language) : item.creatorName}</p>
     </ContentLink>
   );
-}
-
-function isAdPosition(position: number) {
-  // Repeat the requested 1, 5, 8 rhythm with alternating gaps of four and three posts.
-  return position % 7 === 1 || position % 7 === 5;
 }
 
 function MovieBoxPost({ item, liked, saved, hasProfile, profileId }: { item: ContentItem; liked: boolean; saved: boolean; hasProfile: boolean; profileId: number | null }) {
