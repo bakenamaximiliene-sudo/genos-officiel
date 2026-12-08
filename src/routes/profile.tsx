@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Bookmark, Camera, Clapperboard, Heart, MessageCircle, Pencil, Play, Sparkles, UserRound, Megaphone, Crown, Tags } from "lucide-react";
+import { Bookmark, Camera, Clapperboard, Heart, MessageCircle, Pencil, Play, Sparkles, UserRound, Megaphone, Crown, Tags, Rocket } from "lucide-react";
 import { Avatar, QueryError, Shell, Verified, seo } from "@/components/genos/ui";
 import { useAuth } from "@/hooks/use-auth";
 import { myProfileQuery } from "@/lib/genos-api";
@@ -120,7 +120,7 @@ function WorkRow({ item }: { item: ContentItem }) {
         <h3><ContentLink item={item}>{item.title}</ContentLink></h3>
         <p>{item.viewsCount.toLocaleString("fr-FR")} vues · {publishedLabel(item.publishedAt)}</p>
         {item.synopsis && <p className="line-clamp-2">{item.synopsis}</p>}
-        <div className="reference-row-metrics"><span><Heart size={15} />{item.likesCount.toLocaleString("fr-FR")}</span><span><MessageCircle size={15} />{item.commentsCount.toLocaleString("fr-FR")}</span></div>
+        <div className="reference-row-metrics"><span><Heart size={15} />{item.likesCount.toLocaleString("fr-FR")}</span><span><MessageCircle size={15} />{item.commentsCount.toLocaleString("fr-FR")}</span></div>{item.playbackUrl && item.contentType !== "post" && <Link to="/boost/$contentId" params={{ contentId: String(item.id) }} className="mt-3 inline-flex h-9 items-center gap-2 rounded-full border border-violet-400/40 bg-violet-500/15 px-4 text-xs font-bold text-violet-200 transition hover:border-violet-300 hover:bg-violet-500/25"><Rocket size={14} />Booster cette vidéo</Link>}
       </div>
     </article>
   );
