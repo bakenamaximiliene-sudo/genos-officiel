@@ -1,6 +1,5 @@
-import { useState } from "react";
-import { ActivityIndicator, Pressable, SafeAreaView, StyleSheet, Text, View } from "react-native";
-import { StatusBar } from "expo-status-bar";
+import { useState, type ReactNode } from "react";
+import { ActivityIndicator, Pressable, SafeAreaView, StatusBar, StyleSheet, Text, View } from "react-native";
 import { AuthProvider, useAuth } from "./src/providers/AuthProvider";
 import { hasMobileBackendConfig } from "./src/lib/supabase";
 import { ContentListScreen } from "./src/screens/ContentListScreen";
@@ -55,7 +54,7 @@ function AppShell() {
   if (!hasMobileBackendConfig) {
     return (
       <SafeAreaView style={styles.safe}>
-        <StatusBar style="light" />
+        <StatusBar barStyle="light-content" />
         <View style={styles.config}>
           <Text style={styles.brand}>GENOS</Text>
           <Text style={styles.configTitle}>Configuration nécessaire</Text>
@@ -66,10 +65,10 @@ function AppShell() {
   }
 
   if (loading) {
-    return <SafeAreaView style={styles.safe}><StatusBar style="light" /><View style={styles.loading}><ActivityIndicator color="#A77AFF" size="large" /></View></SafeAreaView>;
+    return <SafeAreaView style={styles.safe}><StatusBar barStyle="light-content" /><View style={styles.loading}><ActivityIndicator color="#A77AFF" size="large" /></View></SafeAreaView>;
   }
 
-  let screen;
+  let screen: ReactNode;
   switch (activeTab) {
     case "home": screen = <ContentListScreen mode="home" />; break;
     case "studio": screen = <FeatureScreen title="AI Studio" description="Imagine et crée tes propres univers avec les outils IA de GENOS." />; break;
@@ -80,7 +79,7 @@ function AppShell() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <StatusBar style="light" />
+      <StatusBar barStyle="light-content" />
       <View style={styles.header}>
         <Text style={styles.brand}>GENOS</Text>
         <Text style={styles.tagline}>tout commence ici</Text>
