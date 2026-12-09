@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "GENOS",
+    "slug": "genos-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "scheme": "genos",
+    "newArchEnabled": true,
+    "icon": "../public/favicon.png",
+    "android": {
+      "package": "com.genos.officiel",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#09070F",
+        "foregroundImage": "../public/favicon.png"
+      }
+    },
+    "plugins": [
+      "expo-secure-store"
+    ]
+  }
+}
