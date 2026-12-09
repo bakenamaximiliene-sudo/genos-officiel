@@ -60,19 +60,17 @@ self.addEventListener("fetch", (event) => {
   event.respondWith((async () => {
     const cache = await caches.open(RUNTIME_CACHE);
     const cached = await cache.match(request);
-    const network = fetch(request).then(async (response) => {
+    if (cached) return cached;
+
+    try {
+      const response = await fetch(request);
       if (response && response.ok && response.type === "basic") {
         await cache.put(request, response.clone());
         await trimRuntimeCache(cache);
       }
       return response;
-    }).catch(() => null);
-
-    // Return cached app assets immediately; refresh them in the background.
-    if (cached) {
-      event.waitUntil(network);
-      return cached;
+    } catch {
+      return new Response("", { status: 504, statusText: "Offline" });
     }
-    return (await network) || new Response("", { status: 504, statusText: "Offline" });
   })());
 });
