@@ -7,14 +7,9 @@
     "userInterfaceStyle": "dark",
     "scheme": "genos",
     "newArchEnabled": true,
-    "icon": "../public/favicon.png",
     "android": {
       "package": "com.genos.officiel",
-      "versionCode": 1,
-      "adaptiveIcon": {
-        "backgroundColor": "#09070F",
-        "foregroundImage": "../public/favicon.png"
-      }
+      "versionCode": 1
     },
     "plugins": [
       "expo-secure-store"
