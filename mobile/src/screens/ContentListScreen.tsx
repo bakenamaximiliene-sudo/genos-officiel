@@ -61,7 +61,7 @@ export function ContentListScreen({ mode }: { mode: ScreenMode }) {
         })));
       } else {
         const args: Record<string, string | number> = {
-          p_sort: mode === "home" ? "new" : "new",
+          p_sort: "new",
           p_limit: 30,
           p_offset: 0,
         };
