@@ -8,7 +8,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { AuthProvider } from "@/hooks/use-auth";
 import { LanguageProvider } from "@/lib/language";
@@ -138,6 +138,28 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+function NetworkStatus() {
+  const [online, setOnline] = useState(true);
+
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    update();
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
+
+  if (online) return null;
+  return (
+    <div role="status" aria-live="polite" className="fixed inset-x-0 top-0 z-[10001] border-b border-amber-400/30 bg-[#211707] px-3 py-2 text-center text-xs font-medium text-amber-100">
+      Vous êtes hors ligne — GENOS affiche uniquement les ressources déjà enregistrées.
+    </div>
+  );
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
@@ -146,6 +168,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <LanguageProvider>
         <AuthProvider>
+          <NetworkStatus />
           <Outlet />
           <AnimeVoteCelebration />
           <Toaster theme="dark" />
