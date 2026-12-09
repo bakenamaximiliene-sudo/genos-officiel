@@ -29,7 +29,7 @@ const secureSessionStorage = {
   },
   async setItem(key: string, value: string): Promise<void> {
     await this.removeItem(key);
-    const chunkSize = 1400;
+    const chunkSize = 500;
     const chunks = value.match(new RegExp(`[\\s\\S]{1,${chunkSize}}`, "g")) ?? [""];
     if (chunks.length > 32) {
       throw new Error("La session GENOS dépasse la capacité de stockage sécurisé.");
