@@ -5,16 +5,17 @@ import "./aads-ad.css";
 export type AdPlacementKind = "home" | "feed" | "shorts" | "moviebox" | "video";
 type PlacementConfig = {
   placement_key: AdPlacementKind;
+  network: "off" | "aads" | "monetag";
   enabled: boolean;
   aads_unit_id: string;
   frequency: number;
 };
 const DEFAULTS: Record<AdPlacementKind, PlacementConfig> = {
-  home: { placement_key: "home", enabled: true, aads_unit_id: "2464558", frequency: 6 },
-  feed: { placement_key: "feed", enabled: true, aads_unit_id: "2464558", frequency: 6 },
-  shorts: { placement_key: "shorts", enabled: true, aads_unit_id: "2464558", frequency: 6 },
-  moviebox: { placement_key: "moviebox", enabled: true, aads_unit_id: "2464558", frequency: 6 },
-  video: { placement_key: "video", enabled: false, aads_unit_id: "2464558", frequency: 6 },
+  home: { placement_key: "home", network: "aads", enabled: true, aads_unit_id: "2464558", frequency: 6 },
+  feed: { placement_key: "feed", network: "aads", enabled: true, aads_unit_id: "2464558", frequency: 6 },
+  shorts: { placement_key: "shorts", network: "aads", enabled: true, aads_unit_id: "2464558", frequency: 6 },
+  moviebox: { placement_key: "moviebox", network: "aads", enabled: true, aads_unit_id: "2464558", frequency: 6 },
+  video: { placement_key: "video", network: "off", enabled: false, aads_unit_id: "2464558", frequency: 6 },
 };
 
 export function useAdPlacementSettings(placement: AdPlacementKind) {
@@ -23,24 +24,25 @@ export function useAdPlacementSettings(placement: AdPlacementKind) {
     queryFn: async () => {
       const { data, error } = await (supabase as any)
         .from("ad_placement_settings")
-        .select("placement_key,enabled,aads_unit_id,frequency")
+        .select("placement_key,network,enabled,aads_unit_id,frequency")
         .eq("placement_key", placement)
         .maybeSingle();
       if (error) throw error;
       return (data as PlacementConfig | null) ?? DEFAULTS[placement];
     },
-    // The fallback config is rendered immediately; refresh settings in the background.
-    staleTime: 5 * 60_000,
+    // Render the configured A-Ads fallback immediately, then refresh in the background.
+    staleTime: 60_000,
     gcTime: 30 * 60_000,
-    refetchOnWindowFocus: false,
-    retry: 0,
+    refetchOnWindowFocus: true,
+    retry: 1,
   });
 }
 
 export function AAdsPlacement({ placement }: { placement: AdPlacementKind }) {
   const query = useAdPlacementSettings(placement);
   const config = query.data ?? DEFAULTS[placement];
-  if (!config.enabled) return null;
+  // Never show an A-Ads iframe when the administrator selected another network or disabled this slot.
+  if (!config.enabled || config.network !== "aads") return null;
 
   const unitId = /^[0-9]{4,20}$/.test(config.aads_unit_id)
     ? config.aads_unit_id
@@ -55,6 +57,7 @@ export function AAdsPlacement({ placement }: { placement: AdPlacementKind }) {
         title={`Publicité A-ADS · ${placement}`}
         className="genos-aads__iframe"
         loading="eager"
+        referrerPolicy="no-referrer-when-downgrade"
       />
     </aside>
   );
