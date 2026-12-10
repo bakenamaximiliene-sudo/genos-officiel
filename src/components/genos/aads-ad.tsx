@@ -29,15 +29,18 @@ export function useAdPlacementSettings(placement: AdPlacementKind) {
       if (error) throw error;
       return (data as PlacementConfig | null) ?? DEFAULTS[placement];
     },
-    staleTime: 60_000,
-    retry: 1,
+    // The fallback config is rendered immediately; refresh settings in the background.
+    staleTime: 5 * 60_000,
+    gcTime: 30 * 60_000,
+    refetchOnWindowFocus: false,
+    retry: 0,
   });
 }
 
 export function AAdsPlacement({ placement }: { placement: AdPlacementKind }) {
   const query = useAdPlacementSettings(placement);
   const config = query.data ?? DEFAULTS[placement];
-  if (query.isLoading || !config.enabled) return null;
+  if (!config.enabled) return null;
 
   const unitId = /^[0-9]{4,20}$/.test(config.aads_unit_id)
     ? config.aads_unit_id
@@ -51,7 +54,7 @@ export function AAdsPlacement({ placement }: { placement: AdPlacementKind }) {
         src={`https://acceptable.a-ads.com/${unitId}/?size=Adaptive`}
         title={`Publicité A-ADS · ${placement}`}
         className="genos-aads__iframe"
-        loading="lazy"
+        loading="eager"
       />
     </aside>
   );
