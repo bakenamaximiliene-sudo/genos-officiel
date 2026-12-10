@@ -15,18 +15,30 @@ export type JikanAnime = {
 };
 
 export async function searchJikanAnime(title: string, signal?: AbortSignal): Promise<JikanAnime | null> {
-  const params = new URLSearchParams({ q: title, limit: "1", sfw: "true" });
+  const cleanTitle = title.trim();
+  if (!cleanTitle) return null;
+  const params = new URLSearchParams({ q: cleanTitle, limit: "5", sfw: "true" });
   const response = await fetch(`https://api.jikan.moe/v4/anime?${params.toString()}`, {
     signal,
     headers: { Accept: "application/json" },
   });
-  if (!response.ok) throw new Error(response.status === 429 ? "Jikan est temporairement limité. Réessayez dans quelques secondes." : "Les informations Jikan sont momentanément indisponibles.");
+  if (!response.ok) {
+    if (response.status === 429) throw new Error("Jikan est temporairement limité. Réessayez dans quelques secondes.");
+    throw new Error("Les informations Jikan sont momentanément indisponibles.");
+  }
   const payload = await response.json() as { data?: JikanAnime[] };
-  return payload.data?.[0] ?? null;
+  const results = payload.data ?? [];
+  const normalized = cleanTitle.toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const exact = results.find((anime) =>
+    [anime.title, anime.title_english].some((candidate) =>
+      candidate?.toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim() === normalized
+    )
+  );
+  return exact ?? results[0] ?? null;
 }
 
 export const jikanAnimeQuery = (title: string) => queryOptions({
-  queryKey: ["jikan-anime", title],
+  queryKey: ["jikan-anime", title.trim().toLocaleLowerCase()],
   enabled: Boolean(title.trim()),
   queryFn: ({ signal }) => searchJikanAnime(title, signal),
   staleTime: 24 * 60 * 60 * 1000,
