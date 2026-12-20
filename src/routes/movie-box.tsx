@@ -105,7 +105,7 @@ function MovieBox() {
 
   // Keep each creation in one place: featured titles are not repeated in shelves or the latest feed.
   const featuredId = feature?.id;
-  const displayedShelfIds = new Set<string>();
+  const displayedShelfIds = new Set<number>();
   const shelfTrendingItems = trendingItems.filter((item) => {
     if (item.id === featuredId || displayedShelfIds.has(item.id)) return false;
     displayedShelfIds.add(item.id);
