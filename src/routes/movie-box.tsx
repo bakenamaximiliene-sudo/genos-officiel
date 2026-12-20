@@ -13,7 +13,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { myProfileQuery } from "@/lib/genos-api";
 import { translateContentType, useLanguage } from "@/lib/language";
 import { toast } from "sonner";
-import { favoritesQuery, fetchMovieBoxHighlights, fetchPersonalizedContents, fetchStudioContents, likedContentIdsQuery, toggleFavorite, toggleLike, type ListArgs, type ContentItem, type MovieBoxHighlight } from "@/lib/social-api";
+import { favoritesQuery, fetchMovieBoxHighlights, fetchPersonalizedContents, fetchStudioContents, recordRecommendationEvent, likedContentIdsQuery, toggleFavorite, toggleLike, type ListArgs, type ContentItem, type MovieBoxHighlight } from "@/lib/social-api";
 
 export const Route = createFileRoute("/movie-box")({
   head: () => seo("Movie Box — GENOS", "Films, séries, animés et créations des artistes GENOS."),
@@ -291,6 +291,11 @@ function MovieBoxShelf({ kind, title, items, loading, error, retry }: {
 
 function MovieBoxShelfCard({ item, kind, rank }: { item: ContentItem; kind: "trending" | "popular" | "drama"; rank: number }) {
   const { language } = useLanguage();
+  useEffect(() => {
+    if (kind === "drama") {
+      void recordRecommendationEvent(item.id, "moviebox_drama", "impression").catch(() => undefined);
+    }
+  }, [item.id, kind]);
   return (
     <ContentLink item={item} className={`reference-card reference-card--portrait movie-box-shelf-card movie-box-shelf-card--${kind}`}>
       <div className="reference-card-media movie-box-shelf-media">
