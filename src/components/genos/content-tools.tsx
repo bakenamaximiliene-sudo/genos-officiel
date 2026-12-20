@@ -8,12 +8,11 @@ import { useAuth } from '@/hooks/use-auth';
 import { Avatar } from '@/components/genos/ui';
 import { myProfileQuery } from '@/lib/genos-api';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import { contentsQuery, commentsQuery, addComment, deleteComment, toggleLike, toggleFavorite, saveProgress, favoritesQuery, historyQuery, type ContentItem } from '@/lib/social-api';
+import { contentsQuery, commentsQuery, addComment, deleteComment, toggleLike, toggleFavorite, saveProgress, favoritesQuery, historyQuery, recordRecommendationEvent, type ContentItem } from '@/lib/social-api';
 import { ShareButton, SafetyTools } from './social-tools';
 import './shorts-feed.css';
 import './movie-box-intro.css';
 import { AAdsPlacement } from '@/components/genos/aads-ad';
-import { recordRecommendationEvent } from '@/lib/social-api';
 
 export function ContentGrid({items}:{items:ContentItem[]}) {
  return items.length ? (
