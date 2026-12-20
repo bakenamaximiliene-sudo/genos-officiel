@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { recordContentView } from "@/lib/genos-api";
+import { recordRecommendationEvent } from "@/lib/social-api";
 import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -137,6 +138,7 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
   const queryClient = useQueryClient();
   useEffect(() => {
     if (!active) return;
+    void recordRecommendationEvent(item.id, "shorts", "impression").catch(() => undefined);
     let cancelled = false;
     const timer = window.setTimeout(() => {
       void recordContentView(item.id).then((count) => {
@@ -146,6 +148,8 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
     return () => { cancelled = true; window.clearTimeout(timer); };
   }, [active, item.id, queryClient]);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const lastProgressRef = useRef(0);
+  const completionSentRef = useRef(false);
   const [liked, setLiked] = useState(item.likedByMe);
   const [muted, setMuted] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -181,6 +185,7 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
     setLiked(next);
     try {
       await toggleLike(item.id, liked);
+      if (next) void recordRecommendationEvent(item.id, "shorts", "like").catch(() => undefined);
       await queryClient.invalidateQueries({ queryKey: ["contents"] });
     } catch (error) {
       setLiked(!next);
@@ -194,6 +199,7 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
     if (!user) return;
     try {
       await toggleFavorite(user.id, item.id, saved);
+      if (!saved) void recordRecommendationEvent(item.id, "shorts", "favorite").catch(() => undefined);
       await queryClient.invalidateQueries({ queryKey: ["favorites", user.id] });
     } catch (error) {
       toast.error(
@@ -204,6 +210,7 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
 
   async function onShare() {
     try {
+      void recordRecommendationEvent(item.id, "shorts", "share").catch(() => undefined);
       const result = await shareUrl(
         `/shorts?contentId=${item.id}`,
         item.title,
@@ -228,6 +235,23 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
           playsInline
           preload={active ? "metadata" : "none"}
           onClick={() => setPaused((value) => !value)}
+          onPlay={() => void recordRecommendationEvent(item.id, "shorts", "watch_start").catch(() => undefined)}
+          onTimeUpdate={(event) => {
+            const video = event.currentTarget;
+            const current = video.currentTime;
+            const duration = video.duration;
+            if (current + 0.75 < lastProgressRef.current) {
+              completionSentRef.current = false;
+              void recordRecommendationEvent(item.id, "shorts", "replay").catch(() => undefined);
+            }
+            if (duration > 0 && current >= duration * 0.9 && !completionSentRef.current) {
+              completionSentRef.current = true;
+              void recordRecommendationEvent(item.id, "shorts", "watch_complete", current, Math.min(1, current / duration)).catch(() => undefined);
+            } else if (current - lastProgressRef.current >= 8 && duration > 0) {
+              void recordRecommendationEvent(item.id, "shorts", "watch_progress", current, Math.min(1, current / duration)).catch(() => undefined);
+            }
+            lastProgressRef.current = current;
+          }}
           aria-label={`${t("shorts.play")} : ${item.title}`}
         />
       ) : item.posterUrl || item.imageUrl ? (
