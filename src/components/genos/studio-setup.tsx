@@ -14,6 +14,8 @@ type Project = Database["public"]["Tables"]["projects"]["Row"];
 type Scene = Database["public"]["Tables"]["scenes"]["Row"];
 
 export async function uploadStudioFile(userId: string, projectId: string, file: File) {
+  if (!file.size) throw new Error("Le fichier est vide.");
+  if (file.size > 450 * 1024 * 1024) throw new Error("Le fichier dépasse la limite de 450 Mo.");
   const ext = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "bin";
   const path = `${userId}/studio/${projectId}/${crypto.randomUUID()}.${ext}`;
   const up = await supabase.storage.from("media").upload(path, file, { contentType: file.type });
