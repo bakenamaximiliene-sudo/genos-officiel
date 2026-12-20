@@ -5,7 +5,7 @@ import { ArrowRight, Bookmark, Clapperboard, Flame, MessageCircle, MoreHorizonta
 import { Avatar, CreatorTile, QueryError, Shell, Skeletons, Verified, seo } from "@/components/genos/ui";
 import { homeOverviewQuery, myProfileQuery } from "@/lib/genos-api";
 import { useAuth } from "@/hooks/use-auth";
-import { contentsQuery, favoritesQuery, fetchContents, fetchPersonalizedContents, recordRecommendationEvent, homeFeedQuery, toggleFavorite, toggleLike, type ContentItem, type HomeFeedItem } from "@/lib/social-api";
+import { favoritesQuery, fetchContents, fetchPersonalizedContents, recordRecommendationEvent, homeFeedQuery, toggleFavorite, toggleLike, type ContentItem, type HomeFeedItem } from "@/lib/social-api";
 import { CreatorFollowButton, SafetyTools } from "@/components/genos/social-tools";
 import { CommentsDialog, ContentLink } from "@/components/genos/content-tools";
 import { ContentSearchBar } from "@/components/genos/content-search";
@@ -57,8 +57,14 @@ function Home() {
     ...homeFeedQuery(mine.data?.id ?? null, viewer),
     enabled: !authLoading && (!user || mine.isSuccess),
   });
-  const trending = useQuery(contentsQuery({ sort: "trending", limit: 24 }, viewer));
-  const shorts = useQuery(contentsQuery({ type: "short", sort: "new", limit: 12 }, viewer));
+  const trending = useQuery({
+    queryKey: ["personalized-contents", "home-highlights", viewer],
+    queryFn: () => fetchPersonalizedContents({ surface: "home", limit: 24 }),
+  });
+  const shorts = useQuery({
+    queryKey: ["personalized-contents", "shorts-shelf", viewer],
+    queryFn: () => fetchPersonalizedContents({ surface: "shorts", type: "short", limit: 12 }),
+  });
   const type = categoryTypes[category] ?? null;
   const source = type === "short" ? shorts.data ?? [] : trending.data ?? [];
   const visible = type ? source.filter((item) => item.contentType === type) : source;
@@ -240,6 +246,7 @@ function ContentFeed({
   const impressedIds = useRef(new Set<number>());
 
   useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
     const nodes = document.querySelectorAll<HTMLElement>("[data-genos-feed-content]");
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
