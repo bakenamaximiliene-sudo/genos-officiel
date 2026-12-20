@@ -1,9 +1,12 @@
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, BadgeCheck, Check, Crown, Film, Infinity, LockKeyhole, Sparkles, WandSparkles } from "lucide-react";
 import { Shell, seo } from "@/components/genos/ui";
 import { useAuth } from "@/hooks/use-auth";
 import { useQuery } from "@tanstack/react-query";
 import { myProfileQuery } from "@/lib/genos-api";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/premium")({
   head: () => seo("GENOS Premium — Créez sans limites", "Découvrez les abonnements GENOS Premium."),
@@ -28,7 +31,7 @@ const plans = [
   {
     id: "weekly",
     name: "Premium Hebdomadaire",
-    price: "4 $",
+    price: "10 $",
     period: "par semaine",
     description: "Pour accélérer vos créations au quotidien.",
     featured: false,
@@ -59,9 +62,24 @@ const plans = [
 ];
 
 function PremiumPage() {
+  const [buying, setBuying] = useState<string | null>(null);
   const { user, loading } = useAuth();
   const profile = useQuery(myProfileQuery(user?.id ?? null));
   const officialTestAccess = profile.data?.isOfficial === true;
+  async function buyPremium(planId: string) {
+    if (!user) { toast.error("Connectez-vous pour souscrire à Premium."); return; }
+    setBuying(planId);
+    try {
+      const { data, error } = await (supabase as any).functions.invoke("genos-premium-checkout", { body: { plan: planId } });
+      if (error) throw new Error(error.message || "Impossible de démarrer le paiement.");
+      if (data?.error) throw new Error(data.error);
+      if (typeof data?.checkoutUrl !== "string") throw new Error("Lien de paiement ViaziPay manquant.");
+      window.location.assign(data.checkoutUrl);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Le paiement Premium n'a pas pu démarrer.");
+      setBuying(null);
+    }
+  }
 
   return (
     <Shell reference>
@@ -109,11 +127,11 @@ function PremiumPage() {
                 <ul className="flex-1 space-y-3">
                   {plan.benefits.map((benefit) => <li key={benefit} className="flex items-start gap-2.5 text-sm leading-5 text-zinc-300"><Check size={16} className="mt-0.5 shrink-0 text-violet-300" />{benefit}</li>)}
                 </ul>
-                {officialTestAccess ? <div className="mt-7 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-violet-400/30 bg-violet-500/10 px-4 text-sm font-semibold text-violet-100"><Check size={16} />Accès test gratuit activé</div> : <button type="button" disabled className="mt-7 flex h-11 w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[.06] px-4 text-sm font-semibold text-zinc-400" title="Le paiement Premium doit encore être connecté côté serveur"><LockKeyhole size={15} />Paiement bientôt disponible</button>}
+                {officialTestAccess ? <div className="mt-7 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-violet-400/30 bg-violet-500/10 px-4 text-sm font-semibold text-violet-100"><Check size={16} />Accès test gratuit activé</div> : <button type="button" disabled={buying !== null || !user || loading} onClick={() => void buyPremium(plan.id)} className="mt-7 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">{buying === plan.id ? "Préparation du paiement…" : "Payer avec ViaziPay"}</button>}
               </article>
             ))}
           </div>
-          <p className="mx-auto mt-4 max-w-3xl text-center text-xs leading-5 text-zinc-500">Les paiements ne sont pas encore activés : aucun montant ne sera débité depuis cette page. Les avantages seront activés uniquement après confirmation du paiement par le serveur GENOS.</p>
+          <p className="mx-auto mt-4 max-w-3xl text-center text-xs leading-5 text-zinc-500">Le paiement est effectué sur la page sécurisée ViaziPay. Les avantages Premium sont activés uniquement après confirmation serveur du paiement.</p>
         </section>
 
         <section className="mt-10 grid gap-4 md:grid-cols-2">
