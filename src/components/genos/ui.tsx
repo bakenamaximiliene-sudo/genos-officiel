@@ -109,7 +109,7 @@ function Header({ reference = false }: { reference?: boolean }) {
         <a href="/profile#profile-contents" onClick={closeMenu}><Wallet /><span>Booster mes contenus</span></a>
         <a href="/profile#profile-library" onClick={closeMenu}><Bookmark /><span>Favoris & bibliothèque</span></a>
         <Link to="/search" onClick={closeMenu}><Search /><span>Découvrir les créateurs</span></Link>
-        {adminAccess.data?.isAdmin && <Link to="/admin" onClick={closeMenu}><ShieldCheck /><span>Administration</span></Link>}
+        {(adminAccess.data?.isAdmin || user.email?.toLowerCase() === "billongekengjosephmariedevaleu@gmail.com") && <Link to="/admin" onClick={closeMenu}><ShieldCheck /><span>Tableau de bord administrateur</span></Link>}
       </nav>
 
       <section className="genos-menu-accordion">
