@@ -100,14 +100,14 @@ function Header({ reference = false }: { reference?: boolean }) {
       <nav className="genos-menu-grid" aria-label="Fonctionnalités GENOS">
         <Link to="/studio" onClick={closeMenu}><Sparkles /><span>Créateur Studio</span></Link>
         <Link to="/movie-box" onClick={closeMenu}><Film /><span>Movie Box</span></Link>
-        <Link to="/shorts" search={{contentId:undefined}} onClick={closeMenu}><Clapperboard /><span>Shorts</span></Link>
-        <a href="/profile#profile-contents" onClick={closeMenu}><Clapperboard /><span>Mes contenus</span></a>
+        <Link to="/shorts" onClick={closeMenu}><Clapperboard /><span>Shorts</span></Link>
+        <Link to="/profile" hash="profile-contents" onClick={closeMenu}><Clapperboard /><span>Mes contenus</span></Link>
         <Link to="/premium" onClick={closeMenu}><Crown /><span>Premium</span></Link>
         <Link to="/club" onClick={closeMenu}><Users /><span>Clubs</span></Link>
         <Link to="/vote" onClick={closeMenu}><Vote /><span>Vote Anime</span></Link>
         <Link to="/ads" onClick={closeMenu}><Megaphone /><span>Publicité</span></Link>
-        <a href="/profile#profile-contents" onClick={closeMenu}><Wallet /><span>Booster mes contenus</span></a>
-        <a href="/profile#profile-library" onClick={closeMenu}><Bookmark /><span>Favoris & bibliothèque</span></a>
+        <Link to="/profile" hash="profile-contents" onClick={closeMenu}><Wallet /><span>Booster mes contenus</span></Link>
+        <Link to="/profile" hash="profile-library" onClick={closeMenu}><Bookmark /><span>Favoris & bibliothèque</span></Link>
         <Link to="/search" onClick={closeMenu}><Search /><span>Découvrir les créateurs</span></Link>
         {(adminAccess.data?.isAdmin || user.email?.toLowerCase() === "billongekengjosephmariedevaleu@gmail.com") && <Link to="/admin" onClick={closeMenu}><ShieldCheck /><span>Tableau de bord</span></Link>}
       </nav>
@@ -115,14 +115,14 @@ function Header({ reference = false }: { reference?: boolean }) {
       <section className="genos-menu-accordion">
         <button type="button" onClick={() => setSettingsOpen(!settingsOpen)} aria-expanded={settingsOpen}><ShieldCheck /><span>Paramètres et confidentialité</span><ChevronDown className={settingsOpen ? "is-open" : ""} /></button>
         {settingsOpen && <div className="genos-menu-subpanel">
-          <a href="/confidentialite" onClick={closeMenu}>Confidentialité</a>
-          <a href="/conditions" onClick={closeMenu}>Conditions d’utilisation</a>
+          <Link to="/confidentialite" onClick={closeMenu}>Confidentialité</Link>
+          <Link to="/conditions" onClick={closeMenu}>Conditions d’utilisation</Link>
           <div className="genos-language-switch genos-language-inline"><span>Langue</span><button type="button" data-active={language === "fr"} onClick={() => setLanguage("fr")}>Français</button><button type="button" data-active={language === "en"} onClick={() => setLanguage("en")}>English</button></div>
         </div>}
       </section>
       <section className="genos-menu-accordion">
         <button type="button" onClick={() => setHelpOpen(!helpOpen)} aria-expanded={helpOpen}><CircleHelp /><span>Aide et assistance</span><ChevronDown className={helpOpen ? "is-open" : ""} /></button>
-        {helpOpen && <div className="genos-menu-subpanel"><Link to="/search" onClick={closeMenu}>Rechercher sur GENOS</Link><a href="/conditions" onClick={closeMenu}>Consulter les conditions d’utilisation</a></div>}
+        {helpOpen && <div className="genos-menu-subpanel"><Link to="/search" onClick={closeMenu}>Rechercher sur GENOS</Link><Link to="/conditions" onClick={closeMenu}>Consulter les conditions d’utilisation</Link></div>}
       </section>
       {user ? <button type="button" className="genos-menu-signout" onClick={() => void doSignOut()}><LogOut size={18} />Se déconnecter</button> : <Link to="/sign-in" onClick={closeMenu} className="genos-menu-signout"><UserRound size={18} />Se connecter</Link>}
     </div>}</header><Navigation current={current} />
