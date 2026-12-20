@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import {
-  ArrowRight, BadgeCheck, ChevronRight, Clapperboard, Compass, Film, LogOut, Menu, Search, Sparkles, UserRound, Users, X, House, Plus, Cast, MoreVertical, Bell,
+  ArrowRight, BadgeCheck, ChevronRight, Clapperboard, Compass, Film, LogOut, Menu, Search, Sparkles, UserRound, Users, X, House, Plus, Cast, MoreVertical, Bell, Crown, Bookmark, Megaphone, ShieldCheck, CircleHelp, Vote, Languages, ChevronDown, Wallet, PlaySquare,
 } from "lucide-react";
 import { SignedIn, SignedOut, useAuth } from "@/hooks/use-auth";
 import type { CreatorSummary } from "@/lib/genos-api";
@@ -60,8 +60,13 @@ function Header({ reference = false }: { reference?: boolean }) {
   const adminAccessFn = useServerFn(getAdminAccess);
   const adminAccess = useQuery({ queryKey: ["admin-access", user?.id], enabled: reference && Boolean(user), queryFn: () => adminAccessFn(), retry: false });
   const [menuOpen, setMenuOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const current = location.pathname;
-  const doSignOut = async () => { setMenuOpen(false); await signOut(); void navigate({ to: "/" }); };
+  const closeMenu = () => { setMenuOpen(false); setAccountOpen(false); setSettingsOpen(false); setHelpOpen(false); };
+  const doSignOut = async () => { closeMenu(); await signOut(); void navigate({ to: "/" }); };
+  const switchAccount = async () => { closeMenu(); if (user) await signOut(); void navigate({ to: "/sign-in" }); };
   if (reference) return <>
     <header className="topbar sticky top-0 z-40"><div className="shell flex h-full items-center justify-between gap-2">
       <Logo /><div className="reference-header-tools">
@@ -71,18 +76,59 @@ function Header({ reference = false }: { reference?: boolean }) {
         <Link to="/profile" className="reference-header-avatar" aria-label={t("header.profile")}><Avatar name={mine.data?.displayName ?? 'GENOS'} url={mine.data?.avatarUrl ?? null} /></Link>
         <Button variant="ghost" size="icon" aria-label={t("header.menu")} title={t("header.menu")} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><MoreVertical /></Button>
       </div>
-    </div>{menuOpen && <div className="shell reference-menu-panel">
+    </div>{menuOpen && <div className="shell reference-menu-panel genos-menu-panel">
+      <div className="genos-menu-heading"><h2>Menu</h2><span>Votre espace GENOS</span></div>
       <div className="genos-language-switch" role="group" aria-label={t("header.language")}>
-        <span>{t("header.language")}</span>
+        <Languages size={17} /><span>{t("header.language")}</span>
         <button type="button" data-active={language === "fr"} aria-pressed={language === "fr"} onClick={() => setLanguage("fr")}>{t("header.french")}</button>
         <button type="button" data-active={language === "en"} aria-pressed={language === "en"} onClick={() => setLanguage("en")}>{t("header.english")}</button>
       </div>
-      <Button asChild variant="ghost"><Link to="/studio">{t("header.studio")}</Link></Button>
-      {user && <Button asChild variant="ghost"><a href="/ads">Ad — Faites-vous connaître avec GENOS</a></Button>}
-      {adminAccess.data?.isAdmin && <Button asChild variant="ghost"><Link to="/admin" onClick={() => setMenuOpen(false)}>Administration</Link></Button>}
-      <Button asChild variant="ghost"><Link to="/shorts" search={{contentId:undefined}}>{t("nav.shorts")}</Link></Button>
-      <Button asChild variant="ghost"><Link to="/profile">{t("nav.profile")}</Link></Button>
-      {user ? <Button variant="ghost" onClick={() => void doSignOut()}><LogOut />{t("header.signOut")}</Button> : <Button asChild><Link to="/sign-in">{t("header.signIn")}</Link></Button>}
+
+      {user ? <section className="genos-menu-account">
+        <Link to="/profile" onClick={closeMenu} className="genos-menu-account-main">
+          <Avatar name={mine.data?.displayName ?? user.email ?? "GENOS"} url={mine.data?.avatarUrl ?? null} />
+          <span><strong>{mine.data?.displayName ?? "Mon compte GENOS"}</strong><small>Voir votre profil</small></span>
+        </Link>
+        <button type="button" className="genos-menu-chevron" aria-expanded={accountOpen} aria-label="Options du compte" onClick={() => setAccountOpen(!accountOpen)}><ChevronDown size={21} /></button>
+        {accountOpen && <div className="genos-menu-subpanel">
+          <Link to="/profile" onClick={closeMenu}>Gérer mon profil</Link>
+          <button type="button" onClick={() => void switchAccount()}>Changer de compte</button>
+        </div>}
+      </section> : <Link to="/sign-in" onClick={closeMenu} className="genos-menu-account genos-menu-login"><UserRound /><span><strong>Se connecter</strong><small>Accéder à votre compte GENOS</small></span></Link>}
+
+      {user && <section className="genos-menu-account genos-menu-switch">
+        <button type="button" className="genos-menu-account-main" onClick={() => setAccountOpen(!accountOpen)} aria-expanded={accountOpen}><Users /><span><strong>Changer de compte</strong><small>Ajouter ou utiliser un autre compte</small></span></button>
+        <button type="button" className="genos-menu-chevron" aria-label="Changer de compte" onClick={() => void switchAccount()}><ChevronDown size={21} /></button>
+      </section>}
+
+      <nav className="genos-menu-grid" aria-label="Fonctionnalités GENOS">
+        <Link to="/studio" onClick={closeMenu}><Sparkles /><span>Créateur Studio</span></Link>
+        <Link to="/movie-box" onClick={closeMenu}><Film /><span>Movie Box</span></Link>
+        <Link to="/shorts" search={{contentId:undefined}} onClick={closeMenu}><Clapperboard /><span>Shorts</span></Link>
+        <a href="/profile#profile-contents" onClick={closeMenu}><PlaySquare /><span>Mes contenus</span></a>
+        <Link to="/premium" onClick={closeMenu}><Crown /><span>Premium</span></Link>
+        <Link to="/club" onClick={closeMenu}><Users /><span>Clubs</span></Link>
+        <Link to="/vote" onClick={closeMenu}><Vote /><span>Vote Anime</span></Link>
+        <Link to="/ads" onClick={closeMenu}><Megaphone /><span>Publicité</span></Link>
+        <a href="/profile#profile-contents" onClick={closeMenu}><Wallet /><span>Booster mes contenus</span></a>
+        <a href="/profile#profile-library" onClick={closeMenu}><Bookmark /><span>Favoris & bibliothèque</span></a>
+        <Link to="/search" onClick={closeMenu}><Search /><span>Découvrir les créateurs</span></Link>
+        {adminAccess.data?.isAdmin && <Link to="/admin" onClick={closeMenu}><ShieldCheck /><span>Administration</span></Link>}
+      </nav>
+
+      <section className="genos-menu-accordion">
+        <button type="button" onClick={() => setSettingsOpen(!settingsOpen)} aria-expanded={settingsOpen}><ShieldCheck /><span>Paramètres et confidentialité</span><ChevronDown className={settingsOpen ? "is-open" : ""} /></button>
+        {settingsOpen && <div className="genos-menu-subpanel">
+          <a href="/confidentialite" onClick={closeMenu}>Confidentialité</a>
+          <a href="/conditions" onClick={closeMenu}>Conditions d’utilisation</a>
+          <div className="genos-language-switch genos-language-inline"><span>Langue</span><button type="button" data-active={language === "fr"} onClick={() => setLanguage("fr")}>Français</button><button type="button" data-active={language === "en"} onClick={() => setLanguage("en")}>English</button></div>
+        </div>}
+      </section>
+      <section className="genos-menu-accordion">
+        <button type="button" onClick={() => setHelpOpen(!helpOpen)} aria-expanded={helpOpen}><CircleHelp /><span>Aide et assistance</span><ChevronDown className={helpOpen ? "is-open" : ""} /></button>
+        {helpOpen && <div className="genos-menu-subpanel"><Link to="/search" onClick={closeMenu}>Rechercher sur GENOS</Link><a href="/conditions" onClick={closeMenu}>Consulter les conditions d’utilisation</a></div>}
+      </section>
+      {user ? <button type="button" className="genos-menu-signout" onClick={() => void doSignOut()}><LogOut size={18} />Se déconnecter</button> : <Link to="/sign-in" onClick={closeMenu} className="genos-menu-signout"><UserRound size={18} />Se connecter</Link>}
     </div>}</header><Navigation current={current} />
   </>;
   return (
