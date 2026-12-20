@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, ChevronDown, ChevronRight, Eye, ListVideo, Play, Rocket, Share2 } from "lucide-react";
 import { recordContentView } from "@/lib/genos-api";
-import { recordRecommendationEvent } from "@/lib/social-api";
 import { syncViewCount } from "@/lib/view-counts";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -35,9 +34,6 @@ function Content() {
 
   useEffect(() => {
     if (!content) return;
-    if (content.content_type === "drama" && content.project_id) {
-      void recordRecommendationEvent(content.id, "moviebox_drama", "watch_start").catch(() => undefined);
-    }
     void recordContentView(content.id).then((count) => {
       if (count !== null) syncViewCount(client, content.id, count);
     });
