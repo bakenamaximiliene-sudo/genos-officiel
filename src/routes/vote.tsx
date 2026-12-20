@@ -5,7 +5,7 @@ import { ArrowLeft, CalendarDays, CheckCircle2, Clock3, Crown, LockKeyhole, Trop
 import { toast } from "sonner";
 import { Shell, seo } from "@/components/genos/ui";
 import { useAuth } from "@/hooks/use-auth";
-import { castMonthlyAnimeVote, monthlyAnimeVoteQuery } from "@/lib/anime-vote-api";
+import { animeVotePacksQuery, castMonthlyAnimeVote, createAnimeVoteCheckout, monthlyAnimeVoteQuery } from "@/lib/anime-vote-api";
 import { jikanAnimeQuery, jikanPoster, jikanSummary } from "@/lib/jikan-api";
 
 export const Route = createFileRoute("/vote")({
@@ -17,6 +17,8 @@ function AnimeVotePage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const vote = useQuery(monthlyAnimeVoteQuery());
+  const packs = useQuery(animeVotePacksQuery(user?.id));
+  const [buyingPack, setBuyingPack] = useState<number | null>(null);
   const [sending, setSending] = useState<"left" | "right" | null>(null);
   const [selectedOption, setSelectedOption] = useState<"left" | "right" | null>(null);
   const [voteCount, setVoteCount] = useState(1);
@@ -47,6 +49,18 @@ function AnimeVotePage() {
       toast.error(error instanceof Error ? error.message : "Vote impossible.");
     } finally {
       setSending(null);
+    }
+  }
+
+  async function buyPack(votes: number) {
+    if (!user) { toast.error("Connectez-vous pour acheter des votes."); return; }
+    setBuyingPack(votes);
+    try {
+      const { checkoutUrl } = await createAnimeVoteCheckout(votes);
+      window.location.assign(checkoutUrl);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Le paiement n'a pas pu démarrer.");
+      setBuyingPack(null);
     }
   }
 
@@ -81,6 +95,45 @@ function AnimeVotePage() {
           <div><strong>{data.remainingVotes}</strong><span>votes disponibles au total</span></div>
           <div className="anime-vote-quota__track"><span style={{ width: `${((11 - data.freeVotesRemaining) / 11) * 100}%` }} /></div>
           <small>{data.freeVotesRemaining} vote(s) gratuit(s) restant(s) ce mois-ci · {data.paidVotesBalance} crédit(s) acheté(s)</small>
+        </section>
+
+        <section className="mt-6 rounded-2xl border border-violet-500/25 bg-[#151321] p-4 sm:p-5">
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-bold text-white">Acheter des votes supplémentaires</h2>
+              <p className="mt-1 text-xs text-zinc-400">Vos 11 votes gratuits restent disponibles chaque mois. Les crédits achetés sont conservés sans expiration.</p>
+            </div>
+            <span className="rounded-full bg-violet-500/15 px-3 py-1 text-xs font-semibold text-violet-200">Paiement sécurisé ViaziPay</span>
+          </div>
+          {!user ? (
+            <p className="text-sm text-zinc-300"><Link to="/sign-in" className="text-violet-300 underline">Connectez-vous</Link> pour voir les packs et acheter des votes.</p>
+          ) : packs.isLoading ? (
+            <p className="text-sm text-zinc-400">Chargement des tarifs selon le pays de votre compte…</p>
+          ) : packs.isError ? (
+            <p className="text-sm text-amber-300">{packs.error instanceof Error ? packs.error.message : "Les tarifs sont indisponibles."}</p>
+          ) : (
+            <>
+              <div className="mb-3 text-xs text-zinc-400">Tarif appliqué : {packs.data?.currency === "XAF" ? "Afrique" : "Hors Afrique"} · {packs.data?.currency}</div>
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                {packs.data?.packs.map((pack) => (
+                  <article key={pack.votes} className="rounded-xl border border-white/10 bg-black/20 p-3">
+                    <div className="text-xl font-extrabold text-white">{pack.votes.toLocaleString("fr-FR")}</div>
+                    <div className="mb-3 text-xs text-zinc-400">votes supplémentaires</div>
+                    <div className="mb-3 text-lg font-bold text-violet-300">{pack.displayAmount}</div>
+                    <button
+                      type="button"
+                      disabled={buyingPack !== null}
+                      onClick={() => void buyPack(pack.votes)}
+                      className="w-full rounded-lg bg-violet-600 px-3 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+                    >
+                      {buyingPack === pack.votes ? "Préparation…" : "Acheter"}
+                    </button>
+                  </article>
+                ))}
+              </div>
+              <p className="mt-3 text-xs text-zinc-500">Après avoir appuyé sur Acheter, vous pourrez choisir Orange Money, MTN Mobile Money, portefeuille ViaziPay ou carte bancaire sur la page de paiement.</p>
+            </>
+          )}
         </section>
 
         <section className="anime-vote-results">
