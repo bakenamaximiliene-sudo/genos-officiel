@@ -174,19 +174,5 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .anime-vote-reward-notice p{margin-top:5px;color:#d8cbea;font-size:11px;line-height:1.65}
 
 
-/* GENOS home events and restrained rounded surfaces */
-.genos-events{margin:16px 0 22px;padding:14px;border:1px solid color-mix(in oklab,var(--accent) 28%,var(--border));border-radius:13px;background:linear-gradient(125deg,color-mix(in oklab,var(--primary) 12%,var(--card)),var(--card) 68%)}
-.genos-events__heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-.genos-events__heading h2{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;color:var(--foreground)}
-.genos-events__heading h2 svg{color:var(--accent)}
-.genos-events__heading>span{color:var(--muted-foreground);font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
-.genos-events__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.genos-events__card{display:flex;min-width:0;align-items:flex-start;gap:11px;padding:13px;border:1px solid var(--border);border-radius:11px;background:color-mix(in oklab,var(--card) 84%,var(--primary));color:inherit;text-decoration:none;transition:border-color .18s ease,background .18s ease}
-.genos-events__card:hover{border-color:color-mix(in oklab,var(--accent) 62%,var(--border));background:color-mix(in oklab,var(--card) 72%,var(--primary))}
-.genos-events__icon{display:grid;flex:0 0 38px;height:38px;place-items:center;border-radius:10px;background:color-mix(in oklab,var(--primary) 24%,transparent);color:var(--accent)}
-.genos-events__copy{display:grid;min-width:0;gap:5px}
-.genos-events__copy strong{font-size:13px;font-weight:800;color:var(--foreground)}
-.genos-events__copy small{color:var(--muted-foreground);font-size:11px;line-height:1.45}
-.genos-events__copy b{display:inline-flex;align-items:center;gap:5px;margin-top:3px;color:var(--accent);font-size:11px;font-weight:750}
 .reference-page .reference-feed-card,.reference-page .reference-feed-short-selection,.reference-page .movie-box-card{border-radius:12px}
 @media(max-width:640px){.genos-events{padding:11px}.genos-events__grid{grid-template-columns:minmax(0,1fr)}.genos-events__card{padding:11px}.genos-events__heading h2{font-size:15px}}
