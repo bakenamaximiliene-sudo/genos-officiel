@@ -48,6 +48,7 @@ export function ShortsFeed({ items, initialItemId, hasMore = false, loadingMore 
   const adSettings = useAdPlacementSettings("shorts");
   const adFrequency = Math.max(1, adSettings.data?.frequency ?? 5);
   const feedRef = useRef<HTMLDivElement>(null);
+  const initialScrollDoneRef = useRef(false);
   const [activeId, setActiveId] = useState<number | null>(
     initialItemId ?? items[0]?.id ?? null,
   );
@@ -66,23 +67,27 @@ export function ShortsFeed({ items, initialItemId, hasMore = false, loadingMore 
   useEffect(() => {
     const feed = feedRef.current;
     if (!feed) return;
-    if (!initialItemId) return;
+    if (!initialItemId || initialScrollDoneRef.current) return;
 
     const reel = feed.querySelector<HTMLElement>(
       `[data-content-id="${initialItemId}"]`,
     );
     if (!reel) {
-      if (items.length) setActiveId(items[0]?.id ?? null);
+      if (items.length) {
+        setActiveId(items[0]?.id ?? null);
+        initialScrollDoneRef.current = true;
+      }
       return;
     }
 
+    initialScrollDoneRef.current = true;
     setActiveId(initialItemId);
     const top =
       reel.getBoundingClientRect().top -
       feed.getBoundingClientRect().top +
       feed.scrollTop;
     feed.scrollTo({ top, behavior: "auto" });
-  }, [initialItemId, items]);
+  }, [initialItemId, items.length]);
 
   useEffect(() => {
     const feed = feedRef.current;
@@ -91,7 +96,10 @@ export function ShortsFeed({ items, initialItemId, hasMore = false, loadingMore 
     const lastReel = feed.querySelector<HTMLElement>(`[data-content-id="${lastItem.id}"]`);
     if (!lastReel) return;
     const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) onLoadMore();
+      if (entries.some((entry) => entry.isIntersecting)) {
+        observer.disconnect();
+        onLoadMore();
+      }
     }, { root: feed, rootMargin: "900px 0px", threshold: 0.01 });
     observer.observe(lastReel);
     return () => observer.disconnect();
