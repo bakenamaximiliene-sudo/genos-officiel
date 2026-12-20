@@ -59,6 +59,41 @@ export const contentsQuery = (a: ListArgs, viewer: string | null = null) =>
     queryFn: () => fetchContents(a),
   });
 
+export type RecommendationSurface = "home" | "shorts" | "moviebox_drama";
+
+export async function fetchPersonalizedContents(args: {
+  surface: RecommendationSurface;
+  type?: string | null;
+  limit?: number;
+  offset?: number;
+}): Promise<ContentItem[]> {
+  const { data, error } = await supabase.rpc("get_personalized_contents", {
+    p_surface: args.surface,
+    p_type: args.type ?? null,
+    p_limit: args.limit ?? 20,
+    p_offset: args.offset ?? 0,
+  });
+  if (error) throw error;
+  return (data as unknown as ContentItem[] | null) ?? [];
+}
+
+export async function recordRecommendationEvent(
+  contentId: number,
+  surface: RecommendationSurface,
+  eventType: "impression" | "watch_start" | "watch_progress" | "watch_complete" | "replay" | "skip" | "like" | "comment" | "share" | "favorite" | "follow_creator" | "hide" | "not_interested",
+  watchSeconds = 0,
+  completionRatio = 0,
+): Promise<void> {
+  const { error } = await supabase.rpc("record_recommendation_event", {
+    p_content_id: contentId,
+    p_surface: surface,
+    p_event_type: eventType,
+    p_watch_seconds: watchSeconds,
+    p_completion_ratio: completionRatio,
+  });
+  if (error) throw error;
+}
+
 type StudioContentRecord = {
   id: number;
   slug: string | null;
