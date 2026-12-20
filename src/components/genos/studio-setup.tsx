@@ -1,5 +1,5 @@
 import { FileButton } from "./file-button";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Plus, Sparkles, Upload, Play, ArrowUp, ArrowDown } from "lucide-react";
@@ -27,7 +27,7 @@ export async function uploadStudioFile(userId: string, projectId: string, file: 
 
 type DraftChar = { name: string; description: string; mode: "ai" | "import"; file?: File };
 
-export function NewProjectWizard({ userId, onCreated }: { userId: string; onCreated: (id: string) => void }) {
+export function NewProjectWizard({ userId, onCreated, initialDraft }: { userId: string; onCreated: (id: string) => void; initialDraft?: { title: string; brief: string } | null }) {
   const client = useQueryClient();
   const visual = useServerFn(generateVisual);
   const [name, setName] = useState("");
