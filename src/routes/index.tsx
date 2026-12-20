@@ -1,11 +1,11 @@
-import { Fragment, useEffect, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, Bookmark, Clapperboard, Flame, MessageCircle, MoreHorizontal, Sparkles, ThumbsDown, ThumbsUp, Users } from "lucide-react";
 import { Avatar, CreatorTile, QueryError, Shell, Skeletons, Verified, seo } from "@/components/genos/ui";
 import { homeOverviewQuery, myProfileQuery } from "@/lib/genos-api";
 import { useAuth } from "@/hooks/use-auth";
-import { contentsQuery, favoritesQuery, fetchContents, homeFeedQuery, toggleFavorite, toggleLike, type ContentItem, type HomeFeedItem } from "@/lib/social-api";
+import { contentsQuery, favoritesQuery, fetchContents, fetchPersonalizedContents, recordRecommendationEvent, homeFeedQuery, toggleFavorite, toggleLike, type ContentItem, type HomeFeedItem } from "@/lib/social-api";
 import { CreatorFollowButton, SafetyTools } from "@/components/genos/social-tools";
 import { CommentsDialog, ContentLink } from "@/components/genos/content-tools";
 import { ContentSearchBar } from "@/components/genos/content-search";
@@ -70,13 +70,9 @@ function Home() {
     queryKey: ["home-stream", type, searchQuery, viewer],
     initialPageParam: 0,
     queryFn: ({ pageParam }) =>
-      fetchContents({
-        type,
-        sort: "new",
-        limit: 12,
-        offset: pageParam,
-        query: searchQuery || null,
-      }),
+      searchQuery
+        ? fetchContents({ type, sort: "new", limit: 12, offset: pageParam, query: searchQuery })
+        : fetchPersonalizedContents({ surface: "home", type, limit: 12, offset: pageParam }),
     getNextPageParam: (lastPage, pages) =>
       lastPage.length === 12 ? pages.length * 12 : undefined,
     enabled: showForYou,
@@ -241,6 +237,23 @@ function ContentFeed({
   const adFrequency = Math.max(1, adSettings.data?.frequency ?? 6);
   const [hiddenIds, setHiddenIds] = useState<number[]>([]);
   const visibleItems = items.filter((item) => !hiddenIds.includes(item.id));
+  const impressedIds = useRef(new Set<number>());
+
+  useEffect(() => {
+    const nodes = document.querySelectorAll<HTMLElement>("[data-genos-feed-content]");
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting || entry.intersectionRatio < 0.5) continue;
+        const id = Number((entry.target as HTMLElement).dataset.genosFeedContent);
+        if (!Number.isSafeInteger(id) || id <= 0 || impressedIds.current.has(id)) continue;
+        impressedIds.current.add(id);
+        void recordRecommendationEvent(id, "home", "impression").catch(() => undefined);
+        observer.unobserve(entry.target);
+      }
+    }, { threshold: [0.5] });
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, [visibleItems]);
 
   return (
     <section className="reference-section">
@@ -252,7 +265,7 @@ function ContentFeed({
           <div className="reference-feed-grid">
             {visibleItems.map((item, index) => (
               <Fragment key={item.id}>
-                <article className="reference-feed-card">
+                <article className="reference-feed-card" data-genos-feed-content={item.id}>
                   <ContentLink item={item} className="reference-feed-post-link">
                     <div className="reference-feed-media">
                       {item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" /> : item.playbackUrl ? <video src={item.playbackUrl} poster={item.posterUrl ?? item.imageUrl ?? undefined} preload="metadata" muted playsInline /> : <div className="reference-media-placeholder" aria-hidden="true" />}
