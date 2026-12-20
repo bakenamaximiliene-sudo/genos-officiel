@@ -339,7 +339,7 @@
 .genos-menu-heading h2 { color:var(--foreground); font-size:24px; font-weight:800; }
 .genos-menu-heading span { color:var(--muted-foreground); font-size:11px; }
 .genos-menu-panel .genos-language-switch { margin:0; padding:10px 12px; border:1px solid var(--border); border-radius:14px; background:var(--card); }
-.genos-menu-account { position:relative; display:flex; align-items:center; gap:10px; min-width:0; padding:12px; border:1px solid var(--border); border-radius:16px; background:var(--card); }
+.genos-menu-account { position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:10px; min-width:0; padding:12px; border:1px solid var(--border); border-radius:16px; background:var(--card); }
 .genos-menu-account-main { display:flex; flex:1; min-width:0; align-items:center; gap:12px; color:var(--foreground); text-align:left; text-decoration:none; }
 .genos-menu-account-main > span { display:grid; min-width:0; gap:3px; }
 .genos-menu-account-main strong { overflow:hidden; font-size:15px; font-weight:750; text-overflow:ellipsis; white-space:nowrap; }
@@ -347,7 +347,7 @@
 .genos-menu-account-main > svg { width:28px; height:28px; flex:none; color:var(--accent); }
 .genos-menu-chevron { display:grid; width:38px; height:38px; flex:none; place-items:center; border:0; border-radius:50%; background:var(--secondary); color:var(--foreground); }
 .genos-menu-switch .genos-menu-account-main { border:0; background:none; cursor:pointer; }
-.genos-menu-subpanel { display:grid; grid-column:1/-1; gap:2px; width:100%; padding:8px 10px 2px; border-top:1px solid var(--border); }
+.genos-menu-subpanel { display:grid; flex-basis:100%; grid-column:1/-1; gap:2px; width:100%; padding:8px 10px 2px; border-top:1px solid var(--border); }
 .genos-menu-subpanel a,.genos-menu-subpanel button { display:block; width:100%; padding:10px 8px; border:0; border-radius:9px; background:transparent; color:var(--foreground); font-size:13px; text-align:left; text-decoration:none; cursor:pointer; }
 .genos-menu-subpanel a:hover,.genos-menu-subpanel button:hover { background:color-mix(in oklab,var(--accent) 12%,transparent); }
 .genos-menu-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
