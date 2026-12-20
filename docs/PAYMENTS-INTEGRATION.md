@@ -5,11 +5,13 @@ rewriting checkout screens or the webhook endpoint.
 
 ## Current status
 
-- The provider registry and webhook route are scaffolding only.
-- No payment provider is registered or enabled by default.
-- No payment is initiated, confirmed, refunded, or fulfilled by this scaffolding.
-- The database schema and policies are Lovable-managed. Do not add or edit
-  `drizzle/` or `supabase/migrations/` manually; request schema changes in Lovable.
+- ViaziPay anime-vote checkout and its Supabase Edge Functions are deployed.
+- The other paid products (Premium, Boost, advertiser campaigns, Clubs and Studio)
+  are not yet connected to this checkout.
+- The generic provider registry and webhook route remain scaffolding for those products.
+- The vote checkout uses server-side ViaziPay credentials and a per-order random
+  callback URL secret; only a verified callback can fulfill a vote order.
+- The Supabase payment tables and RPCs are already provisioned in the GENOS project.
 - Do not put provider secrets in Git, client-side code, database rows, or logs.
 
 ## Webhook endpoint
@@ -77,8 +79,34 @@ The prepared database requirements are documented in
 cloud database. The workspace currently has no Lovable credits available, so
 the schema could not be provisioned during this change.
 
-No ViaziPay adapter is registered. ViaziPay advertises REST API and automatic
-payment notifications, but its public pages do not expose the technical
-request/response and signature contract needed to implement a safe adapter.
-Do not activate paid promotions until ViaziPay supplies its merchant API
-documentation, test credentials and webhook signing details.
+## Implemented: anime vote checkout
+
+The following Supabase Edge Functions are deployed:
+
+- `anime-vote-checkout` (JWT required): reads the signed-in user's country from
+  `user_demographics`, applies the configured Africa/XAF or international/USD
+  vote-pack price, creates a pending order, and calls
+  `https://pay.small-deals.com/api/external/checkout`.
+- `viazipay-anime-vote-webhook` (public callback): validates a 256-bit random
+  per-order callback token (only its SHA-256 hash is stored), matches the merchant
+  order, status, amount and currency, and calls the service-role-only fulfillment
+  RPC. Failed/cancelled notifications never credit votes.
+- The vote page displays the four packs and redirects to ViaziPay's hosted
+  checkout, where the buyer selects Orange Money, MTN Mobile Money, ViaziPay
+  Wallet or card.
+- Free votes remain 11 per Africa/Douala calendar month; purchased credits persist
+  and are consumed only after free votes.
+
+ViaziPay's integration PDF documents HTTPS notifications and order-id
+idempotency, but does not document a cryptographic signature for the unified
+checkout callback. The current callback therefore uses a high-entropy secret
+embedded in the per-order notification URL, plus strict order/amount/currency
+matching and idempotent fulfillment. A provider-signed webhook or server-side
+transaction-status verification endpoint would be preferable if ViaziPay supplies
+one. Do not claim a live payment has been tested until a real low-value purchase
+and its callback have both been verified.
+
+The checkout documentation has a currency discrepancy: its parameter table lists
+EUR/USD while its sample response and local payment sections use XAF. The
+implementation sends XAF for African accounts and USD elsewhere; confirm that
+the merchant account has both currencies enabled before broad production use.
