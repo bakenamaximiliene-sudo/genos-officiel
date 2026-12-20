@@ -85,6 +85,7 @@ export function EmailAuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
     }
 
     setBusy(true);
+    try {
     if (mode === "sign-in") {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       setBusy(false);
@@ -113,6 +114,10 @@ export function EmailAuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
       if (error) return setMsg({ ok: false, text: error.message });
       setSubmitted(true);
       setMsg({ ok: true, text: adConsent ? "Inscription envoyée. Vérifiez votre e-mail. Vos informations sont enregistrées une seule fois." : "Inscription envoyée. Vérifiez votre e-mail. Vos informations sont enregistrées une seule fois. Les publicités resteront non personnalisées." });
+    }
+    } catch {
+      setBusy(false);
+      setMsg({ ok: false, text: "Le service d'inscription est momentanément indisponible. Vérifiez votre connexion puis réessayez." });
     }
   }
 
