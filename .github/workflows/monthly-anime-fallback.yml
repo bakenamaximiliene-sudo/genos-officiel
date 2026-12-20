@@ -12,7 +12,7 @@ jobs:
       - name: Ask Supabase to create the fallback duel if admin did not
         env:
           SUPABASE_URL: https://slajonfkgihscfdvwqyy.supabase.co
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNsYWpvbmZrZ2loc2NmZHZ3cXl5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NzczNDksImV4cCI6MjExMjU1MzM0OX0.OOfJ_FuFHzOvh4MRCtNTJjOoSjtfQUPwZ3rHaIdEYv8"
         run: |
           test -n "$SUPABASE_ANON_KEY"
           curl --fail-with-body --silent --show-error \
