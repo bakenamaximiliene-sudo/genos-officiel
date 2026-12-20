@@ -187,12 +187,12 @@ export function Player({url,id,episodeId=null,resume=0,contentType}:{url:string;
  const normalizedType=(contentType??"").toLowerCase();
  const isMovieBoxTitle=["film","drama","manga","anime","cartoon","video"].includes(normalizedType);
  const isDrama=normalizedType==="drama";
- const sessionKey=`genos-moviebox-intro:${id}`;
+ const sessionKey=`genos-moviebox-intro:${id}:${episodeId??"main"}`;
  useEffect(()=>{
-  if(!isMovieBoxTitle)return;
+  if(!isMovieBoxTitle||isDrama||resume>0){setIntroPending(false);return;}
   try{setIntroPending(window.sessionStorage.getItem(sessionKey)!=="shown");}
   catch{setIntroPending(true);}
- },[isMovieBoxTitle,sessionKey]);
+ },[isMovieBoxTitle,isDrama,resume,sessionKey]);
  useEffect(()=>()=>{if(timerRef.current!==null)window.clearTimeout(timerRef.current);},[]);
  function playOuKling(){
   const AudioContextClass=window.AudioContext;
@@ -218,20 +218,21 @@ export function Player({url,id,episodeId=null,resume=0,contentType}:{url:string;
   const video=videoRef.current;if(!video)return;
   if(!introPending){void video.play().catch(()=>undefined);return;}
   setIntroPlaying(true);
-  if(!isDrama)playOuKling();
+  playOuKling();
   timerRef.current=window.setTimeout(()=>{
    try{window.sessionStorage.setItem(sessionKey,"shown");}catch{/* Session storage can be disabled. */}
    setIntroPending(false);setIntroPlaying(false);
    void video.play().catch(()=>undefined);
-  },isDrama?850:1350);
+  },1750);
  }
  return <div className="genos-player-wrap">
   <video ref={videoRef} key={url} src={url} controls={!introPending&&!introPlaying} playsInline preload="metadata" className="aspect-video w-full bg-background" onLoadedMetadata={e=>{if(resume>0&&resume<e.currentTarget.duration)e.currentTarget.currentTime=resume;}} onTimeUpdate={e=>{const v=e.currentTarget;if(v.currentTime>=60)setVideoAdVisible(true);if(user&&v.currentTime-last.current>10){last.current=v.currentTime;void saveProgress(user.id,id,v.currentTime,Number.isFinite(v.duration)?v.duration:null,episodeId);}}} onPause={e=>{const v=e.currentTarget;if(user)void saveProgress(user.id,id,v.currentTime,Number.isFinite(v.duration)?v.duration:null,episodeId);}} />
+  {isMovieBoxTitle&&<div className="genos-movie-watermark" aria-label="Movie by GENOS"><span className="genos-movie-watermark-g">G</span><span className="genos-movie-watermark-label">MOVIE BY GENOS</span></div>}
   {videoAdVisible&&<div className="mt-3"><AAdsPlacement placement="video" /></div>}
   {introPending&&!introPlaying&&<button type="button" className="genos-intro-start" onClick={beginPlayback} aria-label="Lancer la vidéo"><span className="genos-intro-start-icon">▶</span><span>Lire</span></button>}
-  {introPlaying&&<div className={`genos-intro-overlay ${isDrama?"genos-intro-overlay--drama":"genos-intro-overlay--oukling"}`} role="status" aria-label={isDrama?"Signature officielle GENOS":"Signature GENOS OUKLING"}>
-   <img src={officialLogo.url} alt="GENOS" className="genos-intro-logo" />
-   {isDrama?<span className="genos-intro-official">GENOS OFFICIEL <span className="genos-intro-verified">✓</span></span>:<><span className="genos-intro-wordmark">GENOS</span><span className="genos-intro-sound-label">OUKLING</span></>}
+  {introPlaying&&<div className="genos-intro-overlay genos-intro-overlay--cinematic" role="status" aria-label="Introduction GENOS">
+   <span className="genos-intro-light-trail" aria-hidden="true" />
+   <span className="genos-intro-cinematic-logo">GENOS</span>
   </div>}
  </div>;
 }
