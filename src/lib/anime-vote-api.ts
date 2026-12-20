@@ -21,6 +21,8 @@ export type MonthlyAnimeVote = {
   rightVotes: number;
   myVotes: number;
   remainingVotes: number;
+  freeVotesRemaining: number;
+  paidVotesBalance: number;
   status: "upcoming" | "open" | "closed";
 };
 
