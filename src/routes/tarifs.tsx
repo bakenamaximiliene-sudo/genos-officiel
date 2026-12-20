@@ -9,7 +9,7 @@ export const Route = createFileRoute("/tarifs")({
 
 const premiumPlans = [
   { name: "Premium Afrique", price: "3 $", period: "14 jours", detail: "Jusqu'à 5 épisodes IA par semaine, maximum 10 épisodes sur la période et badge noir Créateur vérifié." },
-  { name: "Premium Hebdomadaire", price: "4 $", period: "7 jours", detail: "Jusqu'à 30 épisodes créés par jour et accès aux outils Premium." },
+  { name: "Premium Hebdomadaire", price: "10 $", period: "7 jours", detail: "Jusqu'à 30 épisodes créés par jour et accès aux outils Premium." },
   { name: "Premium Mensuel", price: "15 $", period: "par mois", detail: "Création en fair use, séries complètes, continuité des personnages, streaming sans publicité et téléchargements jusqu'à 20 saisons." },
 ];
 
@@ -41,8 +41,8 @@ function TariffsPage() {
         <section className="rounded-2xl border border-white/10 bg-[#111118] p-5 sm:p-6">
           <div className="mb-4 flex items-center gap-2"><Users className="text-violet-300" size={19} /><h2 className="text-xl font-bold text-white">Clubs de créateurs</h2></div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-xl border border-white/10 bg-black/20 p-4"><p className="text-xs text-zinc-400">Création du Club</p><p className="mt-1 text-2xl font-black text-white">3 $</p><p className="mt-1 text-xs text-zinc-500">Paiement unique</p></div>
-            <div className="rounded-xl border border-white/10 bg-black/20 p-4"><p className="text-xs text-zinc-400">Renouvellement du Club</p><p className="mt-1 text-2xl font-black text-white">7,99 $</p><p className="mt-1 text-xs text-zinc-500">Tous les 2 mois</p></div>
+            <div className="rounded-xl border border-white/10 bg-black/20 p-4"><p className="text-xs text-zinc-400">Création du Club</p><p className="mt-1 text-2xl font-black text-white">5 $</p><p className="mt-1 text-xs text-zinc-500">Paiement unique</p></div>
+            <div className="rounded-xl border border-white/10 bg-black/20 p-4"><p className="text-xs text-zinc-400">Renouvellement du Club</p><p className="mt-1 text-2xl font-black text-white">3 $</p><p className="mt-1 text-xs text-zinc-500">Tous les 2 mois</p></div>
           </div>
           <Link to="/club" className="mt-5 inline-flex text-xs font-bold text-violet-300">Gérer mon Club →</Link>
         </section>
