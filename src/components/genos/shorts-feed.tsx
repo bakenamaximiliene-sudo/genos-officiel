@@ -201,8 +201,9 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
     setLiked(next);
     try {
       await toggleLike(item.id, liked);
-      if (next) void recordRecommendationEvent(item.id, "shorts", "like").catch(() => undefined);
+      if (next) await recordRecommendationEvent(item.id, "shorts", "like").catch(() => undefined);
       await queryClient.invalidateQueries({ queryKey: ["contents"] });
+      await queryClient.invalidateQueries({ queryKey: ["personalized-contents"] });
     } catch (error) {
       setLiked(!next);
       toast.error(
@@ -215,8 +216,9 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
     if (!user) return;
     try {
       await toggleFavorite(user.id, item.id, saved);
-      if (!saved) void recordRecommendationEvent(item.id, "shorts", "favorite").catch(() => undefined);
+      if (!saved) await recordRecommendationEvent(item.id, "shorts", "favorite").catch(() => undefined);
       await queryClient.invalidateQueries({ queryKey: ["favorites", user.id] });
+      await queryClient.invalidateQueries({ queryKey: ["personalized-contents"] });
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : t("shorts.saveError"),
