@@ -10,19 +10,19 @@ import { supabase } from '@/integrations/supabase/client';
 import { planProject, generateVisual, publishProject } from '@/lib/ai/studio.functions';
 import { requestVideo, pollVideoJob } from '@/lib/ai/video.functions';
 import { VIDEO_MODELS } from '@/lib/ai/video-models';
-import { NewProjectWizard, CreationSteps } from './studio-setup';
+import { NewProjectWizard, CreationSteps } from './studio-setup';\nimport { StudioBrowserAgent } from './studio-browser-agent';
 import { PublishFlow } from './studio-publish';
 import type { Database } from '@/integrations/supabase/types';
 
 type Project=Database['public']['Tables']['projects']['Row'];
 type Scene=Database['public']['Tables']['scenes']['Row'];
 export function StudioWorkspace(){
- const {user}=useAuth();const client=useQueryClient();const [selected,setSelected]=useState<string|null>(null);
+ const {user}=useAuth();const client=useQueryClient();const [selected,setSelected]=useState<string|null>(null);const [agentDraft,setAgentDraft]=useState<{title:string;brief:string}|null>(null);
  const projects=useQuery({queryKey:['studio-projects',user?.id],enabled:!!user,queryFn:async()=>{if(!user)return [];const {data,error}=await supabase.from('projects').select('*').eq('user_id',user.id).order('updated_at',{ascending:false});if(error)throw error;return data;}});
  const project=projects.data?.find(p=>p.id===selected);
  if(!user)return <Button asChild><Link to="/sign-in">Se connecter pour créer</Link></Button>;
  if(project)return <ProjectEditor key={project.id} project={project} back={()=>setSelected(null)} />;
- return <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_360px]"><section><h2 className="text-xl font-semibold mb-6">Mes projets</h2>{projects.isError?<p role="alert">Projets indisponibles.</p>:projects.data?.length?<div className="grid gap-4 sm:grid-cols-2">{projects.data.map(p=><article key={p.id} className="rounded-lg border overflow-hidden bg-card">{p.cover_url&&<img src={p.cover_url} alt={p.title} className="aspect-video w-full object-cover" />}<div className="p-5"><h3 className="font-semibold break-words">{p.title}</h3><p className="my-2 text-xs text-muted-foreground">{p.kind}{p.style?` · ${p.style}`:''} · Ép. {p.episode_number} · {p.status}</p><Button variant="outline" onClick={()=>setSelected(p.id)}>Ouvrir le projet</Button></div></article>)}</div>:<p className="text-muted-foreground">Aucun projet pour le moment.</p>}</section><NewProjectWizard userId={user.id} onCreated={setSelected} /></div>;
+ return <><StudioBrowserAgent onPrepare={setAgentDraft} /><div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_360px]"><section><h2 className="text-xl font-semibold mb-6">Mes projets</h2>{projects.isError?<p role="alert">Projets indisponibles.</p>:projects.data?.length?<div className="grid gap-4 sm:grid-cols-2">{projects.data.map(p=><article key={p.id} className="rounded-lg border overflow-hidden bg-card">{p.cover_url&&<img src={p.cover_url} alt={p.title} className="aspect-video w-full object-cover" />}<div className="p-5"><h3 className="font-semibold break-words">{p.title}</h3><p className="my-2 text-xs text-muted-foreground">{p.kind}{p.style?` · ${p.style}`:''} · Ép. {p.episode_number} · {p.status}</p><Button variant="outline" onClick={()=>setSelected(p.id)}>Ouvrir le projet</Button></div></article>)}</div>:<p className="text-muted-foreground">Aucun projet pour le moment.</p>}</section><NewProjectWizard userId={user.id} onCreated={setSelected} initialDraft={agentDraft} /></div></>;
 }
 function ProjectEditor({project:p,back}:{project:Project;back:()=>void}){
  const {user}=useAuth();const client=useQueryClient();const plan=useServerFn(planProject);const visual=useServerFn(generateVisual);const publish=useServerFn(publishProject);const createVideo=useServerFn(requestVideo);const poll=useServerFn(pollVideoJob);
