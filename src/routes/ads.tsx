@@ -85,20 +85,15 @@ function AdsDashboard() {
       toast.error("Vérifiez la tranche d'âge sélectionnée."); return;
     }
     setSaving(true);
-    const { error } = await db.from("ad_campaigns").insert({
-      owner_user_id: user.id, name: name.trim(), creative_description: description.trim(), destination_url: destination.trim(),
-      call_to_action: cta, target_age_min: min, target_age_max: max,
-      target_countries: countries.split(",").map((v: string) => v.trim()).filter(Boolean),
-      target_gender: gender, target_person_type: personType.trim() || null,
-      currency, price_per_1000: price, budget: numericBudget,
-      estimated_impressions: estimated, status: "pending_payment",
-    });
+    const { data, error } = await supabase.functions.invoke("genos-product-checkout", { body: {
+      productType: "advertising", name: name.trim(), description: description.trim(), destinationUrl: destination.trim(),
+      callToAction: cta, budget: numericBudget, ageMin: min, ageMax: max,
+      countries: countries.split(",").map((v: string) => v.trim()).filter(Boolean),
+      gender, personType: personType.trim() || null,
+    }});
     setSaving(false);
-    if (error) { toast.error("La campagne n'a pas pu être enregistrée. Vérifiez que la migration GENOS Ads est appliquée."); return; }
-    toast.success("Campagne enregistrée. Elle attend la configuration et la confirmation du paiement.");
-    setShowForm(false);
-    setName(""); setDescription(""); setDestination(""); setPersonType("");
-    await client.invalidateQueries({ queryKey: ["my-ad-campaigns", user.id] });
+    if (error || !data?.checkoutUrl) { toast.error(data?.error || error?.message || "Impossible de démarrer le paiement ViaziPay."); return; }
+    window.location.assign(data.checkoutUrl);
   }
 
   return (
@@ -144,7 +139,7 @@ function AdsDashboard() {
                 </div>
                 <div className="rounded-xl bg-violet-400/[.07] p-4"><div className="flex items-center justify-between gap-3 text-xs text-zinc-300"><span>Impressions estimées</span><strong className="text-lg text-white">{estimated.toLocaleString("fr-FR")}</strong></div><p className="mt-1 text-[10px] text-zinc-500">Estimation indicative : le nombre réel dépendra de la diffusion et du ciblage.</p></div>
                 <div className="flex flex-wrap gap-2"><button disabled={saving} className="purple-button inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-semibold">{saving && <LoaderCircle size={15} className="animate-spin" />}Enregistrer la campagne</button><button type="button" onClick={() => setShowForm(false)} className="h-11 rounded-xl border border-white/10 px-5 text-sm text-zinc-300">Annuler</button></div>
-                <p className="text-[11px] leading-5 text-amber-200/80">L'enregistrement ne déclenche aucun débit. Le paiement et l'activation seront disponibles après connexion du prestataire de paiement et de son webhook.</p>
+                <p className="text-[11px] leading-5 text-amber-200/80">Vous serez redirigé vers ViaziPay. La campagne reste inactive jusqu’à la confirmation sécurisée du paiement.</p>
               </form>
             )}
             {campaigns.isLoading ? <div className="h-24 animate-pulse rounded-2xl bg-white/[.04]" /> : campaigns.isError ? <QueryError retry={() => void campaigns.refetch()} /> : campaigns.data?.length ? (
