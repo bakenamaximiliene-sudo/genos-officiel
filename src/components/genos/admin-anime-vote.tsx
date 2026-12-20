@@ -16,7 +16,8 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 export function AdminAnimeVoteSettings() {
   const nextMonth = new Date();
   nextMonth.setDate(1);
-  nextMonth.setMonth(nextMonth.getMonth() + 1);\n  const [month, setMonth] = useState(`${nextMonth.getFullYear()}-${String(nextMonth.getMonth() + 1).padStart(2, "0")}-01`);
+  nextMonth.setMonth(nextMonth.getMonth() + 1);
+  const [month, setMonth] = useState(`${nextMonth.getFullYear()}-${String(nextMonth.getMonth() + 1).padStart(2, "0")}-01`);
   const [leftName, setLeftName] = useState("Naruto");
   const [leftImage, setLeftImage] = useState("");
   const [leftTagline, setLeftTagline] = useState("");
