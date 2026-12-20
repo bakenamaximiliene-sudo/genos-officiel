@@ -6,7 +6,6 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
 import { Avatar } from '@/components/genos/ui';
-import officialLogo from '@/assets/genos-official.png.asset.json';
 import { myProfileQuery } from '@/lib/genos-api';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { contentsQuery, commentsQuery, addComment, deleteComment, toggleLike, toggleFavorite, saveProgress, favoritesQuery, historyQuery, type ContentItem } from '@/lib/social-api';
