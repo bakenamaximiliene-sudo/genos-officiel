@@ -10,89 +10,87 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.18"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
-      ad_comments: {
+      ad_campaigns: {
         Row: {
-          body: string
+          budget: number
+          call_to_action: string
+          clicks_count: number
           created_at: string
+          creative_description: string
+          currency: string
+          destination_url: string
+          estimated_impressions: number
           id: string
-          profile_id: number
-          unit_id: string
+          impressions_count: number
+          name: string
+          owner_user_id: string
+          payment_order_id: string | null
+          price_per_1000: number
+          status: string
+          target_age_max: number | null
+          target_age_min: number | null
+          target_countries: string[]
+          target_gender: string
+          target_person_type: string | null
         }
         ComputedFields: never
         Insert: {
-          body: string
+          budget: number
+          call_to_action: string
+          clicks_count?: number
           created_at?: string
+          creative_description?: string
+          currency: string
+          destination_url: string
+          estimated_impressions?: number
           id?: string
-          profile_id: number
-          unit_id: string
+          impressions_count?: number
+          name: string
+          owner_user_id: string
+          payment_order_id?: string | null
+          price_per_1000: number
+          status?: string
+          target_age_max?: number | null
+          target_age_min?: number | null
+          target_countries?: string[]
+          target_gender?: string
+          target_person_type?: string | null
         }
         Update: {
-          body?: string
+          budget?: number
+          call_to_action?: string
+          clicks_count?: number
           created_at?: string
+          creative_description?: string
+          currency?: string
+          destination_url?: string
+          estimated_impressions?: number
           id?: string
-          profile_id?: number
-          unit_id?: string
+          impressions_count?: number
+          name?: string
+          owner_user_id?: string
+          payment_order_id?: string | null
+          price_per_1000?: number
+          status?: string
+          target_age_max?: number | null
+          target_age_min?: number | null
+          target_countries?: string[]
+          target_gender?: string
+          target_person_type?: string | null
         }
         Relationships: [
           {
-            foreignKeyName: "ad_comments_profile_id_fkey"
-            columns: ["profile_id"]
+            foreignKeyName: "ad_campaigns_payment_order_fk"
+            columns: ["payment_order_id"]
             isOneToOne: false
-            referencedRelation: "profiles"
+            referencedRelation: "genos_payment_orders"
             referencedColumns: ["id"]
           },
         ]
-      }
-      ad_reactions: {
-        Row: {
-          liked: boolean
-          saved: boolean
-          unit_id: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          liked?: boolean
-          saved?: boolean
-          unit_id: string
-          user_id: string
-        }
-        Update: {
-          liked?: boolean
-          saved?: boolean
-          unit_id?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      ai_gateway_state: {
-        Row: {
-          id: string
-          message: string | null
-          requires: string | null
-          status: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          id: string
-          message?: string | null
-          requires?: string | null
-          status: string
-          updated_at?: string
-        }
-        Update: {
-          id?: string
-          message?: string | null
-          requires?: string | null
-          status?: string
-          updated_at?: string
-        }
-        Relationships: []
       }
       ai_providers: {
         Row: {
@@ -143,6 +141,116 @@ export type Database = {
           daily_limit?: number
           day?: string
           used?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      anime_vote_paid_credit_wallets: {
+        Row: {
+          balance: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          balance?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          balance?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      anime_vote_payment_events: {
+        Row: {
+          event_type: string
+          id: string
+          order_id: string | null
+          payload: NonNullable<Json>
+          provider_event_id: string | null
+          received_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          event_type: string
+          id?: string
+          order_id?: string | null
+          payload?: NonNullable<Json>
+          provider_event_id?: string | null
+          received_at?: string
+        }
+        Update: {
+          event_type?: string
+          id?: string
+          order_id?: string | null
+          payload?: NonNullable<Json>
+          provider_event_id?: string | null
+          received_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "anime_vote_payment_events_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "anime_vote_payment_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      anime_vote_payment_orders: {
+        Row: {
+          amount: number
+          callback_secret_hash: string | null
+          checkout_url: string | null
+          country_code: string | null
+          created_at: string
+          currency: string
+          fulfilled_at: string | null
+          id: string
+          merchant_order_id: string | null
+          pack_votes: number
+          provider: string
+          provider_reference: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          callback_secret_hash?: string | null
+          checkout_url?: string | null
+          country_code?: string | null
+          created_at?: string
+          currency: string
+          fulfilled_at?: string | null
+          id?: string
+          merchant_order_id?: string | null
+          pack_votes: number
+          provider?: string
+          provider_reference?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          callback_secret_hash?: string | null
+          checkout_url?: string | null
+          country_code?: string | null
+          created_at?: string
+          currency?: string
+          fulfilled_at?: string | null
+          id?: string
+          merchant_order_id?: string | null
+          pack_votes?: number
+          provider?: string
+          provider_reference?: string | null
+          status?: string
+          updated_at?: string
           user_id?: string
         }
         Relationships: []
@@ -225,6 +333,51 @@ export type Database = {
           },
           {
             foreignKeyName: "comments_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      creator_clubs: {
+        Row: {
+          activated_at: string | null
+          created_at: string
+          description: string
+          id: number
+          owner_user_id: string
+          period_end: string | null
+          profile_id: number
+          status: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          activated_at?: string | null
+          created_at?: string
+          description?: string
+          id?: number
+          owner_user_id: string
+          period_end?: string | null
+          profile_id: number
+          status?: string
+          title: string
+        }
+        Update: {
+          activated_at?: string | null
+          created_at?: string
+          description?: string
+          id?: number
+          owner_user_id?: string
+          period_end?: string | null
+          profile_id?: number
+          status?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creator_clubs_profile_id_fkey"
             columns: ["profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -412,6 +565,145 @@ export type Database = {
           },
         ]
       }
+      genos_payment_events: {
+        Row: {
+          event_type: string
+          id: string
+          order_id: string
+          payload: NonNullable<Json>
+          provider_event_id: string
+          received_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          event_type: string
+          id?: string
+          order_id: string
+          payload?: NonNullable<Json>
+          provider_event_id: string
+          received_at?: string
+        }
+        Update: {
+          event_type?: string
+          id?: string
+          order_id?: string
+          payload?: NonNullable<Json>
+          provider_event_id?: string
+          received_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "genos_payment_events_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "genos_payment_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      genos_payment_orders: {
+        Row: {
+          amount: number
+          callback_secret_hash: string | null
+          checkout_url: string | null
+          country_code: string | null
+          created_at: string
+          currency: string
+          fulfilled_at: string | null
+          id: string
+          merchant_order_id: string
+          metadata: NonNullable<Json>
+          product_ref: string | null
+          product_type: string
+          provider: string
+          provider_reference: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          callback_secret_hash?: string | null
+          checkout_url?: string | null
+          country_code?: string | null
+          created_at?: string
+          currency: string
+          fulfilled_at?: string | null
+          id?: string
+          merchant_order_id: string
+          metadata?: NonNullable<Json>
+          product_ref?: string | null
+          product_type: string
+          provider?: string
+          provider_reference: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          callback_secret_hash?: string | null
+          checkout_url?: string | null
+          country_code?: string | null
+          created_at?: string
+          currency?: string
+          fulfilled_at?: string | null
+          id?: string
+          merchant_order_id?: string
+          metadata?: NonNullable<Json>
+          product_ref?: string | null
+          product_type?: string
+          provider?: string
+          provider_reference?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      genos_user_entitlements: {
+        Row: {
+          created_at: string
+          ends_at: string
+          entitlement_key: string
+          id: string
+          metadata: NonNullable<Json>
+          source_order_id: string
+          starts_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          ends_at: string
+          entitlement_key: string
+          id?: string
+          metadata?: NonNullable<Json>
+          source_order_id: string
+          starts_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          ends_at?: string
+          entitlement_key?: string
+          id?: string
+          metadata?: NonNullable<Json>
+          source_order_id?: string
+          starts_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "genos_user_entitlements_source_order_id_fkey"
+            columns: ["source_order_id"]
+            isOneToOne: false
+            referencedRelation: "genos_payment_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       likes: {
         Row: {
           content_id: number
@@ -445,6 +737,174 @@ export type Database = {
             columns: ["profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      monthly_anime_vote_ballots: {
+        Row: {
+          created_at: string
+          event_id: string
+          id: string
+          option_key: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          event_id: string
+          id?: string
+          option_key: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          id?: string
+          option_key?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "monthly_anime_vote_ballots_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "monthly_anime_vote_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      monthly_anime_vote_events: {
+        Row: {
+          created_at: string
+          ends_at: string
+          id: string
+          left_image_url: string | null
+          left_name: string
+          left_tagline: string | null
+          month_key: string
+          results_at: string
+          right_image_url: string | null
+          right_name: string
+          right_tagline: string | null
+          starts_at: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          ends_at: string
+          id?: string
+          left_image_url?: string | null
+          left_name: string
+          left_tagline?: string | null
+          month_key: string
+          results_at: string
+          right_image_url?: string | null
+          right_name: string
+          right_tagline?: string | null
+          starts_at: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          ends_at?: string
+          id?: string
+          left_image_url?: string | null
+          left_name?: string
+          left_tagline?: string | null
+          month_key?: string
+          results_at?: string
+          right_image_url?: string | null
+          right_name?: string
+          right_tagline?: string | null
+          starts_at?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      monthly_anime_vote_wallets: {
+        Row: {
+          free_votes_used: number
+          month_key: string
+          paid_votes_balance: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          free_votes_used?: number
+          month_key: string
+          paid_votes_balance?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          free_votes_used?: number
+          month_key?: string
+          paid_votes_balance?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      movie_box_boosts: {
+        Row: {
+          amount: number
+          content_id: number
+          created_at: string
+          currency: string
+          duration_days: number
+          ends_at: string | null
+          episode_id: number | null
+          id: string
+          owner_user_id: string
+          payment_order_id: string | null
+          starts_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          content_id: number
+          created_at?: string
+          currency?: string
+          duration_days: number
+          ends_at?: string | null
+          episode_id?: number | null
+          id?: string
+          owner_user_id: string
+          payment_order_id?: string | null
+          starts_at?: string | null
+          status?: string
+        }
+        Update: {
+          amount?: number
+          content_id?: number
+          created_at?: string
+          currency?: string
+          duration_days?: number
+          ends_at?: string | null
+          episode_id?: number | null
+          id?: string
+          owner_user_id?: string
+          payment_order_id?: string | null
+          starts_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "movie_box_boosts_content_id_fkey"
+            columns: ["content_id"]
+            isOneToOne: false
+            referencedRelation: "published_contents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "movie_box_boosts_payment_order_fk"
+            columns: ["payment_order_id"]
+            isOneToOne: false
+            referencedRelation: "genos_payment_orders"
             referencedColumns: ["id"]
           },
         ]
@@ -502,6 +962,31 @@ export type Database = {
           },
         ]
       }
+      profile_ad_demographics: {
+        Row: {
+          age: number | null
+          consented_at: string
+          country: string | null
+          gender: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          age?: number | null
+          consented_at?: string
+          country?: string | null
+          gender?: string | null
+          user_id: string
+        }
+        Update: {
+          age?: number | null
+          consented_at?: string
+          country?: string | null
+          gender?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -554,33 +1039,6 @@ export type Database = {
           updated_at?: string
           user_id?: string | null
           username?: string
-        }
-        Relationships: []
-      }
-      user_demographics: {
-        Row: {
-          ad_personalization_consent: boolean
-          age: number
-          country: string
-          created_at: string
-          gender: string
-          user_id: string
-        }
-        Insert: {
-          ad_personalization_consent?: boolean
-          age: number
-          country: string
-          created_at?: string
-          gender: string
-          user_id: string
-        }
-        Update: {
-          ad_personalization_consent?: boolean
-          age?: number
-          country?: string
-          created_at?: string
-          gender?: string
-          user_id?: string
         }
         Relationships: []
       }
@@ -701,7 +1159,6 @@ export type Database = {
           status: Database["public"]["Enums"]["content_status"]
           synopsis: string
           title: string
-          views_count: number
         }
         ComputedFields: never
         Insert: {
@@ -723,7 +1180,6 @@ export type Database = {
           status?: Database["public"]["Enums"]["content_status"]
           synopsis?: string
           title: string
-          views_count?: number
         }
         Update: {
           body?: string | null
@@ -744,7 +1200,6 @@ export type Database = {
           status?: Database["public"]["Enums"]["content_status"]
           synopsis?: string
           title?: string
-          views_count?: number
         }
         Relationships: [
           {
@@ -752,6 +1207,48 @@ export type Database = {
             columns: ["creator_profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recommendation_events: {
+        Row: {
+          completion_ratio: number
+          content_id: number
+          created_at: string
+          event_type: string
+          id: number
+          surface: string
+          user_id: string
+          watch_seconds: number
+        }
+        ComputedFields: never
+        Insert: {
+          completion_ratio?: number
+          content_id: number
+          created_at?: string
+          event_type: string
+          id?: never
+          surface: string
+          user_id: string
+          watch_seconds?: number
+        }
+        Update: {
+          completion_ratio?: number
+          content_id?: number
+          created_at?: string
+          event_type?: string
+          id?: never
+          surface?: string
+          user_id?: string
+          watch_seconds?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recommendation_events_content_id_fkey"
+            columns: ["content_id"]
+            isOneToOne: false
+            referencedRelation: "published_contents"
             referencedColumns: ["id"]
           },
         ]
@@ -889,6 +1386,34 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      user_demographics: {
+        Row: {
+          ad_personalization_consent: boolean
+          age: number
+          country: string
+          created_at: string
+          gender: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          ad_personalization_consent?: boolean
+          age: number
+          country: string
+          created_at?: string
+          gender: string
+          user_id: string
+        }
+        Update: {
+          ad_personalization_consent?: boolean
+          age?: number
+          country?: string
+          created_at?: string
+          gender?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       user_roles: {
         Row: {
@@ -1039,8 +1564,65 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      ad_social_counts: { Args: { _unit_id: string }; Returns: Json }
+      admin_set_monthly_anime_vote: {
+        Args: {
+          p_ends_at: string
+          p_left_image_url: string
+          p_left_name: string
+          p_left_tagline: string
+          p_month_key: string
+          p_results_at: string
+          p_right_image_url: string
+          p_right_name: string
+          p_right_tagline: string
+          p_starts_at: string
+        }
+        Returns: string
+      }
+      cast_monthly_anime_vote: { Args: { p_option_key: string }; Returns: Json }
+      cast_monthly_anime_votes: {
+        Args: { p_option_key: string; p_vote_count: number }
+        Returns: Json
+      }
       claim_video_job: { Args: { p_id: string }; Returns: boolean }
+      fulfill_anime_vote_payment: {
+        Args: {
+          p_amount: number
+          p_currency: string
+          p_event_type: string
+          p_order_id: string
+          p_payload?: Json
+          p_provider_event_id: string
+          p_provider_reference: string
+        }
+        Returns: Json
+      }
+      fulfill_genos_payment: {
+        Args: {
+          p_amount: number
+          p_currency: string
+          p_event_type: string
+          p_merchant_order_id: string
+          p_order_id: string
+          p_payload: Json
+          p_provider_event_id: string
+        }
+        Returns: Json
+      }
+      get_current_anime_vote: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      get_my_club_status: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_personalized_contents: {
+        Args: {
+          p_limit?: number
+          p_offset?: number
+          p_surface?: string
+          p_type?: string
+        }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1063,7 +1645,21 @@ export type Database = {
       }
       my_profile_id: { Args: Record<PropertyKey, never>; Returns: number }
       public_profile: { Args: { p_username: string }; Returns: Json }
-      record_content_view: { Args: { _content_id: number }; Returns: number }
+      record_recommendation_event: {
+        Args: {
+          p_completion_ratio?: number
+          p_content_id: number
+          p_event_type: string
+          p_surface: string
+          p_watch_seconds?: number
+        }
+        Returns: undefined
+      }
+      request_club_activation: {
+        Args: { p_description: string; p_title: string }
+        Returns: Json
+      }
+      request_club_renewal: { Args: Record<PropertyKey, never>; Returns: Json }
       reserve_ai_quota: { Args: { p_user: string }; Returns: boolean }
       search_profiles: {
         Args: { page?: number; page_size?: number; q: string }
