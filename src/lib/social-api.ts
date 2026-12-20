@@ -324,6 +324,7 @@ type ContentComment = {
     username: string;
     display_name: string;
     avatar_url: string | null;
+    is_verified?: boolean;
   } | null;
 };
 
@@ -339,7 +340,7 @@ export const commentsQuery = (contentId: number, enabled = true) =>
         const { data, error } = await supabase
           .from("comments")
           .select(
-            "id, body, created_at, profile_id, author:profiles!comments_profile_id_fkey(username, display_name, avatar_url)",
+            "id, body, created_at, profile_id, author:profiles!comments_profile_id_fkey(username, display_name, avatar_url, is_verified)",
           )
           .eq("content_id", contentId)
           .order("created_at", { ascending: false })
