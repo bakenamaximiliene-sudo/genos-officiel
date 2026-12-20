@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { videoRequest } from './video-models';
 export const requestVideo = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
-.inputValidator((d: unknown) => z.object({ projectId:z.string().uuid(),sceneId:z.string().uuid().optional(),purpose:z.enum(['scene','intro','outro']).default('scene'),prompt:z.string().trim().min(3).max(4000),model:z.enum(['alibaba/wan-3.0','google/gemini-omni-1.1-flash']),duration:z.union([z.literal(4),z.literal(6),z.literal(8)]),ratio:z.enum(['16:9','9:16']) }).parse(d))
+.inputValidator((d: unknown) => z.object({ projectId:z.string().uuid(),sceneId:z.string().uuid().optional(),purpose:z.enum(['scene','intro','outro']).default('scene'),prompt:z.string().trim().min(3).max(4000),model:z.enum(['wan2.2-ti2v-5b','open-sora']),duration:z.union([z.literal(4),z.literal(6),z.literal(8)]),ratio:z.enum(['16:9','9:16']) }).parse(d))
 .handler(async ({ data, context }) => {
   const {data:p} = await context.supabase.from('projects').select('*').eq('id',data.projectId).eq('user_id',context.userId).maybeSingle();
   if (!p) throw new Error('Projet introuvable.');
