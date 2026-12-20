@@ -322,3 +322,55 @@
     .movie-box-drama-caption h3 { font-size: 9px; }
     }
     
+
+/* GENOS three-dot menu */
+.reference-menu-panel.genos-menu-panel {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  justify-content: stretch;
+  align-items: stretch;
+  gap: 14px;
+  max-height: min(78dvh, 820px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 0 22px;
+}
+.genos-menu-heading { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+.genos-menu-heading h2 { color:var(--foreground); font-size:24px; font-weight:800; }
+.genos-menu-heading span { color:var(--muted-foreground); font-size:11px; }
+.genos-menu-panel .genos-language-switch { margin:0; padding:10px 12px; border:1px solid var(--border); border-radius:14px; background:var(--card); }
+.genos-menu-account { position:relative; display:flex; align-items:center; gap:10px; min-width:0; padding:12px; border:1px solid var(--border); border-radius:16px; background:var(--card); }
+.genos-menu-account-main { display:flex; flex:1; min-width:0; align-items:center; gap:12px; color:var(--foreground); text-align:left; text-decoration:none; }
+.genos-menu-account-main > span { display:grid; min-width:0; gap:3px; }
+.genos-menu-account-main strong { overflow:hidden; font-size:15px; font-weight:750; text-overflow:ellipsis; white-space:nowrap; }
+.genos-menu-account-main small { color:var(--muted-foreground); font-size:12px; }
+.genos-menu-account-main > svg { width:28px; height:28px; flex:none; color:var(--accent); }
+.genos-menu-chevron { display:grid; width:38px; height:38px; flex:none; place-items:center; border:0; border-radius:50%; background:var(--secondary); color:var(--foreground); }
+.genos-menu-switch .genos-menu-account-main { border:0; background:none; cursor:pointer; }
+.genos-menu-subpanel { display:grid; grid-column:1/-1; gap:2px; width:100%; padding:8px 10px 2px; border-top:1px solid var(--border); }
+.genos-menu-subpanel a,.genos-menu-subpanel button { display:block; width:100%; padding:10px 8px; border:0; border-radius:9px; background:transparent; color:var(--foreground); font-size:13px; text-align:left; text-decoration:none; cursor:pointer; }
+.genos-menu-subpanel a:hover,.genos-menu-subpanel button:hover { background:color-mix(in oklab,var(--accent) 12%,transparent); }
+.genos-menu-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.genos-menu-grid a { display:flex; min-width:0; min-height:88px; align-items:center; gap:11px; padding:13px 12px; border:1px solid var(--border); border-radius:16px; background:linear-gradient(145deg,color-mix(in oklab,var(--card) 94%,var(--primary)),var(--card)); color:var(--foreground); font-size:13px; font-weight:650; text-decoration:none; transition:border-color .18s,transform .18s,background .18s; }
+.genos-menu-grid a:hover { transform:translateY(-1px); border-color:var(--accent); background:color-mix(in oklab,var(--card) 86%,var(--primary)); }
+.genos-menu-grid a svg { width:25px; height:25px; flex:none; color:var(--accent); stroke-width:2; }
+.genos-menu-grid a span { min-width:0; overflow-wrap:anywhere; }
+.genos-menu-accordion { overflow:hidden; border:1px solid var(--border); border-radius:15px; background:var(--card); }
+.genos-menu-accordion > button { display:flex; width:100%; min-height:58px; align-items:center; gap:12px; padding:12px 14px; border:0; background:transparent; color:var(--foreground); text-align:left; cursor:pointer; }
+.genos-menu-accordion > button > svg:first-child { width:23px; height:23px; flex:none; color:var(--accent); }
+.genos-menu-accordion > button > span { flex:1; font-size:14px; font-weight:650; }
+.genos-menu-accordion > button > svg:last-child { width:19px; height:19px; transition:transform .18s; }
+.genos-menu-accordion > button > svg.is-open { transform:rotate(180deg); }
+.genos-menu-accordion .genos-menu-subpanel { padding:8px 12px 12px; }
+.genos-menu-accordion .genos-language-inline { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:4px 0 0; padding:10px 0 0; border:0; border-top:1px solid var(--border); }
+.genos-menu-signout { display:flex; min-height:52px; align-items:center; justify-content:center; gap:10px; border:1px solid var(--primary); border-radius:999px; background:transparent; color:var(--foreground); font-size:14px; font-weight:750; text-decoration:none; cursor:pointer; }
+.genos-menu-signout:hover { background:color-mix(in oklab,var(--primary) 14%,transparent); box-shadow:var(--reference-glow); }
+@media(min-width:700px) {
+  .reference-menu-panel.genos-menu-panel { grid-template-columns:minmax(0,1fr); }
+  .genos-menu-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media(max-width:380px) {
+  .genos-menu-grid { gap:7px; }
+  .genos-menu-grid a { min-height:78px; gap:8px; padding:10px 8px; font-size:12px; }
+  .genos-menu-grid a svg { width:22px; height:22px; }
+}
