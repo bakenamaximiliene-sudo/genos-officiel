@@ -49,7 +49,7 @@ function MovieBox() {
 
   const selected = categories.find((item) => item.id === category) ?? categories[0];
   const catalog = useInfiniteQuery({
-    queryKey: ["studio-movie-box", category, searchQuery, user?.id ?? null],
+    queryKey: ["personalized-contents", "moviebox-catalog", category, searchQuery, user?.id ?? null],
     initialPageParam: 0,
     queryFn: ({ pageParam }) =>
       category === "drama" && !searchQuery
@@ -73,7 +73,7 @@ function MovieBox() {
     staleTime: 5 * 60 * 1000,
   });
   const dramaShowQuery = useQuery({
-    queryKey: ["movie-box-drama-show", searchQuery, viewer],
+    queryKey: ["personalized-contents", "moviebox-drama-shelf", searchQuery, viewer],
     queryFn: () => searchQuery
       ? fetchStudioContents({ type: "drama", query: searchQuery, limit: 12 })
       : fetchPersonalizedContents({ surface: "moviebox_drama", type: "drama", limit: 12 }),
@@ -365,7 +365,8 @@ function MovieBoxPostActions({ item, likedInitially, savedInitially, hasProfile 
     setLiked(next);
     try {
       await toggleLike(item.id, liked);
-      if (item.contentType === "drama" && next) void recordRecommendationEvent(item.id, "moviebox_drama", "like").catch(() => undefined);
+      if (item.contentType === "drama" && next) await recordRecommendationEvent(item.id, "moviebox_drama", "like").catch(() => undefined);
+      await queryClient.invalidateQueries({ queryKey: ["personalized-contents"] });
       await queryClient.invalidateQueries({ queryKey: ["liked-content-ids"] });
       await queryClient.invalidateQueries({ queryKey: ["movie-box-highlights"] });
     } catch (error) {
@@ -380,7 +381,8 @@ function MovieBoxPostActions({ item, likedInitially, savedInitially, hasProfile 
     setSaved(next);
     try {
       await toggleFavorite(user.id, item.id, saved);
-      if (item.contentType === "drama" && !saved) void recordRecommendationEvent(item.id, "moviebox_drama", "favorite").catch(() => undefined);
+      if (item.contentType === "drama" && !saved) await recordRecommendationEvent(item.id, "moviebox_drama", "favorite").catch(() => undefined);
+      await queryClient.invalidateQueries({ queryKey: ["personalized-contents"] });
       await queryClient.invalidateQueries({ queryKey: ["favorites", user.id] });
     } catch (error) {
       setSaved(!next);
