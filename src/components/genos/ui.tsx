@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import {
-  ArrowRight, BadgeCheck, ChevronRight, Clapperboard, Compass, Film, LogOut, Menu, Search, Sparkles, UserRound, Users, X, House, Plus, Cast, MoreVertical, Bell, Crown, Bookmark, Megaphone, ShieldCheck, CircleHelp, Vote, Languages, ChevronDown, Wallet, PlaySquare,
+  ArrowRight, BadgeCheck, ChevronRight, Clapperboard, Compass, Film, LogOut, Menu, Search, Sparkles, UserRound, Users, X, House, Plus, Cast, MoreVertical, Bell, Crown, Bookmark, Megaphone, ShieldCheck, CircleHelp, Vote, Languages, ChevronDown, Wallet,
 } from "lucide-react";
 import { SignedIn, SignedOut, useAuth } from "@/hooks/use-auth";
 import type { CreatorSummary } from "@/lib/genos-api";
@@ -96,16 +96,12 @@ function Header({ reference = false }: { reference?: boolean }) {
         </div>}
       </section> : <Link to="/sign-in" onClick={closeMenu} className="genos-menu-account genos-menu-login"><UserRound /><span><strong>Se connecter</strong><small>Accéder à votre compte GENOS</small></span></Link>}
 
-      {user && <section className="genos-menu-account genos-menu-switch">
-        <button type="button" className="genos-menu-account-main" onClick={() => setAccountOpen(!accountOpen)} aria-expanded={accountOpen}><Users /><span><strong>Changer de compte</strong><small>Ajouter ou utiliser un autre compte</small></span></button>
-        <button type="button" className="genos-menu-chevron" aria-label="Changer de compte" onClick={() => void switchAccount()}><ChevronDown size={21} /></button>
-      </section>}
 
       <nav className="genos-menu-grid" aria-label="Fonctionnalités GENOS">
         <Link to="/studio" onClick={closeMenu}><Sparkles /><span>Créateur Studio</span></Link>
         <Link to="/movie-box" onClick={closeMenu}><Film /><span>Movie Box</span></Link>
         <Link to="/shorts" search={{contentId:undefined}} onClick={closeMenu}><Clapperboard /><span>Shorts</span></Link>
-        <a href="/profile#profile-contents" onClick={closeMenu}><PlaySquare /><span>Mes contenus</span></a>
+        <a href="/profile#profile-contents" onClick={closeMenu}><Clapperboard /><span>Mes contenus</span></a>
         <Link to="/premium" onClick={closeMenu}><Crown /><span>Premium</span></Link>
         <Link to="/club" onClick={closeMenu}><Users /><span>Clubs</span></Link>
         <Link to="/vote" onClick={closeMenu}><Vote /><span>Vote Anime</span></Link>
