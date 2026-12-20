@@ -10,7 +10,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { planProject, generateVisual, publishProject } from '@/lib/ai/studio.functions';
 import { requestVideo, pollVideoJob } from '@/lib/ai/video.functions';
 import { VIDEO_MODELS } from '@/lib/ai/video-models';
-import { NewProjectWizard, CreationSteps } from './studio-setup';\nimport { StudioBrowserAgent } from './studio-browser-agent';
+import { NewProjectWizard, CreationSteps } from './studio-setup';
+import { StudioBrowserAgent } from './studio-browser-agent';
 import { PublishFlow } from './studio-publish';
 import type { Database } from '@/integrations/supabase/types';
 
