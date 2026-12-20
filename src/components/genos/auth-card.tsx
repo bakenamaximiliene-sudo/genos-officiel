@@ -4,6 +4,9 @@ import { LoaderCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/genos/ui";
 
+// Always return production users to the published GENOS domain, never to a Lovable preview or localhost.
+const GENOS_AUTH_REDIRECT = "https://genos-officiel.lovable.app/profile";
+
 export function AuthFrame({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
   return (
     <div className="hero-glow flex min-h-[100dvh] items-center justify-center px-4 py-12">
@@ -29,7 +32,7 @@ function SocialButtons() {
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
-        options: { redirectTo: `${window.location.origin}/profile` },
+        options: { redirectTo: GENOS_AUTH_REDIRECT },
       });
       if (error) {
         setErr(provider === "apple"
@@ -70,6 +73,8 @@ export function EmailAuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const [adConsent, setAdConsent] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [resendMessage, setResendMessage] = useState("");
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -116,13 +121,14 @@ export function EmailAuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         email: email.trim(),
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/profile`,
+          emailRedirectTo: GENOS_AUTH_REDIRECT,
           data: { terms_accepted: true, terms_version: "1.0", terms_accepted_at: new Date().toISOString(), age: Number(age), country: country.trim(), gender, ad_personalization_consent: adConsent },
         },
       });
       setBusy(false);
       if (error) return setMsg({ ok: false, text: error.message });
       setSubmitted(true);
+      setResendMessage("");
       setMsg({ ok: true, text: adConsent ? "Inscription envoyée. Vérifiez votre e-mail. Vos informations sont enregistrées une seule fois." : "Inscription envoyée. Vérifiez votre e-mail. Vos informations sont enregistrées une seule fois. Les publicités resteront non personnalisées." });
     }
     } catch {
@@ -163,7 +169,19 @@ export function EmailAuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
           <div className="space-y-3"><h2 className="text-sm font-semibold text-white">{stepTitles[3]}</h2><p className="text-xs text-zinc-400">{stepDescriptions[3]}</p><div className="grid grid-cols-2 gap-3"><button type="button" onClick={() => setGender("male")} aria-pressed={gender === "male"} className={`rounded-xl border px-4 py-4 text-sm font-medium transition ${gender === "male" ? "border-violet-400 bg-violet-500/15 text-white" : "border-white/10 bg-white/[.03] text-zinc-300"}`}>Homme</button><button type="button" onClick={() => setGender("female")} aria-pressed={gender === "female"} className={`rounded-xl border px-4 py-4 text-sm font-medium transition ${gender === "female" ? "border-violet-400 bg-violet-500/15 text-white" : "border-white/10 bg-white/[.03] text-zinc-300"}`}>Femme</button></div><label className="mt-4 flex items-start gap-2 rounded-xl border border-white/10 p-3 text-xs leading-5 text-zinc-300"><input type="checkbox" required checked={acceptedTerms} onChange={e => setAcceptedTerms(e.target.checked)} className="mt-1 accent-violet-500" /><span>J’accepte les <Link to="/conditions" target="_blank" className="text-violet-300 underline">Conditions d’utilisation</Link> et la <Link to="/confidentialite" target="_blank" className="text-violet-300 underline">Politique de confidentialité</Link> de GENOS.</span></label><label className="mt-3 flex items-start gap-2 rounded-xl border border-white/10 p-3 text-xs leading-5 text-zinc-300"><input type="checkbox" checked={adConsent} onChange={e => setAdConsent(e.target.checked)} className="mt-1 accent-violet-500" /><span>J’accepte que mon âge, mon pays et mon genre servent à personnaliser les publicités. Sans cet accord, je peux quand même créer mon compte et recevrai des publicités non personnalisées.</span></label></div>
         )}
         {msg && <p className={`text-xs ${msg.ok ? "text-violet-200" : "text-red-300"}`} role="status">{msg.text}</p>}
-        <div className="flex gap-2">
+        {mode === "sign-up" && submitted && (
+        <div className="space-y-2 rounded-xl border border-violet-300/15 bg-violet-400/[.05] p-3">
+          <p className="text-xs text-zinc-300">Vous n’avez pas reçu le message de confirmation ? Vérifiez aussi vos courriers indésirables.</p>
+          <button type="button" disabled={resending} onClick={async () => {
+            setResending(true); setResendMessage("");
+            const { error } = await supabase.auth.resend({ type: "signup", email: email.trim(), options: { emailRedirectTo: GENOS_AUTH_REDIRECT } });
+            setResendMessage(error ? "Impossible de renvoyer le lien pour le moment. Patientez avant de réessayer." : "Nouveau lien envoyé. Consultez votre boîte e-mail.");
+            setResending(false);
+          }} className="text-xs font-semibold text-violet-300 underline disabled:opacity-50">{resending ? "Envoi en cours…" : "Renvoyer l’e-mail de vérification"}</button>
+          {resendMessage && <p className="text-xs text-violet-200" role="status">{resendMessage}</p>}
+        </div>
+      )}
+      <div className="flex gap-2">
           {mode === "sign-up" && step > 0 && <button type="button" disabled={busy} onClick={() => { setMsg(null); setStep((value) => value - 1); }} className="h-11 flex-1 rounded-xl border border-white/10 text-sm text-zinc-200 hover:bg-white/[.05]">Retour</button>}
           <button disabled={busy || submitted} className="purple-button flex h-11 flex-1 items-center justify-center gap-2 rounded-xl text-sm font-semibold disabled:opacity-60">{busy && <LoaderCircle size={15} className="animate-spin" />}{mode === "sign-in" ? "Se connecter" : submitted ? "E-mail à confirmer" : step < 3 ? "Continuer" : "Créer mon compte"}</button>
         </div>
