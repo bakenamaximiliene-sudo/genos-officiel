@@ -122,7 +122,7 @@ export function EmailAuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         password,
         options: {
           emailRedirectTo: GENOS_AUTH_REDIRECT,
-          data: { terms_accepted: true, terms_version: "1.0", terms_accepted_at: new Date().toISOString(), age: Number(age), country: country.trim(), gender, ad_personalization_consent: adConsent },
+          data: { terms_accepted: true, terms_version: "1.0", terms_accepted_at: new Date().toISOString(), privacy_policy_version: "1.1", privacy_policy_accepted_at: new Date().toISOString(), age: Number(age), country: country.trim(), gender, ad_personalization_consent: adConsent },
         },
       });
       setBusy(false);
