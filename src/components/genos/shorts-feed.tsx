@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { recordContentView } from "@/lib/genos-api";
-import { recordRecommendationEvent } from "@/lib/social-api";
 import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -26,6 +25,7 @@ import {
 import { useAuth } from "@/hooks/use-auth";
 import {
   favoritesQuery,
+  recordRecommendationEvent,
   shareUrl,
   toggleFavorite,
   toggleLike,
@@ -38,9 +38,12 @@ import "./shorts-feed.css";
 type ShortsFeedProps = {
   items: ContentItem[];
   initialItemId?: number | undefined;
+  hasMore?: boolean;
+  loadingMore?: boolean;
+  onLoadMore?: () => void;
 };
 
-export function ShortsFeed({ items, initialItemId }: ShortsFeedProps) {
+export function ShortsFeed({ items, initialItemId, hasMore = false, loadingMore = false, onLoadMore }: ShortsFeedProps) {
   const { t } = useLanguage();
   const adSettings = useAdPlacementSettings("shorts");
   const adFrequency = Math.max(1, adSettings.data?.frequency ?? 5);
@@ -80,6 +83,19 @@ export function ShortsFeed({ items, initialItemId }: ShortsFeedProps) {
       feed.scrollTop;
     feed.scrollTo({ top, behavior: "auto" });
   }, [initialItemId, items]);
+
+  useEffect(() => {
+    const feed = feedRef.current;
+    const lastItem = items[items.length - 1];
+    if (!feed || !lastItem || !hasMore || loadingMore || !onLoadMore || typeof IntersectionObserver === "undefined") return;
+    const lastReel = feed.querySelector<HTMLElement>(`[data-content-id="${lastItem.id}"]`);
+    if (!lastReel) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) onLoadMore();
+    }, { root: feed, rootMargin: "900px 0px", threshold: 0.01 });
+    observer.observe(lastReel);
+    return () => observer.disconnect();
+  }, [items, hasMore, loadingMore, onLoadMore]);
 
   useEffect(() => {
     const feed = feedRef.current;
