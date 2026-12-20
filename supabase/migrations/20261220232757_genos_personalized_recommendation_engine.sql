@@ -16,7 +16,8 @@ drop policy if exists "Users read own recommendation events" on public.recommend
 create policy "Users read own recommendation events" on public.recommendation_events for select to authenticated using ((select auth.uid()) = user_id);
 drop policy if exists "Users insert own recommendation events" on public.recommendation_events;
 create policy "Users insert own recommendation events" on public.recommendation_events for insert to authenticated with check ((select auth.uid()) = user_id);
-grant select, insert on public.recommendation_events to authenticated;
+grant select on public.recommendation_events to anon, authenticated;
+grant insert on public.recommendation_events to authenticated;
 grant usage, select on sequence public.recommendation_events_id_seq to authenticated;
 
 create or replace function public.record_recommendation_event(
