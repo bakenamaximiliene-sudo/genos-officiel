@@ -13,7 +13,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { myProfileQuery } from "@/lib/genos-api";
 import { translateContentType, useLanguage } from "@/lib/language";
 import { toast } from "sonner";
-import { favoritesQuery, fetchMovieBoxHighlights, fetchStudioContents, likedContentIdsQuery, toggleFavorite, toggleLike, type ListArgs, type ContentItem, type MovieBoxHighlight } from "@/lib/social-api";
+import { favoritesQuery, fetchMovieBoxHighlights, fetchPersonalizedContents, fetchStudioContents, likedContentIdsQuery, toggleFavorite, toggleLike, type ListArgs, type ContentItem, type MovieBoxHighlight } from "@/lib/social-api";
 
 export const Route = createFileRoute("/movie-box")({
   head: () => seo("Movie Box — GENOS", "Films, séries, animés et créations des artistes GENOS."),
@@ -52,12 +52,14 @@ function MovieBox() {
     queryKey: ["studio-movie-box", category, searchQuery, user?.id ?? null],
     initialPageParam: 0,
     queryFn: ({ pageParam }) =>
-      fetchStudioContents({
-        ...selected.filter,
-        query: searchQuery || null,
-        limit: 24,
-        offset: pageParam,
-      }),
+      category === "drama" && !searchQuery
+        ? fetchPersonalizedContents({ surface: "moviebox_drama", type: "drama", limit: 24, offset: pageParam })
+        : fetchStudioContents({
+            ...selected.filter,
+            query: searchQuery || null,
+            limit: 24,
+            offset: pageParam,
+          }),
     getNextPageParam: (lastPage, pages) =>
       lastPage.length === 24 ? pages.length * 24 : undefined,
   });
@@ -72,7 +74,9 @@ function MovieBox() {
   });
   const dramaShowQuery = useQuery({
     queryKey: ["movie-box-drama-show", searchQuery, viewer],
-    queryFn: () => fetchStudioContents({ type: "drama", query: searchQuery || null, limit: 12 }),
+    queryFn: () => searchQuery
+      ? fetchStudioContents({ type: "drama", query: searchQuery, limit: 12 })
+      : fetchPersonalizedContents({ surface: "moviebox_drama", type: "drama", limit: 12 }),
     staleTime: 5 * 60 * 1000,
   });
   const trendingItems = (featureQuery.data ?? [])
