@@ -103,6 +103,26 @@ function MovieBox() {
   const activeHighlight = highlights[featureIndex] ?? null;
   const feature = activeHighlight?.item ?? null;
 
+  // Keep each creation in one place: featured titles are not repeated in shelves or the latest feed.
+  const featuredId = feature?.id;
+  const displayedShelfIds = new Set<string>();
+  const shelfTrendingItems = trendingItems.filter((item) => {
+    if (item.id === featuredId || displayedShelfIds.has(item.id)) return false;
+    displayedShelfIds.add(item.id);
+    return true;
+  });
+  const shelfPopularItems = popularItems.filter((item) => {
+    if (item.id === featuredId || displayedShelfIds.has(item.id)) return false;
+    displayedShelfIds.add(item.id);
+    return true;
+  });
+  const shelfDramaItems = (dramaShowQuery.data ?? []).filter((item) => {
+    if (item.id === featuredId || displayedShelfIds.has(item.id)) return false;
+    displayedShelfIds.add(item.id);
+    return true;
+  });
+  const feedItems = items.filter((item) => item.id !== featuredId && !displayedShelfIds.has(item.id));
+
   return (
     <Shell reference>
       <section className="shell reference-content">
@@ -174,10 +194,10 @@ function MovieBox() {
           ))}
         </div>
 
-        <MovieBoxShelf kind="trending" title={language === "fr" ? "Tendances" : "Trending"} items={trendingItems} loading={featureQuery.isLoading} error={featureQuery.isError} retry={() => void featureQuery.refetch()} />
+        <MovieBoxShelf kind="trending" title={language === "fr" ? "Tendances" : "Trending"} items={shelfTrendingItems} loading={featureQuery.isLoading} error={featureQuery.isError} retry={() => void featureQuery.refetch()} />
         <AAdsPlacement placement="moviebox" />
         <SponsoredAd />
-        <MovieBoxShelf kind="popular" title={language === "fr" ? "Populaires" : "Popular"} items={popularItems} loading={featureQuery.isLoading} error={featureQuery.isError} retry={() => void featureQuery.refetch()} />
+        <MovieBoxShelf kind="popular" title={language === "fr" ? "Populaires" : "Popular"} items={shelfPopularItems} loading={featureQuery.isLoading} error={featureQuery.isError} retry={() => void featureQuery.refetch()} />
 
         <section id="movie-box-publications" className="reference-section">
           <div className="reference-section-heading reference-feed-heading">
@@ -188,7 +208,7 @@ function MovieBox() {
           ) : items.length ? (
             <>
               <div className="movie-box-feed">
-                {items.map((item, index) => (
+                {feedItems.map((item, index) => (
                   <Fragment key={item.id}>
                     <MovieBoxPost
                       item={item}
@@ -198,12 +218,12 @@ function MovieBox() {
                     />
                     {(index + 1) % movieAdFrequency === 0 && index < items.length - 1 && <AAdsPlacement placement="moviebox" />}
                     {index === 4 && (
-                      <MovieBoxShelf kind="drama" title="Drama Show !" items={dramaShowQuery.data ?? []} loading={dramaShowQuery.isLoading} error={dramaShowQuery.isError} retry={() => void dramaShowQuery.refetch()} />
+                      <MovieBoxShelf kind="drama" title="Drama Show !" items={shelfDramaItems} loading={dramaShowQuery.isLoading} error={dramaShowQuery.isError} retry={() => void dramaShowQuery.refetch()} />
                     )}
                   </Fragment>
                 ))}
               </div>
-              {!catalog.hasNextPage && items.length > 0 && items.length < 5 && (
+              {!catalog.hasNextPage && items.length > 0 && feedItems.length < 5 && (
                 <MovieBoxShelf kind="drama" title="Drama Show !" items={dramaShowQuery.data ?? []} loading={dramaShowQuery.isLoading} error={dramaShowQuery.isError} retry={() => void dramaShowQuery.refetch()} />
               )}
               {catalog.hasNextPage && (
