@@ -293,7 +293,7 @@ function ContentFeed({
                     <FeedPostActions
                       item={item}
                       saved={favorites.data?.includes(item.id) ?? false}
-                      onNotInterested={() => setHiddenIds((current) => current.includes(item.id) ? current : [...current, item.id])}
+                      onNotInterested={() => { void recordRecommendationEvent(item.id, "home", "not_interested").catch(() => undefined); setHiddenIds((current) => current.includes(item.id) ? current : [...current, item.id]); }}
                     />
                   </div>
                 </article>
@@ -331,6 +331,7 @@ function FeedPostActions({ item, saved, onNotInterested }: { item: ContentItem; 
     setLiked(next);
     try {
       await toggleLike(item.id, liked);
+      if (next) void recordRecommendationEvent(item.id, "home", "like").catch(() => undefined);
       await queryClient.invalidateQueries({ queryKey: ["contents"] });
     } catch (error) {
       setLiked(!next);
@@ -344,6 +345,7 @@ function FeedPostActions({ item, saved, onNotInterested }: { item: ContentItem; 
     setIsSaved(next);
     try {
       await toggleFavorite(user.id, item.id, isSaved);
+      if (next) void recordRecommendationEvent(item.id, "home", "favorite").catch(() => undefined);
       await queryClient.invalidateQueries({ queryKey: ["favorites", user.id] });
     } catch (error) {
       setIsSaved(!next);
