@@ -1,9 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { LoaderCircle } from "lucide-react";
-import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
 import { Logo } from "@/components/genos/ui";
 
 export function AuthFrame({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
@@ -23,17 +21,30 @@ export function AuthFrame({ title, subtitle, children }: { title: string; subtit
 
 function SocialButtons() {
   const [err, setErr] = useState("");
-  const go = async (provider: "google" | "lovable") => {
+  const [busy, setBusy] = useState(false);
+  const go = async () => {
     setErr("");
-    const r = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin });
-    if (r.error) setErr("Connexion impossible pour le moment.");
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: `${window.location.origin}/profile` },
+      });
+      if (error) setErr("Connexion Google indisponible. Utilisez votre adresse e-mail ou réessayez.");
+    } catch {
+      setErr("Connexion Google indisponible. Utilisez votre adresse e-mail ou réessayez.");
+    } finally {
+      setBusy(false);
+    }
   };
-  const btn = "flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[.04] text-sm text-zinc-100 hover:bg-white/[.08]";
+  const btn = "flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[.04] text-sm text-zinc-100 hover:bg-white/[.08] disabled:opacity-60";
   return (
     <div className="space-y-2">
-      <button type="button" className={btn} onClick={() => void go("google")}>Continuer avec Google</button>
-      <button type="button" className={btn} onClick={() => void go("lovable")}><LovableMark />Continuer avec Lovable</button>
-      {err && <p className="text-xs text-red-300">{err}</p>}
+      <button type="button" disabled={busy} className={btn} onClick={() => void go()}>
+        {busy ? <LoaderCircle size={15} className="animate-spin" /> : null}
+        Continuer avec Google
+      </button>
+      {err && <p className="text-xs text-red-300" role="alert">{err}</p>}
       <div className="flex items-center gap-3 py-2 text-[11px] text-zinc-500"><span className="h-px flex-1 bg-white/10" />ou<span className="h-px flex-1 bg-white/10" /></div>
     </div>
   );
