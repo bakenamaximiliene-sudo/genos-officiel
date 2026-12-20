@@ -73,7 +73,7 @@ function Home() {
   const showShorts = category === "home" || category === "shorts";
   const showForYou = category !== "following" && category !== "shorts";
   const feed = useInfiniteQuery({
-    queryKey: ["home-stream", type, searchQuery, viewer],
+    queryKey: ["personalized-contents", "home-stream", type, searchQuery, viewer],
     initialPageParam: 0,
     queryFn: ({ pageParam }) =>
       searchQuery
@@ -239,6 +239,7 @@ function ContentFeed({
   const { user } = useAuth();
   const { language, t } = useLanguage();
   const favorites = useQuery(favoritesQuery(user?.id ?? null));
+  const queryClient = useQueryClient();
   const adSettings = useAdPlacementSettings("feed");
   const adFrequency = Math.max(1, adSettings.data?.frequency ?? 6);
   const [hiddenIds, setHiddenIds] = useState<number[]>([]);
@@ -293,7 +294,7 @@ function ContentFeed({
                     <FeedPostActions
                       item={item}
                       saved={favorites.data?.includes(item.id) ?? false}
-                      onNotInterested={() => { void recordRecommendationEvent(item.id, "home", "not_interested").catch(() => undefined); setHiddenIds((current) => current.includes(item.id) ? current : [...current, item.id]); }}
+                      onNotInterested={() => { void recordRecommendationEvent(item.id, "home", "not_interested").then(() => queryClient.invalidateQueries({ queryKey: ["personalized-contents"] })).catch(() => undefined); setHiddenIds((current) => current.includes(item.id) ? current : [...current, item.id]); }}
                     />
                   </div>
                 </article>
@@ -331,8 +332,9 @@ function FeedPostActions({ item, saved, onNotInterested }: { item: ContentItem; 
     setLiked(next);
     try {
       await toggleLike(item.id, liked);
-      if (next) void recordRecommendationEvent(item.id, "home", "like").catch(() => undefined);
+      if (next) await recordRecommendationEvent(item.id, "home", "like").catch(() => undefined);
       await queryClient.invalidateQueries({ queryKey: ["contents"] });
+      await queryClient.invalidateQueries({ queryKey: ["personalized-contents"] });
     } catch (error) {
       setLiked(!next);
       toast.error(error instanceof Error ? error.message : t("shorts.actionError"));
@@ -345,8 +347,9 @@ function FeedPostActions({ item, saved, onNotInterested }: { item: ContentItem; 
     setIsSaved(next);
     try {
       await toggleFavorite(user.id, item.id, isSaved);
-      if (next) void recordRecommendationEvent(item.id, "home", "favorite").catch(() => undefined);
+      if (next) await recordRecommendationEvent(item.id, "home", "favorite").catch(() => undefined);
       await queryClient.invalidateQueries({ queryKey: ["favorites", user.id] });
+      await queryClient.invalidateQueries({ queryKey: ["personalized-contents"] });
     } catch (error) {
       setIsSaved(!next);
       toast.error(error instanceof Error ? error.message : t("shorts.saveError"));
