@@ -174,6 +174,19 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const lastProgressRef = useRef(0);
   const completionSentRef = useRef(false);
+
+  useEffect(() => {
+    if (!active) return;
+    return () => {
+      const video = videoRef.current;
+      if (!video || completionSentRef.current || !Number.isFinite(video.duration) || video.duration <= 0) return;
+      const ratio = Math.min(1, video.currentTime / video.duration);
+      if (video.currentTime > 1 && ratio < 0.9) {
+        void recordRecommendationEvent(item.id, "shorts", "skip", video.currentTime, ratio).catch(() => undefined);
+      }
+    };
+  }, [active, item.id]);
+
   const [liked, setLiked] = useState(item.likedByMe);
   const [muted, setMuted] = useState(false);
   const [paused, setPaused] = useState(false);
