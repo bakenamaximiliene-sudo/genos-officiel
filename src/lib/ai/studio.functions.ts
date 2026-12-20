@@ -151,17 +151,17 @@ export const generateVisual = createServerFn({ method: "POST" })
 // Publish a studio project to Movie Box (poster + synopsis; episodes added when video files exist).
 export const publishProject = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ projectId: z.string().uuid(), rightsConfirmed: z.literal(true), seasonNumber: z.number().int().min(1).max(99).nullable().default(null), coverUrl: z.string().url().max(2000).nullable().default(null) }).parse(d))
+  .inputValidator((d: unknown) => z.object({ projectId: z.string().uuid(), rightsConfirmed: z.literal(true), category: z.enum(["drama", "anime", "manga", "cartoon"]), seasonNumber: z.number().int().min(1).max(99).nullable().default(null), coverUrl: z.string().url().max(2000).nullable().default(null) }).parse(d))
   .handler(async ({ data, context }): Promise<Outcome> => {
     const { supabase } = context;
     const { data: me } = await supabase.rpc("my_profile_id");
     if (!me) return { ok: false, waiting: false, error: "Créez d’abord votre profil." };
     const { data: p } = await supabase.from("projects").select("*").eq("id", data.projectId).maybeSingle();
     if (!p) return { ok: false, waiting: false, error: "Projet introuvable." };
-    const typeMap: Record<string, string> = { drama: "drama", anime: "anime", cartoon: "cartoon", manga: "manga", video: "video" };
+    const typeMap: Record<string, string> = { drama: "drama", anime: "anime", cartoon: "cartoon", manga: "manga" };
     const slug = `${p.title.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").slice(0, 100)}-${p.id.slice(0, 8)}`;
     const { error } = await supabase.from("published_contents").insert({
-      creator_profile_id: me, slug, title: p.title, synopsis: p.synopsis, content_type: typeMap[p.kind] ?? "video",
+      creator_profile_id: me, slug, title: p.title, synopsis: p.synopsis, content_type: typeMap[data.category],
       genre: p.subgenre, poster_path: data.coverUrl ?? p.cover_url, playback_url: p.final_video_url, duration_seconds: p.final_video_url ? p.target_duration : null, season_number: data.seasonNumber, status: "published", rights_confirmed: true, published_at: new Date().toISOString(), project_id: p.id,
     });
     if (error) return { ok: false, waiting: false, error: error.code === "23505" ? "Ce projet est déjà publié." : "Publication impossible." };
