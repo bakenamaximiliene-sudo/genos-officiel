@@ -1,5 +1,6 @@
+import { useCallback } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import {
   Camera,
   Clapperboard,
@@ -36,10 +37,21 @@ function Shorts() {
   const { t } = useLanguage();
   const { user } = useAuth();
   const { contentId } = Route.useSearch();
-  const shorts = useQuery({
+  const shorts = useInfiniteQuery({
     queryKey: ["personalized-contents", "shorts", user?.id ?? null],
-    queryFn: () => fetchPersonalizedContents({ surface: "shorts", type: "short", limit: 50 }),
+    initialPageParam: 0,
+    queryFn: ({ pageParam }) => fetchPersonalizedContents({
+      surface: "shorts",
+      type: "short",
+      limit: 20,
+      offset: pageParam,
+    }),
+    getNextPageParam: (lastPage, pages) => lastPage.length === 20 ? pages.length * 20 : undefined,
   });
+  const items = shorts.data?.pages.flat() ?? [];
+  const loadMore = useCallback(() => {
+    if (shorts.hasNextPage && !shorts.isFetchingNextPage) void shorts.fetchNextPage();
+  }, [shorts.fetchNextPage, shorts.hasNextPage, shorts.isFetchingNextPage]);
 
   return (
     <Shell immersive>
@@ -83,8 +95,8 @@ function Shorts() {
               {t("common.retry")}
             </button>
           </div>
-        ) : shorts.data?.length ? (
-          <ShortsFeed items={shorts.data} initialItemId={contentId} />
+        ) : items.length ? (
+          <ShortsFeed items={items} initialItemId={contentId} hasMore={Boolean(shorts.hasNextPage)} loadingMore={shorts.isFetchingNextPage} onLoadMore={loadMore} />
         ) : (
           <div className="shorts-feed-state">
             <Clapperboard className="text-violet-300" size={30} />
