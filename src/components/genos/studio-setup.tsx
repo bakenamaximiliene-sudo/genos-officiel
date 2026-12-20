@@ -42,7 +42,6 @@ export function NewProjectWizard({ userId, onCreated }: { userId: string; onCrea
   const toggle = (g: string) => setGenres((cur) => (cur.includes(g) ? cur.filter((x) => x !== g) : [...cur, g]));
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!genres.length) { toast.error("Choisissez au moins un genre."); return; }
     setBusy(true);
     try {
       const resolved = resolveGenres(genres);
