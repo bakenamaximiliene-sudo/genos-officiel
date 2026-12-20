@@ -10,7 +10,7 @@ export const Route = createFileRoute("/studio")({
 function Studio() {
   return (
     <Shell>
-      <section className="shell py-12 sm:py-16">
+      <section className="studio-route-shell py-8 sm:py-12">
         <PageHeading
           eyebrow="GENOS Studio"
           title="Créez votre prochaine histoire."
