@@ -39,6 +39,11 @@ export function NewProjectWizard({ userId, onCreated, initialDraft }: { userId: 
   const [importedVideo, setImportedVideo] = useState<File | null>(null);
   const [importedCover, setImportedCover] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!initialDraft) return;
+    setName(initialDraft.title.slice(0, 120));
+    setBrief(initialDraft.brief.slice(0, 4000));
+  }, [initialDraft]);
   const toggle = (g: string) => setGenres((cur) => (cur.includes(g) ? cur.filter((x) => x !== g) : [...cur, g]));
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
