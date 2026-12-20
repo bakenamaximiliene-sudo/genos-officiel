@@ -6,8 +6,8 @@ rewriting checkout screens or the webhook endpoint.
 ## Current status
 
 - ViaziPay anime-vote checkout and its Supabase Edge Functions are deployed.
-- The other paid products (Premium, Boost, advertiser campaigns, Clubs and Studio)
-  are not yet connected to this checkout.
+- Premium checkout is now connected through the central GENOS payment order and entitlement tables.
+- Boost, advertiser campaigns, Clubs and paid Studio services still require their product-specific order creation and fulfillment wiring.
 - The generic provider registry and webhook route remain scaffolding for those products.
 - The vote checkout uses server-side ViaziPay credentials and a per-order random
   callback URL secret; only a verified callback can fulfill a vote order.
@@ -110,3 +110,25 @@ The checkout documentation has a currency discrepancy: its parameter table lists
 EUR/USD while its sample response and local payment sections use XAF. The
 implementation sends XAF for African accounts and USD elsewhere; confirm that
 the merchant account has both currencies enabled before broad production use.
+
+
+## Central GENOS payments and Premium
+
+The following database objects are provisioned in the live Supabase project:
+- `genos_payment_orders`: one server-created order per purchase.
+- `genos_payment_events`: unique provider event IDs for idempotent fulfillment.
+- `genos_user_entitlements`: server-created entitlements with start/end dates.
+- `fulfill_genos_payment(...)`: service-role-only function that validates order reference,
+  amount and currency, then grants the Premium entitlement for supported Premium plans.
+
+Supabase Edge Functions:
+- `genos-premium-checkout` (JWT required): creates ViaziPay hosted checkout for
+  Premium Africa 14 days (3 USD), weekly (10 USD) and monthly (15 USD).
+- `viazipay-genos-webhook` (public callback): validates the per-order callback token,
+  order, amount and currency before calling the fulfillment function.
+
+The Premium page now starts checkout through this server function. This code has
+been pushed to GitHub main. It has not yet been confirmed deployed by Lovable/Vercel,
+and no real-money transaction has been performed. The generic fulfillment function
+currently supports Premium plans only; it deliberately rejects other product types
+until their activation logic is connected.
