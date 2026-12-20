@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, ChevronDown, ChevronRight, Eye, ListVideo, Play, Rocket, Share2 } from "lucide-react";
 import { recordContentView } from "@/lib/genos-api";
+import { recordRecommendationEvent } from "@/lib/social-api";
 import { syncViewCount } from "@/lib/view-counts";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -119,6 +120,7 @@ function Content() {
                   if (video) void video.play().catch(() => undefined);
                 }}><Play size={18} fill="currentColor" /> Reprendre</Button>
                 <Button variant="outline" className="movie-watch-secondary" onClick={() => {
+                  void recordRecommendationEvent(content.id, content.content_type === "drama" ? "moviebox_drama" : "home", "share").catch(() => undefined);
                   if (navigator.share) void navigator.share({ title: content.title, url: window.location.href }).catch(() => undefined);
                   else void navigator.clipboard?.writeText(window.location.href);
                 }}><Share2 size={18} /> Partager</Button>
