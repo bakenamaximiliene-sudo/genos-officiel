@@ -132,3 +132,14 @@ been pushed to GitHub main. It has not yet been confirmed deployed by Lovable/Ve
 and no real-money transaction has been performed. The generic fulfillment function
 currently supports Premium plans only; it deliberately rejects other product types
 until their activation logic is connected.
+
+
+## Connected product checkout: Boost, Ads and Clubs
+
+- `genos-product-checkout` (JWT required) handles the three product families.
+- Boost: validates ownership and eligibility of the published video, duration 2–38 days, price USD 5–450, with a USD 10 minimum when duration is at least 7 days.
+- Ads: derives the billing currency and CPM from the advertiser's saved profile country (Africa: 1,000 XAF/1,000 impressions; other countries: 2 USD/1,000 impressions), validates the budget and creates the campaign in `pending_payment`.
+- Clubs: creation is 5 USD; renewal is 3 USD for two months. The existing creator eligibility gate remains 1,000 followers.
+- The webhook changes the corresponding resource to active only after matching the pending order, amount, currency and callback token. Browser return URLs do not activate products.
+- Frontend routes for `/boost/$contentId`, `/ads` and `/club` now invoke the checkout function. Current price labels were aligned with these values.
+- No real ViaziPay transaction has yet been run. Verify with a low-value live purchase and check the matching order, provider callback, event record and resulting active entitlement/resource before announcing full production readiness.
