@@ -258,7 +258,7 @@ export function Player({url,id,episodeId=null,resume=0,contentType}:{url:string;
       }
     }}
     onEnded={e=>{
-      if(isMovieBoxTitle)void recordRecommendationEvent(id,isDrama?"moviebox_drama":"home","watch_complete",e.currentTarget.duration,1).catch(()=>undefined);
+      if(isMovieBoxTitle&&!recommendationCompletionSent.current){recommendationCompletionSent.current=true;void recordRecommendationEvent(id,isDrama?"moviebox_drama":"home","watch_complete",e.currentTarget.duration,1).catch(()=>undefined);}
     }}
     onPause={e=>{const v=e.currentTarget;if(user)void saveProgress(user.id,id,v.currentTime,Number.isFinite(v.duration)?v.duration:null,episodeId);}}
   />
