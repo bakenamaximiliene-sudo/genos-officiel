@@ -82,8 +82,10 @@ export function Comments({id,mode='embedded',enabled=true}:{id:number;mode?:'emb
   setBusy(true);
   try {
    await addComment(id,message);
+   await recordRecommendationEvent(id,"home","comment").catch(()=>undefined);
    setBody('');
    await client.invalidateQueries({queryKey:['comments',id]});
+   await client.invalidateQueries({queryKey:["personalized-contents"]});
   } catch(error) {
    toast.error(error instanceof Error?error.message:'Commentaire non envoyé.');
   } finally {
