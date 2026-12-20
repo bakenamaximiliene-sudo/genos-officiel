@@ -68,7 +68,7 @@ function AnimeVotePage() {
         <section className="anime-vote-hero">
           <div className="anime-vote-hero__cup"><Trophy size={42} /></div>
           <div><span><CalendarDays size={13} /> ÉVÉNEMENT MENSUEL</span><h1>{event.title}</h1><p>Choisissez votre anime préféré parmi les deux sélectionnés par GENOS.</p></div>
-          <strong>11 <small>votes / compte</small></strong>
+          <strong>11 <small>votes gratuits / mois</small></strong>
         </section>
 
         <section className="anime-vote-duel">
@@ -78,9 +78,9 @@ function AnimeVotePage() {
         </section>
 
         <section className="anime-vote-quota">
-          <div><strong>{data.remainingVotes}</strong><span>votes restants</span></div>
-          <div className="anime-vote-quota__track"><span style={{ width: `${(data.myVotes / 11) * 100}%` }} /></div>
-          <small>{data.myVotes} / 11 votes utilisés sur ce compte</small>
+          <div><strong>{data.remainingVotes}</strong><span>votes disponibles au total</span></div>
+          <div className="anime-vote-quota__track"><span style={{ width: `${((11 - data.freeVotesRemaining) / 11) * 100}%` }} /></div>
+          <small>{data.freeVotesRemaining} vote(s) gratuit(s) restant(s) ce mois-ci · {data.paidVotesBalance} crédit(s) acheté(s)</small>
         </section>
 
         <section className="anime-vote-results">
@@ -94,7 +94,7 @@ function AnimeVotePage() {
           {data.status === "open" ? <><CheckCircle2 size={18} /><span>Le vote est ouvert jusqu’au {end.toLocaleDateString("fr-FR")}.</span></> : data.status === "upcoming" ? <><Clock3 size={18} /><span>Le vote ouvre le {new Date(event.startsAt).toLocaleDateString("fr-FR")}.</span></> : <><Crown size={18} /><span>Le vote est terminé. Résultats officiels le {results.toLocaleDateString("fr-FR")}.</span></>}
         </section>
 
-        {selectedOption && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4" role="dialog" aria-modal="true" aria-labelledby="vote-count-title"><div className="w-full max-w-sm rounded-2xl border border-violet-500/30 bg-[#151321] p-5 shadow-2xl"><div className="mb-4 flex items-start justify-between gap-3"><div><h2 id="vote-count-title" className="text-lg font-bold text-white">Combien de votes ?</h2><p className="mt-1 text-xs text-zinc-400">Pour {selectedOption === "left" ? event.leftName : event.rightName}</p></div><button type="button" onClick={() => setSelectedOption(null)} className="rounded-lg px-2 py-1 text-zinc-400 hover:bg-white/10" aria-label="Fermer">✕</button></div><div className="mb-2 flex items-center justify-between"><span className="text-sm text-zinc-300">Nombre de votes</span><strong className="text-2xl text-violet-300">{voteCount}</strong></div><input aria-label="Nombre de votes à utiliser" type="range" min={1} max={Math.max(1,data.remainingVotes)} step={1} value={voteCount} onChange={(e)=>setVoteCount(Number(e.target.value))} className="w-full accent-violet-500" /><div className="mt-1 flex justify-between text-xs text-zinc-500"><span>1 vote</span><span>{data.remainingVotes} disponibles</span></div><p className="mt-3 text-xs text-zinc-400">Vous pourrez encore utiliser {Math.max(0,data.remainingVotes-voteCount)} vote(s) après cette sélection.</p><div className="mt-5 grid grid-cols-2 gap-2"><button type="button" onClick={()=>setSelectedOption(null)} className="rounded-xl border border-white/15 px-3 py-3 text-sm text-zinc-200">Annuler</button><button type="button" disabled={sending!==null} onClick={()=>void cast(selectedOption,voteCount)} className="rounded-xl bg-violet-600 px-3 py-3 text-sm font-bold text-white disabled:opacity-50">{sending ? "Enregistrement…" : "Confirmer mon vote"}</button></div></div></div>}
+        {selectedOption && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4" role="dialog" aria-modal="true" aria-labelledby="vote-count-title"><div className="w-full max-w-sm rounded-2xl border border-violet-500/30 bg-[#151321] p-5 shadow-2xl"><div className="mb-4 flex items-start justify-between gap-3"><div><h2 id="vote-count-title" className="text-lg font-bold text-white">Combien de votes ?</h2><p className="mt-1 text-xs text-zinc-400">Pour {selectedOption === "left" ? event.leftName : event.rightName}</p></div><button type="button" onClick={() => setSelectedOption(null)} className="rounded-lg px-2 py-1 text-zinc-400 hover:bg-white/10" aria-label="Fermer">✕</button></div><div className="mb-2 flex items-center justify-between"><span className="text-sm text-zinc-300">Nombre de votes</span><strong className="text-2xl text-violet-300">{voteCount}</strong></div><input aria-label="Nombre de votes à utiliser" type="range" min={1} max={Math.max(1,data.remainingVotes)} step={1} value={voteCount} onChange={(e)=>setVoteCount(Number(e.target.value))} className="w-full accent-violet-500" /><div className="mt-1 flex justify-between text-xs text-zinc-500"><span>1 vote</span><span>{data.remainingVotes} disponibles</span></div><p className="mt-3 text-xs text-zinc-400">Solde gratuit : {data.freeVotesRemaining} · Crédits achetés : {data.paidVotesBalance}. Les votes gratuits sont utilisés en premier.</p><div className="mt-5 grid grid-cols-2 gap-2"><button type="button" onClick={()=>setSelectedOption(null)} className="rounded-xl border border-white/15 px-3 py-3 text-sm text-zinc-200">Annuler</button><button type="button" disabled={sending!==null} onClick={()=>void cast(selectedOption,voteCount)} className="rounded-xl bg-violet-600 px-3 py-3 text-sm font-bold text-white disabled:opacity-50">{sending ? "Enregistrement…" : "Confirmer mon vote"}</button></div></div></div>}
         {!user && <p className="anime-vote-login"><LockKeyhole size={15} /> <Link to="/sign-in">Connectez-vous</Link> pour utiliser vos 11 votes mensuels.</p>}
       </main>
     </Shell>
