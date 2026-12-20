@@ -365,6 +365,7 @@ function MovieBoxPostActions({ item, likedInitially, savedInitially, hasProfile 
     setLiked(next);
     try {
       await toggleLike(item.id, liked);
+      if (item.contentType === "drama" && next) void recordRecommendationEvent(item.id, "moviebox_drama", "like").catch(() => undefined);
       await queryClient.invalidateQueries({ queryKey: ["liked-content-ids"] });
       await queryClient.invalidateQueries({ queryKey: ["movie-box-highlights"] });
     } catch (error) {
@@ -379,6 +380,7 @@ function MovieBoxPostActions({ item, likedInitially, savedInitially, hasProfile 
     setSaved(next);
     try {
       await toggleFavorite(user.id, item.id, saved);
+      if (item.contentType === "drama" && !saved) void recordRecommendationEvent(item.id, "moviebox_drama", "favorite").catch(() => undefined);
       await queryClient.invalidateQueries({ queryKey: ["favorites", user.id] });
     } catch (error) {
       setSaved(!next);
