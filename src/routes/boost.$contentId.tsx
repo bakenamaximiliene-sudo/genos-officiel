@@ -92,14 +92,12 @@ function BoostPage() {
       await client.invalidateQueries({ queryKey: ["my-content-boosts", user.id, id] });
       return;
     }
-    const { error } = await db.from("movie_box_boosts").insert({
-      owner_user_id: user.id, content_id: content.data.id, episode_id: episodeId ?? null, duration_days: duration,
-      currency: "USD", amount, status: "pending_payment",
-    });
+    const { data, error } = await supabase.functions.invoke("genos-product-checkout", { body: {
+      productType: "boost", contentId: content.data.id, episodeId: episodeId ?? null, durationDays: duration, amount,
+    }});
     setSaving(false);
-    if (error) { toast.error("La demande de Boost n'a pas pu être enregistrée. Vérifiez que la migration GENOS Ads est appliquée."); return; }
-    toast.success("Demande de Boost enregistrée. Elle reste inactive jusqu'à la confirmation du paiement.");
-    await client.invalidateQueries({ queryKey: ["my-content-boosts", user.id, id] });
+    if (error || !data?.checkoutUrl) { toast.error(data?.error || error?.message || "Impossible de démarrer le paiement ViaziPay."); return; }
+    window.location.assign(data.checkoutUrl);
   }
 
   return (
@@ -132,7 +130,7 @@ function BoostPage() {
                 </div>
                 <div className="rounded-xl border border-white/10 p-4"><div className="flex items-center justify-between"><span className="text-xs text-zinc-400">Budget total demandé</span><strong className="text-xl text-white">${amount.toFixed(2)} USD</strong></div><p className="mt-2 text-[11px] text-zinc-500">Durée : {duration} jours. {profile.data?.isOfficial ? "Accès de test GENOS Official : ce Boost sera activé gratuitement." : "Aucun paiement n'est débité à cette étape."}</p></div>
                 <button type="button" disabled={saving || boosts.isLoading || Boolean(episodeId && (episode.isLoading || !episode.data))} onClick={() => void requestBoost()} className="purple-button flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold disabled:opacity-60">{saving ? <LoaderCircle size={15} className="animate-spin" /> : <Rocket size={16} />}Demander le Boost</button>
-                <p className="flex items-start gap-2 text-[11px] leading-5 text-amber-200/80"><ShieldCheck size={15} className="mt-0.5 shrink-0" />Le Boost ne sera pas affiché comme sponsorisé avant la validation du paiement par le serveur. Le prestataire et son webhook restent à connecter.</p>
+                <p className="flex items-start gap-2 text-[11px] leading-5 text-amber-200/80"><ShieldCheck size={15} className="mt-0.5 shrink-0" />Le Boost ne sera pas affiché comme sponsorisé avant la validation du paiement par le serveur. Le paiement est traité par ViaziPay ; l’activation intervient après confirmation serveur.</p>
               </div>
               <section className="reference-section"><div className="reference-section-heading"><h2><Clock />Historique des Boosts</h2></div>{boosts.isLoading ? <div className="h-16 animate-pulse rounded-xl bg-white/[.04]" /> : boosts.isError ? <QueryError retry={() => void boosts.refetch()} /> : boosts.data?.length ? <div className="space-y-2">{boosts.data.map(b => <div key={b.id} className="soft-card flex items-center justify-between gap-3 rounded-xl p-4"><span className="text-xs text-zinc-300">{b.duration_days} jours · {Number(b.amount).toFixed(2)} {b.currency}</span><span className="text-[10px] font-semibold text-amber-200">{b.status === "active" ? "Actif" : "En attente de paiement"}</span></div>)}</div> : <p className="text-xs text-zinc-500">Aucune demande pour cette publication.</p>}</section>
             </>
