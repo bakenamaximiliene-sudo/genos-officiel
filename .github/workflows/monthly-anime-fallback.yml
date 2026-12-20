@@ -1,7 +1,7 @@
 name: GENOS monthly anime fallback
 on:
   schedule:
-    - cron: "15 0 1 * *"
+    - cron: "15 0 25 * *"
   workflow_dispatch:
 permissions:
   contents: read
