@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/genos/ui";
 
 // Always return production users to the published GENOS domain, never to a Lovable preview or localhost.
-const GENOS_AUTH_REDIRECT = "https://genos-officiel.lovable.app/profile";
+const GENOS_AUTH_REDIRECT = "https://genos-officiel.lovable.app/auth/callback";
 
 export function AuthFrame({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
   return (
