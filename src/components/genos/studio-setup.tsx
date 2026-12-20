@@ -34,6 +34,8 @@ export function NewProjectWizard({ userId, onCreated }: { userId: string; onCrea
   const [genres, setGenres] = useState<string[]>([]);
   const [brief, setBrief] = useState("");
   const [chars, setChars] = useState<DraftChar[]>([]);
+  const [importedVideo, setImportedVideo] = useState<File | null>(null);
+  const [importedCover, setImportedCover] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const toggle = (g: string) => setGenres((cur) => (cur.includes(g) ? cur.filter((x) => x !== g) : [...cur, g]));
   const submit = async (e: React.FormEvent) => {
@@ -46,7 +48,22 @@ export function NewProjectWizard({ userId, onCreated }: { userId: string; onCrea
         user_id: userId, title: name, kind: category, style, genres: genres.includes(MIXED_GENRE) ? [MIXED_GENRE, ...resolved] : resolved,
         subgenre: genres.includes(MIXED_GENRE) ? MIXED_GENRE : resolved.join(", "), brief, publication_title: name,
       }).select("id").single();
-      if (error || !data) throw new Error("Projet non créé.");
+      if (error || !data) throw new Error(error?.message ?? "Projet non créé.");
+      if (importedCover) {
+        const coverUrl = await uploadStudioFile(userId, data.id, importedCover);
+        const coverUpdate = await supabase.from("projects").update({ cover_url: coverUrl }).eq("id", data.id);
+        if (coverUpdate.error) throw new Error(`Projet créé, mais couverture non enregistrée : ${coverUpdate.error.message}`);
+      }
+      if (importedVideo) {
+        const videoUrl = await uploadStudioFile(userId, data.id, importedVideo);
+        const videoUpdate = await supabase.from("projects").update({ final_video_url: videoUrl, pipeline_stage: "imported" }).eq("id", data.id);
+        if (videoUpdate.error) throw new Error(`Projet créé, mais vidéo non rattachée : ${videoUpdate.error.message}`);
+        const sceneInsert = await supabase.from("scenes").insert({
+          project_id: data.id, user_id: userId, episode: 1, position: 0,
+          title: "Vidéo importée", description: brief, dialogue: "", visual_prompt: brief, video_url: videoUrl,
+        });
+        if (sceneInsert.error) throw new Error(`Projet créé, mais scène importée non enregistrée : ${sceneInsert.error.message}`);
+      }
       for (const c of chars.filter((c) => c.name.trim())) {
         const image_url = c.mode === "import" && c.file ? await uploadStudioFile(userId, data.id, c.file) : null;
         const { data: row } = await supabase.from("characters").insert({ project_id: data.id, user_id: userId, name: c.name.slice(0, 80), description: c.description, visual_prompt: c.description, image_url }).select("id").single();
@@ -64,6 +81,13 @@ export function NewProjectWizard({ userId, onCreated }: { userId: string; onCrea
       <fieldset><legend className="mb-2">Type</legend><div className="flex flex-wrap gap-2">{stylesFor(category).map((s) => <Button type="button" key={s} variant={style === s ? "default" : "outline"} onClick={() => setStyle(s)}>{s}</Button>)}</div></fieldset>
       <fieldset><legend className="mb-2">Genre</legend><div className="flex flex-wrap gap-2">{[...STUDIO_GENRES, MIXED_GENRE].map((g) => <Button type="button" key={g} aria-pressed={genres.includes(g)} variant={genres.includes(g) ? "default" : "outline"} onClick={() => toggle(g)}>{g === MIXED_GENRE ? "Mixte (tout)" : g}</Button>)}</div></fieldset>
       <label className="block">Votre idée<textarea required maxLength={4000} className="genos-input mt-2 h-28 py-3" value={brief} onChange={(e) => setBrief(e.target.value)} /></label>
+      <fieldset className="space-y-3 rounded-lg border p-4">
+        <legend className="px-1 font-semibold">Importer un projet existant (facultatif)</legend>
+        <p className="text-sm text-muted-foreground">Ajoutez une vidéo déjà montée pour la retrouver dans votre Studio, modifier son titre, sa catégorie, son synopsis et sa couverture, puis la publier dans Movie Box.</p>
+        <FileButton label={importedVideo ? `Vidéo : ${importedVideo.name}` : "Importer une vidéo (MP4, MOV ou WebM)"} accept="video/mp4,video/quicktime,video/webm" onFile={(f) => setImportedVideo(f ?? null)} />
+        <FileButton label={importedCover ? `Couverture : ${importedCover.name}` : "Importer une couverture (facultatif)"} accept="image/png,image/jpeg,image/webp" onFile={(f) => setImportedCover(f ?? null)} />
+        <p className="text-xs text-muted-foreground">La vidéo importée devient l’aperçu et la première scène du projet.</p>
+      </fieldset>
       <fieldset className="space-y-3"><legend className="mb-2">Personnages</legend>
         {chars.map((c, i) => <div key={i} className="space-y-2 rounded-lg border p-3">
           <div className="flex gap-2"><Button type="button" size="sm" variant={c.mode === "ai" ? "default" : "outline"} onClick={() => setChars(chars.map((x, j) => j === i ? { ...x, mode: "ai" } : x))}><Sparkles />Créer avec l’IA</Button><Button type="button" size="sm" variant={c.mode === "import" ? "default" : "outline"} onClick={() => setChars(chars.map((x, j) => j === i ? { ...x, mode: "import" } : x))}><Upload />Importer</Button></div>
