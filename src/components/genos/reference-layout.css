@@ -374,3 +374,57 @@
   .genos-menu-grid a { min-height:78px; gap:8px; padding:10px 8px; font-size:12px; }
   .genos-menu-grid a svg { width:22px; height:22px; }
 }
+
+
+/* Movie Box polish: preserve existing poster dimensions and make artwork clearer. */
+.movie-box-shelf-card {
+  border-color: color-mix(in oklab, var(--border) 72%, var(--accent));
+  background: #09080f;
+  box-shadow: 0 5px 18px rgb(0 0 0 / 18%);
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.movie-box-shelf-card:hover,
+.movie-box-shelf-card:focus-visible {
+  border-color: color-mix(in oklab, var(--accent) 70%, white);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 22%, transparent), 0 8px 22px rgb(0 0 0 / 30%);
+  transform: translateY(-2px);
+}
+.movie-box-shelf-card .movie-box-shelf-media {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  background: #100d18;
+}
+.movie-box-shelf-media > img,
+.movie-box-shelf-media > video {
+  object-fit: cover;
+  object-position: center center;
+  filter: saturate(1.08) contrast(1.055);
+  backface-visibility: hidden;
+}
+.movie-box-shelf-media::after {
+  content: "";
+  position: absolute;
+  inset: 58% 0 0;
+  background: linear-gradient(180deg, transparent, rgb(0 0 0 / 22%));
+  pointer-events: none;
+}
+.movie-box-trend-rank,
+.movie-box-popular-mark,
+.movie-box-drama-caption { z-index: 2; }
+.movie-box-shelf-card > h3 {
+  color: #fff;
+  font-size: 11px;
+  line-height: 1.3;
+}
+.movie-box-shelf-card > p {
+  color: color-mix(in oklab, var(--muted-foreground) 88%, white);
+}
+.movie-box-post-card .reference-feed-media > img,
+.movie-box-post-card .reference-feed-media > video {
+  filter: saturate(1.06) contrast(1.04);
+}
+@media (prefers-reduced-motion: reduce) {
+  .movie-box-shelf-card { transition: none; }
+  .movie-box-shelf-card:hover,
+  .movie-box-shelf-card:focus-visible { transform: none; }
+}
