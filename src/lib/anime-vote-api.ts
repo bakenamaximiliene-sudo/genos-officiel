@@ -36,8 +36,8 @@ export const monthlyAnimeVoteQuery = () =>
     refetchInterval: 30_000,
   });
 
-export async function castMonthlyAnimeVote(option: "left" | "right") {
-  const { data, error } = await (supabase as any).rpc("cast_monthly_anime_vote", { p_option_key: option });
+export async function castMonthlyAnimeVote(option: "left" | "right", count = 1) {
+  const { data, error } = await (supabase as any).rpc("cast_monthly_anime_votes", { p_option_key: option, p_vote_count: count });
   if (error) throw new Error(error.message || "Votre vote n’a pas pu être enregistré.");
   return data as MonthlyAnimeVote;
 }
