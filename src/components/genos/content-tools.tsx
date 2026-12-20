@@ -74,6 +74,7 @@ export function Comments({id,mode='embedded',enabled=true}:{id:number;mode?:'emb
  const [body,setBody]=useState('');
  const [busy,setBusy]=useState(false);
  const isSheet=mode==='sheet';
+ function addQuickReaction(emoji:string) { setBody((value)=>`${value}${emoji}`); }
 
  async function submitComment(event:FormEvent<HTMLFormElement>) {
   event.preventDefault();
