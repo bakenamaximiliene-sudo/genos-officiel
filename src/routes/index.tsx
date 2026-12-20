@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, Bookmark, CalendarDays, Clapperboard, Flame, Megaphone, MessageCircle, MoreHorizontal, Sparkles, ThumbsDown, ThumbsUp, Users } from "lucide-react";
+import { ArrowRight, Bookmark, Clapperboard, Flame, MessageCircle, MoreHorizontal, Sparkles, ThumbsDown, ThumbsUp, Users } from "lucide-react";
 import { Avatar, CreatorTile, QueryError, Shell, Skeletons, Verified, seo } from "@/components/genos/ui";
 import { homeOverviewQuery, myProfileQuery } from "@/lib/genos-api";
 import { useAuth } from "@/hooks/use-auth";
@@ -101,32 +101,6 @@ function Home() {
       <section className="shell reference-content">
         <ContentSearchBar value={searchText} onChange={setSearchText} />
         {category === "home" && !searchQuery && <AnimeVoteBanner placement="home" />}
-        {category === "home" && !searchQuery && (
-          <section className="genos-events" aria-labelledby="genos-events-title">
-            <div className="genos-events__heading">
-              <h2 id="genos-events-title"><CalendarDays size={19} /> Événements GENOS</h2>
-              <span>À découvrir</span>
-            </div>
-            <div className="genos-events__grid">
-              <Link to="/vote" className="genos-events__card genos-events__card--votes">
-                <span className="genos-events__icon"><Clapperboard size={22} /></span>
-                <span className="genos-events__copy">
-                  <strong>Votes des animés populaires</strong>
-                  <small>Choisissez vos animés préférés et participez au duel.</small>
-                  <b>Participer aux votes <ArrowRight size={14} /></b>
-                </span>
-              </Link>
-              <Link to="/ads" className="genos-events__card genos-events__card--ads">
-                <span className="genos-events__icon"><Megaphone size={22} /></span>
-                <span className="genos-events__copy">
-                  <strong>Publicités GENOS</strong>
-                  <small>Faites connaître votre marque auprès de la communauté.</small>
-                  <b>Créer une publicité <ArrowRight size={14} /></b>
-                </span>
-              </Link>
-            </div>
-          </section>
-        )}
         <nav className="reference-tabs" aria-label={t("home.categories")} role="tablist">
           {categories.map((item) => <button key={item.id} type="button" role="tab" aria-selected={category === item.id} data-active={category === item.id} className="reference-tab" onClick={() => setCategory(item.id)}>{t(item.key)}</button>)}
         </nav>
