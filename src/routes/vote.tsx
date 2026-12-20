@@ -17,23 +17,23 @@ function AnimeVotePage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const vote = useQuery(monthlyAnimeVoteQuery());
-  const [sending, setSending] = useState<"left" | "right" | null>(null);
+  const [sending, setSending] = useState<"left" | "right" | null>(null);\n  const [selectedOption, setSelectedOption] = useState<"left" | "right" | null>(null);\n  const [voteCount, setVoteCount] = useState(1);
   const data = vote.data;
   const event = data?.event;
   const leftAnime = useQuery({ ...jikanAnimeQuery(event?.leftName ?? ""), enabled: Boolean(event?.leftName) });
   const rightAnime = useQuery({ ...jikanAnimeQuery(event?.rightName ?? ""), enabled: Boolean(event?.rightName) });
 
-  async function cast(option: "left" | "right") {
+  function openVote(option: "left" | "right") {\n    if (!user) { toast.error("Connectez-vous pour participer au vote."); return; }\n    setSelectedOption(option);\n    setVoteCount(Math.max(1, data?.remainingVotes ?? 1));\n  }\n\n  async function cast(option: "left" | "right", count: number) {
     if (!user) {
       toast.error("Connectez-vous pour participer au vote.");
       return;
     }
     setSending(option);
     try {
-      const result = await castMonthlyAnimeVote(option);
+      const result = await castMonthlyAnimeVote(option, count);
       queryClient.setQueryData(["monthly-anime-vote"], result);
       await queryClient.invalidateQueries({ queryKey: ["monthly-anime-vote"] });
-      toast.success("Votre vote a bien été enregistré !");
+      setSelectedOption(null);\n      toast.success(count === 1 ? "Votre vote a bien été enregistré !" : `${count} votes ont bien été enregistrés !`);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Vote impossible.");
     } finally {
@@ -63,9 +63,9 @@ function AnimeVotePage() {
         </section>
 
         <section className="anime-vote-duel">
-          <AnimeOption name={event.leftName} tagline={event.leftTagline} image={event.leftImageUrl || jikanPoster(leftAnime.data)} details={jikanSummary(leftAnime.data)} synopsis={leftAnime.data?.synopsis ?? null} votes={data.leftVotes} percent={leftPercent} onVote={() => void cast("left")} disabled={!canVote || sending !== null} loading={sending === "left"} />
+          <AnimeOption name={event.leftName} tagline={event.leftTagline} image={event.leftImageUrl || jikanPoster(leftAnime.data)} details={jikanSummary(leftAnime.data)} synopsis={leftAnime.data?.synopsis ?? null} votes={data.leftVotes} percent={leftPercent} onVote={() => openVote("left")} disabled={!canVote || sending !== null} loading={sending === "left"} />
           <div className="anime-vote-vs">VS</div>
-          <AnimeOption name={event.rightName} tagline={event.rightTagline} image={event.rightImageUrl || jikanPoster(rightAnime.data)} details={jikanSummary(rightAnime.data)} synopsis={rightAnime.data?.synopsis ?? null} votes={data.rightVotes} percent={rightPercent} onVote={() => void cast("right")} disabled={!canVote || sending !== null} loading={sending === "right"} />
+          <AnimeOption name={event.rightName} tagline={event.rightTagline} image={event.rightImageUrl || jikanPoster(rightAnime.data)} details={jikanSummary(rightAnime.data)} synopsis={rightAnime.data?.synopsis ?? null} votes={data.rightVotes} percent={rightPercent} onVote={() => openVote("right")} disabled={!canVote || sending !== null} loading={sending === "right"} />
         </section>
 
         <section className="anime-vote-quota">
@@ -84,8 +84,8 @@ function AnimeVotePage() {
         <section className="anime-vote-notice">
           {data.status === "open" ? <><CheckCircle2 size={18} /><span>Le vote est ouvert jusqu’au {end.toLocaleDateString("fr-FR")}.</span></> : data.status === "upcoming" ? <><Clock3 size={18} /><span>Le vote ouvre le {new Date(event.startsAt).toLocaleDateString("fr-FR")}.</span></> : <><Crown size={18} /><span>Le vote est terminé. Résultats officiels le {results.toLocaleDateString("fr-FR")}.</span></>}
         </section>
-        {data.myVotes > 0 && <section className="anime-vote-reward-notice"><div className="anime-vote-reward-notice__icon">🎁</div><div><strong>Récompense surprise GENOS : 20 gagnants !</strong><p>Après la clôture, 20 participants ayant utilisé plus de 11 votes seront tirés au sort. Récompenses possibles : badge bleu événement ou badge noir pendant 7 jours, Premium hebdomadaire offert ou mise en avant de 3 publications. Le tirage est aléatoire et chaque compte ne peut gagner qu’une fois.</p></div></section>}
-        {!user && <p className="anime-vote-login"><LockKeyhole size={15} /> <Link to="/sign-in">Connectez-vous</Link> pour utiliser vos 11 votes mensuels.</p>}
+
+        {selectedOption && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4" role="dialog" aria-modal="true" aria-labelledby="vote-count-title"><div className="w-full max-w-sm rounded-2xl border border-violet-500/30 bg-[#151321] p-5 shadow-2xl"><div className="mb-4 flex items-start justify-between gap-3"><div><h2 id="vote-count-title" className="text-lg font-bold text-white">Combien de votes ?</h2><p className="mt-1 text-xs text-zinc-400">Pour {selectedOption === "left" ? event.leftName : event.rightName}</p></div><button type="button" onClick={() => setSelectedOption(null)} className="rounded-lg px-2 py-1 text-zinc-400 hover:bg-white/10" aria-label="Fermer">✕</button></div><div className="mb-2 flex items-center justify-between"><span className="text-sm text-zinc-300">Nombre de votes</span><strong className="text-2xl text-violet-300">{voteCount}</strong></div><input aria-label="Nombre de votes à utiliser" type="range" min={1} max={Math.max(1,data.remainingVotes)} step={1} value={voteCount} onChange={(e)=>setVoteCount(Number(e.target.value))} className="w-full accent-violet-500" /><div className="mt-1 flex justify-between text-xs text-zinc-500"><span>1 vote</span><span>{data.remainingVotes} disponibles</span></div><p className="mt-3 text-xs text-zinc-400">Vous pourrez encore utiliser {Math.max(0,data.remainingVotes-voteCount)} vote(s) après cette sélection.</p><div className="mt-5 grid grid-cols-2 gap-2"><button type="button" onClick={()=>setSelectedOption(null)} className="rounded-xl border border-white/15 px-3 py-3 text-sm text-zinc-200">Annuler</button><button type="button" disabled={sending!==null} onClick={()=>void cast(selectedOption,voteCount)} className="rounded-xl bg-violet-600 px-3 py-3 text-sm font-bold text-white disabled:opacity-50">{sending ? "Enregistrement…" : "Confirmer mon vote"}</button></div></div></div>}\n        {!user && <p className="anime-vote-login"><LockKeyhole size={15} /> <Link to="/sign-in">Connectez-vous</Link> pour utiliser vos 11 votes mensuels.</p>}
       </main>
     </Shell>
   );
