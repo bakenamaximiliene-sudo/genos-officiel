@@ -38,7 +38,12 @@ function CreatorClub() {
     mutationFn: async () => {
       const { data, error } = await supabase.rpc("request_club_activation", { p_title: title, p_description: description });
       if (error) throw error;
-      return data;
+      const result = data as { clubId?: string };
+      if (!result?.clubId) throw new Error("Identifiant du Club manquant.");
+      const payment = await supabase.functions.invoke("genos-product-checkout", { body: { productType: "club_creation", clubId: result.clubId } });
+      if (payment.error || !payment.data?.checkoutUrl) throw new Error(payment.data?.error || payment.error?.message || "Paiement ViaziPay indisponible.");
+      window.location.assign(payment.data.checkoutUrl);
+      return result;
     },
     onSuccess: () => { void client.invalidateQueries({ queryKey: ["my-creator-club"] }); },
   });
@@ -46,7 +51,12 @@ function CreatorClub() {
     mutationFn: async () => {
       const { data, error } = await supabase.rpc("request_club_renewal");
       if (error) throw error;
-      return data;
+      const result = data as { clubId?: string };
+      if (!result?.clubId) throw new Error("Identifiant du Club manquant.");
+      const payment = await supabase.functions.invoke("genos-product-checkout", { body: { productType: "club_renewal", clubId: result.clubId } });
+      if (payment.error || !payment.data?.checkoutUrl) throw new Error(payment.data?.error || payment.error?.message || "Paiement ViaziPay indisponible.");
+      window.location.assign(payment.data.checkoutUrl);
+      return result;
     },
     onSuccess: () => { void client.invalidateQueries({ queryKey: ["my-creator-club"] }); },
   });
@@ -79,7 +89,7 @@ function CreatorClub() {
             <p className="mt-3 text-sm text-zinc-300">{data.club.description || "Votre espace communautaire GENOS."}</p>
             {data.club.periodEnd && <p className="mt-3 text-xs text-zinc-400">Fin de période : {new Date(data.club.periodEnd).toLocaleDateString("fr-FR")}</p>}
             {data.pendingPayment && <div className="mt-5 rounded-xl border border-amber-400/20 bg-amber-400/5 p-4 text-sm text-amber-100"><Clock3 className="mb-2" />Demande de paiement {data.pendingPayment.kind === "creation" ? "de création" : "de renouvellement"} en attente : {data.pendingPayment.amountUsd.toFixed(2)} USD. Le Club ne sera activé qu'après confirmation sécurisée du paiement.</div>}
-            {data.club.status === "active" || data.club.status === "expired" ? <button disabled={renew.isPending || Boolean(data.pendingPayment)} onClick={() => renew.mutate()} className="reference-cta mt-5 inline-flex items-center gap-2 px-5 py-3 disabled:opacity-50"><RefreshCw size={16} />Demander le renouvellement — 7,99 $ / 2 mois</button> : null}
+            {data.club.status === "active" || data.club.status === "expired" ? <button disabled={renew.isPending || Boolean(data.pendingPayment)} onClick={() => renew.mutate()} className="reference-cta mt-5 inline-flex items-center gap-2 px-5 py-3 disabled:opacity-50"><RefreshCw size={16} />Demander le renouvellement — 3 $ / 2 mois</button> : null}
             {renew.isError && <p role="alert" className="mt-3 text-sm text-red-300">{errorMessage(renew.error)}</p>}
           </section>
         ) : (
@@ -91,19 +101,19 @@ function CreatorClub() {
               <p className="mt-2 text-xs text-zinc-400">{data.eligible ? "Vous remplissez la condition d’abonnés." : "Il vous manque " + (1000 - data.followers).toLocaleString("fr-FR") + " abonnés."}</p>
             </div>
             <div className="mb-5 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-white/10 p-4"><p className="text-xs text-zinc-400">Création du Club</p><p className="mt-1 text-2xl font-black text-white">3 $</p><p className="mt-1 text-xs text-zinc-400">Paiement unique</p></div>
-              <div className="rounded-xl border border-white/10 p-4"><p className="text-xs text-zinc-400">Renouvellement</p><p className="mt-1 text-2xl font-black text-white">7,99 $</p><p className="mt-1 text-xs text-zinc-400">Tous les deux mois</p></div>
+              <div className="rounded-xl border border-white/10 p-4"><p className="text-xs text-zinc-400">Création du Club</p><p className="mt-1 text-2xl font-black text-white">5 $</p><p className="mt-1 text-xs text-zinc-400">Paiement unique</p></div>
+              <div className="rounded-xl border border-white/10 p-4"><p className="text-xs text-zinc-400">Renouvellement</p><p className="mt-1 text-2xl font-black text-white">3 $</p><p className="mt-1 text-xs text-zinc-400">Tous les deux mois</p></div>
             </div>
             {data.eligible ? (
               <form onSubmit={(event) => { event.preventDefault(); create.mutate(); }} className="space-y-3">
                 <label className="block text-sm font-medium text-zinc-200">Nom du Club<input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={80} minLength={3} required placeholder="Ex. La communauté de..." className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white outline-none focus:border-violet-400" /></label>
                 <label className="block text-sm font-medium text-zinc-200">Présentation<textarea value={description} onChange={(event) => setDescription(event.target.value)} maxLength={500} rows={3} placeholder="Présentez votre Club..." className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white outline-none focus:border-violet-400" /></label>
-                <button type="submit" disabled={create.isPending || title.trim().length < 3} className="reference-cta inline-flex items-center gap-2 px-5 py-3 disabled:opacity-50"><LockKeyhole size={16} />Continuer — 3 $</button>
+                <button type="submit" disabled={create.isPending || title.trim().length < 3} className="reference-cta inline-flex items-center gap-2 px-5 py-3 disabled:opacity-50"><LockKeyhole size={16} />Continuer — 5 $</button>
               </form>
             ) : <div className="rounded-xl border border-white/10 bg-black/20 p-4 text-sm text-zinc-300">Vous pourrez créer votre Club dès que vous aurez atteint 1 000 abonnés.</div>}
             {create.isError && <p role="alert" className="mt-3 text-sm text-red-300">{errorMessage(create.error)}</p>}
             {create.isSuccess && <p className="mt-3 flex items-center gap-2 text-sm text-emerald-300"><CheckCircle2 size={16} />Demande enregistrée. L’activation attend la confirmation du paiement.</p>}
-            <p className="mt-4 text-xs leading-5 text-zinc-500">Le paiement en ligne du Club doit encore être relié au prestataire GENOS. Cette demande ne débite aucun compte et ne rend pas le Club actif. Les tarifs affichés ici sont les tarifs de référence en USD ; leur conversion automatique par pays reste à connecter.</p>
+            <p className="mt-4 text-xs leading-5 text-zinc-500">Vous serez redirigé vers ViaziPay. Le Club ne sera activé qu’après confirmation sécurisée du paiement. Les tarifs affichés ici sont les tarifs de référence en USD ; leur conversion automatique par pays reste à connecter.</p>
           </section>
         )}
       </main>
