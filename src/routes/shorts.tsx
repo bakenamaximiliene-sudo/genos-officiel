@@ -11,7 +11,7 @@ import {
 import { Shell, seo } from "@/components/genos/ui";
 import { ShortsFeed } from "@/components/genos/shorts-feed";
 import { useAuth } from "@/hooks/use-auth";
-import { contentsQuery } from "@/lib/social-api";
+import { fetchPersonalizedContents } from "@/lib/social-api";
 import { useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/shorts")({
@@ -36,9 +36,10 @@ function Shorts() {
   const { t } = useLanguage();
   const { user } = useAuth();
   const { contentId } = Route.useSearch();
-  const shorts = useQuery(
-    contentsQuery({ type: "short", sort: "new", limit: 50 }, user?.id ?? null),
-  );
+  const shorts = useQuery({
+    queryKey: ["personalized-contents", "shorts", user?.id ?? null],
+    queryFn: () => fetchPersonalizedContents({ surface: "shorts", type: "short", limit: 50 }),
+  });
 
   return (
     <Shell immersive>
