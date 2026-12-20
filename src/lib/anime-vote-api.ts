@@ -43,3 +43,36 @@ export async function castMonthlyAnimeVote(option: "left" | "right", count = 1) 
   if (error) throw new Error(error.message || "Votre vote n’a pas pu être enregistré.");
   return data as MonthlyAnimeVote;
 }
+
+
+export type AnimeVotePack = {
+  votes: number;
+  amount: number;
+  currency: "XAF" | "USD";
+  displayAmount: string;
+};
+
+export const animeVotePacksQuery = (userId?: string) =>
+  queryOptions({
+    queryKey: ["anime-vote-packs", userId],
+    queryFn: async (): Promise<{ countryCode: string; currency: "XAF" | "USD"; packs: AnimeVotePack[] }> => {
+      const { data, error } = await (supabase as any).functions.invoke("anime-vote-checkout", {
+        body: { action: "catalog" },
+      });
+      if (error) throw new Error(error.message || "Impossible de charger les tarifs des votes.");
+      if (data?.error) throw new Error(data.error);
+      return data;
+    },
+    staleTime: 5 * 60_000,
+    enabled: Boolean(userId),
+  });
+
+export async function createAnimeVoteCheckout(packVotes: number): Promise<{ checkoutUrl: string }> {
+  const { data, error } = await (supabase as any).functions.invoke("anime-vote-checkout", {
+    body: { packVotes },
+  });
+  if (error) throw new Error(error.message || "Impossible de démarrer le paiement.");
+  if (data?.error) throw new Error(data.error);
+  if (typeof data?.checkoutUrl !== "string") throw new Error("ViaziPay n'a pas retourné de lien de paiement.");
+  return { checkoutUrl: data.checkoutUrl };
+}
