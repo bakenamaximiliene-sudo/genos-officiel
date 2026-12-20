@@ -17,7 +17,7 @@ function PrivacyPage() {
         <header>
           <p className="text-xs uppercase tracking-widest text-violet-300">GENOS · Données personnelles</p>
           <h1 className="mt-2 text-3xl font-bold text-white">Politique de confidentialité</h1>
-          <p className="mt-2 text-xs text-zinc-500">Version 1.1 · 20 décembre 2026 · Dernière mise à jour</p>
+          <p className="mt-2 text-xs text-zinc-500">Version 1.2 · 21 décembre 2026 · Dernière mise à jour</p>
           <p className="mt-3 text-sm text-zinc-400">Cette politique explique quelles données sont traitées lorsque vous utilisez GENOS, pourquoi elles le sont, avec qui elles peuvent être partagées et quels choix vous pouvez exercer. Elle s’applique au site, à l’application, au Studio, aux fonctions communautaires, publicitaires et de paiement.</p>
         </header>
 
@@ -33,6 +33,7 @@ function PrivacyPage() {
             <li><strong>Profil :</strong> nom ou pseudonyme, photo, biographie, pays et autres informations que vous choisissez d’ajouter.</li>
             <li><strong>Âge et données démographiques :</strong> âge, pays et genre renseignés à l’inscription peuvent être associés au compte. Ils ne sont pas destinés à être affichés publiquement sur votre profil.</li>
             <li><strong>Contenus et activité :</strong> vidéos, images, fichiers, projets Studio, publications, commentaires, votes, favoris, abonnements, interactions, signalements et paramètres.</li>
+            <li><strong>Recommandations personnalisées :</strong> impressions de contenus, temps de visionnage, progression, lectures terminées, relectures, abandons, likes, commentaires, favoris, partages, abonnements et choix « Pas intéressé » ou masquages.</li>
             <li><strong>Publicité :</strong> choix de personnalisation, campagnes créées par les annonceurs, paramètres de ciblage, impressions et clics comptabilisés.</li>
             <li><strong>Paiements :</strong> offre ou achat concerné, montant, devise, référence de transaction et état du paiement. Les informations de carte ou de portefeuille sont traitées par le prestataire de paiement lorsqu’il les collecte ; GENOS ne prétend pas stocker ces données bancaires complètes.</li>
             <li><strong>Données techniques :</strong> adresse IP, informations sur le navigateur et l’appareil, journaux de sécurité, dates de connexion et données nécessaires au diagnostic et à la disponibilité du service.</li>
@@ -42,8 +43,9 @@ function PrivacyPage() {
 
         <section className="space-y-2">
           <h2 className="text-lg font-semibold text-white">3. Pourquoi nous utilisons ces données</h2>
-          <p>Nous les utilisons pour créer et gérer votre compte, vous authentifier, afficher votre profil et vos contenus, faire fonctionner les fonctions sociales et le Studio, stocker et diffuser les médias, exécuter les votes et les récompenses, traiter les achats et activer les avantages correspondants après confirmation, gérer les campagnes publicitaires, prévenir la fraude et les abus, assurer la sécurité, corriger les erreurs et respecter les obligations légales.</p>
-          <p>Selon le traitement et la loi applicable, la base juridique peut être l’exécution du service demandé, votre consentement, le respect d’une obligation légale ou un intérêt légitime proportionné (par exemple la sécurité et la prévention de la fraude). Lorsque le consentement est requis, vous pouvez le refuser ou le retirer sans perdre l’accès aux fonctions qui n’en dépendent pas.</p>
+          <p>Nous les utilisons pour créer et gérer votre compte, vous authentifier, afficher votre profil et vos contenus, faire fonctionner les fonctions sociales et le Studio, stocker et diffuser les médias, exécuter les votes et les récompenses, traiter les achats et activer les avantages correspondants après confirmation, gérer les campagnes publicitaires, personnaliser les recommandations, prévenir la fraude et les abus, assurer la sécurité, corriger les erreurs et respecter les obligations légales.</p>
+          <p>Pour les recommandations, GENOS utilise les signaux d’interaction afin de classer les publications du fil d’accueil, les Shorts et les dramas du Movie Box selon leur pertinence probable. Le système peut notamment tenir compte du temps de visionnage, de la fin ou de la relecture d’une vidéo, des likes, commentaires, favoris, partages, abonnements et retours négatifs. Les recommandations évoluent avec votre activité ; le choix « Pas intéressé » ou le masquage d’un contenu réduit sa recommandation. Les nouveaux comptes peuvent recevoir des contenus récents ou populaires en attendant que leurs préférences se dessinent. Ces signaux ne sont pas communiqués aux annonceurs sous forme de journal individuel de visionnage.</p>
+          <p>Selon le traitement et la loi applicable, la base juridique peut être l’exécution du service demandé, votre consentement, le respect d’une obligation légale ou un intérêt légitime proportionné (par exemple la sécurité, la prévention de la fraude et la personnalisation du service). Lorsque le consentement est requis, vous pouvez le refuser ou le retirer sans perdre l’accès aux fonctions qui n’en dépendent pas.</p>
         </section>
 
         <section className="space-y-2">
@@ -89,7 +91,7 @@ function PrivacyPage() {
 
         <section className="space-y-2">
           <h2 className="text-lg font-semibold text-white">11. Conservation et sécurité</h2>
-          <p>Les données sont conservées pendant la durée nécessaire à la fourniture du service, à la gestion du compte et des contenus, à la sécurité, au traitement des paiements et au respect des obligations légales. Les durées exactes varient selon la catégorie de données et doivent tenir compte des obligations comptables, des délais de contestation, des sauvegardes et de la prévention de la fraude. Lorsque les données ne sont plus nécessaires, elles sont supprimées ou anonymisées selon les possibilités techniques et légales.</p>
+          <p>Les données sont conservées pendant la durée nécessaire à la fourniture du service, à la gestion du compte et des contenus, à la sécurité, au traitement des paiements et au respect des obligations légales. Pour le calcul des recommandations, les signaux d’intérêt récents sont principalement évalués sur une fenêtre de 90 jours ; les choix « Pas intéressé » et masquages réduisent la recommandation du contenu concerné pendant 30 jours. Ces fenêtres de calcul ne constituent pas à elles seules une durée de conservation des journaux, qui suivent les règles générales de conservation ci-dessus. Les durées exactes varient selon la catégorie de données et doivent tenir compte des obligations comptables, des délais de contestation, des sauvegardes et de la prévention de la fraude. Lorsque les données ne sont plus nécessaires, elles sont supprimées ou anonymisées selon les possibilités techniques et légales.</p>
           <p>GENOS met en œuvre des mesures techniques et organisationnelles raisonnables, notamment des contrôles d’accès et des protections de l’infrastructure. Aucun service en ligne ne peut garantir une sécurité absolue.</p>
         </section>
 
@@ -110,7 +112,7 @@ function PrivacyPage() {
         </section>
 
         <footer className="border-t border-white/10 pt-5 text-sm text-zinc-400">
-          <p className="mb-3">Version 1.1 — 20 décembre 2026.</p>
+          <p className="mb-3">Version 1.2 — 21 décembre 2026.</p>
           <Link to="/conditions" className="text-violet-300">Lire les Conditions générales d’utilisation</Link>
         </footer>
       </article>
