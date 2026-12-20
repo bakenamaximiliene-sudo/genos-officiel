@@ -1,0 +1,22 @@
+name: GENOS monthly anime fallback
+on:
+  schedule:
+    - cron: "15 0 1 * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  select-fallback-duel:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask Supabase to create the fallback duel if admin did not
+        env:
+          SUPABASE_URL: https://slajonfkgihscfdvwqyy.supabase.co
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          test -n "$SUPABASE_ANON_KEY"
+          curl --fail-with-body --silent --show-error \
+            -X POST "$SUPABASE_URL/functions/v1/monthly-anime-fallback" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Content-Type: application/json" \
+            --data '{}'
