@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef, type FormEvent, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Heart, Bookmark, MessageCircle, Play, Trash2 } from 'lucide-react';
+import { Heart, Bookmark, MessageCircle, Play, Trash2, Send, BadgeCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
@@ -95,8 +95,9 @@ export function Comments({id,mode='embedded',enabled=true}:{id:number;mode?:'emb
   <section className={`comments-panel ${isSheet?'comments-panel--sheet':'comments-panel--embedded'}`}>
    <header className="comments-panel__header">
     {isSheet&&<span className="comments-panel__handle" aria-hidden="true" />}
+    {isSheet&&<MessageCircle className="comments-panel__title-icon" size={22} />}
     <h2>Commentaires</h2>
-    <span className="comments-panel__count">{q.data?.length??0}</span>
+    <span className="comments-panel__count">({q.data?.length??0})</span>
    </header>
    <div className="comments-panel__list">
     {q.isLoading&&<p className="comments-panel__status" role="status">Chargement des commentaires…</p>}
@@ -114,10 +115,11 @@ export function Comments({id,mode='embedded',enabled=true}:{id:number;mode?:'emb
         <Link to="/@{$username}" params={{username:comment.author?.username??''}}>
          {comment.author?.display_name??`@${comment.author?.username??'compte'}`}
         </Link>
-        {comment.author?.username&&<span>@{comment.author.username}</span>}
-        <time dateTime={comment.created_at}>{formatCommentTime(comment.created_at)}</time>
+        {comment.author?.is_verified&&<BadgeCheck className="comments-panel__verified" size={15} aria-label="Créateur vérifié" />}
+        <time dateTime={comment.created_at}>· {formatCommentTime(comment.created_at)}</time>
        </div>
        <p className="comments-panel__bubble">{comment.body}</p>
+       <button type="button" className="comments-panel__reply" onClick={()=>setBody((value)=>value.startsWith("@"+(comment.author?.username??"")+" ")?value:"@"+(comment.author?.username??"compte")+" "+value)}>Répondre</button>
       </div>
       {mine.data?.id===comment.profile_id&&(
        <button
@@ -135,20 +137,23 @@ export function Comments({id,mode='embedded',enabled=true}:{id:number;mode?:'emb
    </div>
    <footer className="comments-panel__footer">
     {user ? (
+     <>
+     <div className="comments-panel__reactions" aria-label="Réactions rapides">{["❤️","🙌","🔥","👏","😢","😍","😮","😂"].map((emoji)=><button key={emoji} type="button" onClick={()=>addQuickReaction(emoji)} aria-label={"Ajouter "+emoji}>{emoji}</button>)}</div>
      <form className="comments-panel__composer" onSubmit={submitComment}>
       <input
        required
        maxLength={2000}
        aria-label="Votre commentaire"
-       placeholder="Commenter…"
+       placeholder={`Commenter en tant que ${mine.data?.displayName??"GENOS"}…`}
        value={body}
        onChange={event=>setBody(event.target.value)}
       />
       <Button disabled={busy||!body.trim()} aria-label="Envoyer le commentaire">
-       <MessageCircle size={17} />
+       <Send size={17} />
        <span className="sr-only">Envoyer</span>
       </Button>
      </form>
+     </>
     ) : (
      <Button asChild variant="link">
       <Link to="/sign-in">Se connecter pour commenter</Link>
