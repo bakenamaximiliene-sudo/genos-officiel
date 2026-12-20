@@ -52,7 +52,7 @@ function MovieBox() {
     queryKey: ["personalized-contents", "moviebox-catalog", category, searchQuery, user?.id ?? null],
     initialPageParam: 0,
     queryFn: ({ pageParam }) =>
-      category === "drama" && !searchQuery
+      selected.filter.type === "drama" && !searchQuery
         ? fetchPersonalizedContents({ surface: "moviebox_drama", type: "drama", limit: 24, offset: pageParam })
         : fetchStudioContents({
             ...selected.filter,
