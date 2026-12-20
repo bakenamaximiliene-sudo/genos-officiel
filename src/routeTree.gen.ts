@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AtChar123usernameChar125RouteImport } from './routes/@{$username}'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as AdsRouteImport } from './routes/ads'
 import { Route as ApiWebhooksPaymentsProviderRouteImport } from './routes/api.webhooks.payments.$provider'
 import { Route as BoostContentIdRouteImport } from './routes/boost.$contentId'
@@ -57,6 +58,11 @@ const ApiWebhooksPaymentsProviderRoute = ApiWebhooksPaymentsProviderRouteImport.
 const BoostContentIdRoute = BoostContentIdRouteImport.update({
   id: '/boost/$contentId',
   path: '/boost/$contentId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthCallbackRoute = AuthCallbackRouteImport.update({
+  id: '/auth/callback',
+  path: '/auth/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -154,6 +160,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/@{$username}': typeof AtChar123usernameChar125Route
   '/admin': typeof AdminRoute
+  '/auth/callback': typeof AuthCallbackRoute
   '/ads': typeof AdsRoute
   '/api/webhooks/payments/$provider': typeof ApiWebhooksPaymentsProviderRoute
   '/boost/$contentId': typeof BoostContentIdRoute
@@ -233,6 +240,7 @@ export interface FileRouteTypes {
     | '/'
     | '/@{$username}'
     | '/admin'
+    | '/auth/callback'
     | '/ads'
     | '/api/webhooks/payments/$provider'
     | '/boost/$contentId'
@@ -302,6 +310,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AtChar123usernameChar125Route: typeof AtChar123usernameChar125Route
   AdminRoute: typeof AdminRoute
+  AuthCallbackRoute: typeof AuthCallbackRoute
   AdsRoute: typeof AdsRoute
   ApiWebhooksPaymentsProviderRoute: typeof ApiWebhooksPaymentsProviderRoute
   BoostContentIdRoute: typeof BoostContentIdRoute
@@ -357,6 +366,13 @@ declare module '@tanstack/react-router' {
       path: '/boost/$contentId'
       fullPath: '/boost/$contentId'
       preLoaderRoute: typeof BoostContentIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/callback': {
+      id: '/auth/callback'
+      path: '/auth/callback'
+      fullPath: '/auth/callback'
+      preLoaderRoute: typeof AuthCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -492,6 +508,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AtChar123usernameChar125Route: AtChar123usernameChar125Route,
   AdminRoute: AdminRoute,
+  AuthCallbackRoute: AuthCallbackRoute,
   AdsRoute: AdsRoute,
   ApiWebhooksPaymentsProviderRoute: ApiWebhooksPaymentsProviderRoute,
   BoostContentIdRoute: BoostContentIdRoute,
