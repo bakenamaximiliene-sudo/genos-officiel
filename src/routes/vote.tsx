@@ -17,13 +17,21 @@ function AnimeVotePage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const vote = useQuery(monthlyAnimeVoteQuery());
-  const [sending, setSending] = useState<"left" | "right" | null>(null);\n  const [selectedOption, setSelectedOption] = useState<"left" | "right" | null>(null);\n  const [voteCount, setVoteCount] = useState(1);
+  const [sending, setSending] = useState<"left" | "right" | null>(null);
+  const [selectedOption, setSelectedOption] = useState<"left" | "right" | null>(null);
+  const [voteCount, setVoteCount] = useState(1);
   const data = vote.data;
   const event = data?.event;
   const leftAnime = useQuery({ ...jikanAnimeQuery(event?.leftName ?? ""), enabled: Boolean(event?.leftName) });
   const rightAnime = useQuery({ ...jikanAnimeQuery(event?.rightName ?? ""), enabled: Boolean(event?.rightName) });
 
-  function openVote(option: "left" | "right") {\n    if (!user) { toast.error("Connectez-vous pour participer au vote."); return; }\n    setSelectedOption(option);\n    setVoteCount(Math.max(1, data?.remainingVotes ?? 1));\n  }\n\n  async function cast(option: "left" | "right", count: number) {
+  function openVote(option: "left" | "right") {
+    if (!user) { toast.error("Connectez-vous pour participer au vote."); return; }
+    setSelectedOption(option);
+    setVoteCount(Math.max(1, data?.remainingVotes ?? 1));
+  }
+
+  async function cast(option: "left" | "right", count: number) {
     if (!user) {
       toast.error("Connectez-vous pour participer au vote.");
       return;
@@ -33,7 +41,8 @@ function AnimeVotePage() {
       const result = await castMonthlyAnimeVote(option, count);
       queryClient.setQueryData(["monthly-anime-vote"], result);
       await queryClient.invalidateQueries({ queryKey: ["monthly-anime-vote"] });
-      setSelectedOption(null);\n      toast.success(count === 1 ? "Votre vote a bien été enregistré !" : `${count} votes ont bien été enregistrés !`);
+      setSelectedOption(null);
+      toast.success(count === 1 ? "Votre vote a bien été enregistré !" : `${count} votes ont bien été enregistrés !`);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Vote impossible.");
     } finally {
