@@ -28,7 +28,7 @@ function AnimeVotePage() {
   function openVote(option: "left" | "right") {
     if (!user) { toast.error("Connectez-vous pour participer au vote."); return; }
     setSelectedOption(option);
-    setVoteCount(Math.max(1, data?.remainingVotes ?? 1));
+    setVoteCount(1);
   }
 
   async function cast(option: "left" | "right", count: number) {
