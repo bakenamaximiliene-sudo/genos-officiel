@@ -153,11 +153,12 @@ export const publishProject = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ projectId: z.string().uuid(), rightsConfirmed: z.literal(true), category: z.enum(["drama", "anime", "manga", "cartoon"]), seasonNumber: z.number().int().min(1).max(99).nullable().default(null), coverUrl: z.string().url().max(2000).nullable().default(null) }).parse(d))
   .handler(async ({ data, context }): Promise<Outcome> => {
-    const { supabase } = context;
+    const { supabase, userId } = context;
     const { data: me } = await supabase.rpc("my_profile_id");
     if (!me) return { ok: false, waiting: false, error: "Créez d’abord votre profil." };
-    const { data: p } = await supabase.from("projects").select("*").eq("id", data.projectId).maybeSingle();
-    if (!p) return { ok: false, waiting: false, error: "Projet introuvable." };
+    const { data: p } = await supabase.from("projects").select("*").eq("id", data.projectId).eq("user_id", userId).maybeSingle();
+    if (!p) return { ok: false, waiting: false, error: "Projet introuvable ou accès refusé." };
+    if (!p.final_video_url) return { ok: false, waiting: false, error: "Ajoutez une vidéo finale ou importez un montage avant de publier dans Movie Box." };
     const typeMap: Record<string, string> = { drama: "drama", anime: "anime", cartoon: "cartoon", manga: "manga" };
     const slug = `${p.title.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").slice(0, 100)}-${p.id.slice(0, 8)}`;
     const { error } = await supabase.from("published_contents").insert({
