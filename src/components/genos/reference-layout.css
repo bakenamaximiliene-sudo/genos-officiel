@@ -492,3 +492,12 @@
 @media(prefers-reduced-motion:reduce) {
  .studio-timeline-clip { scroll-behavior:auto; }
 }
+
+
+.studio-scene-edit { margin-top:12px; border-top:1px solid var(--border); padding-top:10px; }
+.studio-scene-edit summary { color:var(--primary); font-size:12px; font-weight:700; cursor:pointer; }
+.studio-scene-edit form { display:grid; gap:10px; margin-top:12px; }
+.studio-scene-edit label { display:grid; gap:5px; color:var(--muted-foreground); font-size:12px; }
+.studio-scene-edit input,.studio-scene-edit textarea { width:100%; min-width:0; border:1px solid var(--border); border-radius:9px; padding:9px 10px; background:var(--background); color:var(--foreground); font:inherit; font-size:13px; }
+.studio-scene-edit textarea { min-height:74px; resize:vertical; }
+.studio-scene-edit form [role="alert"] { color:var(--destructive); font-size:12px; }
