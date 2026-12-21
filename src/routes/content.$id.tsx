@@ -11,6 +11,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { contentDetailQuery } from "@/lib/social-api";
 import { myProfileQuery } from "@/lib/genos-api";
 import { Player, ContentActions, Comments } from "@/components/genos/content-tools";
+import { TextWithLinks } from "@/components/genos/text-with-links";
 
 export const Route = createFileRoute("/content/$id")({
   head: ({ params }) => seo(`Lecture — GENOS`, "Regardez les films, séries et épisodes sur GENOS Movie Box."),
@@ -105,7 +106,7 @@ function Content() {
 
               <div className="movie-watch-description">
                 <p className={descriptionExpanded ? "" : "movie-watch-description-clamp"}>
-                  {content.synopsis || content.body || "Découvrez ce contenu sur GENOS Movie Box."}
+                  <TextWithLinks text={content.synopsis || content.body || "Découvrez ce contenu sur GENOS Movie Box."} />
                 </p>
                 {(content.synopsis || content.body) && (
                   <button type="button" onClick={() => setDescriptionExpanded((value) => !value)}>
