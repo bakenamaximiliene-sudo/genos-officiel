@@ -60,7 +60,7 @@ export const animeVotePacksQuery = (userId?: string) =>
         body: { action: "catalog" },
       });
       if (error) throw new Error(error.message || "Impossible de charger les tarifs des votes.");
-      if (data?.error) throw new Error(data.error);
+      if (data?.error) throw new Error("Les tarifs des votes sont temporairement indisponibles.");
       return data;
     },
     staleTime: 5 * 60_000,
@@ -72,7 +72,7 @@ export async function createAnimeVoteCheckout(packVotes: number): Promise<{ chec
     body: { packVotes },
   });
   if (error) throw new Error(error.message || "Impossible de démarrer le paiement.");
-  if (data?.error) throw new Error(data.error);
+  if (data?.error) throw new Error("Le paiement n’a pas pu démarrer. Réessayez.");
   if (typeof data?.checkoutUrl !== "string") throw new Error("Le lien de paiement n’a pas été retourné.");
   return { checkoutUrl: data.checkoutUrl };
 }
