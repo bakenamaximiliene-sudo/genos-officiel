@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, Megaphone } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { Link } from "@tanstack/react-router";
 
 type MatchedCampaign = {
   id: string;
@@ -10,6 +11,13 @@ type MatchedCampaign = {
   creative_description: string;
   destination_url: string;
   call_to_action: string;
+  content_id: number | null;
+  content_title: string | null;
+  content_synopsis: string | null;
+  content_type: string | null;
+  poster_path: string | null;
+  image_url: string | null;
+  playback_url: string | null;
 };
 
 export function SponsoredAd() {
@@ -34,27 +42,38 @@ export function SponsoredAd() {
   if (campaign.isLoading || campaign.isError || !campaign.data) return null;
 
   return (
-    <article className="reference-feed-card my-4" aria-label="Publicité sponsorisée">
+    <article className="reference-feed-card my-4 overflow-hidden" aria-label="Publicité sponsorisée">
       <div className="reference-feed-copy">
         <div className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.16em] text-violet-300">
           <Megaphone size={13} /> Sponsorisé
         </div>
-        <h3>{campaign.data.name}</h3>
-        {campaign.data.creative_description && (
-          <p className="reference-feed-synopsis">{campaign.data.creative_description}</p>
+        {campaign.data.content_id ? (
+          <Link to="/content/$id" params={{ id: String(campaign.data.content_id) }} className="block">
+            {campaign.data.poster_path || campaign.data.image_url ? (
+              <img src={campaign.data.poster_path || campaign.data.image_url || ""} alt="" className="mb-3 aspect-video w-full rounded-xl object-cover" loading="lazy" />
+            ) : campaign.data.playback_url ? (
+              <video src={campaign.data.playback_url} className="mb-3 aspect-video w-full rounded-xl object-cover" muted playsInline preload="metadata" />
+            ) : null}
+            <h3>{campaign.data.content_title || campaign.data.name}</h3>
+            {(campaign.data.content_synopsis || campaign.data.creative_description) && (
+              <p className="reference-feed-synopsis">{campaign.data.content_synopsis || campaign.data.creative_description}</p>
+            )}
+          </Link>
+        ) : (
+          <>
+            <h3>{campaign.data.name}</h3>
+            {campaign.data.creative_description && <p className="reference-feed-synopsis">{campaign.data.creative_description}</p>}
+          </>
         )}
-        <a
-          href={campaign.data.destination_url}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => {
-            if (user) void db.rpc("record_genos_ad_click", { p_campaign_id: campaign.data!.id });
-          }}
-          className="mt-3 inline-flex items-center gap-2 rounded-full bg-violet-600 px-4 py-2 text-xs font-semibold text-white hover:bg-violet-500"
-        >
-          {campaign.data.call_to_action}
-          <ExternalLink size={13} />
-        </a>
+        {campaign.data.content_id ? (
+          <Link to="/content/$id" params={{ id: String(campaign.data.content_id) }} onClick={() => { if (user) void db.rpc("record_genos_ad_click", { p_campaign_id: campaign.data!.id }); }} className="mt-3 inline-flex items-center gap-2 rounded-full bg-violet-600 px-4 py-2 text-xs font-semibold text-white hover:bg-violet-500">
+            {campaign.data.call_to_action}<ExternalLink size={13} />
+          </Link>
+        ) : (
+          <a href={campaign.data.destination_url} target="_blank" rel="noopener noreferrer" onClick={() => { if (user) void db.rpc("record_genos_ad_click", { p_campaign_id: campaign.data!.id }); }} className="mt-3 inline-flex items-center gap-2 rounded-full bg-violet-600 px-4 py-2 text-xs font-semibold text-white hover:bg-violet-500">
+            {campaign.data.call_to_action}<ExternalLink size={13} />
+          </a>
+        )}
       </div>
     </article>
   );
