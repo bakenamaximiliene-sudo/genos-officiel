@@ -293,7 +293,7 @@ function ContentFeed({
                 <article className="reference-feed-card" data-genos-feed-content={item.id}>
                   <ContentLink item={item} className="reference-feed-post-link">
                     <div className="reference-feed-media">
-                      {item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" onClick={(event) => { event.preventDefault(); event.stopPropagation(); setSelectedPhoto({ url: item.posterUrl || item.imageUrl || "", title: item.title }); }} /> : item.playbackUrl ? <video src={item.playbackUrl} poster={item.posterUrl ?? item.imageUrl ?? undefined} preload="metadata" muted playsInline loop data-genos-autoplay-short={autoPlayShortIds.has(item.id) ? "true" : undefined} /> : <div className="reference-media-placeholder" aria-hidden="true" />}
+                      {item.playbackUrl ? <video src={item.playbackUrl} poster={item.posterUrl ?? item.imageUrl ?? undefined} preload="metadata" muted playsInline loop data-genos-autoplay-short={autoPlayShortIds.has(item.id) ? "true" : undefined} /> : item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" onClick={(event) => { event.preventDefault(); event.stopPropagation(); setSelectedPhoto({ url: item.posterUrl || item.imageUrl || "", title: item.title }); }} /> : <div className="reference-media-placeholder" aria-hidden="true" />}
                       {(item.contentType === "short" || item.playbackUrl) && <span className="reference-feed-media-type">{item.contentType === "short" ? "Short" : "Vidéo"}</span>}
                     </div>
                     <div className="reference-feed-copy">
