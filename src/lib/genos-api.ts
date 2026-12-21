@@ -126,7 +126,7 @@ export function recordContentView(id: number): Promise<number | null> {
   if (typeof window === "undefined" || !Number.isSafeInteger(id) || id <= 0) return Promise.resolve(null);
   const pending = pendingViews.get(id);
   if (pending) return pending;
-  const key = `genos-view-v2-${id}`;
+  const key = `genos-view-v3-${id}`;
   const recorded = recordedViews.get(id);
   if (recorded !== undefined) return Promise.resolve(recorded);
   try {
@@ -137,10 +137,11 @@ export function recordContentView(id: number): Promise<number | null> {
     try {
       // PostgREST builders are lazy: awaiting is required to send the request.
       const { data, error } = await supabase.rpc("record_content_view", { _content_id: id });
-      if (error || typeof data !== "number") return null;
-      recordedViews.set(id, data);
-      try { sessionStorage.setItem(key, String(data)); } catch { /* Keep the memory guard. */ }
-      return data;
+      const count = typeof data === "number" ? data : Number(data);
+      if (error || !Number.isFinite(count)) return null;
+      recordedViews.set(id, count);
+      try { sessionStorage.setItem(key, String(count)); } catch { /* Keep the memory guard. */ }
+      return count;
     } catch { return null; }
     finally { pendingViews.delete(id); }
   })();
