@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, Bookmark, Clapperboard, Flame, MessageCircle, MoreHorizontal, Sparkles, ThumbsDown, ThumbsUp, Users } from "lucide-react";
+import { ArrowRight, Bookmark, Clapperboard, Eye, Flame, Heart, MessageCircle, MoreHorizontal, Sparkles, ThumbsDown, ThumbsUp, Users } from "lucide-react";
 import { Avatar, CreatorTile, QueryError, Shell, Skeletons, Verified, seo } from "@/components/genos/ui";
 import { homeOverviewQuery, myProfileQuery, recordContentView } from "@/lib/genos-api";
 import { useAuth } from "@/hooks/use-auth";
@@ -313,6 +313,11 @@ function ContentFeed({
                       saved={favorites.data?.includes(item.id) ?? false}
                       onNotInterested={() => { void recordRecommendationEvent(item.id, "home", "not_interested").then(() => queryClient.invalidateQueries({ queryKey: ["personalized-contents"] })).catch(() => undefined); setHiddenIds((current) => current.includes(item.id) ? current : [...current, item.id]); }}
                     />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-4 px-3 pb-3 text-xs text-muted-foreground" aria-label="Statistiques de la publication">
+                    <span className="inline-flex items-center gap-1.5"><Eye size={14} />{formatCount(item.viewsCount, language)} {t("common.views")}</span>
+                    <span className="inline-flex items-center gap-1.5"><Heart size={14} />{formatCount(item.likesCount, language)} {t("common.likes")}</span>
+                    <span className="inline-flex items-center gap-1.5"><MessageCircle size={14} />{formatCount(item.commentsCount, language)} {language === "fr" ? "commentaires" : "comments"}</span>
                   </div>
                 </article>
                 {shorts.length > 0 && (index + 1) % 10 === 0 && (
