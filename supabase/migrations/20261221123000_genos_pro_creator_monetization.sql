@@ -32,7 +32,7 @@ begin
   select count(*) into v_followers from public.follows f join public.profiles p on p.id=f.follower_profile_id
     where f.followed_profile_id=v_profile_id and p.status='active' and f.follower_profile_id<>v_profile_id;
   select count(distinct (w.user_id::text||':'||w.content_id::text)) into v_views from public.watch_history w
-    join public.published_contents c on c.id=w.content_id where c.creator_profile_id=v_profile_id and c.status='published' and w.user_id<>v_user;
+    join public.published_contents c on c.id=w.content_id where c.creator_profile_id=v_profile_id and c.status='published' and w.user_id<>v_user and w.position_seconds>=3;
   select count(distinct x.user_id) into v_engaged from (
     select p.user_id from public.likes l join public.profiles p on p.id=l.profile_id join public.published_contents c on c.id=l.content_id
       where c.creator_profile_id=v_profile_id and l.created_at>now()-interval '30 days' and p.user_id<>v_user
