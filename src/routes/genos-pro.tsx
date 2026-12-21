@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BadgeCheck, Eye, HeartHandshake, ShieldCheck, Users, Wallet, Clock3, AlertTriangle } from "lucide-react";
 import { Shell, PageHeading, seo } from "@/components/genos/ui";
@@ -113,7 +114,7 @@ function GenosProPage() {
   );
 }
 
-function Metric({ icon, label, value, target, ok }: { icon: React.ReactNode; label: string; value: string; target: string; ok: boolean }) {
+function Metric({ icon, label, value, target, ok }: { icon: ReactNode; label: string; value: string; target: string; ok: boolean }) {
   return <div className="rounded-xl border border-white/10 bg-white/[.025] p-4">
     <div className="flex items-center gap-2 text-zinc-400">{icon}<span className="text-xs">{label}</span></div>
     <div className="mt-2 text-2xl font-bold text-white">{value}</div>
