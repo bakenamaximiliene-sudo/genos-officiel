@@ -1,6 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 
-export const VIEW_QUERY_KEYS = ["content", "contents", "home-stream", "home-feed", "profile-publications", "studio-movie-box", "movie-box-highlights", "movie-box-drama-show"];
+export const VIEW_QUERY_KEYS = ["content", "contents", "personalized-contents", "home-stream", "home-feed", "profile-publications", "studio-movie-box", "movie-box-highlights", "movie-box-drama-show"];
 
 export function updateViewData(data: unknown, id: number, count: number): unknown {
   if (Array.isArray(data)) return data.map((item) => updateViewData(item, id, count));
