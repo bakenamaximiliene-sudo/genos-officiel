@@ -1196,6 +1196,7 @@ export type Database = {
           poster_path?: string | null
           project_id?: string | null
           published_at?: string | null
+          views_count?: number
           rights_confirmed?: boolean
           season_number?: number | null
           slug?: string
