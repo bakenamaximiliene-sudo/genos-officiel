@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 
-const TOKEN_PATTERN = /https?:\/\/[^\s<]+|www\.[^\s<]+|(?:[\p{L}\p{N}-]+\.)+[a-z]{2,}(?:\/[^\s<]*)?|#[\p{L}\p{N}_]{2,}/giu;
+const TOKEN_PATTERN = /https?:\/\/[^\s<]+|www\.[^\s<]+|(?<![@\w.-])(?:[\p{L}\p{N}-]+\.)+[a-z]{2,}(?:\/[^\s<]*)?|#[\p{L}\p{N}_]{2,}/giu;
 const TRAILING_URL_PUNCTUATION = /[.,!?;:)}\]]+$/;
 
 function safeUrl(value: string) {
