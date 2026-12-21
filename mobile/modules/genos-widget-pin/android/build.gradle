@@ -6,6 +6,10 @@ plugins {
 group = 'expo.modules.genoswidgetpin'
 version = '1.0.0'
 
+dependencies {
+  implementation project(':expo-modules-core')
+}
+
 android {
   namespace "expo.modules.genoswidgetpin"
   compileSdkVersion safeExtGet("compileSdkVersion", 36)
