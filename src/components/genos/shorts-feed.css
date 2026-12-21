@@ -822,3 +822,99 @@
   .comments-panel__reactions button { width: 2rem; height: 2rem; font-size: 1.2rem; }
   .comments-panel__list { padding-inline: .75rem; }
 }
+
+
+/* Mobile comments sheet: anchored to the bottom with an independently scrollable list. */
+@media (max-width: 639px) {
+  .genos-comments-sheet {
+    inset: auto 0 0 !important;
+    display: flex !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: min(88dvh, 760px) !important;
+    max-height: min(88dvh, 760px) !important;
+    min-height: 0 !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    overflow: hidden !important;
+    transform: none !important;
+    border-radius: 1.25rem 1.25rem 0 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .genos-comments-sheet > .comments-panel {
+    display: flex !important;
+    width: 100%;
+    min-width: 0;
+    min-height: 0 !important;
+    flex: 1 1 0 !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+
+  .genos-comments-sheet .comments-panel--sheet {
+    display: flex !important;
+    min-height: 0 !important;
+    flex: 1 1 0 !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+
+  .genos-comments-sheet .comments-panel__header {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto !important;
+  }
+
+  .genos-comments-sheet .comments-panel__list {
+    min-height: 0 !important;
+    flex: 1 1 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  .genos-comments-sheet .comments-panel__footer {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto !important;
+    padding-bottom: max(.75rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  .genos-comments-sheet .comments-panel__composer input {
+    min-width: 0;
+    font-size: 16px;
+    scroll-margin-bottom: 1rem;
+  }
+}
+
+/* On short phone viewports (including when the keyboard is open), preserve the bottom composer. */
+@media (max-width: 639px) and (max-height: 560px) {
+  .genos-comments-sheet {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+  }
+
+  .genos-comments-sheet .comments-panel__header {
+    min-height: 3.25rem;
+    padding-top: .75rem;
+    padding-bottom: .55rem;
+  }
+
+  .genos-comments-sheet .comments-panel__reactions {
+    margin-bottom: .35rem;
+    padding-block: .2rem;
+  }
+
+  .genos-comments-sheet .comments-panel__reactions button {
+    height: 1.9rem;
+  }
+
+  .genos-comments-sheet .comments-panel__footer {
+    padding-top: .4rem;
+  }
+}
