@@ -9,6 +9,7 @@ on:
     branches:
       - main
       - feature/genos-native-android
+      - feature/genos-android-widget
     paths:
       - "mobile/**"
       - ".github/workflows/genos-mobile-ci.yml"
