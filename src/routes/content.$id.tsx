@@ -12,6 +12,7 @@ import { contentDetailQuery } from "@/lib/social-api";
 import { myProfileQuery } from "@/lib/genos-api";
 import { Player, ContentActions, Comments } from "@/components/genos/content-tools";
 import { TextWithLinks } from "@/components/genos/text-with-links";
+import { GenosSponsoredCreative } from "@/components/genos/genos-sponsored-creative";
 
 export const Route = createFileRoute("/content/$id")({
   head: ({ params }) => seo(`Lecture — GENOS`, "Regardez les films, séries et épisodes sur GENOS Movie Box."),
@@ -80,6 +81,7 @@ function Content() {
                 <div className="movie-watch-no-video">Vidéo non disponible pour le moment</div>
               )}
             </section>
+            <GenosSponsoredCreative afterVideoMinute />
 
             <div className="movie-watch-content">
               <div className="movie-watch-title-row">
