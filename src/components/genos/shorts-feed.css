@@ -573,7 +573,8 @@
 }
 
 .shorts-reel__video {
-  object-fit: cover;
+  object-fit: contain;
+  background: #030305;
 }
 
 .shorts-reel__caption {
