@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, Bookmark, ChevronLeft, ChevronRight, Clapperboard, Film, Flame, Layers, MessageCircle, MoreHorizontal, Play, Rocket, Sparkles, Star, ThumbsUp, Tv } from "lucide-react";
+import { ArrowRight, Bookmark, ChevronLeft, ChevronRight, Clapperboard, Eye, Film, Flame, Heart, Layers, MessageCircle, MoreHorizontal, Play, Rocket, Sparkles, Star, ThumbsUp, Tv } from "lucide-react";
 import { ContentSearchBar } from "@/components/genos/content-search";
 import { AnimeVoteBanner } from "@/components/genos/anime-vote-banner";
 import { AAdsPlacement, useAdPlacementSettings } from "@/components/genos/aads-ad";
@@ -344,6 +344,11 @@ function MovieBoxPost({ item, liked, saved, hasProfile, profileId }: { item: Con
         </Link>
         <MovieBoxPostActions item={item} likedInitially={liked} savedInitially={saved} hasProfile={hasProfile} />\n        {profileId !== null && Number(profileId) === Number(item.creatorId) && <a href={`/boost/${item.id}`} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-violet-300/35 bg-violet-500/15 px-4 py-2 text-xs font-bold text-violet-100 shadow-sm shadow-violet-950/30 hover:bg-violet-500/25"><Rocket size={14} />GENOS Boost</a>}
       </div>
+      <div className="flex flex-wrap items-center gap-4 px-3 pb-3 text-xs text-muted-foreground" aria-label={language === "fr" ? "Statistiques de la publication" : "Post statistics"}>
+        <span className="inline-flex items-center gap-1.5"><Eye size={14} />{formatCompact(item.viewsCount, language)} {language === "fr" ? "vues" : "views"}</span>
+        <span className="inline-flex items-center gap-1.5"><Heart size={14} />{formatCompact(item.likesCount, language)} {language === "fr" ? "J’aime" : "likes"}</span>
+        <span className="inline-flex items-center gap-1.5"><MessageCircle size={14} />{formatCompact(item.commentsCount, language)} {language === "fr" ? "commentaires" : "comments"}</span>
+      </div>
     </article>
   );
 }
@@ -427,6 +432,10 @@ function MovieBoxPostActions({ item, likedInitially, savedInitially, hasProfile 
       <CommentsDialog id={item.id} title={item.title} open={commentsOpen} onOpenChange={setCommentsOpen} />
     </>
   );
+}
+
+function formatCompact(value: number, language: "fr" | "en") {
+  return new Intl.NumberFormat(language === "fr" ? "fr-FR" : "en-US", { notation: "compact", maximumFractionDigits: 1 }).format(value);
 }
 
 function formatMovieBoxMeta(item: ContentItem, language: "fr" | "en") {
