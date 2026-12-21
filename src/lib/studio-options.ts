@@ -4,7 +4,7 @@ export const STUDIO_CATEGORIES = [
   { id: "manga", label: "Manga", styles: ["Noir et blanc", "Couleur"] },
   { id: "cartoon", label: "Dessin animé", styles: ["Cartoon", "3D", "Lego"] },
 ] as const;
-export const STUDIO_GENRES = ["Aventure", "Crime", "Action", "Passion", "Amour et trahison"] as const;
+export const STUDIO_GENRES = ["Drame", "Amour", "Romance", "Noël", "Horreur", "Action", "Aventure", "Comédie", "Thriller", "Science-fiction", "Fantastique", "Crime", "Policier", "Documentaire", "Famille", "Animation", "Mystère", "Guerre", "Historique", "Musical", "Sport"] as const;
 export const MIXED_GENRE = "Mixte";
 
 export function stylesFor(category: string): readonly string[] {
