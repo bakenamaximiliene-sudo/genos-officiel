@@ -344,7 +344,7 @@ function MovieBoxPost({ item, liked, saved, hasProfile, profileId }: { item: Con
         </Link>
         <MovieBoxPostActions item={item} likedInitially={liked} savedInitially={saved} hasProfile={hasProfile} />\n        {profileId !== null && Number(profileId) === Number(item.creatorId) && <a href={`/boost/${item.id}`} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-violet-300/35 bg-violet-500/15 px-4 py-2 text-xs font-bold text-violet-100 shadow-sm shadow-violet-950/30 hover:bg-violet-500/25"><Rocket size={14} />GENOS Boost</a>}
       </div>
-      <div className="flex flex-wrap items-center gap-4 px-3 pb-3 text-xs text-muted-foreground" aria-label={language === "fr" ? "Statistiques de la publication" : "Post statistics"}>
+      <div className="flex flex-wrap items-center gap-4 px-3 pb-3 text-xs text-muted-foreground" aria-live="polite" aria-label={language === "fr" ? "Statistiques de la publication" : "Post statistics"}>
         <span className="inline-flex items-center gap-1.5"><Eye size={14} />{formatCompact(item.viewsCount, language)} {language === "fr" ? "vues" : "views"}</span>
         <span className="inline-flex items-center gap-1.5"><Heart size={14} />{formatCompact(item.likesCount, language)} {language === "fr" ? "J’aime" : "likes"}</span>
         <span className="inline-flex items-center gap-1.5"><MessageCircle size={14} />{formatCompact(item.commentsCount, language)} {language === "fr" ? "commentaires" : "comments"}</span>
