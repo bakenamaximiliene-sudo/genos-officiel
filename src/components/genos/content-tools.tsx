@@ -243,14 +243,14 @@ export function Player({url,id,episodeId=null,resume=0,contentType}:{url:string;
       if(isMovieBoxTitle&&Number.isFinite(v.duration)&&v.duration>0){
         if(v.currentTime+0.75<lastRecommendationProgress.current){
           recommendationCompletionSent.current=false;
-          void recordRecommendationEvent(id,isDrama?"moviebox_drama":"home","replay").catch(()=>undefined);
+          void recordRecommendationEvent(id,"moviebox","replay").catch(()=>undefined);
         }
         const ratio=Math.min(1,v.currentTime/v.duration);
         if(ratio>=0.9&&!recommendationCompletionSent.current){
           recommendationCompletionSent.current=true;
-          void recordRecommendationEvent(id,isDrama?"moviebox_drama":"home","watch_complete",v.currentTime,ratio).catch(()=>undefined);
+          void recordRecommendationEvent(id,"moviebox","watch_complete",v.currentTime,ratio).catch(()=>undefined);
         }else if(v.currentTime-lastRecommendationProgress.current>=15){
-          void recordRecommendationEvent(id,isDrama?"moviebox_drama":"home","watch_progress",v.currentTime,ratio).catch(()=>undefined);
+          void recordRecommendationEvent(id,"moviebox","watch_progress",v.currentTime,ratio).catch(()=>undefined);
         }
         lastRecommendationProgress.current=v.currentTime;
       }
@@ -260,7 +260,7 @@ export function Player({url,id,episodeId=null,resume=0,contentType}:{url:string;
       }
     }}
     onEnded={e=>{
-      if(isMovieBoxTitle&&!recommendationCompletionSent.current){recommendationCompletionSent.current=true;void recordRecommendationEvent(id,isDrama?"moviebox_drama":"home","watch_complete",e.currentTarget.duration,1).catch(()=>undefined);}
+      if(isMovieBoxTitle&&!recommendationCompletionSent.current){recommendationCompletionSent.current=true;void recordRecommendationEvent(id,"moviebox","watch_complete",e.currentTarget.duration,1).catch(()=>undefined);}
     }}
     onPause={e=>{const v=e.currentTarget;if(user)void saveProgress(user.id,id,v.currentTime,Number.isFinite(v.duration)?v.duration:null,episodeId);}}
   />
