@@ -5,6 +5,7 @@ import { hasMobileBackendConfig } from "./src/lib/supabase";
 import { ContentListScreen } from "./src/screens/ContentListScreen";
 import { SignInScreen } from "./src/screens/SignInScreen";
 import { TabBar, type TabKey } from "./src/components/TabBar";
+import { askToAddGenosWidget } from "./src/widgets/widgetConsent";
 
 function FeatureScreen({ title, description }: { title: string; description: string }) {
   return (
@@ -29,6 +30,9 @@ function ProfileScreen() {
       <View style={styles.avatar}><Text style={styles.avatarText}>{(session.user.email?.[0] ?? "G").toUpperCase()}</Text></View>
       <Text style={styles.profileTitle}>Ton compte GENOS</Text>
       <Text style={styles.profileEmail}>{session.user.email}</Text>
+      <Pressable onPress={askToAddGenosWidget} style={styles.widgetButton}>
+        <Text style={styles.widgetButtonText}>Ajouter le widget GENOS</Text>
+      </Pressable>
       {error ? <Text style={styles.error}>{error}</Text> : null}
       <Pressable
         disabled={busy}
@@ -114,6 +118,8 @@ const styles = StyleSheet.create({
   avatarText: { color: "#FFFFFF", fontSize: 30, fontWeight: "900" },
   profileTitle: { color: "#FFFFFF", fontSize: 21, fontWeight: "800" },
   profileEmail: { color: "#A8A1B2", fontSize: 13 },
+  widgetButton: { backgroundColor: "#241A36", borderWidth: 1, borderColor: "#6E4DA8", paddingHorizontal: 20, paddingVertical: 12, borderRadius: 12, marginTop: 12 },
+  widgetButtonText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
   signOut: { backgroundColor: "#35243E", paddingHorizontal: 24, paddingVertical: 13, borderRadius: 12, marginTop: 14 },
   signOutText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
   error: { color: "#FF8C9A", fontSize: 12 },
