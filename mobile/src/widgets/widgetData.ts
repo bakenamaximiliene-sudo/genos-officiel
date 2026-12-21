@@ -84,7 +84,7 @@ export async function refreshGenosWidget(): Promise<void> {
       .eq("rights_confirmed", true)
       .order("views_count", { ascending: false, nullsFirst: false })
       .limit(4);
-    if (section === "moviebox") query = query.not("project_id", "is", null);
+    if (section === "moviebox" || section === "dramas") query = query.not("project_id", "is", null);
     if (contentType) query = query.eq("content_type", contentType);
     const { data } = await query;
     headline = section === "moviebox" ? "Tendances Movie Box" : section === "dramas" ? "Dramas populaires" : "Shorts populaires";
