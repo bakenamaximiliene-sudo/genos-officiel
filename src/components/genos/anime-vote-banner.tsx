@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, CalendarDays, Trophy } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { jikanAnimeQuery, jikanPoster } from "@/lib/jikan-api";
+import { jikanAnimeQuery, jikanPoster, ONE_PIECE_POSTER_FALLBACK } from "@/lib/jikan-api";
 import { monthlyAnimeVoteQuery } from "@/lib/anime-vote-api";
 
 export function AnimeVoteBanner({ placement = "home" }: { placement?: "home" | "movie" | "shorts" }) {
@@ -10,7 +10,7 @@ export function AnimeVoteBanner({ placement = "home" }: { placement?: "home" | "
   const leftAnime = useQuery({ ...jikanAnimeQuery(event?.leftName ?? ""), enabled: Boolean(event?.leftName) });
   const rightAnime = useQuery({ ...jikanAnimeQuery(event?.rightName ?? ""), enabled: Boolean(event?.rightName) });
   const leftPoster = event?.leftImageUrl || jikanPoster(leftAnime.data);
-  const rightPoster = event?.rightImageUrl || jikanPoster(rightAnime.data);
+  const rightPoster = event?.rightImageUrl || jikanPoster(rightAnime.data) || (event?.rightName.trim().toLowerCase() === "one piece" ? ONE_PIECE_POSTER_FALLBACK : null);
   const isUnavailable = vote.isError;
   const isPreparing = vote.isLoading || !event;
 
