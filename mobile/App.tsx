@@ -31,7 +31,7 @@ function ProfileScreen() {
       <View style={styles.avatar}><Text style={styles.avatarText}>{(session.user.email?.[0] ?? "G").toUpperCase()}</Text></View>
       <Text style={styles.profileTitle}>Ton compte GENOS</Text>
       <Text style={styles.profileEmail}>{session.user.email}</Text>
-      <Pressable onPress={askToAddGenosWidget} style={styles.widgetButton}>
+      <Pressable onPress={() => askToAddGenosWidget()} style={styles.widgetButton}>
         <Text style={styles.widgetButtonText}>Ajouter le widget GENOS</Text>
       </Pressable>
       {error ? <Text style={styles.error}>{error}</Text> : null}
