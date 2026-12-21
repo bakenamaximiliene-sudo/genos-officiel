@@ -5,7 +5,7 @@ import { hasMobileBackendConfig } from "./src/lib/supabase";
 import { ContentListScreen } from "./src/screens/ContentListScreen";
 import { SignInScreen } from "./src/screens/SignInScreen";
 import { TabBar, type TabKey } from "./src/components/TabBar";
-import { askToAddGenosWidget } from "./src/widgets/widgetConsent";
+import { askToAddGenosWidget, promptGenosWidgetOnFirstLaunch } from "./src/widgets/widgetConsent";
 import { refreshGenosWidget, registerGenosWidgetBackgroundRefresh } from "./src/widgets/widgetData";
 
 function FeatureScreen({ title, description }: { title: string; description: string }) {
@@ -57,6 +57,7 @@ function AppShell() {
   useEffect(() => {
     void refreshGenosWidget();
     void registerGenosWidgetBackgroundRefresh();
+    void promptGenosWidgetOnFirstLaunch();
   }, []);
   const [activeTab, setActiveTab] = useState<TabKey>("home");
 
