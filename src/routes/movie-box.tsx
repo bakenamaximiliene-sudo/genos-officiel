@@ -52,8 +52,14 @@ function MovieBox() {
     queryKey: ["personalized-contents", "moviebox-catalog", category, searchQuery, user?.id ?? null],
     initialPageParam: 0,
     queryFn: ({ pageParam }) =>
-      selected.filter.type === "drama" && !searchQuery
-        ? fetchPersonalizedContents({ surface: "moviebox_drama", type: "drama", limit: 24, offset: pageParam })
+      !searchQuery
+        ? fetchPersonalizedContents({
+            surface: "moviebox",
+            type: selected.filter.type ?? null,
+            types: selected.filter.types,
+            limit: 24,
+            offset: pageParam,
+          })
         : fetchStudioContents({
             ...selected.filter,
             query: searchQuery || null,
@@ -76,7 +82,7 @@ function MovieBox() {
     queryKey: ["personalized-contents", "moviebox-drama-shelf", searchQuery, viewer],
     queryFn: () => searchQuery
       ? fetchStudioContents({ type: "drama", query: searchQuery, limit: 12 })
-      : fetchPersonalizedContents({ surface: "moviebox_drama", type: "drama", limit: 12 }),
+      : fetchPersonalizedContents({ surface: "moviebox", type: "drama", limit: 12 }),
     staleTime: 5 * 60 * 1000,
   });
   const trendingItems = (featureQuery.data ?? [])
