@@ -107,6 +107,8 @@ type StudioContentRecord = {
   body: string | null;
   published_at: string | null;
   views_count: number;
+  likes?: { id: number }[];
+  comments?: { id: number }[];
   creator_profile_id: number | null;
   creator: {
     username: string;
@@ -120,7 +122,7 @@ export async function fetchStudioContents(a: ListArgs): Promise<ContentItem[]> {
   let request = supabase
     .from("published_contents")
     .select(
-      "id, slug, title, synopsis, content_type, genre, poster_path, image_url, playback_url, body, published_at, views_count, creator_profile_id, creator:profiles!published_contents_creator_profile_id_fkey(username, display_name, avatar_url, is_verified)",
+      "id, slug, title, synopsis, content_type, genre, poster_path, image_url, playback_url, body, published_at, views_count, likes:likes!likes_content_id_fkey(id), comments:comments!comments_content_id_fkey(id), creator_profile_id, creator:profiles!published_contents_creator_profile_id_fkey(username, display_name, avatar_url, is_verified)",
     )
     .not("project_id", "is", null)
     .eq("status", "published")
@@ -156,8 +158,8 @@ export async function fetchStudioContents(a: ListArgs): Promise<ContentItem[]> {
     creatorName: row.creator?.display_name || row.creator?.username || "GENOS",
     creatorAvatar: row.creator?.avatar_url ?? null,
     creatorVerified: row.creator?.is_verified ?? false,
-    likesCount: 0,
-    commentsCount: 0,
+    likesCount: row.likes?.length ?? 0,
+    commentsCount: row.comments?.length ?? 0,
     viewsCount: row.views_count ?? 0,
     episodesCount: 0,
     likedByMe: false,
