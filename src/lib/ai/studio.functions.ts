@@ -151,7 +151,7 @@ export const generateVisual = createServerFn({ method: "POST" })
 // Publish a studio project to Movie Box (poster + synopsis; episodes added when video files exist).
 export const publishProject = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ projectId: z.string().uuid(), rightsConfirmed: z.literal(true), category: z.enum(["drama", "anime", "manga", "cartoon"]), seasonNumber: z.number().int().min(1).max(99).nullable().default(null), coverUrl: z.string().url().max(2000).nullable().default(null) }).parse(d))
+  .inputValidator((d: unknown) => z.object({ projectId: z.string().uuid(), rightsConfirmed: z.literal(true), genres: z.array(z.enum(["Aventure", "Crime", "Action", "Passion", "Amour et trahison"])).min(1).max(5), seasonNumber: z.number().int().min(1).max(99).nullable().default(null), coverUrl: z.string().url().max(2000).nullable().default(null) }).parse(d))
   .handler(async ({ data, context }): Promise<Outcome> => {
     const { supabase, userId } = context;
     const { data: me } = await supabase.rpc("my_profile_id");
@@ -162,10 +162,10 @@ export const publishProject = createServerFn({ method: "POST" })
     const typeMap: Record<string, string> = { drama: "drama", anime: "anime", cartoon: "cartoon", manga: "manga" };
     const slug = `${p.title.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").slice(0, 100)}-${p.id.slice(0, 8)}`;
     const { error } = await supabase.from("published_contents").insert({
-      creator_profile_id: me, slug, title: p.title, synopsis: p.synopsis, content_type: typeMap[data.category],
-      genre: p.subgenre, poster_path: data.coverUrl ?? p.cover_url, playback_url: p.final_video_url, duration_seconds: p.final_video_url ? p.target_duration : null, season_number: data.seasonNumber, status: "published", rights_confirmed: true, published_at: new Date().toISOString(), project_id: p.id,
+      creator_profile_id: me, slug, title: p.publication_title?.trim() || p.title, synopsis: p.synopsis, content_type: typeMap[p.kind] ?? "video",
+      genre: data.genres.join(", "), poster_path: data.coverUrl ?? p.cover_url, playback_url: p.final_video_url, duration_seconds: p.target_duration, season_number: data.seasonNumber, status: "published", rights_confirmed: true, published_at: new Date().toISOString(), project_id: p.id,
     });
-    if (error) return { ok: false, waiting: false, error: error.code === "23505" ? "Ce projet est déjà publié." : "Publication impossible." };
+    if (error) return { ok: false, waiting: false, error: error.code === "23505" ? "Ce projet est déjà publié." : `Publication impossible : ${error.message}`;
     await supabase.from("projects").update({ status: "published", ...(data.coverUrl ? { cover_url: data.coverUrl } : {}) }).eq("id", p.id);
     return { ok: true };
   });
