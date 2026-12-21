@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, Bookmark, ChevronLeft, ChevronRight, Clapperboard, Eye, Film, Flame, Heart, Layers, MessageCircle, MoreHorizontal, Play, Rocket, Sparkles, Star, ThumbsUp, Tv } from "lucide-react";
@@ -70,6 +70,24 @@ function MovieBox() {
       lastPage.length === 24 ? pages.length * 24 : undefined,
   });
   const items = catalog.data?.pages.flat() ?? [];
+  const impressedMovieIds = useRef(new Set<number>());
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const nodes = document.querySelectorAll<HTMLElement>("[data-moviebox-content]");
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting || entry.intersectionRatio < 0.5) continue;
+        const id = Number((entry.target as HTMLElement).dataset.movieboxContent);
+        if (!Number.isSafeInteger(id) || id <= 0 || impressedMovieIds.current.has(id)) continue;
+        impressedMovieIds.current.add(id);
+        void recordRecommendationEvent(id, "moviebox", "impression").catch(() => undefined);
+        observer.unobserve(entry.target);
+      }
+    }, { threshold: [0.5] });
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, [items]);
   const profile = useQuery(myProfileQuery(viewer));
   const favorites = useQuery(favoritesQuery(viewer));
   const likedContentIds = useQuery(likedContentIdsQuery(profile.data?.id ?? null, items.map((item) => item.id), viewer));
@@ -323,7 +341,7 @@ function MovieBoxShelfCard({ item, kind, rank }: { item: ContentItem; kind: "tre
 function MovieBoxPost({ item, liked, saved, hasProfile, profileId }: { item: ContentItem; liked: boolean; saved: boolean; hasProfile: boolean; profileId: number | null }) {
   const { language } = useLanguage();
   return (
-    <article className="reference-feed-card movie-box-post-card">
+    <article className="reference-feed-card movie-box-post-card" data-moviebox-content={item.id}>
       <ContentLink item={item} className="reference-feed-post-link">
         <div className="reference-feed-media">
           {item.posterUrl || item.imageUrl ? (
@@ -376,7 +394,7 @@ function MovieBoxPostActions({ item, likedInitially, savedInitially, hasProfile 
     setLiked(next);
     try {
       await toggleLike(item.id, liked);
-      if (item.contentType === "drama" && next) await recordRecommendationEvent(item.id, "moviebox_drama", "like").catch(() => undefined);
+      if (next) await recordRecommendationEvent(item.id, "moviebox", "like").catch(() => undefined);
       await queryClient.invalidateQueries({ queryKey: ["personalized-contents"] });
       await queryClient.invalidateQueries({ queryKey: ["liked-content-ids"] });
       await queryClient.invalidateQueries({ queryKey: ["movie-box-highlights"] });
@@ -392,7 +410,7 @@ function MovieBoxPostActions({ item, likedInitially, savedInitially, hasProfile 
     setSaved(next);
     try {
       await toggleFavorite(user.id, item.id, saved);
-      if (item.contentType === "drama" && !saved) await recordRecommendationEvent(item.id, "moviebox_drama", "favorite").catch(() => undefined);
+      if (!saved) await recordRecommendationEvent(item.id, "moviebox", "favorite").catch(() => undefined);
       await queryClient.invalidateQueries({ queryKey: ["personalized-contents"] });
       await queryClient.invalidateQueries({ queryKey: ["favorites", user.id] });
     } catch (error) {
