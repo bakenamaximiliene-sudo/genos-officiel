@@ -14,8 +14,8 @@ Le site existant reste dans le dépôt à la racine. L'application mobile est is
 
 ## Configuration locale
 
-1. Copier `.env.example` vers `.env`.
-2. Renseigner l'URL et la clé **publishable** du projet Supabase principal connecté à GENOS (pas le projet GENOS BUSINESS).
+1. La configuration publique du projet GENOS principal est déjà définie comme valeur par défaut dans l'application.
+2. Copier `.env.example` vers `.env` uniquement pour remplacer ces valeurs dans un environnement de test.
 3. Installer les dépendances et lancer :
 
 ```bash
