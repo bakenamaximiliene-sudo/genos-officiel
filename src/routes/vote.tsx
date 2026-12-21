@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Shell, seo } from "@/components/genos/ui";
 import { useAuth } from "@/hooks/use-auth";
 import { animeVotePacksQuery, castMonthlyAnimeVote, createAnimeVoteCheckout, monthlyAnimeVoteQuery } from "@/lib/anime-vote-api";
-import { jikanAnimeQuery, jikanPoster, jikanSummary } from "@/lib/jikan-api";
+import { jikanAnimeQuery, jikanPoster, jikanSummary, ONE_PIECE_POSTER_FALLBACK } from "@/lib/jikan-api";
 
 export const Route = createFileRoute("/vote")({
   head: () => seo("Vote Anime du Mois — GENOS", "Choisissez votre anime préféré sur GENOS."),
@@ -88,7 +88,7 @@ function AnimeVotePage() {
         <section className="anime-vote-duel">
           <AnimeOption name={event.leftName} tagline={event.leftTagline} image={event.leftImageUrl || jikanPoster(leftAnime.data)} details={jikanSummary(leftAnime.data)} synopsis={leftAnime.data?.synopsis ?? null} votes={data.leftVotes} percent={leftPercent} onVote={() => openVote("left")} disabled={!canVote || sending !== null} loading={sending === "left"} />
           <div className="anime-vote-vs">VS</div>
-          <AnimeOption name={event.rightName} tagline={event.rightTagline} image={event.rightImageUrl || jikanPoster(rightAnime.data)} details={jikanSummary(rightAnime.data)} synopsis={rightAnime.data?.synopsis ?? null} votes={data.rightVotes} percent={rightPercent} onVote={() => openVote("right")} disabled={!canVote || sending !== null} loading={sending === "right"} />
+          <AnimeOption name={event.rightName} tagline={event.rightTagline} image={event.rightImageUrl || jikanPoster(rightAnime.data) || (event.rightName.trim().toLowerCase() === "one piece" ? ONE_PIECE_POSTER_FALLBACK : null)} details={jikanSummary(rightAnime.data)} synopsis={rightAnime.data?.synopsis ?? null} votes={data.rightVotes} percent={rightPercent} onVote={() => openVote("right")} disabled={!canVote || sending !== null} loading={sending === "right"} />
         </section>
 
         <section className="anime-vote-quota">
