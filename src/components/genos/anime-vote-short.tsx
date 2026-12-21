@@ -46,12 +46,14 @@ export function AnimeVoteShort() {
                 {leftImage ? <img src={leftImage} alt={event.leftName} /> : <div className="anime-vote-short__placeholder">?</div>}
                 <strong>{event.leftName}</strong>
                 <button disabled={!canVote || sending !== null} onClick={() => void cast("left")}>{sending === "left" ? "Vote…" : "VOTER"}</button>
+                {user && data?.freeVotesRemaining === 0 && <a className="anime-vote-short__add-votes" href="/vote#vote-packs">AJOUTER DES VOTES</a>}
               </div>
               <span className="anime-vote-short__vs">VS</span>
               <div className="anime-vote-short__choice">
                 {rightImage ? <img src={rightImage} alt={event.rightName} /> : <div className="anime-vote-short__placeholder">?</div>}
                 <strong>{event.rightName}</strong>
                 <button disabled={!canVote || sending !== null} onClick={() => void cast("right")}>{sending === "right" ? "Vote…" : "VOTER"}</button>
+                {user && data?.freeVotesRemaining === 0 && <a className="anime-vote-short__add-votes" href="/vote#vote-packs">AJOUTER DES VOTES</a>}
               </div>
             </div>
             <div className="anime-vote-short__footer">
