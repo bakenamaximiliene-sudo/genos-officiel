@@ -151,7 +151,7 @@ export const generateVisual = createServerFn({ method: "POST" })
 // Publish a studio project to Movie Box (poster + synopsis; episodes added when video files exist).
 export const publishProject = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ projectId: z.string().uuid(), rightsConfirmed: z.literal(true), genres: z.array(z.enum(["Aventure", "Crime", "Action", "Passion", "Amour et trahison"])).min(1).max(5), seasonNumber: z.number().int().min(1).max(99).nullable().default(null), coverUrl: z.string().url().max(2000).nullable().default(null) }).parse(d))
+  .inputValidator((d: unknown) => z.object({ projectId: z.string().uuid(), rightsConfirmed: z.literal(true), genres: z.array(z.string().trim().min(1).max(40)).min(1).max(25), seasonNumber: z.number().int().min(1).max(99).nullable().default(null), coverUrl: z.string().url().max(2000).nullable().default(null) }).parse(d))
   .handler(async ({ data, context }): Promise<Outcome> => {
     const { supabase, userId } = context;
     const { data: me } = await supabase.rpc("my_profile_id");
