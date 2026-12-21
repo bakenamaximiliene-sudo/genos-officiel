@@ -74,10 +74,10 @@ export async function fetchPersonalizedContents(args: {
   if (requestedTypes && !args.type) {
     const groups = await Promise.all(requestedTypes.map(async (type) => {
       const { data, error } = await supabase.rpc("get_personalized_contents", {
-        p_surface: args.surface, p_type: type, p_limit: limit + offset, p_offset: 0,
+        p_surface: args.surface, p_type: type, p_limit: limit, p_offset: offset,
       });
       if (error) throw error;
-      return ((data as unknown as ContentItem[] | null) ?? []).slice(offset);
+      return (data as unknown as ContentItem[] | null) ?? [];
     }));
     const merged: ContentItem[] = [];
     const seen = new Set<number>();
