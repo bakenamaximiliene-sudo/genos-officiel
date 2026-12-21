@@ -6,7 +6,6 @@
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "scheme": "genos",
-    "newArchEnabled": true,
     "android": {
       "package": "com.genos.officiel",
       "versionCode": 1
