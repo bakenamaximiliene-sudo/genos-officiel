@@ -265,7 +265,7 @@ function ContentFeed({
     }, { threshold: [0.5] });
     nodes.forEach((node) => observer.observe(node));
     return () => observer.disconnect();
-  }, [visibleItems]);
+  }, [visibleItems, queryClient]);
 
   return (
     <section className="reference-section">
