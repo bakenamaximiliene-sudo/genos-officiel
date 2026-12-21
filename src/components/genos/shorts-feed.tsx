@@ -33,6 +33,7 @@ import {
 } from "@/lib/social-api";
 import { useLanguage } from "@/lib/language";
 import { syncViewCount } from "@/lib/view-counts";
+import { TextWithLinks } from "@/components/genos/text-with-links";
 import "./shorts-feed.css";
 
 type ShortsFeedProps = {
@@ -400,7 +401,7 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
         </div>
         <h2>{item.title}</h2>
         <div className="shorts-reel__views" aria-live="polite"><Eye size={14} /><span>{formatCount(item.viewsCount, language)} {t("common.views")}</span></div>
-        {item.synopsis && <p>{item.synopsis}</p>}
+        {item.synopsis && <p><TextWithLinks text={item.synopsis} /></p>}
         <div className="shorts-reel__audio">
           <span aria-hidden="true">♫</span>
           <span>GENOS · {item.creatorName}</span>
