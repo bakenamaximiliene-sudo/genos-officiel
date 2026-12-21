@@ -10,7 +10,6 @@ import { CreatorFollowButton, SafetyTools } from "@/components/genos/social-tool
 import { CommentsDialog, ContentLink } from "@/components/genos/content-tools";
 import { ContentSearchBar } from "@/components/genos/content-search";
 import { AAdsPlacement, useAdPlacementSettings } from "@/components/genos/aads-ad";
-import { SponsoredAd } from "@/components/genos/sponsored-ad";
 import { GenosSponsoredCreative } from "@/components/genos/genos-sponsored-creative";
 import { SponsoredMovieBoxShelf } from "@/components/genos/sponsored-movie-box";
 import { AnimeVoteBanner } from "@/components/genos/anime-vote-banner";
@@ -111,7 +110,6 @@ function Home() {
         </nav>
 
         <SponsoredMovieBoxShelf />
-        <SponsoredAd />
         <AAdsPlacement placement="home" />
 
         {showShorts && <ContentShelf title={t("home.shorts")} items={shorts.data ?? []} loading={shorts.isLoading} error={shorts.isError} retry={() => void shorts.refetch()} kind="short" href="/shorts" />}
@@ -323,7 +321,7 @@ function ContentFeed({
                 {discoverCreators && (index === 2 || (visibleItems.length < 3 && index === visibleItems.length - 1)) && (
                   <div className="reference-feed-discovery">{discoverCreators}</div>
                 )}
-                {(index + 1) % adFrequency === 0 && index < visibleItems.length - 1 && <GenosSponsoredCreative />}
+                {(index + 1) % adFrequency === 0 && index < visibleItems.length - 1 && <SponsoredAd />}
               </Fragment>
             ))}
           </div>
