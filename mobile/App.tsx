@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, SafeAreaView, StatusBar, StyleSheet, Text, View } from "react-native";
 import { AuthProvider, useAuth } from "./src/providers/AuthProvider";
 import { hasMobileBackendConfig } from "./src/lib/supabase";
@@ -6,6 +6,7 @@ import { ContentListScreen } from "./src/screens/ContentListScreen";
 import { SignInScreen } from "./src/screens/SignInScreen";
 import { TabBar, type TabKey } from "./src/components/TabBar";
 import { askToAddGenosWidget } from "./src/widgets/widgetConsent";
+import { refreshGenosWidget } from "./src/widgets/widgetData";
 
 function FeatureScreen({ title, description }: { title: string; description: string }) {
   return (
@@ -53,6 +54,7 @@ function ProfileScreen() {
 
 function AppShell() {
   const { loading } = useAuth();
+  useEffect(() => { void refreshGenosWidget(); }, []);
   const [activeTab, setActiveTab] = useState<TabKey>("home");
 
   if (!hasMobileBackendConfig) {
