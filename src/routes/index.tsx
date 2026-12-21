@@ -247,6 +247,8 @@ function ContentFeed({
   const [hiddenIds, setHiddenIds] = useState<number[]>([]);
   const [selectedPhoto, setSelectedPhoto] = useState<{ url: string; title: string } | null>(null);
   const visibleItems = items.filter((item) => !hiddenIds.includes(item.id));
+  const shortIds = visibleItems.filter((item) => item.contentType === "short").map((item) => item.id);
+  const autoPlayShortIds = new Set(shortIds.filter((_, index) => (index + 1) % 3 === 0));
   const impressedIds = useRef(new Set<number>());
 
   useEffect(() => {
@@ -254,8 +256,17 @@ function ContentFeed({
     const nodes = document.querySelectorAll<HTMLElement>("[data-genos-feed-content]");
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
+        const card = entry.target as HTMLElement;
+        const autoPlayVideo = card.querySelector<HTMLVideoElement>("video[data-genos-autoplay-short=\"true\"]");
+        if (autoPlayVideo) {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+            void autoPlayVideo.play().catch(() => undefined);
+          } else {
+            autoPlayVideo.pause();
+          }
+        }
         if (!entry.isIntersecting || entry.intersectionRatio < 0.5) continue;
-        const id = Number((entry.target as HTMLElement).dataset.genosFeedContent);
+        const id = Number(card.dataset.genosFeedContent);
         if (!Number.isSafeInteger(id) || id <= 0 || impressedIds.current.has(id)) continue;
         impressedIds.current.add(id);
         void recordRecommendationEvent(id, "home", "impression").catch(() => undefined);
@@ -282,7 +293,8 @@ function ContentFeed({
                 <article className="reference-feed-card" data-genos-feed-content={item.id}>
                   <ContentLink item={item} className="reference-feed-post-link">
                     <div className="reference-feed-media">
-                      {item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" onClick={(event) => { event.preventDefault(); event.stopPropagation(); setSelectedPhoto({ url: item.posterUrl || item.imageUrl || "", title: item.title }); }} /> : item.playbackUrl ? <video src={item.playbackUrl} poster={item.posterUrl ?? item.imageUrl ?? undefined} preload="metadata" muted playsInline /> : <div className="reference-media-placeholder" aria-hidden="true" />}
+                      {item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" onClick={(event) => { event.preventDefault(); event.stopPropagation(); setSelectedPhoto({ url: item.posterUrl || item.imageUrl || "", title: item.title }); }} /> : item.playbackUrl ? <video src={item.playbackUrl} poster={item.posterUrl ?? item.imageUrl ?? undefined} preload="metadata" muted playsInline loop data-genos-autoplay-short={autoPlayShortIds.has(item.id) ? "true" : undefined} /> : <div className="reference-media-placeholder" aria-hidden="true" />}
+                      {(item.contentType === "short" || item.playbackUrl) && <span className="reference-feed-media-type">{item.contentType === "short" ? "Short" : "Vidéo"}</span>}
                     </div>
                     <div className="reference-feed-copy">
                       <h3>{item.title}</h3>
