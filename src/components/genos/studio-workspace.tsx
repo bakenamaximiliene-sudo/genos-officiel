@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
-import { Plus, Sparkles, Film, Image, Save, Upload, ArrowLeft, LoaderCircle, Send, MonitorPlay, Scissors, Music2, Type, WandSparkles } from 'lucide-react';
+import { Plus, Sparkles, Film, Image, Save, Upload, ArrowLeft, LoaderCircle, Send, MonitorPlay, Scissors, Music2, Type, WandSparkles, Globe2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
