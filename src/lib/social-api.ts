@@ -436,6 +436,17 @@ export async function addComment(contentId: number, body: string) {
   const me = await requireProfileId();
   const { error } = await supabase.from("comments").insert({ profile_id: me, content_id: contentId, body: body.trim() });
   if (error) throw error;
+  const { data: content } = await supabase
+    .from("published_contents")
+    .select("content_type, project_id")
+    .eq("id", contentId)
+    .maybeSingle();
+  const surface: RecommendationSurface = content?.content_type === "short"
+    ? "shorts"
+    : content?.project_id
+      ? "moviebox"
+      : "home";
+  await recordRecommendationEvent(contentId, surface, "comment").catch(() => undefined);
 }
 export async function deleteComment(id: number) {
   const { error } = await supabase.from("comments").delete().eq("id", id);
