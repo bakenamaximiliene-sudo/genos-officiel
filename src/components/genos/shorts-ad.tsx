@@ -5,7 +5,6 @@ import { Bookmark, Heart, MessageCircle, Share2, Send, Trash2, MoreHorizontal } 
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { useAdPlacementSettings } from "./aads-ad";
 import { Avatar, Verified } from "./ui";
 import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/lib/language";
@@ -18,8 +17,7 @@ import { GenosSponsoredCreative } from "./genos-sponsored-creative";
 
 export function ShortsAd() {
   const { user } = useAuth();
-  const adSettings = useAdPlacementSettings("shorts");
-  const networkLabel = adSettings.data?.network === "monetag" ? "Monetag" : "A-ADS";
+  const networkLabel = "GENOS Sponsor";
   const { t, language } = useLanguage();
   const client = useQueryClient();
   const [open, setOpen] = useState(false);
