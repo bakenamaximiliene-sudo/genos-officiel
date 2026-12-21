@@ -49,7 +49,7 @@ export const researchStudioIdea = createServerFn({ method: "POST" })
       });
       if (!response.ok) throw new Error(`Recherche Internet indisponible (HTTP ${response.status}).`);
       const xml = (await response.text()).slice(0, 900_000);
-      const items = [...xml.matchAll(/<item(?:\\s[^>]*)?>([\\s\\S]*?)<\\/item>/gi)].slice(0, 6);
+      const items = [...xml.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item>/gi)].slice(0, 6);
       const results: StudioResearchResult[] = items.map(([_, item]) => {
         const title = readTag(item ?? "", "title");
         const rawUrl = readTag(item ?? "", "link");
