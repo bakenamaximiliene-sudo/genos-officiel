@@ -86,9 +86,9 @@ function AnimeVotePage() {
         </section>
 
         <section className="anime-vote-duel">
-          <AnimeOption name={event.leftName} tagline={event.leftTagline} image={event.leftImageUrl || jikanPoster(leftAnime.data)} details={jikanSummary(leftAnime.data)} synopsis={leftAnime.data?.synopsis ?? null} votes={data.leftVotes} percent={leftPercent} onVote={() => openVote("left")} disabled={!canVote || sending !== null} loading={sending === "left"} />
+          <AnimeOption name={event.leftName} tagline={event.leftTagline} image={event.leftImageUrl || jikanPoster(leftAnime.data)} details={jikanSummary(leftAnime.data)} synopsis={leftAnime.data?.synopsis ?? null} votes={data.leftVotes} percent={leftPercent} onVote={() => openVote("left")} disabled={!canVote || sending !== null} loading={sending === "left"} showAddVotes={data.freeVotesRemaining === 0} onAddVotes={() => document.getElementById("vote-packs")?.scrollIntoView({ behavior: "smooth", block: "center" })} />
           <div className="anime-vote-vs">VS</div>
-          <AnimeOption name={event.rightName} tagline={event.rightTagline} image={event.rightImageUrl || jikanPoster(rightAnime.data) || (event.rightName.trim().toLowerCase() === "one piece" ? ONE_PIECE_POSTER_FALLBACK : null)} details={jikanSummary(rightAnime.data)} synopsis={rightAnime.data?.synopsis ?? null} votes={data.rightVotes} percent={rightPercent} onVote={() => openVote("right")} disabled={!canVote || sending !== null} loading={sending === "right"} />
+          <AnimeOption name={event.rightName} tagline={event.rightTagline} image={event.rightImageUrl || jikanPoster(rightAnime.data) || (event.rightName.trim().toLowerCase() === "one piece" ? ONE_PIECE_POSTER_FALLBACK : null)} details={jikanSummary(rightAnime.data)} synopsis={rightAnime.data?.synopsis ?? null} votes={data.rightVotes} percent={rightPercent} onVote={() => openVote("right")} disabled={!canVote || sending !== null} loading={sending === "right"} showAddVotes={data.freeVotesRemaining === 0} onAddVotes={() => document.getElementById("vote-packs")?.scrollIntoView({ behavior: "smooth", block: "center" })} />
         </section>
 
         <section className="anime-vote-quota">
@@ -97,13 +97,12 @@ function AnimeVotePage() {
           <small>{data.freeVotesRemaining} vote(s) gratuit(s) restant(s) ce mois-ci · {data.paidVotesBalance} crédit(s) acheté(s)</small>
         </section>
 
-        <section className="mt-6 rounded-2xl border border-violet-500/25 bg-[#151321] p-4 sm:p-5">
+        <section id="vote-packs" className="mt-6 rounded-2xl border border-violet-500/25 bg-[#151321] p-4 sm:p-5">
           <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="text-lg font-bold text-white">Acheter des votes supplémentaires</h2>
               <p className="mt-1 text-xs text-zinc-400">Vos 11 votes gratuits restent disponibles chaque mois. Les crédits achetés sont conservés sans expiration.</p>
             </div>
-            <span className="rounded-full bg-violet-500/15 px-3 py-1 text-xs font-semibold text-violet-200">Paiement sécurisé ViaziPay</span>
           </div>
           {!user ? (
             <p className="text-sm text-zinc-300"><Link to="/sign-in" className="text-violet-300 underline">Connectez-vous</Link> pour voir les packs et acheter des votes.</p>
@@ -131,10 +130,12 @@ function AnimeVotePage() {
                   </article>
                 ))}
               </div>
-              <p className="mt-3 text-xs text-zinc-500">Après avoir appuyé sur Acheter, vous pourrez choisir Orange Money, MTN Mobile Money, portefeuille ViaziPay ou carte bancaire sur la page de paiement.</p>
+              <p className="mt-3 text-xs text-zinc-500">Après avoir appuyé sur Acheter, vous pourrez choisir votre moyen de paiement sur la page suivante.</p>
             </>
           )}
         </section>
+
+        <section className="mt-6 rounded-2xl border border-violet-500/20 bg-[#151321] p-4 text-center text-sm text-violet-200">À cette occasion, de nombreux cadeaux vous attendent !</section>
 
         <section className="anime-vote-results">
           <div className="anime-vote-results__heading"><h2>Résultats du duel</h2><span><i /> Actualisés automatiquement</span></div>
@@ -154,11 +155,11 @@ function AnimeVotePage() {
   );
 }
 
-function AnimeOption({ name, tagline, image, details, synopsis, votes, percent, onVote, disabled, loading }: { name: string; tagline: string | null; image: string | null; details: string | null; synopsis: string | null; votes: number; percent: number; onVote: () => void; disabled: boolean; loading: boolean }) {
+function AnimeOption({ name, tagline, image, details, synopsis, votes, percent, onVote, disabled, loading, showAddVotes, onAddVotes }: { name: string; tagline: string | null; image: string | null; details: string | null; synopsis: string | null; votes: number; percent: number; onVote: () => void; disabled: boolean; loading: boolean; showAddVotes: boolean; onAddVotes: () => void }) {
   return (
     <article className="anime-vote-option">
       <div className="anime-vote-option__poster">{image ? <img src={image} alt={name} /> : <div className="anime-vote-option__placeholder"><Trophy size={30} /></div>}<span>{percent}%</span></div>
-      <div className="anime-vote-option__body"><h2>{name}</h2>{details && <p className="mb-2 text-xs text-violet-300">{details}</p>}{tagline && <p>{tagline}</p>}{synopsis && <p className="mt-2 line-clamp-4 text-xs leading-5 text-zinc-400">{synopsis}</p>}<small>{votes.toLocaleString("fr-FR")} votes</small><button type="button" onClick={onVote} disabled={disabled}>{loading ? "Enregistrement…" : "Voter pour " + name}</button></div>
+      <div className="anime-vote-option__body"><h2>{name}</h2>{details && <p className="mb-2 text-xs text-violet-300">{details}</p>}{tagline && <p>{tagline}</p>}{synopsis && <p className="mt-2 line-clamp-4 text-xs leading-5 text-zinc-400">{synopsis}</p>}<small>{votes.toLocaleString("fr-FR")} votes</small><button type="button" onClick={onVote} disabled={disabled}>{loading ? "Enregistrement…" : "Voter pour " + name}</button>{showAddVotes && <button type="button" onClick={onAddVotes} className="mt-2 w-full rounded-lg border border-violet-400/50 px-3 py-2.5 text-sm font-bold text-violet-200 hover:bg-violet-500/15">Ajouter des votes</button>}</div>
     </article>
   );
 }
