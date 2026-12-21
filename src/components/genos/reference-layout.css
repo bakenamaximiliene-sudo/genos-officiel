@@ -517,3 +517,141 @@
 
 /* Feed media type marker (Short / Vidéo). */
 .reference-feed-media-type { position:absolute; left:12px; bottom:12px; z-index:2; display:inline-flex; align-items:center; border:1px solid rgba(255,255,255,.22); border-radius:999px; padding:5px 10px; background:rgba(12,10,18,.78); color:#fff; font-size:11px; font-weight:700; line-height:1; letter-spacing:.02em; pointer-events:none; backdrop-filter:blur(8px); }
+
+
+/* GENOS responsive system — phones, tablets, laptops, desktops and wide displays. */
+.reference-page,
+.reference-page *,
+.shorts-feed-page,
+.shorts-feed-page * { box-sizing:border-box; }
+.reference-page { width:100%; max-width:100%; min-width:0; overflow-x:clip; }
+.reference-page .shell,
+.reference-page main,
+.reference-page section,
+.reference-page article,
+.reference-page header,
+.reference-page nav { min-width:0; }
+.reference-page img,.reference-page video,.reference-page iframe,.reference-page canvas,.reference-page svg { max-width:100%; }
+.reference-page :where(h1,h2,h3,h4,p,a,button,span,small,strong) { overflow-wrap:anywhere; }
+.reference-page input,.reference-page textarea,.reference-page select { max-width:100%; min-width:0; }
+.reference-page table { max-width:100%; }
+.reference-page pre,.reference-page code { overflow-wrap:anywhere; white-space:pre-wrap; }
+.reference-page .shell { width:min(calc(100% - 32px),1440px); margin-inline:auto; }
+.reference-page main,.reference-page .reference-content,.reference-page .reference-section { min-width:0; }
+.reference-page .reference-section-heading { grid-template-columns:minmax(0,1fr) auto; }
+.reference-page .reference-section-heading h2 { min-width:0; line-height:1.2; }
+.reference-page .reference-rail,.reference-page .reference-feed-grid,.reference-page .reference-home-layout,
+.reference-page .reference-profile-list,.reference-page .movie-box-grid { min-width:0; max-width:100%; }
+.reference-page .reference-feed-card,.reference-page .movie-box-card,.reference-page .reference-card,
+.reference-page .soft-card { min-width:0; }
+.reference-page .reference-feed-meta,.reference-page .reference-feed-creator,.reference-page .reference-feed-actions { min-width:0; }
+.reference-page .reference-profile-actions { justify-content:flex-start; }
+.reference-page .reference-menu-panel.genos-menu-panel { width:min(calc(100% - 32px),1440px); max-width:calc(100vw - 24px); }
+.reference-page .genos-menu-grid,.reference-page .genos-menu-grid a,.reference-page .genos-menu-subpanel { min-width:0; }
+.reference-page .genos-menu-grid a,.reference-page .genos-menu-subpanel a { overflow-wrap:anywhere; }
+.reference-page :where([role="dialog"],[data-radix-dialog-content]) { max-width:calc(100vw - 24px); max-height:calc(100dvh - 24px); overflow-y:auto; overscroll-behavior:contain; }
+.reference-page :where(.overflow-x-auto,.horizontal-scroll) { overscroll-behavior-inline:contain; -webkit-overflow-scrolling:touch; }
+
+@media (max-width:639px) {
+  .reference-page .shell { width:calc(100% - 24px); }
+  .reference-page .topbar { height:64px; }
+  .reference-page .brand-mark { min-width:0; gap:2px; font-size:clamp(18px,5vw,23px); }
+  .reference-page .brand-mark img { width:clamp(34px,10vw,42px); height:clamp(34px,10vw,42px); flex:none; }
+  .reference-page .reference-header-tools { gap:clamp(1px,1vw,5px); }
+  .reference-page .reference-header-tools > a,.reference-page .reference-header-tools > button { width:34px; height:36px; flex:none; }
+  .reference-page .reference-header-tools svg { width:20px; height:20px; }
+  .reference-page .reference-header-avatar img,.reference-page .reference-header-avatar > div { width:30px; height:30px; }
+  .reference-page main { padding-bottom:calc(84px + env(safe-area-inset-bottom)); }
+  .reference-page .reference-section { margin-top:20px; }
+  .reference-page .reference-section-heading { grid-template-columns:minmax(0,1fr) auto; gap:8px; margin-bottom:12px; }
+  .reference-page .reference-section-heading h2 { font-size:clamp(17px,5vw,20px); }
+  .reference-page .reference-section-heading h2 svg { width:22px; height:22px; }
+  .reference-page .reference-section-heading > a { white-space:nowrap; }
+  .reference-page .reference-feed-grid { width:100%; gap:12px; }
+  .reference-page .reference-feed-meta { grid-template-columns:minmax(0,1fr); gap:8px; }
+  .reference-page .reference-feed-actions { justify-content:flex-start; flex-wrap:wrap; }
+  .reference-page .reference-feed-action { min-width:32px; min-height:34px; }
+  .reference-page .reference-feed-copy h3 { font-size:15px; }
+  .reference-page .reference-feed-copy p { font-size:12px; }
+  .reference-page .reference-tabs { max-width:100%; padding-bottom:12px; }
+  .reference-page .reference-tabs .reference-tab { min-height:38px; padding:8px 14px; }
+  .reference-page .reference-rail { grid-auto-columns:44%; }
+  .reference-page .reference-rail--wide { grid-auto-columns:72%; }
+  .reference-page .movie-box-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 9px; }
+  .reference-page .movie-box-card h3 { font-size:12px; }
+  .reference-page .reference-profile-identity { grid-template-columns:72px minmax(0,1fr); gap:10px; }
+  .reference-page .reference-profile-avatar { width:72px; }
+  .reference-page .reference-profile-text { padding-top:18px; }
+  .reference-page .reference-profile-text h1 { font-size:clamp(18px,5vw,22px); }
+  .reference-page .reference-profile-bio { font-size:13px; overflow-wrap:anywhere; }
+  .reference-page .reference-profile-actions { justify-content:flex-start; gap:8px; }
+  .reference-page .reference-profile-actions > a,.reference-page .reference-profile-actions > button { max-width:100%; }
+  .reference-page .reference-profile-menu { grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+  .reference-page .reference-profile-menu .reference-menu-item { min-width:0; overflow-wrap:anywhere; }
+  .reference-page .reference-profile-row { grid-template-columns:minmax(0,40%) minmax(0,1fr); gap:10px; }
+  .reference-page .reference-profile-row h3 { font-size:14px; }
+  .reference-page .reference-profile-row p { overflow-wrap:anywhere; }
+  .reference-page .genos-bottom-nav-inner { grid-template-columns:repeat(5,minmax(0,1fr)); gap:0; padding:6px 5px max(7px,env(safe-area-inset-bottom)); }
+  .reference-page .genos-bottom-link { min-width:0; min-height:52px; gap:3px; font-size:clamp(9px,2.7vw,11px); }
+  .reference-page .genos-bottom-link svg { width:22px; height:22px; }
+  .reference-page .genos-create-symbol { width:36px; height:36px; margin-top:-4px; }
+  .reference-page .genos-create-symbol svg { width:24px; height:24px; }
+  .reference-page .reference-menu-panel.genos-menu-panel { width:calc(100% - 24px); max-width:calc(100vw - 24px); max-height:calc(100dvh - 76px); }
+  .reference-page .genos-menu-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .reference-page .genos-menu-grid a { min-height:76px; padding:10px; font-size:12px; }
+  .reference-page .genos-menu-accordion > button { min-height:50px; }
+  .reference-page .genos-menu-signout { min-height:48px; }
+  .reference-page .reference-banner-copy { max-width:92%; }
+  .reference-page .reference-banner-copy h1 { font-size:clamp(20px,6vw,26px); }
+  .reference-page .anime-vote-duel { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .reference-page .anime-vote-hero { flex-wrap:wrap; }
+  .reference-page .anime-vote-hero > div:nth-child(2) { min-width:0; }
+  .reference-page .studio-route-shell { padding-inline:12px; }
+}
+
+@media (min-width:640px) and (max-width:899px) {
+  .reference-page .shell { width:min(calc(100% - 40px),820px); }
+  .reference-page .movie-box-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+  .reference-page .reference-profile-menu { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .reference-page .reference-feed-grid { width:min(100%,46rem); }
+  .reference-page .genos-menu-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media (min-width:900px) {
+  .reference-page .shell { width:min(calc(100% - 56px),1440px); }
+  .reference-page main { padding-bottom:calc(96px + env(safe-area-inset-bottom)); }
+  .reference-page .movie-box-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; }
+  .reference-page .reference-feed-grid { width:min(100%,58rem); }
+  .reference-page .reference-profile-menu { grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); }
+  .reference-page .genos-bottom-nav-inner { max-width:900px; }
+}
+@media (min-width:1440px) {
+  .reference-page .shell { width:min(calc(100% - 96px),1600px); }
+  .reference-page .movie-box-grid { grid-template-columns:repeat(5,minmax(0,1fr)); gap:20px; }
+  .reference-page .reference-feed-grid { width:min(100%,64rem); }
+}
+@media (max-width:360px) {
+  .reference-page .shell { width:calc(100% - 18px); }
+  .reference-page .reference-header-tools > a,.reference-page .reference-header-tools > button { width:29px; }
+  .reference-page .brand-mark { font-size:18px; }
+  .reference-page .brand-mark img { width:32px; height:32px; }
+  .reference-page .genos-bottom-link { font-size:9px; }
+  .reference-page .genos-bottom-link svg { width:20px; height:20px; }
+  .reference-page .reference-profile-menu { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .reference-page .reference-profile-row { grid-template-columns:minmax(0,1fr); }
+}
+@media (orientation:landscape) and (max-height:520px) {
+  .reference-page main { padding-bottom:calc(72px + env(safe-area-inset-bottom)); }
+  .reference-page .genos-bottom-nav-inner { padding-top:3px; padding-bottom:max(4px,env(safe-area-inset-bottom)); }
+  .reference-page .genos-bottom-link { min-height:42px; gap:1px; }
+  .reference-page .genos-bottom-link svg { width:19px; height:19px; }
+  .shorts-reel__actions { bottom:calc(4.5rem + env(safe-area-inset-bottom,0px)); gap:.45rem; }
+  .shorts-reel__caption { bottom:calc(.5rem + env(safe-area-inset-bottom,0px)); }
+  .shorts-reel__caption p { -webkit-line-clamp:1; }
+}
+@media (max-width:639px) and (orientation:landscape) {
+  .shorts-reel__actions { right:calc(.45rem + env(safe-area-inset-right,0px)); }
+  .shorts-reel__caption { right:4.2rem; left:.75rem; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .reference-page *,.shorts-feed-page * { scroll-behavior:auto !important; }
+}
