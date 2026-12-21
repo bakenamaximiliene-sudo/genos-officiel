@@ -135,7 +135,7 @@ function AnimeVotePage() {
           )}
         </section>
 
-        <section className="mt-6 rounded-2xl border border-violet-500/20 bg-[#151321] p-4 text-center text-sm text-violet-200">À cette occasion, de nombreux cadeaux vous attendent !</section>
+        <section className="mt-6 rounded-2xl border border-violet-500/20 bg-[#151321] p-4 text-center text-sm text-violet-200">De nombreux cadeaux pour vous !</section>
 
         <section className="anime-vote-results">
           <div className="anime-vote-results__heading"><h2>Résultats du duel</h2><span><i /> Actualisés automatiquement</span></div>
