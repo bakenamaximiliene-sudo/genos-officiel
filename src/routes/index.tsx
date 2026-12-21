@@ -10,7 +10,7 @@ import { CreatorFollowButton, SafetyTools } from "@/components/genos/social-tool
 import { CommentsDialog, ContentLink } from "@/components/genos/content-tools";
 import { ContentSearchBar } from "@/components/genos/content-search";
 import { AAdsPlacement, useAdPlacementSettings } from "@/components/genos/aads-ad";
-import { GenosSponsoredCreative } from "@/components/genos/genos-sponsored-creative";
+import { SponsoredAd } from "@/components/genos/sponsored-ad";
 import { SponsoredMovieBoxShelf } from "@/components/genos/sponsored-movie-box";
 import { AnimeVoteBanner } from "@/components/genos/anime-vote-banner";
 import { translateContentType, useLanguage } from "@/lib/language";
