@@ -144,41 +144,15 @@ type StudioContentRecord = {
 };
 
 export async function fetchHomeFeedContents(args: { type?: string | null; limit?: number; offset?: number }): Promise<ContentItem[]> {
-  const limit = Math.min(50, Math.max(1, args.limit ?? 12));
-  const offset = Math.max(0, args.offset ?? 0);
-  const [recommended, studio] = await Promise.all([
-    fetchPersonalizedContents({ surface: "home", type: args.type ?? null, limit: Math.min(50, limit + offset), offset: 0 }),
-    fetchStudioContents({ type: args.type ?? undefined, limit: Math.min(50, limit + offset), offset: 0 }),
-  ]);
-
-  const seen = new Set<number>();
-  const organic = recommended.filter((item) => {
-    if (seen.has(item.id)) return false;
-    seen.add(item.id);
-    return true;
+  // Movie Box organic creations belong exclusively to Movie Box.
+  // The home feed only loads social-feed content; paid/boosted placements
+  // continue through their dedicated sponsored/boost insertion paths.
+  return fetchPersonalizedContents({
+    surface: "home",
+    type: args.type ?? null,
+    limit: Math.min(50, Math.max(1, args.limit ?? 12)),
+    offset: Math.max(0, args.offset ?? 0),
   });
-  const movieBox = studio.filter((item) => {
-    if (seen.has(item.id)) return false;
-    seen.add(item.id);
-    return true;
-  });
-
-  // Preserve recommendation order while guaranteeing regular, non-sponsored Movie Box exposure.
-  const mixed: ContentItem[] = [];
-  let organicIndex = 0;
-  let movieIndex = 0;
-  while (mixed.length < limit + offset && (organicIndex < organic.length || movieIndex < movieBox.length)) {
-    for (let slot = 0; slot < 3 && organicIndex < organic.length && mixed.length < limit + offset; slot += 1) {
-      mixed.push(organic[organicIndex++]);
-    }
-    if (movieIndex < movieBox.length && mixed.length < limit + offset) {
-      mixed.push(movieBox[movieIndex++]);
-    }
-    if (organicIndex >= organic.length && movieIndex < movieBox.length && mixed.length < limit + offset) {
-      mixed.push(movieBox[movieIndex++]);
-    }
-  }
-  return mixed.slice(offset, offset + limit);
 }
 
 export async function fetchStudioContents(a: ListArgs): Promise<ContentItem[]> {
