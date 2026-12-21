@@ -1,10 +1,33 @@
 import * as FileSystem from "expo-file-system/legacy";
+import * as BackgroundTask from "expo-background-task";
+import * as TaskManager from "expo-task-manager";
 import { widgetsDirectory } from "expo-widgets";
 import { supabase } from "../lib/supabase";
 import GenosHomeWidget, { type GenosWidgetCover } from "./GenosHomeWidget";
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const SECTIONS = ["duel", "moviebox", "dramas", "shorts"] as const;
+const GENOS_WIDGET_REFRESH_TASK = "GENOS_WIDGET_REFRESH";
+
+// Defined at module scope so Android can restore it when WorkManager wakes the app.
+TaskManager.defineTask(GENOS_WIDGET_REFRESH_TASK, async () => {
+  try {
+    await refreshGenosWidget();
+    return BackgroundTask.BackgroundTaskResult.Success;
+  } catch {
+    return BackgroundTask.BackgroundTaskResult.Failed;
+  }
+});
+
+export async function registerGenosWidgetBackgroundRefresh(): Promise<void> {
+  const status = await BackgroundTask.getStatusAsync();
+  if (status !== BackgroundTask.BackgroundTaskStatus.Available) return;
+  const registered = await TaskManager.isTaskRegisteredAsync(GENOS_WIDGET_REFRESH_TASK);
+  if (!registered) {
+    // Android WorkManager is inexact; the system may run later than this interval.
+    await BackgroundTask.registerTaskAsync(GENOS_WIDGET_REFRESH_TASK, { minimumInterval: 6 * 60 });
+  }
+}
 
 async function cacheCover(url: string | null, key: string): Promise<string> {
   if (!url || !widgetsDirectory) return "";
