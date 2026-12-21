@@ -1,7 +1,8 @@
 import { Column, Image, Row, Text } from "@expo/ui/jetpack-compose";
+import { openURL } from "@expo/ui/jetpack-compose/modifiers";
 import { createWidget } from "expo-widgets";
 
-export type GenosWidgetCover = { title: string; uri: string };
+export type GenosWidgetCover = { title: string; uri: string; url: string };
 export type GenosWidgetProps = {
   section: string;
   headline: string;
@@ -21,7 +22,7 @@ const GenosHomeWidget = (props: GenosWidgetProps) => {
       <Text color="#AAA3B5">{props.subtitle}</Text>
       <Row>
         {props.covers.map((cover) => (
-          <Column>
+          <Column key={cover.url} modifiers={[openURL(cover.url)]}>
             {cover.uri ? <Image source={{ uri: cover.uri }} contentDescription={cover.title} /> : null}
             <Text color="#FFFFFF">{cover.title}</Text>
           </Column>
@@ -34,6 +35,6 @@ const GenosHomeWidget = (props: GenosWidgetProps) => {
 export default createWidget<GenosWidgetProps>("GenosHomeWidget", GenosHomeWidget, {
   section: "À la une",
   headline: "Une sélection GENOS chaque semaine",
-  subtitle: "Ouvre l'application pour actualiser les contenus",
+  subtitle: "Une rubrique différente tous les 7 jours",
   covers: [],
 });
