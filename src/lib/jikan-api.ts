@@ -1,5 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 
+export const ONE_PIECE_POSTER_FALLBACK = "https://images.justwatch.com/poster/240790110/s718/saison-21.jpg";
+
 export type JikanAnime = {
   mal_id: number;
   url: string;
