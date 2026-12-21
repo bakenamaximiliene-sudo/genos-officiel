@@ -74,10 +74,10 @@ grant execute on function public.get_creator_monetization_status() to authentica
 
 create or replace function private.activate_genos_pro()
 returns jsonb language plpgsql security definer set search_path=public,pg_temp as $$
-declare v_user uuid:=auth.uid(); v_status jsonb; v_recent numeric;
+declare v_user uuid:=auth.uid(); v_status jsonb; v_recent numeric; v_reasons jsonb;
 begin
   if v_user is null then raise exception 'Authentication required'; end if;
-  v_status:=private.get_creator_monetization_status();
+  v_status:=private.get_creator_monetization_status(); v_reasons:=coalesce(v_status->'reasons','[]'::jsonb);
   if coalesce((v_status->>'eligible')::boolean,false) then
     insert into public.creator_monetization_accounts(user_id,status,applied_at,activated_at,followers_snapshot,qualified_views_snapshot,engaged_users_snapshot,engagement_rate_snapshot,recent_followers_ratio_snapshot,updated_at)
     values(v_user,'active',now(),now(),(v_status->>'followers')::integer,(v_status->>'qualifiedViews')::bigint,
@@ -89,14 +89,17 @@ begin
     return jsonb_build_object('success',true,'status','active','message','GENOS Pro est activé.');
   end if;
   v_recent:=coalesce((v_status->>'recentFollowersRatio')::numeric,0);
-  if v_recent>20 then
+  if v_recent>20 and jsonb_array_length(v_reasons)=1 then
     insert into public.creator_monetization_accounts(user_id,status,applied_at,followers_snapshot,qualified_views_snapshot,engaged_users_snapshot,engagement_rate_snapshot,recent_followers_ratio_snapshot,review_reason,updated_at)
     values(v_user,'pending_review',now(),coalesce((v_status->>'followers')::integer,0),coalesce((v_status->>'qualifiedViews')::bigint,0),
       coalesce((v_status->>'engagedUsers')::integer,0),coalesce((v_status->>'engagementRate')::numeric,0),v_recent,'Contrôle anti-fraude manuel requis.',now())
-    on conflict(user_id) do update set status='pending_review',applied_at=now(),review_reason=excluded.review_reason,updated_at=now();
+    on conflict(user_id) do update set status='pending_review',applied_at=now(),followers_snapshot=excluded.followers_snapshot,
+      qualified_views_snapshot=excluded.qualified_views_snapshot,engaged_users_snapshot=excluded.engaged_users_snapshot,
+      engagement_rate_snapshot=excluded.engagement_rate_snapshot,recent_followers_ratio_snapshot=excluded.recent_followers_ratio_snapshot,
+      review_reason=excluded.review_reason,updated_at=now();
     return jsonb_build_object('success',false,'status','pending_review','message','Votre compte nécessite une vérification anti-fraude manuelle.');
   end if;
-  return jsonb_build_object('success',false,'status','not_eligible','message','Les critères de GENOS Pro ne sont pas encore remplis.','details',v_status->'reasons');
+  return jsonb_build_object('success',false,'status','not_eligible','message','Les critères de GENOS Pro ne sont pas encore remplis.','details',v_reasons);
 end; $$;
 revoke all on function private.activate_genos_pro() from public,anon;
 grant execute on function private.activate_genos_pro() to authenticated;
