@@ -70,6 +70,7 @@ grant execute on function private.get_creator_monetization_status() to authentic
 create or replace function public.get_creator_monetization_status()
 returns jsonb language sql stable security invoker set search_path=public,pg_temp
 as $$ select private.get_creator_monetization_status(); $$;
+revoke all on function public.get_creator_monetization_status() from public, anon;
 grant execute on function public.get_creator_monetization_status() to authenticated;
 
 create or replace function private.activate_genos_pro()
@@ -106,4 +107,5 @@ grant execute on function private.activate_genos_pro() to authenticated;
 create or replace function public.activate_genos_pro()
 returns jsonb language sql security invoker set search_path=public,pg_temp
 as $$ select private.activate_genos_pro(); $$;
+revoke all on function public.activate_genos_pro() from public, anon;
 grant execute on function public.activate_genos_pro() to authenticated;
