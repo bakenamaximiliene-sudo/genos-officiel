@@ -1,18 +1,31 @@
 import { Alert, Platform } from "react-native";
+import GenosWidgetPin from "../../modules/genos-widget-pin";
 
 export function askToAddGenosWidget() {
   if (Platform.OS !== "android") return;
   Alert.alert(
     "Ajouter le widget GENOS",
-    "GENOS peut afficher une seule rubrique à la fois et la renouveler tous les 7 jours. Voulez-vous continuer ?",
+    "Avec ton accord, Android va ouvrir la demande officielle d'ajout du widget GENOS sur ton écran d'accueil. Tu pourras encore annuler dans Android.",
     [
       { text: "Refuser", style: "cancel" },
       {
         text: "J'accepte",
-        onPress: () => Alert.alert(
-          "Ajouter GENOS à l'écran d'accueil",
-          "Maintenez votre doigt sur un espace vide de l'écran d'accueil, ouvrez Widgets, choisissez GENOS puis faites glisser le widget sur votre écran."
-        ),
+        onPress: () => {
+          try {
+            const requested = GenosWidgetPin.requestPin();
+            if (!requested) {
+              Alert.alert(
+                "Ajout manuel du widget",
+                "Ton lanceur Android ne prend pas en charge l'ajout direct. Maintiens un espace vide de l'écran d'accueil, ouvre Widgets, choisis GENOS puis fais glisser le widget."
+              );
+            }
+          } catch {
+            Alert.alert(
+              "Ajout manuel du widget",
+              "Maintiens un espace vide de l'écran d'accueil, ouvre Widgets, choisis GENOS puis fais glisser le widget."
+            );
+          }
+        },
       },
     ]
   );
