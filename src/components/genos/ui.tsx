@@ -116,6 +116,7 @@ function Header({ reference = false }: { reference?: boolean }) {
         <button type="button" onClick={() => setSettingsOpen(!settingsOpen)} aria-expanded={settingsOpen}><ShieldCheck /><span>Paramètres et confidentialité</span><ChevronDown className={settingsOpen ? "is-open" : ""} /></button>
         {settingsOpen && <div className="genos-menu-subpanel">
           <Link to="/confidentialite" onClick={closeMenu}>Confidentialité</Link>
+          {user && <Link to="/genos-pro" onClick={closeMenu}><Wallet size={16} className="mr-2 inline-block" />GENOS Pro — Monétisation</Link>}
           <Link to="/conditions" onClick={closeMenu}>Conditions d’utilisation</Link>
           <div className="genos-language-switch genos-language-inline"><span>Langue</span><button type="button" data-active={language === "fr"} onClick={() => setLanguage("fr")}>Français</button><button type="button" data-active={language === "en"} onClick={() => setLanguage("en")}>English</button></div>
         </div>}
