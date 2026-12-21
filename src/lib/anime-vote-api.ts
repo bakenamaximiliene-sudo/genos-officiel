@@ -73,6 +73,6 @@ export async function createAnimeVoteCheckout(packVotes: number): Promise<{ chec
   });
   if (error) throw new Error(error.message || "Impossible de démarrer le paiement.");
   if (data?.error) throw new Error(data.error);
-  if (typeof data?.checkoutUrl !== "string") throw new Error("ViaziPay n'a pas retourné de lien de paiement.");
+  if (typeof data?.checkoutUrl !== "string") throw new Error("Le lien de paiement n’a pas été retourné.");
   return { checkoutUrl: data.checkoutUrl };
 }
