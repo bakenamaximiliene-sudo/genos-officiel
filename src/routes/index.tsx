@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, Bookmark, Clapperboard, Flame, MessageCircle, MoreHorizontal, Sparkles, ThumbsDown, ThumbsUp, Users } from "lucide-react";
 import { Avatar, CreatorTile, QueryError, Shell, Skeletons, Verified, seo } from "@/components/genos/ui";
-import { homeOverviewQuery, myProfileQuery } from "@/lib/genos-api";
+import { homeOverviewQuery, myProfileQuery, recordContentView } from "@/lib/genos-api";
 import { useAuth } from "@/hooks/use-auth";
 import { favoritesQuery, fetchContents, fetchPersonalizedContents, recordRecommendationEvent, homeFeedQuery, toggleFavorite, toggleLike, type ContentItem, type HomeFeedItem } from "@/lib/social-api";
 import { CreatorFollowButton, SafetyTools } from "@/components/genos/social-tools";
@@ -15,6 +15,7 @@ import { SponsoredMovieBoxShelf } from "@/components/genos/sponsored-movie-box";
 import { AnimeVoteBanner } from "@/components/genos/anime-vote-banner";
 import { translateContentType, useLanguage } from "@/lib/language";
 import { toast } from "sonner";
+import { syncViewCount } from "@/lib/view-counts";
 
 export const Route = createFileRoute("/")({
   head: () => seo("Accueil — GENOS", "Découvrez les films, séries, animés et créateurs de GENOS."),
@@ -256,6 +257,9 @@ function ContentFeed({
         if (!Number.isSafeInteger(id) || id <= 0 || impressedIds.current.has(id)) continue;
         impressedIds.current.add(id);
         void recordRecommendationEvent(id, "home", "impression").catch(() => undefined);
+        void recordContentView(id).then((count) => {
+          if (count !== null) syncViewCount(queryClient, id, count);
+        });
         observer.unobserve(entry.target);
       }
     }, { threshold: [0.5] });
