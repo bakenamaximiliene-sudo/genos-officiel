@@ -245,6 +245,7 @@ function ContentFeed({
   const adSettings = useAdPlacementSettings("feed");
   const adFrequency = Math.max(1, adSettings.data?.frequency ?? 6);
   const [hiddenIds, setHiddenIds] = useState<number[]>([]);
+  const [selectedPhoto, setSelectedPhoto] = useState<{ url: string; title: string } | null>(null);
   const visibleItems = items.filter((item) => !hiddenIds.includes(item.id));
   const impressedIds = useRef(new Set<number>());
 
@@ -281,7 +282,7 @@ function ContentFeed({
                 <article className="reference-feed-card" data-genos-feed-content={item.id}>
                   <ContentLink item={item} className="reference-feed-post-link">
                     <div className="reference-feed-media">
-                      {item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" /> : item.playbackUrl ? <video src={item.playbackUrl} poster={item.posterUrl ?? item.imageUrl ?? undefined} preload="metadata" muted playsInline /> : <div className="reference-media-placeholder" aria-hidden="true" />}
+                      {item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" onClick={(event) => { event.preventDefault(); event.stopPropagation(); setSelectedPhoto({ url: item.posterUrl || item.imageUrl || "", title: item.title }); }} /> : item.playbackUrl ? <video src={item.playbackUrl} poster={item.posterUrl ?? item.imageUrl ?? undefined} preload="metadata" muted playsInline /> : <div className="reference-media-placeholder" aria-hidden="true" />}
                     </div>
                     <div className="reference-feed-copy">
                       <h3>{item.title}</h3>
@@ -314,6 +315,7 @@ function ContentFeed({
             ))}
           </div>
           {hasMore && <button type="button" className="reference-load-more" onClick={loadMore} disabled={loadingMore}>{loadingMore ? t("common.loading") : t("common.loadMore")}</button>}
+          {selectedPhoto && <div className="genos-photo-viewer" role="dialog" aria-modal="true" aria-label={selectedPhoto.title} onClick={() => setSelectedPhoto(null)}><button type="button" className="genos-photo-viewer__close" aria-label="Fermer" onClick={() => setSelectedPhoto(null)}>×</button><img src={selectedPhoto.url} alt={selectedPhoto.title} onClick={(event) => event.stopPropagation()} /><p>{selectedPhoto.title}</p></div>}
         </>
       ) : <div className="reference-empty">{searching ? t("common.noResults") : t("home.noFeed")}</div>}
     </section>
