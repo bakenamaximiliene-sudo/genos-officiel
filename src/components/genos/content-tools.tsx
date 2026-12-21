@@ -120,7 +120,7 @@ export function Comments({id,mode='embedded',enabled=true}:{id:number;mode?:'emb
         {comment.author?.is_verified&&<BadgeCheck className="comments-panel__verified" size={15} aria-label="Créateur vérifié" />}
         <time dateTime={comment.created_at}>· {formatCommentTime(comment.created_at)}</time>
        </div>
-       <p className="comments-panel__bubble">{comment.body}</p>
+       <p className="comments-panel__bubble"><TextWithLinks text={comment.body} /></p>
        <button type="button" className="comments-panel__reply" onClick={()=>setBody((value)=>value.startsWith("@"+(comment.author?.username??"")+" ")?value:"@"+(comment.author?.username??"compte")+" "+value)}>Répondre</button>
       </div>
       {mine.data?.id===comment.profile_id&&(
