@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="628" viewBox="0 0 1200 628" role="img" aria-labelledby="title desc">
+<title id="title">Faites connaître votre marque avec GENOS</title>
+<desc id="desc">Publicité sponsorisée GENOS sur fond noir et violet.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#090611"/><stop offset=".55" stop-color="#211044"/><stop offset="1" stop-color="#090611"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#8b5cf6" stop-opacity=".58"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/></radialGradient>
+ <linearGradient id="cta" x1="0" x2="1"><stop stop-color="#7c3aed"/><stop offset="1" stop-color="#5b21b6"/></linearGradient>
+</defs>
+<rect width="1200" height="628" rx="34" fill="url(#bg)"/>
+<circle cx="1000" cy="170" r="330" fill="url(#glow)"/>
+<circle cx="1020" cy="310" r="155" fill="none" stroke="#a78bfa" stroke-opacity=".25" stroke-width="2"/>
+<circle cx="1020" cy="310" r="112" fill="none" stroke="#a78bfa" stroke-opacity=".35" stroke-width="2"/>
+<path d="M920 390V210l100 110 100-110v180" fill="none" stroke="#c4b5fd" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" opacity=".92"/>
+<rect x="72" y="58" width="150" height="42" rx="21" fill="#6d28d9"/>
+<text x="147" y="85" fill="#fff" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" letter-spacing="2">SPONSORISÉ</text>
+<text x="72" y="205" fill="#fff" font-family="Arial,sans-serif" font-size="62" font-weight="800">Faites connaître</text>
+<text x="72" y="280" fill="#c4b5fd" font-family="Arial,sans-serif" font-size="68" font-weight="800">votre marque</text>
+<text x="72" y="354" fill="#fff" font-family="Arial,sans-serif" font-size="58" font-weight="800">avec GENOS.</text>
+<text x="76" y="416" fill="#d4d4d8" font-family="Arial,sans-serif" font-size="25">Touchez une communauté qui vous ressemble.</text>
+<rect x="72" y="478" width="250" height="76" rx="38" fill="url(#cta)"/>
+<text x="197" y="526" fill="#fff" font-family="Arial,sans-serif" font-size="25" font-weight="700" text-anchor="middle">Découvrir</text>
+<text x="1100" y="570" fill="#c4b5fd" font-family="Arial,sans-serif" font-size="20" font-weight="700" text-anchor="end" letter-spacing="5">GENOS</text>
+</svg>
