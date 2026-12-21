@@ -5,7 +5,7 @@ import { ArrowRight, Bookmark, Clapperboard, Eye, Flame, Heart, MessageCircle, M
 import { Avatar, CreatorTile, QueryError, Shell, Skeletons, Verified, seo } from "@/components/genos/ui";
 import { homeOverviewQuery, myProfileQuery, recordContentView } from "@/lib/genos-api";
 import { useAuth } from "@/hooks/use-auth";
-import { favoritesQuery, fetchContents, fetchPersonalizedContents, recordRecommendationEvent, homeFeedQuery, toggleFavorite, toggleLike, type ContentItem, type HomeFeedItem } from "@/lib/social-api";
+import { favoritesQuery, fetchContents, fetchPersonalizedContents, fetchHomeFeedContents, recordRecommendationEvent, homeFeedQuery, toggleFavorite, toggleLike, type ContentItem, type HomeFeedItem } from "@/lib/social-api";
 import { CreatorFollowButton, SafetyTools } from "@/components/genos/social-tools";
 import { CommentsDialog, ContentLink } from "@/components/genos/content-tools";
 import { ContentSearchBar } from "@/components/genos/content-search";
@@ -80,7 +80,7 @@ function Home() {
     queryFn: ({ pageParam }) =>
       searchQuery
         ? fetchContents({ type, sort: "new", limit: 12, offset: pageParam, query: searchQuery })
-        : fetchPersonalizedContents({ surface: "home", type, limit: 12, offset: pageParam }),
+        : fetchHomeFeedContents({ type, limit: 12, offset: pageParam }),
     getNextPageParam: (lastPage, pages) =>
       lastPage.length === 12 ? pages.length * 12 : undefined,
     enabled: showForYou,
