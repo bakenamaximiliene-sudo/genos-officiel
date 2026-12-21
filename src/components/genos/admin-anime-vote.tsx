@@ -18,7 +18,7 @@ export function AdminAnimeVoteSettings() {
   nextMonth.setDate(1);
   nextMonth.setMonth(nextMonth.getMonth() + 1);
   const [month, setMonth] = useState(`${nextMonth.getFullYear()}-${String(nextMonth.getMonth() + 1).padStart(2, "0")}-01`);
-  const [leftName, setLeftName] = useState("Naruto");
+  const [leftName, setLeftName] = useState("Demon Slayer");
   const [leftImage, setLeftImage] = useState("");
   const [leftTagline, setLeftTagline] = useState("");
   const [rightName, setRightName] = useState("One Piece");
