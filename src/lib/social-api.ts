@@ -334,9 +334,10 @@ export const contentDetailQuery = (id: number, viewer: string | null) =>
         .eq("id", id).maybeSingle();
       if (error) throw error;
       if (!c) return null;
-      const [{ data: episodes }, { count: likes }] = await Promise.all([
+      const [{ data: episodes }, { count: likes }, { count: comments }] = await Promise.all([
         supabase.from("episodes").select("*").eq("content_id", id).order("number"),
         supabase.from("likes").select("id", { count: "exact", head: true }).eq("content_id", id),
+        supabase.from("comments").select("id", { count: "exact", head: true }).eq("content_id", id),
       ]);
       let liked = false, favorite = false, history: { position_seconds: number; episode_id: number | null } | null = null;
       if (viewer) {
@@ -348,7 +349,7 @@ export const contentDetailQuery = (id: number, viewer: string | null) =>
         ]);
         liked = Boolean(l.data); favorite = Boolean(f.data); history = h.data;
       }
-      return { content: c, episodes: episodes ?? [], likes: likes ?? 0, liked, favorite, history };
+      return { content: c, episodes: episodes ?? [], likes: likes ?? 0, comments: comments ?? 0, liked, favorite, history };
     },
   });
 
