@@ -1153,6 +1153,7 @@ export type Database = {
           poster_path: string | null
           project_id: string | null
           published_at: string | null
+          views_count: number
           rights_confirmed: boolean
           season_number: number | null
           slug: string
@@ -1174,6 +1175,7 @@ export type Database = {
           poster_path?: string | null
           project_id?: string | null
           published_at?: string | null
+          views_count?: number
           rights_confirmed?: boolean
           season_number?: number | null
           slug: string
@@ -1645,6 +1647,10 @@ export type Database = {
       }
       my_profile_id: { Args: Record<PropertyKey, never>; Returns: number }
       public_profile: { Args: { p_username: string }; Returns: Json }
+      record_content_view: {
+        Args: { _content_id: number }
+        Returns: number
+      }
       record_recommendation_event: {
         Args: {
           p_completion_ratio?: number
