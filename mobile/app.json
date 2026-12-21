@@ -5,9 +5,6 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
-    "splash": {
-      "backgroundColor": "#09070F"
-    },
     "scheme": "genos",
     "newArchEnabled": true,
     "android": {
