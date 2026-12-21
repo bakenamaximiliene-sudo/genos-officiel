@@ -68,7 +68,7 @@ export async function refreshGenosWidget(): Promise<void> {
         cacheCover(data.right_image_url, `duel-${data.id}-right`),
       ]);
       covers.push(
-        { title: data.left_name, uri: left, url: `https://genos-officiel.lovable.app/votes?eventId=${data.id}` },
+        { title: data.left_name, uri: left, url: `https://genos-officiel.lovable.app/vote` },
         { title: data.right_name, uri: right, url: `https://genos-officiel.lovable.app/votes?eventId=${data.id}` },
       );
     } else {
@@ -91,11 +91,11 @@ export async function refreshGenosWidget(): Promise<void> {
     subtitle = "Les contenus les plus regardés cette semaine";
     for (const item of data ?? []) {
       const uri = await cacheCover(item.poster_path || item.image_url, `content-${item.id}`);
-      const destination = section === "shorts" ? "shorts" : "movie-box";
+      const destination = "content";
       covers.push({
         title: item.title,
         uri,
-        url: `https://genos-officiel.lovable.app/${destination}?contentId=${item.id}`,
+        url: `https://genos-officiel.lovable.app/${destination}/${item.id}`,
       });
     }
   }
