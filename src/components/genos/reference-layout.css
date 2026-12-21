@@ -501,3 +501,15 @@
 .studio-scene-edit input,.studio-scene-edit textarea { width:100%; min-width:0; border:1px solid var(--border); border-radius:9px; padding:9px 10px; background:var(--background); color:var(--foreground); font:inherit; font-size:13px; }
 .studio-scene-edit textarea { min-height:74px; resize:vertical; }
 .studio-scene-edit form [role="alert"] { color:var(--destructive); font-size:12px; }
+
+/* Publications: display every source pixel; never crop portraits or landscape photos. */
+.reference-feed-media { display:flex; align-items:center; justify-content:center; height:auto; min-height:0; max-height:min(78dvh, 900px); aspect-ratio:auto; background:#050507; }
+.reference-feed-media img, .reference-feed-media video { display:block; width:100%; height:auto; max-height:min(78dvh, 900px); object-fit:contain; }
+.reference-feed-copy { position:relative; z-index:1; padding:12px 14px 14px; background:var(--card); }
+.reference-feed-copy .reference-feed-synopsis { display:block; overflow:visible; -webkit-line-clamp:unset; white-space:pre-wrap; overflow-wrap:anywhere; }
+.reference-card--short .reference-card-media img, .reference-card--short .reference-card-media video { object-fit:contain; background:#050507; }
+.genos-photo-viewer { position:fixed; z-index:10000; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding: max(20px,env(safe-area-inset-top)) 12px max(20px,env(safe-area-inset-bottom)); background:rgb(0 0 0 / 96%); }
+.genos-photo-viewer img { display:block; width:auto; height:auto; max-width:100%; max-height:calc(100dvh - 84px); object-fit:contain; }
+.genos-photo-viewer p { max-width:100%; color:#fff; font-size:13px; text-align:center; }
+.genos-photo-viewer__close { position:absolute; top:max(12px,env(safe-area-inset-top)); right:14px; display:grid; width:42px; height:42px; place-items:center; border:1px solid rgb(255 255 255 / 25%); border-radius:50%; background:rgb(20 20 24 / 85%); color:#fff; font-size:30px; line-height:1; }
+@media(max-width:639px) { .reference-feed-media { max-height:76dvh; } .reference-feed-media img, .reference-feed-media video { max-height:76dvh; } }
