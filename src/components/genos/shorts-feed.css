@@ -690,7 +690,7 @@
     overflow: hidden !important;
   }
 
-  .genos-comments-sheet > .comments-panel {
+  .genos-comments-sheet .comments-panel {
     display: flex;
     min-height: 0;
     flex: 1 1 auto;
@@ -844,7 +844,7 @@
     box-sizing: border-box !important;
   }
 
-  .genos-comments-sheet > .comments-panel {
+  .genos-comments-sheet .comments-panel {
     display: flex !important;
     width: 100%;
     min-width: 0;
@@ -918,4 +918,27 @@
   .genos-comments-sheet .comments-panel__footer {
     padding-top: .4rem;
   }
+}
+
+
+/* Final layout guard: DialogContent contains a visually-hidden title before the panel. */
+.genos-comments-sheet .comments-panel--sheet {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 0;
+  overflow: hidden;
+}
+.genos-comments-sheet .comments-panel__row,
+.genos-comments-sheet .comments-panel__body {
+  min-width: 0;
+}
+.genos-comments-sheet .comments-panel__list {
+  flex: 1 1 0;
+  min-height: 0;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.genos-comments-sheet .comments-panel__footer {
+  flex: 0 0 auto;
 }
