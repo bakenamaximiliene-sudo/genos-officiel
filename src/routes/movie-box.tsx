@@ -51,23 +51,42 @@ function MovieBox() {
   const catalog = useInfiniteQuery({
     queryKey: ["personalized-contents", "moviebox-catalog", category, searchQuery, user?.id ?? null],
     initialPageParam: 0,
-    queryFn: ({ pageParam }) =>
-      !searchQuery
-        ? fetchPersonalizedContents({
-            surface: "moviebox",
-            type: selected.filter.type ?? null,
-            types: selected.filter.types,
-            limit: 24,
-            offset: pageParam,
-          })
-        : fetchStudioContents({
-            ...selected.filter,
-            query: searchQuery || null,
-            limit: 24,
-            offset: pageParam,
-          }),
+    queryFn: async ({ pageParam }) => {
+      if (searchQuery) {
+        return fetchStudioContents({
+          ...selected.filter,
+          query: searchQuery,
+          limit: 24,
+          offset: pageParam * 24,
+        });
+      }
+
+      // Movie Box is the complete catalogue: keep every published Studio creation here,
+      // whether or not the recommendation engine has selected it for this viewer.
+      const offset = pageParam * 24;
+      const [recommended, studioCreations] = await Promise.all([
+        fetchPersonalizedContents({
+          surface: "moviebox",
+          type: selected.filter.type ?? null,
+          types: selected.filter.types,
+          limit: 24,
+          offset,
+        }),
+        fetchStudioContents({
+          ...selected.filter,
+          limit: 24,
+          offset,
+        }),
+      ]);
+      const seen = new Set<number>();
+      return [...recommended, ...studioCreations].filter((item) => {
+        if (seen.has(item.id)) return false;
+        seen.add(item.id);
+        return true;
+      });
+    },
     getNextPageParam: (lastPage, pages) =>
-      lastPage.length === 24 ? pages.length * 24 : undefined,
+      lastPage.length >= 24 ? pages.length : undefined,
   });
   const items = catalog.data?.pages.flat() ?? [];
   const impressedMovieIds = useRef(new Set<number>());
