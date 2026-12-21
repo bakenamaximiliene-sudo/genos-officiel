@@ -270,9 +270,13 @@ function ContentFeed({
         impressedIds.current.add(id);
         void recordRecommendationEvent(id, "home", "impression").catch(() => undefined);
         void recordContentView(id).then((count) => {
-          if (count !== null) syncViewCount(queryClient, id, count);
+          if (count !== null) {
+            syncViewCount(queryClient, id, count);
+            observer.unobserve(entry.target);
+          } else {
+            impressedIds.current.delete(id);
+          }
         });
-        observer.unobserve(entry.target);
       }
     }, { threshold: [0.5] });
     nodes.forEach((node) => observer.observe(node));
