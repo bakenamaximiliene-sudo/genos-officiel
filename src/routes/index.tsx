@@ -318,7 +318,7 @@ function ContentFeed({
                       onNotInterested={() => { void recordRecommendationEvent(item.id, "home", "not_interested").then(() => queryClient.invalidateQueries({ queryKey: ["personalized-contents"] })).catch(() => undefined); setHiddenIds((current) => current.includes(item.id) ? current : [...current, item.id]); }}
                     />
                   </div>
-                  <div className="flex flex-wrap items-center gap-4 px-3 pb-3 text-xs text-muted-foreground" aria-label="Statistiques de la publication">
+                  <div className="flex flex-wrap items-center gap-4 px-3 pb-3 text-xs text-muted-foreground" aria-live="polite" aria-label="Statistiques de la publication">
                     <span className="inline-flex items-center gap-1.5"><Eye size={14} />{formatCount(item.viewsCount, language)} {t("common.views")}</span>
                     <span className="inline-flex items-center gap-1.5"><Heart size={14} />{formatCount(item.likesCount, language)} {t("common.likes")}</span>
                     <span className="inline-flex items-center gap-1.5"><MessageCircle size={14} />{formatCount(item.commentsCount, language)} {language === "fr" ? "commentaires" : "comments"}</span>
