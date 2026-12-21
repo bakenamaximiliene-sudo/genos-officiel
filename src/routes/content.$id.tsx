@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, ChevronDown, ChevronRight, Eye, ListVideo, Play, Rocket, Share2 } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronRight, Eye, Heart, ListVideo, MessageCircle, Play, Rocket, Share2 } from "lucide-react";
 import { recordContentView } from "@/lib/genos-api";
 import { recordRecommendationEvent } from "@/lib/social-api";
 import { syncViewCount } from "@/lib/view-counts";
@@ -94,6 +94,8 @@ function Content() {
 
               <div className="movie-watch-stats">
                 <span><Eye size={19} /> {content.views_count.toLocaleString("fr-FR")} vues</span>
+                <span><Heart size={18} /> {(data?.likes ?? 0).toLocaleString("fr-FR")} J’aime</span>
+                <span><MessageCircle size={18} /> {(data?.comments ?? 0).toLocaleString("fr-FR")} commentaires</span>
                 <span className="movie-watch-dot">•</span>
                 <span className="movie-watch-type">{content.content_type}</span>
               </div>
