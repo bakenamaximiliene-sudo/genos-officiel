@@ -2,20 +2,21 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 
-async function isOfficialGenosAccount(userId:string) {
- const {supabaseAdmin:db}=await import('@/integrations/supabase/client.server');
- const {data,error}=await db.from('profiles').select('id').eq('user_id',userId).eq('username','genos').eq('is_official',true).eq('is_verified',true).eq('status','active').maybeSingle();
- if(error)throw new Error('Vérification du compte officiel indisponible.');
- return Boolean(data);
+function isOfficialGenosAccount(claims: unknown) {
+ if (!claims || typeof claims !== 'object') return false;
+ const identity = claims as { email?: unknown; email_verified?: unknown };
+ return typeof identity.email === 'string'
+  && identity.email.toLowerCase() === 'billongekengjosephmariedevaleu@gmail.com'
+  && identity.email_verified === true;
 }
 
 
 export const getAdminAccess=createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
  const {data,error}=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'});if(error)throw new Error('Accès administrateur indisponible.');
- const isAdmin=data===true||await isOfficialGenosAccount(context.userId);return {isAdmin};
+ const isAdmin=data===true||await isOfficialGenosAccount(context.claims);return {isAdmin};
 });
 export const adminOverview=createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
- const {data:allowed,error}=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'});if(error)throw new Error('Accès administrateur indisponible.');if(allowed!==true&&!(await isOfficialGenosAccount(context.userId)))throw new Error('Accès administrateur refusé.');
+ const {data:allowed,error}=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'});if(error)throw new Error('Accès administrateur indisponible.');if(allowed!==true&&!(await isOfficialGenosAccount(context.claims)))throw new Error('Accès administrateur refusé.');
  const {supabaseAdmin:db}=await import('@/integrations/supabase/client.server');
  const [profiles,contents,reports,jobs,ai]=await Promise.all([
  db.from('profiles').select('id,username,display_name,status,is_verified,is_official').order('created_at',{ascending:false}).limit(100),
@@ -34,7 +35,7 @@ export const adminAction=createServerFn({method:'POST'}).middleware([requireSupa
  z.object({action:z.literal('profileStatus'),id:z.number().int(),value:z.enum(['active','suspended'])}),
  z.object({action:z.literal('contentStatus'),id:z.number().int(),value:z.enum(['published','rejected'])}),
  z.object({action:z.literal('resumeAI')})]).parse(d)).handler(async({data,context})=>{
- const {data:allowed,error}=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'});if(error)throw new Error('Accès administrateur indisponible.');if(allowed!==true&&!(await isOfficialGenosAccount(context.userId)))throw new Error('Accès administrateur refusé.');
+ const {data:allowed,error}=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'});if(error)throw new Error('Accès administrateur indisponible.');if(allowed!==true&&!(await isOfficialGenosAccount(context.claims)))throw new Error('Accès administrateur refusé.');
  const {supabaseAdmin:db}=await import('@/integrations/supabase/client.server');
  if(data.action==='resumeAI'){
  const {data:s}=await db.from('ai_gateway_state').select('requires').eq('id','workspace').maybeSingle();if(s?.requires==='provider_access')throw new Error('Rétablissez l’accès fournisseur avant de relancer le service.');
@@ -67,7 +68,7 @@ export const getAdPlacementSettings=createServerFn({method:'GET'}).handler(async
 export const saveAdPlacementSettings=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((d:unknown)=>adPlacementSchema.parse(d)).handler(async({data,context})=>{
  const {data:allowed,error}=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'});
  if(error)throw new Error('Accès administrateur indisponible.');
- if(allowed!==true&&!(await isOfficialGenosAccount(context.userId)))throw new Error('Accès administrateur refusé.');
+ if(allowed!==true&&!(await isOfficialGenosAccount(context.claims)))throw new Error('Accès administrateur refusé.');
  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
  const db=supabaseAdmin as any;
  const {error:saveError}=await db.from('ad_placement_settings').upsert(data.map(item=>({...item,updated_at:new Date().toISOString()})),{onConflict:'placement_key'});
