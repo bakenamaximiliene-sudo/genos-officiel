@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import "./genos-sponsored-creative.css";
 
 export function GenosSponsoredCreative({ afterVideoMinute = false, compact = false }: { afterVideoMinute?: boolean; compact?: boolean }) {
   const [visible, setVisible] = useState(!afterVideoMinute);
@@ -7,10 +8,12 @@ export function GenosSponsoredCreative({ afterVideoMinute = false, compact = fal
     if (!afterVideoMinute) return;
     let observer: MutationObserver | undefined;
     let video: HTMLVideoElement | null = null;
+    const reveal = () => {
+      if (video && video.currentTime >= 60) setVisible(true);
+    };
     const attach = () => {
       video = document.querySelector<HTMLVideoElement>(".genos-player-wrap video");
       if (!video) return false;
-      const reveal = () => { if (video && video.currentTime >= 60) setVisible(true); };
       video.addEventListener("timeupdate", reveal);
       reveal();
       observer?.disconnect();
@@ -23,14 +26,14 @@ export function GenosSponsoredCreative({ afterVideoMinute = false, compact = fal
     }
     return () => {
       observer?.disconnect();
-      video?.removeEventListener("timeupdate", () => undefined);
+      video?.removeEventListener("timeupdate", reveal);
     };
   }, [afterVideoMinute]);
 
   if (!visible) return null;
   return (
-    <a href="/ads" aria-label="Publicité sponsorisée GENOS — Faites connaître votre marque" className={`genos-sponsored-creative block overflow-hidden rounded-2xl border border-violet-300/20 bg-[#10091d] ${compact ? "my-2" : "my-4"}`}>
-      <img src="/genos-sponsored-ad.svg" alt="Sponsorisé — Faites connaître votre marque avec GENOS. Touchez une communauté qui vous ressemble. Découvrir." className="block h-auto w-full" loading="lazy" />
+    <a href="/ads" aria-label="Publicité sponsorisée GENOS — Faites connaître votre marque" className={`genos-sponsored-creative block overflow-hidden rounded-2xl border border-violet-300/20 bg-[#10091d] ${compact ? "genos-sponsored-creative--compact my-2" : "my-4"}`}>
+      <img src={compact ? "/genos-sponsored-ad-vertical.svg" : "/genos-sponsored-ad.svg"} alt="Sponsorisé — Faites connaître votre marque avec GENOS. Touchez une communauté qui vous ressemble. Découvrir." className="genos-sponsored-creative__image block h-auto w-full" loading="lazy" />
     </a>
   );
 }
