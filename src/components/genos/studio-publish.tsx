@@ -4,25 +4,25 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FileButton } from "./file-button";
 import { uploadStudioFile } from "./studio-setup";
-import { STUDIO_CATEGORIES } from "@/lib/studio-options";
+import { STUDIO_GENRES } from "@/lib/studio-options";
 
 type Result = { ok: boolean; error?: string };
 // Required publication category first, then season, then cover (upload or AI).
 export function PublishFlow({ open, onOpenChange, userId, projectId, onPublish, onAiCover }: {
   open: boolean; onOpenChange: (o: boolean) => void; userId: string; projectId: string;
-  onPublish: (category: (typeof STUDIO_CATEGORIES)[number]["id"], season: number | null, coverUrl: string | null) => Promise<void>;
+  onPublish: (genres: string[], season: number | null, coverUrl: string | null) => Promise<void>;
   onAiCover: () => Promise<Result>;
 }) {
   const [step, setStep] = useState<"category" | "season" | "cover">("category");
-  const [category, setCategory] = useState<(typeof STUDIO_CATEGORIES)[number]["id"] | null>(null);
+  const [genres, setGenres] = useState<string[]>([]);
   const [withSeason, setWithSeason] = useState<boolean | null>(null);
   const [season, setSeason] = useState(1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const close = (o: boolean) => { if (!o) { setStep("category"); setCategory(null); setWithSeason(null); setError(""); } onOpenChange(o); };
+  const close = (o: boolean) => { if (!o) { setStep("category"); setGenres([]); setWithSeason(null); setError(""); } onOpenChange(o); };
   const finish = async (cover: () => Promise<string | null>) => {
     setBusy(true); setError("");
-    try { const url = await cover(); if (!category) throw new Error("Choisissez une catégorie avant de publier."); await onPublish(category, withSeason ? season : null, url); close(false); }
+    try { const url = await cover(); if (!genres.length) throw new Error("Choisissez au moins un genre avant de publier."); await onPublish(genres, withSeason ? season : null, url); close(false); }
     catch (e) { setError(e instanceof Error ? e.message : "Publication impossible."); }
     finally { setBusy(false); }
   };
@@ -30,13 +30,13 @@ export function PublishFlow({ open, onOpenChange, userId, projectId, onPublish, 
     <Dialog open={open} onOpenChange={close}>
       <DialogContent>
         {step === "category" ? <>
-          <DialogHeader><DialogTitle>Dans quelle catégorie souhaitez-vous publier votre création ?</DialogTitle><DialogDescription>Étape 1 sur 3 · Choix obligatoire</DialogDescription></DialogHeader>
-          <fieldset className="grid grid-cols-2 gap-3" aria-label="Catégorie de publication">
-            <legend className="sr-only">Choisissez une catégorie</legend>
-            {STUDIO_CATEGORIES.map((item) => <Button key={item.id} type="button" className="min-h-14 whitespace-normal" variant={category === item.id ? "default" : "outline"} aria-pressed={category === item.id} onClick={() => setCategory(item.id)}>{item.label}</Button>)}
+          <DialogHeader><DialogTitle>Quels genres décrivent votre création ?</DialogTitle><DialogDescription>Étape 1 sur 3 · Choix obligatoire</DialogDescription></DialogHeader>
+          <fieldset className="grid grid-cols-2 gap-3" aria-label="Genres de publication">
+            <legend className="sr-only">Choisissez un ou plusieurs genres</legend>
+            {STUDIO_GENRES.map((genre) => <Button key={genre} type="button" className="min-h-14 whitespace-normal" variant={genres.includes(genre) ? "default" : "outline"} aria-pressed={genres.includes(genre)} onClick={() => setGenres((current) => current.includes(genre) ? current.filter((item) => item !== genre) : [...current, genre])}>{genre}</Button>)}
           </fieldset>
-          <p className="text-xs text-muted-foreground">Vous devez sélectionner une catégorie pour continuer.</p>
-          <Button className="w-full" disabled={!category} onClick={() => setStep("season")}>Suivant</Button>
+          <p className="text-xs text-muted-foreground">Sélectionnez un ou plusieurs genres. Le type (drama, animé, manga ou dessin animé) est conservé depuis votre projet.</p>
+          <Button className="w-full" disabled={!genres.length} onClick={() => setStep("season")}>Suivant</Button>
         </> : step === "season" ? <>
           <DialogHeader><DialogTitle>Allez-vous continuer avec une saison ?</DialogTitle><DialogDescription>Étape 2 sur 3</DialogDescription></DialogHeader>
           <div className="flex gap-2"><Button variant={withSeason === true ? "default" : "outline"} onClick={() => setWithSeason(true)}>Oui</Button><Button variant={withSeason === false ? "default" : "outline"} onClick={() => setWithSeason(false)}>Non</Button></div>
