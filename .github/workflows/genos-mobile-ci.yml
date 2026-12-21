@@ -1,0 +1,36 @@
+name: GENOS Native Android CI
+
+on:
+  pull_request:
+    paths:
+      - "mobile/**"
+      - ".github/workflows/genos-mobile-ci.yml"
+  push:
+    branches:
+      - main
+      - feature/genos-native-android
+    paths:
+      - "mobile/**"
+      - ".github/workflows/genos-mobile-ci.yml"
+
+jobs:
+  validate-mobile:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13.1"
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Check Expo package compatibility
+        run: npx expo install --check
+      - name: TypeScript check
+        run: npx tsc --noEmit
+      - name: Expo project diagnostics
+        run: npx expo-doctor
