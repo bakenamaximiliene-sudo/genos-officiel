@@ -316,10 +316,8 @@ function MovieBoxShelf({ kind, title, items, loading, error, retry }: {
 function MovieBoxShelfCard({ item, kind, rank }: { item: ContentItem; kind: "trending" | "popular" | "drama"; rank: number }) {
   const { language } = useLanguage();
   useEffect(() => {
-    if (kind === "drama") {
-      void recordRecommendationEvent(item.id, "moviebox_drama", "impression").catch(() => undefined);
-    }
-  }, [item.id, kind]);
+    void recordRecommendationEvent(item.id, "moviebox", "impression").catch(() => undefined);
+  }, [item.id]);
   return (
     <ContentLink item={item} className={`reference-card reference-card--portrait movie-box-shelf-card movie-box-shelf-card--${kind}`}>
       <div className="reference-card-media movie-box-shelf-media">
