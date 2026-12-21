@@ -165,7 +165,7 @@ export const publishProject = createServerFn({ method: "POST" })
       creator_profile_id: me, slug, title: p.publication_title?.trim() || p.title, synopsis: p.synopsis, content_type: typeMap[p.kind] ?? "video",
       genre: data.genres.join(", "), poster_path: data.coverUrl ?? p.cover_url, playback_url: p.final_video_url, duration_seconds: p.target_duration, season_number: data.seasonNumber, status: "published", rights_confirmed: true, published_at: new Date().toISOString(), project_id: p.id,
     });
-    if (error) return { ok: false, waiting: false, error: error.code === "23505" ? "Ce projet est déjà publié." : `Publication impossible : ${error.message}`;
+    if (error) return { ok: false, waiting: false, error: error.code === "23505" ? "Ce projet est déjà publié." : `Publication impossible : ${error.message}` };
     await supabase.from("projects").update({ status: "published", ...(data.coverUrl ? { cover_url: data.coverUrl } : {}) }).eq("id", p.id);
     return { ok: true };
   });
