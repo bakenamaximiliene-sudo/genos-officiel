@@ -16,6 +16,7 @@ import { AnimeVoteBanner } from "@/components/genos/anime-vote-banner";
 import { translateContentType, useLanguage } from "@/lib/language";
 import { toast } from "sonner";
 import { syncViewCount } from "@/lib/view-counts";
+import { TextWithLinks } from "@/components/genos/text-with-links";
 
 export const Route = createFileRoute("/")({
   head: () => seo("Accueil — GENOS", "Découvrez les films, séries, animés et créateurs de GENOS."),
@@ -149,7 +150,7 @@ function FeaturedContent({ item }: { item: ContentItem }) {
           
         </div>
         <h1>{item.title}</h1>
-        <p>{item.synopsis}</p>
+        <p><TextWithLinks text={item.synopsis} /></p>
       </ContentLink>
       <div className="reference-feature-author">
         <Link to="/@{$username}" params={{ username: item.creatorUsername }}><Avatar name={item.creatorName} url={item.creatorAvatar} /></Link>
