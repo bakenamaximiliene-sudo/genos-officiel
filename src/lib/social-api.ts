@@ -59,19 +59,44 @@ export const contentsQuery = (a: ListArgs, viewer: string | null = null) =>
     queryFn: () => fetchContents(a),
   });
 
-export type RecommendationSurface = "home" | "shorts" | "moviebox_drama";
+export type RecommendationSurface = "home" | "shorts" | "moviebox" | "moviebox_drama";
 
 export async function fetchPersonalizedContents(args: {
   surface: RecommendationSurface;
   type?: string | null;
+  types?: string[];
   limit?: number;
   offset?: number;
 }): Promise<ContentItem[]> {
+  const limit = args.limit ?? 20;
+  const offset = args.offset ?? 0;
+  const requestedTypes = args.types?.length ? [...new Set(args.types)] : null;
+  if (requestedTypes && !args.type) {
+    const groups = await Promise.all(requestedTypes.map(async (type) => {
+      const { data, error } = await supabase.rpc("get_personalized_contents", {
+        p_surface: args.surface, p_type: type, p_limit: limit + offset, p_offset: 0,
+      });
+      if (error) throw error;
+      return ((data as unknown as ContentItem[] | null) ?? []).slice(offset);
+    }));
+    const merged: ContentItem[] = [];
+    const seen = new Set<number>();
+    for (let index = 0; index < Math.max(0, ...groups.map((group) => group.length)); index += 1) {
+      for (const group of groups) {
+        const item = group[index];
+        if (item && !seen.has(item.id)) {
+          seen.add(item.id);
+          merged.push(item);
+        }
+      }
+    }
+    return merged.slice(0, limit);
+  }
   const { data, error } = await supabase.rpc("get_personalized_contents", {
     p_surface: args.surface,
     p_type: args.type ?? null,
-    p_limit: args.limit ?? 20,
-    p_offset: args.offset ?? 0,
+    p_limit: limit,
+    p_offset: offset,
   });
   if (error) throw error;
   return (data as unknown as ContentItem[] | null) ?? [];
