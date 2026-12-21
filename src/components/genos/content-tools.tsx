@@ -236,7 +236,7 @@ export function Player({url,id,episodeId=null,resume=0,contentType}:{url:string;
     preload="metadata"
     className="aspect-video w-full bg-background"
     onLoadedMetadata={e=>{if(resume>0&&resume<e.currentTarget.duration)e.currentTarget.currentTime=resume;}}
-    onPlay={()=>{if(isMovieBoxTitle)void recordRecommendationEvent(id,isDrama?"moviebox_drama":"home","watch_start").catch(()=>undefined);}}
+    onPlay={()=>{if(isMovieBoxTitle)void recordRecommendationEvent(id,"moviebox","watch_start").catch(()=>undefined);}}
     onTimeUpdate={e=>{
       const v=e.currentTarget;
       if(v.currentTime>=60)setVideoAdVisible(true);
