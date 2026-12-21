@@ -5,7 +5,7 @@ import { Bookmark, Heart, MessageCircle, Share2, Send, Trash2, MoreHorizontal } 
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { AAdsPlacement, useAdPlacementSettings } from "./aads-ad";
+import { useAdPlacementSettings } from "./aads-ad";
 import { Avatar, Verified } from "./ui";
 import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/lib/language";
@@ -14,6 +14,7 @@ import { adSocialQuery, adCommentsQuery, setAdReaction, addAdComment } from "@/l
 import { shareUrl } from "@/lib/social-api";
 import { supabase } from "@/integrations/supabase/client";
 import officialLogo from "@/assets/genos-official.png.asset.json";
+import { GenosSponsoredCreative } from "./genos-sponsored-creative";
 
 export function ShortsAd() {
   const { user } = useAuth();
@@ -48,7 +49,7 @@ export function ShortsAd() {
   }
   if (hidden) return null;
   return <article className="shorts-reel shorts-reel--ad" data-short-ad="true" aria-label="Publicité">
-    <div className="shorts-ad-media"><AAdsPlacement placement="shorts" /></div>
+    <div className="shorts-ad-media"><GenosSponsoredCreative compact /></div>
     <aside className="shorts-reel__actions" aria-label={t("shorts.videoActions")}>
       {user ? <Button variant="ghost" className="shorts-reel__action shorts-ad-action" aria-label={social.data?.liked ? t("shorts.removeLike") : t("shorts.like")} aria-pressed={social.data?.liked ?? false} disabled={busy} onClick={() => void react("liked")}><Heart size={30} fill={social.data?.liked ? "currentColor" : "none"} /><span>{social.data?.likes ?? 0}</span></Button> : <Link to="/sign-in" className="shorts-reel__action" aria-label={t("shorts.signInLike")}><Heart size={30} /><span>{social.data?.likes ?? 0}</span></Link>}
       <Button variant="ghost" className="shorts-reel__action shorts-ad-action" aria-label={t("shorts.comments")} onClick={() => setOpen(true)}><MessageCircle size={29} /><span>{social.data?.comments ?? 0}</span></Button>
