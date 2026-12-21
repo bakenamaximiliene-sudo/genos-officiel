@@ -21,7 +21,17 @@ export function SponsoredAd() {
     queryFn: async () => {
       const { data, error } = await db.rpc("match_genos_ad_campaigns", { p_limit: 1 });
       if (error) throw error;
-      if (campaign.isLoading || campaign.isError || !campaign.data) return null;
+      return ((data ?? []) as MatchedCampaign[])[0] ?? null;
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+
+  useEffect(() => {
+    if (!user || !campaign.data?.id) return;
+    void db.rpc("record_genos_ad_impression", { p_campaign_id: campaign.data.id });
+  }, [user?.id, campaign.data?.id]);
+
+  if (campaign.isLoading || campaign.isError || !campaign.data) return null;
 
   return (
     <article className="reference-feed-card my-4" aria-label="Publicité sponsorisée">
@@ -30,15 +40,20 @@ export function SponsoredAd() {
           <Megaphone size={13} /> Sponsorisé
         </div>
         <h3>{campaign.data.name}</h3>
-        {campaign.data.creative_description && <p className="reference-feed-synopsis">{campaign.data.creative_description}</p>}
+        {campaign.data.creative_description && (
+          <p className="reference-feed-synopsis">{campaign.data.creative_description}</p>
+        )}
         <a
           href={campaign.data.destination_url}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={() => { if (user) void db.rpc("record_genos_ad_click", { p_campaign_id: campaign.data!.id }); }}
+          onClick={() => {
+            if (user) void db.rpc("record_genos_ad_click", { p_campaign_id: campaign.data!.id });
+          }}
           className="mt-3 inline-flex items-center gap-2 rounded-full bg-violet-600 px-4 py-2 text-xs font-semibold text-white hover:bg-violet-500"
         >
-          {campaign.data.call_to_action}<ExternalLink size={13} />
+          {campaign.data.call_to_action}
+          <ExternalLink size={13} />
         </a>
       </div>
     </article>
