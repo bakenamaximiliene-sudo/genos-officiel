@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CalendarDays, ExternalLink, Tv } from "lucide-react";
+import { ContentLink } from "@/components/genos/content-tools";
+import type { ContentItem } from "@/lib/social-api";
 import { tvmazeSearchQuery, tvmazeShowQuery, tvmazePlainText, type TvmazeShow } from "@/lib/tvmaze-api";
 
 function TvmazeDetails({ show, onClose, language }: { show: TvmazeShow; onClose: () => void; language: "fr" | "en" }) {
@@ -31,25 +33,37 @@ function TvmazeDetails({ show, onClose, language }: { show: TvmazeShow; onClose:
   );
 }
 
-export function TvmazeSearchResults({ query, language = "fr" }: { query: string; language?: "fr" | "en" }) {
+export function TvmazeSearchResults({ query, creations, language = "fr" }: { query: string; creations: ContentItem[]; language?: "fr" | "en" }) {
   const [selected, setSelected] = useState<TvmazeShow | null>(null);
   const results = useQuery(tvmazeSearchQuery(query));
   const isFrench = language === "fr";
+  const external = results.data ?? [];
+  const mixed = Array.from({ length: Math.max(creations.length, external.length) }, (_, index) => [
+    ...(creations[index] ? [{ kind: "creation" as const, item: creations[index] }] : []),
+    ...(external[index] ? [{ kind: "external" as const, item: external[index] }] : []),
+  ]).flat();
+
   if (query.trim().length < 2) return null;
   return (
-    <section className="reference-section" aria-label={isFrench ? "Résultats du catalogue" : "Catalog results"}>
-      <div className="reference-section-heading"><h2><Tv />{isFrench ? "Autres résultats du catalogue" : "More catalogue results"}</h2></div>
-      {results.isFetching ? <p className="py-5 text-sm text-zinc-400">{isFrench ? "Recherche dans le catalogue…" : "Searching the catalogue…"}</p> : results.isError ? <p className="py-4 text-sm text-amber-300">{isFrench ? "Le catalogue externe est momentanément indisponible." : "External catalogue is temporarily unavailable."}</p> : results.data?.length ? (
+    <section className="reference-section" aria-label={isFrench ? "Résultats Movie Box" : "Movie Box search results"}>
+      {results.isFetching && <p className="mb-3 text-sm text-zinc-400">{isFrench ? "Recherche dans le catalogue mondial…" : "Searching the global catalogue…"}</p>}
+      {results.isError && <p className="mb-3 text-xs text-zinc-500">{isFrench ? "Certaines fiches externes sont momentanément indisponibles." : "Some external catalogue entries are temporarily unavailable."}</p>}
+      {mixed.length ? (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {results.data.slice(0, 12).map((show) => (
-            <button key={show.id} type="button" onClick={() => setSelected(show)} className="group min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#111018] text-left transition hover:border-violet-400/50">
-              <div className="aspect-[2/3] overflow-hidden bg-white/5">{show.image?.medium ? <img src={show.image.medium} alt="" loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]" /> : <div className="flex h-full items-center justify-center text-zinc-600"><Tv size={28}/></div>}</div>
-              <div className="p-3"><h3 className="line-clamp-2 text-sm font-semibold text-white">{show.name}</h3><p className="mt-1 text-xs text-zinc-400">{[show.premiered?.slice(0,4), show.type, show.network?.name ?? show.webChannel?.name].filter(Boolean).join(" · ") || (isFrench ? "Catalogue" : "Catalogue")}</p><p className="mt-2 line-clamp-2 text-xs leading-5 text-zinc-400">{tvmazePlainText(show.summary) || (isFrench ? "Description non renseignée." : "No description available.")}</p></div>
+          {mixed.map((entry) => entry.kind === "creation" ? (
+            <ContentLink key={`creation-${entry.item.id}`} item={entry.item} className="group min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#111018] text-left transition hover:border-violet-400/50">
+              <div className="aspect-[2/3] overflow-hidden bg-white/5">{entry.item.posterUrl || entry.item.imageUrl ? <img src={entry.item.posterUrl || entry.item.imageUrl || ""} alt="" loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]" /> : <div className="flex h-full items-center justify-center text-zinc-600"><Tv size={28}/></div>}</div>
+              <div className="p-3"><span className="text-[9px] font-semibold uppercase tracking-wider text-violet-300">{isFrench ? "Création GENOS" : "GENOS creation"}</span><h3 className="mt-1 line-clamp-2 text-sm font-semibold text-white">{entry.item.title}</h3><p className="mt-1 line-clamp-2 text-xs leading-5 text-zinc-400">{entry.item.synopsis || entry.item.creatorName}</p></div>
+            </ContentLink>
+          ) : (
+            <button key={`tvmaze-${entry.item.id}`} type="button" onClick={() => setSelected(entry.item)} className="group min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#111018] text-left transition hover:border-violet-400/50">
+              <div className="aspect-[2/3] overflow-hidden bg-white/5">{entry.item.image?.medium ? <img src={entry.item.image.medium} alt="" loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]" /> : <div className="flex h-full items-center justify-center text-zinc-600"><Tv size={28}/></div>}</div>
+              <div className="p-3"><span className="text-[9px] font-semibold uppercase tracking-wider text-zinc-500">{isFrench ? "Catalogue mondial" : "Global catalogue"}</span><h3 className="mt-1 line-clamp-2 text-sm font-semibold text-white">{entry.item.name}</h3><p className="mt-1 text-xs text-zinc-400">{[entry.item.premiered?.slice(0,4), entry.item.type, entry.item.network?.name ?? entry.item.webChannel?.name].filter(Boolean).join(" · ")}</p><p className="mt-2 line-clamp-2 text-xs leading-5 text-zinc-400">{tvmazePlainText(entry.item.summary) || (isFrench ? "Description non renseignée." : "No description available.")}</p></div>
             </button>
           ))}
         </div>
-      ) : <p className="py-4 text-sm text-zinc-400">{isFrench ? "Aucun résultat externe trouvé." : "No external results found."}</p>}
-      <p className="mt-3 text-[10px] text-zinc-500"><CalendarDays size={12} className="mr-1 inline"/>{isFrench ? "Fiches informatives uniquement ; les vidéos ne sont pas hébergées par cette source." : "Metadata only; videos are not hosted by this source."}</p>
+      ) : !results.isFetching && !creations.length ? <p className="py-4 text-sm text-zinc-400">{isFrench ? "Aucun film, série ou création trouvé." : "No films, shows or creations found."}</p> : null}
+      {external.length > 0 && <p className="mt-3 text-[10px] text-zinc-500"><CalendarDays size={12} className="mr-1 inline"/>{isFrench ? "Les fiches externes sont informatives ; les vidéos proviennent des créations publiées sur GENOS." : "External entries are metadata only; playable videos come from GENOS published creations."}</p>}
       {selected && <TvmazeDetails show={selected} onClose={() => setSelected(null)} language={language}/>}
     </section>
   );
