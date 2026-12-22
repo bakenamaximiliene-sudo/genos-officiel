@@ -10,7 +10,7 @@ import type { Database } from "@/integrations/supabase/types";
 type Project = Database["public"]["Tables"]["projects"]["Row"];
 type Scene = Database["public"]["Tables"]["scenes"]["Row"];
 
-export function StudioMobileEditor({ project, scenes, userId, onSaved }: { project: Project; scenes: Scene[]; userId: string; onSaved: () => Promise<void> }) {
+export function StudioMobileEditor({ project, scenes, userId, onSaved, onRegenerate }: { project: Project; scenes: Scene[]; userId: string; onSaved: () => Promise<void>; onRegenerate: (sceneId: string, prompt: string) => Promise<void> }) {
   const [selectedId, setSelectedId] = useState(scenes[0]?.id ?? "");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -35,7 +35,8 @@ export function StudioMobileEditor({ project, scenes, userId, onSaved }: { proje
     const { error } = await supabase.from("scenes").update({ title, description, dialogue, visual_prompt: visualPrompt }).eq("id", selected.id).eq("project_id", project.id);
     setBusy("");
     if (error) { toast.error("Modifications non enregistrées."); return; }
-    await onSaved(); toast.success("Scène enregistrée. Le dialogue sera aussi incrusté à l’export.");
+    await supabase.from("projects").update({ final_video_url: null, pipeline_stage: "editing", updated_at: new Date().toISOString() }).eq("id", project.id);
+    await onSaved(); toast.success("Scène enregistrée. Réexportez le montage pour incruster le dialogue.");
   };
   const move = async (scene: Scene, direction: -1 | 1) => {
     const index = ordered.findIndex(s => s.id === scene.id), target = index + direction;
@@ -64,6 +65,7 @@ export function StudioMobileEditor({ project, scenes, userId, onSaved }: { proje
     const { data, error } = await supabase.from("scenes").insert({ project_id: project.id, user_id: userId, title: newTitle, description: newDescription, visual_prompt: newDescription, dialogue: "", episode: project.episode_number, position: ordered.length }).select("*").single();
     setBusy("");
     if (error || !data) { toast.error("Scène non ajoutée."); return; }
+    await supabase.from("projects").update({ final_video_url: null, pipeline_stage: "editing", updated_at: new Date().toISOString() }).eq("id", project.id);
     setNewTitle(""); setNewDescription(""); await onSaved(); choose(data); toast.success("Nouvelle scène ajoutée.");
   };
   const uploadAudio = async (file: File | undefined, target: "intro" | "outro") => {
@@ -74,6 +76,7 @@ export function StudioMobileEditor({ project, scenes, userId, onSaved }: { proje
       const patch = target === "intro" ? { intro_audio_url: url } : { outro_audio_url: url };
       const { error } = await supabase.from("projects").update(patch).eq("id", project.id);
       if (error) throw error;
+      await supabase.from("projects").update({ final_video_url: null, pipeline_stage: "editing", updated_at: new Date().toISOString() }).eq("id", project.id);
       await onSaved(); toast.success(target === "intro" ? "Son du début ajouté." : "Son de fin ajouté.");
     } catch (error) { toast.error(error instanceof Error ? error.message : "Import audio impossible."); }
     finally { setBusy(""); }
@@ -119,6 +122,7 @@ export function StudioMobileEditor({ project, scenes, userId, onSaved }: { proje
           <label className="block text-xs text-zinc-300">Paroles / dialogues<textarea className="mt-1 min-h-24 w-full rounded-lg border border-zinc-700 bg-zinc-900 p-3 text-sm text-white" value={dialogue} onChange={e=>setDialogue(e.target.value)} maxLength={4000} placeholder="Saisissez les paroles ou dialogues à afficher…"/></label>
           <label className="block text-xs text-zinc-300">Consigne visuelle<textarea className="mt-1 min-h-20 w-full rounded-lg border border-zinc-700 bg-zinc-900 p-3 text-sm text-white" value={visualPrompt} onChange={e=>setVisualPrompt(e.target.value)} maxLength={4000}/></label>
           <Button type="submit" disabled={!!busy}><Save size={16}/>Enregistrer les modifications</Button>
+          <Button type="button" variant="outline" disabled={!!busy || !selected.video_url} onClick={()=>void onRegenerate(selected.id, visualPrompt || description)}><Film size={16}/>Régénérer cette scène</Button>
           <div className="flex flex-wrap gap-2"><Button type="button" size="sm" variant="outline" disabled={!!busy} onClick={()=>void move(selected,-1)}><ArrowUp size={15}/>Monter</Button><Button type="button" size="sm" variant="outline" disabled={!!busy} onClick={()=>void move(selected,1)}><ArrowDown size={15}/>Descendre</Button><Button type="button" size="sm" variant="destructive" disabled={!!busy} onClick={()=>void removeScene(selected)}><Trash2 size={15}/>Supprimer</Button></div>
         </form> : <p className="text-sm text-zinc-400">Aucune scène. Ajoutez-en une ci-dessous.</p>}
       </div>
