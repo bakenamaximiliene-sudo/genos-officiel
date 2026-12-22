@@ -71,7 +71,6 @@ export function ResponsiveComments({id,title}:{id:number;title:string}) {
  const count=useQuery(commentsQuery(id));
  return (
   <div className="genos-responsive-comments">
-   <div className="genos-responsive-comments__desktop"><Comments id={id} /></div>
    <div className="genos-responsive-comments__mobile">
     <button type="button" className="genos-mobile-comments-trigger" onClick={()=>setOpen(true)}>
      <MessageCircle size={20} />
