@@ -70,6 +70,8 @@ function Content() {
                     key={`${content.id}-${activeEpisode?.id ?? "main"}-${playbackUrl}`}
                     url={playbackUrl}
                     id={content.id}
+                    title={content.title}
+                    posterUrl={content.image_url ?? content.poster_path ?? null}
                     episodeId={activeEpisode?.id ?? null}
                     resume={episode === null ? data?.history?.position_seconds ?? 0 : 0}
                     contentType={content.content_type}
