@@ -24,7 +24,7 @@ export const adminOverview=createServerFn({method:'GET'}).middleware([requireSup
  if (!(await hasAdminAccess(context))) throw new Error('Accès administrateur refusé.');
  const {supabaseAdmin:db}=await import('@/integrations/supabase/client.server');
  const [profiles,contents,reports,jobs,ai,restoreRequests]=await Promise.all([
- db.from('profiles').select('id,username,display_name,status,is_verified,is_official').order('created_at',{ascending:false}).limit(100),
+ db.from('profiles').select('id,username,display_name,status,is_verified,is_official,suspension_reason').order('created_at',{ascending:false}).limit(100),
  db.from('published_contents').select('id,title,status,creator_profile_id').order('created_at',{ascending:false}).limit(100),
  db.from('reports').select('id,reason,target_content_id,target_profile_id,created_at').order('created_at',{ascending:false}).limit(100),
  db.from('video_jobs').select('id,model,status,error,progress,created_at').order('created_at',{ascending:false}).limit(30),
@@ -38,7 +38,7 @@ export const adminOverview=createServerFn({method:'GET'}).middleware([requireSup
 });
 export const adminAction=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((d:unknown)=>z.discriminatedUnion('action',[
  z.object({action:z.literal('verify'),id:z.number().int(),value:z.boolean()}),
- z.object({action:z.literal('profileStatus'),id:z.number().int(),value:z.enum(['active','suspended'])}),
+ z.object({action:z.literal('profileStatus'),id:z.number().int(),value:z.enum(['active','suspended']),reason:z.string().trim().max(1000).optional()}),
  z.object({action:z.literal('contentStatus'),id:z.number().int(),value:z.enum(['published','rejected'])}),
  z.object({action:z.literal('resumeAI')}),
  z.object({action:z.literal('restoreProjectRequest'),requestId:z.string().uuid(),decision:z.enum(['approved','rejected'])})]).parse(d)).handler(async({data,context})=>{
@@ -54,7 +54,7 @@ export const adminAction=createServerFn({method:'POST'}).middleware([requireSupa
  const {error:e}=await db.from('ai_gateway_state').upsert({id:'workspace',status:'ready',message:null,requires:null,updated_at:new Date().toISOString()});if(e)throw new Error('Reprise impossible.');return {ok:true};
  }
  if(data.action==='contentStatus'){const {error:e}=await db.from('published_contents').update({status:data.value}).eq('id',data.id);if(e)throw new Error('Modification impossible.');}
- else {const {data:p}=await db.from('profiles').select('user_id,is_official').eq('id',data.id).single();if(!p)throw new Error('Profil introuvable.');if(p.is_official||p.user_id===context.userId)throw new Error('La page officielle et votre compte sont protégés.');const {error:e}=await db.from('profiles').update(data.action==='verify'?{is_verified:data.value}:{status:data.value}).eq('id',data.id);if(e)throw new Error('Modification impossible.');}
+ else {const {data:p}=await db.from('profiles').select('user_id,is_official').eq('id',data.id).single();if(!p)throw new Error('Profil introuvable.');if(p.is_official||p.user_id===context.userId)throw new Error('La page officielle et votre compte sont protégés.');const profileUpdate=data.action==='verify'?{is_verified:data.value}:data.value==='suspended'?{status:'suspended',suspension_reason:data.reason?.trim(),suspended_at:new Date().toISOString()}:{status:'active',suspension_reason:null,suspended_at:null};if(data.action==='profileStatus'&&data.value==='suspended'&&!profileUpdate.suspension_reason)throw new Error('Un motif de suspension est obligatoire.');const {error:e}=await (db as any).from('profiles').update(profileUpdate).eq('id',data.id);if(e)throw new Error('Modification impossible.');}
  return {ok:true};
 });
 
