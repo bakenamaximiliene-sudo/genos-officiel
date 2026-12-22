@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { contentDetailQuery } from "@/lib/social-api";
 import { myProfileQuery } from "@/lib/genos-api";
-import { Player, ContentActions, Comments, ContentLink } from "@/components/genos/content-tools";
+import { Player, ContentActions, ResponsiveComments, ContentLink } from "@/components/genos/content-tools";
 import { TextWithLinks } from "@/components/genos/text-with-links";
 import { GenosSponsoredCreative } from "@/components/genos/genos-sponsored-creative";
 
@@ -169,7 +169,7 @@ function Content() {
                 </section>
               )}
 
-              <Comments id={content.id} />
+              <ResponsiveComments id={content.id} title={content.title} />
 
               <section className="movie-watch-recommendations mt-8 border-t border-white/10 pt-6" aria-label="Créations recommandées de Movie Box">
                 <div className="movie-watch-section-heading">
