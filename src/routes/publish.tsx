@@ -10,18 +10,21 @@ import { myProfileQuery } from "@/lib/genos-api";
 import { uploadMedia } from "@/lib/social-api";
 import { publicationFields } from "@/lib/publishing";
 import { supabase } from "@/integrations/supabase/client";
+import { translateText, useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/publish")({
   head: () =>
     seo(
-      "Publier une création — GENOS",
-      "Publiez vos photos, vidéos et créations sur GENOS.",
+      tr("Publier une création") + " — GENOS",
+      tr(tr("Publiez vos photos, vidéos et créations sur GENOS.")),
     ),
   component: Publish,
 });
 
 function Publish() {
   const { user } = useAuth();
+  const { language } = useLanguage();
+  const tr = (value: string) => translateText(language, value);
   const mine = useQuery(myProfileQuery(user?.id ?? null));
   const client = useQueryClient();
   const navigate = useNavigate();
@@ -64,10 +67,10 @@ function Publish() {
     setError("");
     try {
       if (file.size > 200 * 1024 * 1024) {
-        throw new Error("Le fichier dépasse 200 Mo.");
+        throw new Error(tr("Le fichier dépasse 200 Mo."));
       }
       if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) {
-        throw new Error("Choisissez une photo ou une vidéo.");
+        throw new Error(tr("Choisissez une photo ou une vidéo."));
       }
       if (isLongVideo && bannerFile) {
         const allowedBannerTypes = new Set([
@@ -76,10 +79,10 @@ function Publish() {
           "image/webp",
         ]);
         if (!allowedBannerTypes.has(bannerFile.type)) {
-          throw new Error("La bannière doit être une image JPG, PNG ou WebP.");
+          throw new Error(tr("La bannière doit être une image JPG, PNG ou WebP."));
         }
         if (bannerFile.size > 5 * 1024 * 1024) {
-          throw new Error("La bannière ne peut pas dépasser 5 Mo.");
+          throw new Error(tr("La bannière ne peut pas dépasser 5 Mo."));
         }
       }
 
@@ -110,7 +113,7 @@ function Publish() {
         .select("id")
         .single();
       if (insertError || !content) {
-        throw new Error("Publication impossible.");
+        throw new Error(tr("Publication impossible."));
       }
 
       await client.invalidateQueries();
@@ -126,7 +129,7 @@ function Publish() {
       setError(
         submitError instanceof Error
           ? submitError.message
-          : "Publication impossible.",
+          : tr("Publication impossible."),
       );
     } finally {
       setBusy(false);
@@ -137,9 +140,9 @@ function Publish() {
     <Shell>
       <section className="shell py-12">
         <PageHeading
-          eyebrow="Votre espace"
-          title="Publier une création"
-          description="Photos, vidéos et nouvelles histoires."
+          eyebrow=tr("Votre espace")
+          title=tr("Publier une création")
+          description=tr("Photos, vidéos et nouvelles histoires.")
         />
         {!user ? (
           <Button asChild>
@@ -156,7 +159,7 @@ function Publish() {
                 <Upload />
                 Photo ou vidéo
               </span>
-              <FileButton required variant="default" label="Ajouter une photo ou une vidéo" accept="image/*,video/*" onFile={(f) => { setFile(f); setBannerFile(null); setShort(false); }} />
+              <FileButton required variant="default" label=tr("Ajouter une photo ou une vidéo") accept="image/*,video/*" onFile={(f) => { setFile(f); setBannerFile(null); setShort(false); }} />
             </label>
 
             {preview &&
@@ -170,7 +173,7 @@ function Publish() {
               ) : (
                 <img
                   src={preview}
-                  alt="Aperçu de votre création"
+                  alt=tr("Aperçu de votre création")
                   className="max-h-96 w-full rounded-xl object-contain"
                 />
               ))}
@@ -212,7 +215,7 @@ function Publish() {
                       <span className="font-medium">
                         Ajouter une bannière (facultatif)
                       </span>
-                      <FileButton className="mt-3" label="Ajouter une bannière" accept="image/jpeg,image/png,image/webp" onFile={setBannerFile} />
+                      <FileButton className="mt-3" label=tr("Ajouter une bannière") accept="image/jpeg,image/png,image/webp" onFile={setBannerFile} />
                     </label>
                     <p className="text-xs text-muted-foreground">
                       Elle servira d’image de couverture de la vidéo dans le
