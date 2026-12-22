@@ -66,6 +66,24 @@ export function CommentsDialog({id,title,open,onOpenChange}:{id:number;title:str
  );
 }
 
+export function ResponsiveComments({id,title}:{id:number;title:string}) {
+ const [open,setOpen]=useState(false);
+ const count=useQuery(commentsQuery(id));
+ return (
+  <div className="genos-responsive-comments">
+   <div className="genos-responsive-comments__desktop"><Comments id={id} /></div>
+   <div className="genos-responsive-comments__mobile">
+    <button type="button" className="genos-mobile-comments-trigger" onClick={()=>setOpen(true)}>
+     <MessageCircle size={20} />
+     <span>Voir les commentaires</span>
+     <strong>{count.data?.length??0}</strong>
+    </button>
+    <CommentsDialog id={id} title={title} open={open} onOpenChange={setOpen} />
+   </div>
+  </div>
+ );
+}
+
 export function Comments({id,mode='embedded',enabled=true}:{id:number;mode?:'embedded'|'sheet';enabled?:boolean}) {
  const q=useQuery(commentsQuery(id,enabled));
  const {user}=useAuth();
