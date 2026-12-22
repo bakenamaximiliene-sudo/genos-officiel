@@ -13,6 +13,7 @@ import { myProfileQuery } from "@/lib/genos-api";
 import { Player, ContentActions, ResponsiveComments, ContentLink } from "@/components/genos/content-tools";
 import { TextWithLinks } from "@/components/genos/text-with-links";
 import { GenosSponsoredCreative } from "@/components/genos/genos-sponsored-creative";
+import { CreatorFollowButton } from "@/components/genos/social-tools";
 
 export const Route = createFileRoute("/content/$id")({
   head: ({ params }) => seo(`Lecture — GENOS`, "Regardez les films, séries et épisodes sur GENOS Movie Box."),
@@ -29,12 +30,13 @@ function Content() {
   const client = useQueryClient();
   const data = query.data;
   const content = data?.content;
+  const isRegularVideo = (content?.content_type ?? "").toLowerCase() === "video";
   const activeEpisode = data?.episodes.find((item) => item.id === (episode ?? data.history?.episode_id)) ?? data?.episodes[0];
   const playbackUrl = activeEpisode?.playback_url ?? content?.playback_url;
   const currentEpisodeIndex = data?.episodes.findIndex((item) => item.id === activeEpisode?.id) ?? -1;
   const nextEpisode = currentEpisodeIndex >= 0 ? data?.episodes[currentEpisodeIndex + 1] : undefined;
   const isOwner = Boolean(profile.data?.id && content?.creator_profile_id && Number(profile.data.id) === Number(content.creator_profile_id));
-  const recommendations = useQuery({ queryKey: ["moviebox-watch-recommendations", content?.id ?? null, user?.id ?? null], queryFn: () => fetchPersonalizedContents({ surface: "moviebox", limit: 12, offset: 0 }), enabled: Boolean(content?.id), staleTime: 5 * 60 * 1000 });
+  const recommendations = useQuery({ queryKey: ["moviebox-watch-recommendations", content?.id ?? null, user?.id ?? null], queryFn: () => fetchPersonalizedContents({ surface: isRegularVideo ? "home" : "moviebox", limit: 12, offset: 0 }), enabled: Boolean(content?.id), staleTime: 5 * 60 * 1000 });
   const recommendedItems = (recommendations.data ?? []).filter((item) => item.id !== content?.id).slice(0, 10);
 
   useEffect(() => {
@@ -53,6 +55,57 @@ function Content() {
           <p className="movie-watch-status" role="alert">Cette création est indisponible.</p>
         ) : (
           <>
+            {isRegularVideo ? (
+              <section className="min-h-screen bg-[#09080d] text-white">
+                <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-white/10 bg-[#09080d]/95 px-3 backdrop-blur sm:px-6">
+                  <Link to="/" aria-label="Retour à l’accueil" className="grid h-10 w-10 place-items-center rounded-full hover:bg-white/10"><ArrowLeft size={22} /></Link>
+                  <Link to="/" className="text-xl font-black tracking-tight">GEN<span className="text-violet-400">▶</span>S</Link>
+                  <span className="text-sm text-zinc-400">Vidéos</span>
+                </header>
+                <div className="mx-auto w-full max-w-5xl px-3 pb-12 pt-3 sm:px-6 sm:pt-6">
+                  <div className="overflow-hidden rounded-xl bg-black ring-1 ring-white/10">
+                    {playbackUrl ? (
+                      <Player key={`${content.id}-${playbackUrl}`} url={playbackUrl} id={content.id} title={content.title} posterUrl={content.image_url ?? content.poster_path ?? null} episodeId={null} resume={data?.history?.position_seconds ?? 0} contentType="user_video" />
+                    ) : content.image_url || content.poster_path ? (
+                      <img src={content.image_url ?? content.poster_path ?? ""} alt={content.title} className="aspect-video w-full object-contain" />
+                    ) : <div className="grid aspect-video place-items-center text-zinc-400">Vidéo indisponible</div>}
+                  </div>
+                  <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+                    <div className="min-w-0">
+                      <h1 className="text-xl font-bold leading-snug sm:text-2xl">{content.title}</h1>
+                      <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-zinc-400">
+                        <span><Eye className="mr-1 inline" size={16} />{content.views_count.toLocaleString("fr-FR")} vues</span>
+                        <span>·</span><span>{(data?.likes ?? 0).toLocaleString("fr-FR")} J’aime</span>
+                        <span>·</span><span>{(data?.comments ?? 0).toLocaleString("fr-FR")} commentaires</span>
+                      </div>
+                      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[.04] p-3 sm:p-4">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-700 text-lg font-black">{(content.creator?.display_name ?? "G").slice(0,1).toUpperCase()}</div>
+                          <div className="min-w-0"><p className="truncate font-semibold">{content.creator?.display_name ?? "Créateur GENOS"} {content.creator?.is_verified && <Verified />}</p><p className="text-xs text-zinc-400">Chaîne GENOS</p></div>
+                        </div>
+                        {content.creator_profile_id && <CreatorFollowButton profileId={Number(content.creator_profile_id)} username={content.creator?.username ?? "createur"} />}
+                      </div>
+                      <div className="mt-4 rounded-2xl bg-white/[.06] p-4">
+                        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-violet-300">Description</p>
+                        <p className={descriptionExpanded ? "whitespace-pre-wrap text-sm leading-6 text-zinc-200" : "line-clamp-3 whitespace-pre-wrap text-sm leading-6 text-zinc-200"}><TextWithLinks text={content.synopsis || content.body || "Découvrez cette vidéo sur GENOS."} /></p>
+                        {(content.synopsis || content.body) && <button type="button" onClick={() => setDescriptionExpanded(v => !v)} className="mt-2 text-sm font-semibold text-violet-300">{descriptionExpanded ? "Voir moins" : "Voir plus"}</button>}
+                      </div>
+                      <div className="mt-5"><ContentActions id={content.id} title={content.title} liked={data?.liked ?? false} favorite={data?.favorite ?? false} likes={data?.likes ?? 0} /></div>
+                      <div className="mt-6"><ResponsiveComments id={content.id} title={content.title} /></div>
+                    </div>
+                    <aside className="space-y-3">
+                      <h2 className="font-bold">À regarder ensuite</h2>
+                      {recommendedItems.map((item: ContentItem) => <ContentLink key={item.id} item={item} className="flex gap-3 rounded-xl p-2 transition hover:bg-white/[.06]">
+                        <div className="relative aspect-video w-36 shrink-0 overflow-hidden rounded-lg bg-zinc-800">{item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt="" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center text-xs text-violet-300">GENOS</div>}</div>
+                        <div className="min-w-0"><p className="line-clamp-2 text-sm font-semibold">{item.title}</p><p className="mt-1 truncate text-xs text-zinc-400">{item.creatorName}</p></div>
+                      </ContentLink>)}
+                      {!recommendations.isLoading && !recommendedItems.length && <p className="text-sm text-zinc-500">Pas encore de recommandation.</p>}
+                    </aside>
+                  </div>
+                </div>
+              </section>
+            ) : (
+              <>
             <header className="movie-watch-header">
               <Link to="/movie-box" className="movie-watch-back" aria-label="Retour à Movie Box"><ArrowLeft size={23} /></Link>
               <Link to="/movie-box" className="movie-watch-brand" aria-label="GENOS Movie Box">
@@ -198,6 +251,8 @@ function Content() {
                 )}
               </section>
             </div>
+              </>
+            )}
           </>
         )}
       </main>

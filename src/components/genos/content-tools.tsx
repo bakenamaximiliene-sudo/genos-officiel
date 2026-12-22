@@ -200,7 +200,7 @@ export function Player({url,id,title="Vidéo GENOS",posterUrl=null,episodeId=nul
  const {user}=useAuth();const last=useRef(0);const lastRecommendationProgress=useRef(0);const recommendationCompletionSent=useRef(false);const videoRef=useRef<HTMLVideoElement>(null);const timerRef=useRef<number|null>(null);
  const [introPending,setIntroPending]=useState(false);const [introPlaying,setIntroPlaying]=useState(false);const [videoAdVisible,setVideoAdVisible]=useState(false);const [downloading,setDownloading]=useState(false);
  const normalizedType=(contentType??"").toLowerCase();
- const isMovieBoxTitle=["film","drama","manga","anime","cartoon","video"].includes(normalizedType);
+ const isMovieBoxTitle=["film","drama","manga","anime","cartoon"].includes(normalizedType);
  const isDrama=normalizedType==="drama";
  useEffect(()=>{setIntroPending(isMovieBoxTitle&&!isDrama);},[isMovieBoxTitle,isDrama,url,episodeId]);
  useEffect(()=>()=>{if(timerRef.current!==null)window.clearTimeout(timerRef.current);},[]);
