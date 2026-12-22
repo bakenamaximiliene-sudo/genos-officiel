@@ -942,3 +942,36 @@
 .genos-comments-sheet .comments-panel__footer {
   flex: 0 0 auto;
 }
+
+
+/* Separate mobile comments space on Movie Box; desktop keeps its inline panel. */
+.genos-responsive-comments__mobile { display: none; }
+@media (max-width: 639px) {
+  .genos-responsive-comments__desktop { display: none; }
+  .genos-responsive-comments__mobile { display: block; margin-top: 1.25rem; }
+  .genos-mobile-comments-trigger {
+    display: flex;
+    width: 100%;
+    min-height: 3.6rem;
+    align-items: center;
+    gap: .8rem;
+    border: 1px solid rgb(167 139 250 / 22%);
+    border-radius: 1rem;
+    padding: .8rem 1rem;
+    background: linear-gradient(110deg, rgb(124 58 237 / 13%), #111018 72%);
+    color: #f7f4fc;
+    text-align: left;
+  }
+  .genos-mobile-comments-trigger svg { flex: none; color: #c084fc; }
+  .genos-mobile-comments-trigger span { flex: 1; font-size: .9rem; font-weight: 700; }
+  .genos-mobile-comments-trigger strong {
+    display: grid;
+    min-width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border-radius: 999px;
+    background: rgb(168 85 247 / 17%);
+    color: #e9d5ff;
+    font-size: .8rem;
+  }
+}
