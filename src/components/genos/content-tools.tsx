@@ -66,7 +66,7 @@ export function CommentsDialog({id,title,open,onOpenChange}:{id:number;title:str
  );
 }
 
-export function ResponsiveComments({id,title}:{id:number;title:string}) {
+export function ResponsiveComments({id}:{id:number;title:string}) {
  return (
   <div className="genos-responsive-comments">
    <div className="genos-responsive-comments__desktop"><Comments id={id} /></div>
