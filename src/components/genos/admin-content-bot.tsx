@@ -10,7 +10,7 @@ type Stats = {
   queue?: { approved: number; pending: number; rejected: number };
   recent?: Array<{ id: string; title: string; source: string; target_box: string; status: string; license_name: string; created_at: string }>;
 };
-const initialForm = { title: "", synopsis: "", media_url: "", source_url: "", license_name: "Licence de distribution écrite IFN", rights_evidence: "", attribution: "The Indie Film Network", target_box: "movie_box", genre: "Film indépendant", tvmaze_show_id: "", season_number: "", episode_number: "", duration_seconds: "" };
+const initialForm = { title: "", synopsis: "", media_url: "", source_url: "", poster_url: "", show_title: "", show_synopsis: "", license_name: "Licence de distribution écrite IFN", rights_evidence: "", attribution: "The Indie Film Network", target_box: "movie_box", genre: "Film indépendant", tvmaze_show_id: "", season_number: "", episode_number: "", duration_seconds: "" };
 
 export function AdminContentBot() {
   const [stats, setStats] = useState<Stats | null>(null);
@@ -89,6 +89,9 @@ export function AdminContentBot() {
         <div className="flex items-center gap-2"><Video className="text-violet-300" size={19}/><div><h2 className="font-bold">Importer un contenu IFN autorisé</h2><p className="text-xs text-slate-400">L’IFN n’expose pas de catalogue API public : ajoutez ici les liens de diffusion autorisés par votre accord.</p></div></div>
         <input required placeholder="Titre du film ou de l’épisode" value={form.title} onChange={e=>setForm({...form,title:e.target.value})} className="h-10 w-full rounded-xl border border-white/10 bg-[#090812] px-3 text-sm outline-none focus:border-violet-500"/>
         <textarea placeholder="Description / synopsis" value={form.synopsis} onChange={e=>setForm({...form,synopsis:e.target.value})} rows={2} className="w-full rounded-xl border border-white/10 bg-[#090812] p-3 text-sm outline-none focus:border-violet-500"/>
+        <input placeholder="Affiche / poster (URL HTTPS, facultatif)" value={form.poster_url} onChange={e=>setForm({...form,poster_url:e.target.value})} className="h-10 w-full rounded-xl border border-white/10 bg-[#090812] px-3 text-sm outline-none focus:border-violet-500"/>
+        <input placeholder="Nom de la série (si épisode)" value={form.show_title} onChange={e=>setForm({...form,show_title:e.target.value})} className="h-10 w-full rounded-xl border border-white/10 bg-[#090812] px-3 text-sm outline-none focus:border-violet-500"/>
+        <input placeholder="Résumé de la série (facultatif)" value={form.show_synopsis} onChange={e=>setForm({...form,show_synopsis:e.target.value})} className="h-10 w-full rounded-xl border border-white/10 bg-[#090812] px-3 text-sm outline-none focus:border-violet-500"/>
         <input required type="url" placeholder="URL HTTPS du flux vidéo autorisé" value={form.media_url} onChange={e=>setForm({...form,media_url:e.target.value})} className="h-10 w-full rounded-xl border border-white/10 bg-[#090812] px-3 text-sm outline-none focus:border-violet-500"/>
         <input required type="url" placeholder="Page officielle du contenu / source IFN" value={form.source_url} onChange={e=>setForm({...form,source_url:e.target.value})} className="h-10 w-full rounded-xl border border-white/10 bg-[#090812] px-3 text-sm outline-none focus:border-violet-500"/>
         <input required placeholder="Référence de l’accord écrit (identifiant, date, clause…)" value={form.rights_evidence} onChange={e=>setForm({...form,rights_evidence:e.target.value})} className="h-10 w-full rounded-xl border border-white/10 bg-[#090812] px-3 text-sm outline-none focus:border-violet-500"/>
