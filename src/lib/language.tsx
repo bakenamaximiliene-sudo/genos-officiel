@@ -104,6 +104,15 @@ const fr = {
   "shorts.loadError": "Impossible de charger les Shorts pour le moment.",
   "shorts.emptyTitle": "Aucun Short pour le moment",
   "shorts.emptyDescription": "Les vidéos courtes publiées par les créateurs GENOS apparaîtront ici.",
+  "player.download": "Télécharger dans GENOS",
+  "player.saving": "Enregistrement…",
+  "player.saved": "Vidéo enregistrée dans Ma bibliothèque GENOS.",
+  "player.downloadError": "Téléchargement impossible.",
+  "library.title": "Ma bibliothèque",
+  "library.description": "Vos vidéos téléchargées sont conservées dans GENOS sur cet appareil. Elles ne sont pas envoyées dans la galerie du téléphone.",
+  "library.back": "Retour au profil",
+  "library.empty": "Votre bibliothèque est vide",
+  "library.explore": "Explorer Movie Box",
 } as const;
 
 type TranslationKey = keyof typeof fr;
@@ -205,6 +214,15 @@ const en: Record<TranslationKey, string> = {
   "shorts.loadError": "Shorts cannot be loaded right now.",
   "shorts.emptyTitle": "No Shorts yet",
   "shorts.emptyDescription": "Short videos published by GENOS creators will appear here.",
+  "player.download": "Download to GENOS",
+  "player.saving": "Saving…",
+  "player.saved": "Video saved to My GENOS Library.",
+  "player.downloadError": "Download failed.",
+  "library.title": "My Library",
+  "library.description": "Your downloaded videos are stored in GENOS on this device. They are not sent to your phone gallery.",
+  "library.back": "Back to profile",
+  "library.empty": "Your library is empty",
+  "library.explore": "Explore Movie Box",
 };
 
 export function translate(locale: Locale, key: TranslationKey): string {
