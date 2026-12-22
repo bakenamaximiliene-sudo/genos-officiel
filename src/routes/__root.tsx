@@ -51,10 +51,10 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
+          Cette page n’a pas pu charger
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+          Une erreur inattendue est survenue. Réessayez ou retournez à l’accueil.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -64,7 +64,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             }}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Try again
+            Réessayer
           </button>
           <a
             href="/"
@@ -139,20 +139,6 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-
-  useEffect(() => {
-    // Monetag Vignette zone 12542929: load once for the whole SPA.
-    if (document.querySelector('script[data-genos-monetag-zone="12542929"]')) return;
-    const script = document.createElement("script");
-    script.dataset.genosMonetagZone = "12542929";
-    script.dataset.zone = "12542929";
-    script.src = "https://n6wxm.com/vignette.min.js";
-    script.async = true;
-    document.body.appendChild(script);
-    return () => {
-      // Keep the site-wide ad script alive across route changes; it is loaded only once.
-    };
-  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
