@@ -16,6 +16,30 @@ export async function exportMontage(clips: MontageClip[], title: string, onProgr
   const urls: string[] = []; let frame = 0; let currentVideo: HTMLVideoElement | null = null; let currentAudio: HTMLAudioElement | null = null;
   const localUrl = async (url: string) => { const r = await fetch(url); if (!r.ok) throw new Error('Un fichier du montage est indisponible.'); const u = URL.createObjectURL(await r.blob()); urls.push(u); return u; };
   try {
+    // The GENOS intro is rendered into the export itself, not just overlaid in the web player.
+    const introStarted = performance.now();
+    recorder.start(1000);
+    await new Promise<void>((resolve) => {
+      const paintIntro = (now: number) => {
+        const elapsed = Math.min(1, (now - introStarted) / 5000);
+        drawing.fillStyle = '#030107'; drawing.fillRect(0, 0, canvas.width, canvas.height);
+        const trail = drawing.createLinearGradient(0, 0, canvas.width, 0);
+        trail.addColorStop(0, 'rgba(155,77,255,0)');
+        trail.addColorStop(Math.max(0.01, elapsed), 'rgba(194,137,255,.9)');
+        trail.addColorStop(1, 'rgba(155,77,255,0)');
+        drawing.fillStyle = trail; drawing.fillRect(0, 355, canvas.width, 5);
+        drawing.save(); drawing.textAlign = 'center'; drawing.textBaseline = 'middle';
+        drawing.shadowColor = '#9b4dff'; drawing.shadowBlur = 32;
+        drawing.fillStyle = '#fff'; drawing.font = '900 100px Georgia, serif';
+        drawing.globalAlpha = Math.min(1, elapsed * 5, (1 - elapsed) * 8);
+        drawing.fillText('GENOS', canvas.width / 2, canvas.height / 2);
+        drawing.restore();
+        if (now - introStarted < 5000) frame = requestAnimationFrame(paintIntro);
+        else resolve();
+      };
+      frame = requestAnimationFrame(paintIntro);
+    });
+    cancelAnimationFrame(frame);
     // Fetch the first clip before recording, avoiding a blank leading section.
     const first = clips[0]; if (!first) throw new Error('Montage vide.');
     let pendingUrl = await localUrl(first.url);
@@ -29,11 +53,16 @@ export async function exportMontage(clips: MontageClip[], title: string, onProgr
         drawing.fillStyle = 'black'; drawing.fillRect(0,0,canvas.width,canvas.height);
         const scale=Math.min(canvas.width/video.videoWidth,canvas.height/video.videoHeight); const w=video.videoWidth*scale,h=video.videoHeight*scale;
         drawing.drawImage(video,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
+        // Persistent, subtle GENOS watermark is burned into every exported frame.
+        drawing.save(); drawing.textAlign='right'; drawing.textBaseline='top';
+        drawing.font='italic 900 38px Georgia, serif'; drawing.fillStyle='rgba(220,190,255,.78)';
+        drawing.shadowColor='rgba(150,65,255,.7)'; drawing.shadowBlur=12;
+        drawing.fillText('G', canvas.width-38, 28); drawing.restore();
         if (clip.credit) { drawing.fillStyle='white'; drawing.font='32px sans-serif'; drawing.textAlign='center'; drawing.fillText(title,canvas.width/2,canvas.height-80,canvas.width-80); drawing.font='22px sans-serif'; drawing.fillText(clip.credit,canvas.width/2,canvas.height-42); }
         if (clip.caption) { drawing.fillStyle='rgba(0,0,0,.72)'; drawing.fillRect(40,canvas.height-150,canvas.width-80,92); drawing.fillStyle='white'; drawing.font='bold 30px sans-serif'; drawing.textAlign='center'; drawing.textBaseline='middle'; drawing.fillText(clip.caption.slice(0,180),canvas.width/2,canvas.height-104,canvas.width-120); drawing.textBaseline='alphabetic'; }
         onProgress(Math.round(((index + (Number.isFinite(video.duration)?video.currentTime/video.duration:0))/clips.length)*100)); frame=requestAnimationFrame(draw);
       };
-      draw(); if(recorder.state==='inactive') recorder.start(1000); else if(recorder.state==='paused') recorder.resume();
+      draw(); if(recorder.state==='paused') recorder.resume();
       const ended=new Promise<void>((resolve,reject)=>{video.onended=()=>resolve();video.onerror=()=>reject(new Error('Lecture du montage interrompue.'));});
       await video.play(); if(audio) await audio.play();
       await ended; cancelAnimationFrame(frame); audio?.pause(); source.disconnect(); gain.disconnect(); video.pause();
