@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Bookmark, Camera, Clapperboard, Heart, MessageCircle, Pencil, Play, Sparkles, UserRound, Megaphone, Crown, Tags, Rocket } from "lucide-react";
+import { Bookmark, Camera, Clapperboard, MessageCircle, Pencil, Play, Sparkles, UserRound, Megaphone, Crown, Tags, Rocket } from "lucide-react";
 import { Avatar, QueryError, Shell, Verified, seo } from "@/components/genos/ui";
 import { useAuth } from "@/hooks/use-auth";
 import { myProfileQuery } from "@/lib/genos-api";
 import { contentsQuery, type ContentItem, typeLabel } from "@/lib/social-api";
 import { supabase } from "@/integrations/supabase/client";
-import { ContentLink, MyLibrary } from "@/components/genos/content-tools";
+import { ContentLink } from "@/components/genos/content-tools";
 import { ShareButton } from "@/components/genos/social-tools";
 
 export const Route = createFileRoute("/profile")({
@@ -72,7 +72,7 @@ function Profile() {
 
             <nav className="reference-profile-menu" aria-label="Sections de votre profil">
               <a href="#profile-contents" className="reference-menu-item" data-active="true"><Clapperboard /><span>Publications</span></a>
-              <a href="#profile-library" className="reference-menu-item"><Bookmark /><span>Bibliothèque</span></a>
+              <Link to="/library" className="reference-menu-item"><Bookmark /><span>Bibliothèque</span></Link>
               <Link to="/onboarding" className="reference-menu-item"><Pencil /><span>Modifier</span></Link>
               <Link to="/studio" className="reference-menu-item"><Sparkles /><span>Studio</span></Link>
               <Link to="/tarifs" className="reference-menu-item"><Tags /><span>Tarifs</span></Link>
@@ -90,7 +90,6 @@ function Profile() {
               <ProfileWorkList items={visible} loading={works.isLoading} error={works.isError} retry={() => void works.refetch()} empty="Vos publications apparaîtront ici." />
             </section>
 
-            <section id="profile-library" className="reference-section"><div className="reference-section-heading"><h2><Heart />Ma bibliothèque</h2></div><MyLibrary /></section>
           </>
         ) : (
           <div className="reference-empty"><div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-full bg-violet-500/15 text-violet-300"><UserRound size={26} /></div><h1 className="text-xl font-bold text-white">Votre profil commence ici.</h1><p className="mt-2">Choisissez votre nom public et présentez votre univers.</p><Link to="/onboarding" className="reference-cta mt-5 inline-flex px-5 py-2.5 text-xs font-bold">Configurer mon profil</Link></div>
