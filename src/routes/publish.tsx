@@ -1,8 +1,9 @@
 import { FileButton } from "@/components/genos/file-button";
+import { LiveSetupDialog } from "@/components/genos/live-setup-dialog";
 import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Upload, LoaderCircle } from "lucide-react";
+import { Upload, LoaderCircle, Radio } from "lucide-react";
 import { Shell, PageHeading, seo } from "@/components/genos/ui";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
@@ -34,6 +35,7 @@ function Publish() {
   const [short, setShort] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [liveOpen, setLiveOpen] = useState(false);
   const isLongVideo = Boolean(file?.type.startsWith("video/") && !short);
 
   useEffect(() => {
@@ -235,7 +237,7 @@ function Publish() {
                 {error}
               </p>
             )}
-            <Button disabled={busy || !file}>
+            <Button type="submit" disabled={busy || !file} className="w-full sm:w-auto">
               {busy ? (
                 <LoaderCircle className="animate-spin" />
               ) : (
@@ -243,6 +245,11 @@ function Publish() {
               )}
               {busy ? "Publication…" : "Publier maintenant"}
             </Button>
+            <Button type="button" variant="outline" onClick={() => setLiveOpen(true)} className="flex w-full items-center justify-center gap-2 border-red-500/40 bg-red-500/10 text-red-300 hover:bg-red-500/20 hover:text-red-200 sm:w-auto">
+              <Radio className="size-4" />
+              Direct / Live
+            </Button>
+            <LiveSetupDialog open={liveOpen} onOpenChange={setLiveOpen} />
           </form>
         )}
       </section>
