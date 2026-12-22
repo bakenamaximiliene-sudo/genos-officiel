@@ -48,20 +48,14 @@ type Box = "movie_box" | "box_officiel";
 async function scanCommons(query: string, targetBox: Box, limit: number) {
   const searchParams = new URLSearchParams({
     action: "query", format: "json", list: "search", srnamespace: "6",
-    srsearch: `${query.replace(/["\']/g, " ").trim()} filetype:video`,
+    srsearch: `filetype:video ${query.replace(/["\']/g, " ").trim()}`,
     srlimit: String(Math.min(Math.max(limit, 1), 30)),
   });
   const headers = { "User-Agent": "GENOSContentBot/1.0 (https://genos-officiel.lovable.app)", Accept: "application/json" };
   const searchResponse = await fetch(`https://commons.wikimedia.org/w/api.php?${searchParams}`, { headers });
   if (!searchResponse.ok) throw new Error(`Wikimedia Commons a répondu ${searchResponse.status}`);
-  let searchPayload = await searchResponse.json();
-  let results = searchPayload.query?.search ?? [];
-  if (!results.length) {
-    const fallbackParams = new URLSearchParams({ action: "query", format: "json", list: "search", srnamespace: "6", srsearch: "filetype:video", srlimit: String(Math.min(Math.max(limit, 1), 30)) });
-    const fallbackResponse = await fetch(`https://commons.wikimedia.org/w/api.php?${fallbackParams}`, { headers });
-    if (fallbackResponse.ok) { searchPayload = await fallbackResponse.json(); results = searchPayload.query?.search ?? []; }
-  }
-  const titles = results.map((item: any) => item.title).filter(Boolean);
+  const searchPayload = await searchResponse.json();
+  const titles = (searchPayload.query?.search ?? []).map((item: any) => item.title).filter(Boolean);
   if (!titles.length) return { found: 0, accepted: 0, rejected: 0, query, targetBox };
   const infoParams = new URLSearchParams({
     action: "query", format: "json", prop: "imageinfo", titles: titles.join("|"),
@@ -146,10 +140,10 @@ async function scheduledRun() {
   const { data: settings } = await db.from("genos_content_bot_settings").select("enabled").eq("id", true).single();
   if (!settings?.enabled) return { skipped: true, reason: "Robot en pause" };
   const searches = [
-    { q: '"short film"', box: "movie_box" as Box },
-    { q: '"animated film"', box: "movie_box" as Box },
-    { q: '"documentary film"', box: "box_officiel" as Box },
-    { q: '"educational film"', box: "box_officiel" as Box },
+    { q: "short film", box: "movie_box" as Box },
+    { q: "animated film", box: "movie_box" as Box },
+    { q: "documentary film", box: "box_officiel" as Box },
+    { q: "educational film", box: "box_officiel" as Box },
   ];
   const scans = [];
   for (const item of searches) {
