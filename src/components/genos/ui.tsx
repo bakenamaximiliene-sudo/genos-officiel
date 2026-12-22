@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import {
-  ArrowRight, BadgeCheck, ChevronRight, Clapperboard, Compass, Film, LogOut, Menu, Search, Sparkles, UserRound, Users, X, House, Plus, Cast, MoreVertical, Bell, Crown, Bookmark, Megaphone, ShieldCheck, CircleHelp, Vote, Languages, ChevronDown, Wallet,
+  ArrowRight, BadgeCheck, ChevronRight, Clapperboard, Compass, Film, LogOut, Menu, Search, Sparkles, UserRound, Users, X, House, Plus, Cast, MoreVertical, Bell, Crown, Bookmark, Megaphone, ShieldCheck, CircleHelp, Vote, Languages, ChevronDown, Wallet, Tv,
 } from "lucide-react";
 import { SignedIn, SignedOut, useAuth } from "@/hooks/use-auth";
 import type { CreatorSummary } from "@/lib/genos-api";
@@ -100,6 +100,7 @@ function Header({ reference = false }: { reference?: boolean }) {
       <nav className="genos-menu-grid" aria-label="Fonctionnalités GENOS">
         <Link to="/studio" onClick={closeMenu}><Sparkles /><span>Créateur Studio</span></Link>
         <Link to="/movie-box" onClick={closeMenu}><Film /><span>Movie Box</span></Link>
+        <Link to="/box-officiel" onClick={closeMenu}><Tv /><span>Box officiel</span></Link>
         <Link to="/shorts" onClick={closeMenu}><Clapperboard /><span>Shorts</span></Link>
         <Link to="/profile" hash="profile-contents" onClick={closeMenu}><Clapperboard /><span>Mes contenus</span></Link>
         <Link to="/premium" onClick={closeMenu}><Crown /><span>Premium</span></Link>
