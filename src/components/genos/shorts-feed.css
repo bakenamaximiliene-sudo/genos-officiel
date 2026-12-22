@@ -1259,3 +1259,27 @@
     border-radius: 999px;
   }
 }
+
+
+/* Commentaires complets sur mobile et ordinateur : une seule liste et un seul champ. */
+.genos-responsive-comments__desktop { display: block !important; }
+.genos-responsive-comments__mobile { display: none !important; }
+.genos-responsive-comments { width: 100%; min-width: 0; }
+.comments-panel--embedded { display: block; height: auto; max-height: none; overflow: visible; }
+.comments-panel--embedded .comments-panel__header { display: flex !important; }
+.comments-panel--embedded .comments-panel__list { display: block !important; max-height: min(60vh, 720px); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.comments-panel--embedded .comments-panel__reactions { display: flex !important; }
+.comments-panel--embedded .comments-panel__footer { display: block !important; }
+@media (max-width: 639px) {
+  .comments-panel--embedded .comments-panel__header { min-height: 54px; padding: .8rem .75rem; }
+  .comments-panel--embedded .comments-panel__list { max-height: 52vh; padding: .8rem .65rem; }
+  .comments-panel--embedded .comments-panel__row { gap: .55rem; margin-bottom: .9rem; }
+  .comments-panel--embedded .comments-panel__avatar { width: 2.25rem !important; height: 2.25rem !important; }
+  .comments-panel--embedded .comments-panel__bubble { font-size: .88rem; }
+  .comments-panel--embedded .comments-panel__footer { padding: .55rem .6rem calc(.55rem + env(safe-area-inset-bottom, 0px)); }
+  .comments-panel--embedded .comments-panel__reactions { gap: .25rem; overflow-x: auto; }
+  .comments-panel--embedded .comments-panel__reactions button { width: 32px; height: 32px; flex: 0 0 32px; font-size: 1rem; }
+  .comments-panel--embedded .comments-panel__composer-field { min-height: 46px; }
+  .comments-panel--embedded .comments-panel__composer textarea { min-height: 44px; max-height: 92px; font-size: 16px; }
+  .comments-panel--embedded .comments-panel__composer .comments-panel__send { width: 46px; height: 46px; flex-basis: 46px; }
+}
