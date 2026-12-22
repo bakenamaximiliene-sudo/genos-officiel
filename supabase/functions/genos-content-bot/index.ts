@@ -165,7 +165,7 @@ Deno.serve(async (req: Request) => {
     const body = await req.json();
     const action = String(body.action ?? "");
     const scheduled = action === "scheduled_run";
-    const publicAction = action === "public_search";
+    const publicAction = action === "public_search" || action === "public_catalog";
     if (!publicAction && !await authorize(req, scheduled)) return json({ error: "Accès refusé" }, 401);
 
     if (action === "stats") return json(await stats());
