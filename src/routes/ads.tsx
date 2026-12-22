@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { myProfileQuery } from "@/lib/genos-api";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { translateText, useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/ads")({
   head: () => seo("Publicité — GENOS", "Créez et gérez vos campagnes publicitaires GENOS."),
@@ -23,6 +24,8 @@ const CTA_OPTIONS = ["En savoir plus", "Visiter", "Installer", "Acheter", "S'ins
 type AdCreation = { id: number; title: string; content_type: string; poster_path: string | null; image_url: string | null };
 
 function AdsDashboard() {
+  const { language } = useLanguage();
+  const tr = (value: string) => translateText(language, value);
   const { user, loading } = useAuth();
   const client = useQueryClient();
   const profile = useQuery(myProfileQuery(user?.id ?? null));
