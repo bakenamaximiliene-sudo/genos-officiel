@@ -46,17 +46,24 @@ async function authorize(req: Request, scheduled: boolean): Promise<boolean> {
 }
 type Box = "movie_box" | "box_officiel";
 async function scanCommons(query: string, targetBox: Box, limit: number) {
-  const params = new URLSearchParams({
-    action: "query", format: "json", generator: "search",
-    gsrsearch: `filemime:video ${query}`, gsrnamespace: "6",
-    gsrlimit: String(Math.min(Math.max(limit, 1), 30)), gsrsort: "timestamp", gsrorder: "descending",
-    prop: "imageinfo", iiprop: "url|size|mime|extmetadata", iiurlwidth: "640",
+  const searchParams = new URLSearchParams({
+    action: "query", format: "json", list: "search", srnamespace: "6",
+    srsearch: query.replace(/["']/g, " ").trim(),
+    srlimit: String(Math.min(Math.max(limit, 1), 30)),
   });
-  const response = await fetch(`https://commons.wikimedia.org/w/api.php?${params}`, {
-    headers: { "User-Agent": "GENOSContentBot/1.0 (https://genos-officiel.lovable.app)", Accept: "application/json" },
+  const headers = { "User-Agent": "GENOSContentBot/1.0 (https://genos-officiel.lovable.app)", Accept: "application/json" };
+  const searchResponse = await fetch(`https://commons.wikimedia.org/w/api.php?${searchParams}`, { headers });
+  if (!searchResponse.ok) throw new Error(`Wikimedia Commons a répondu ${searchResponse.status}`);
+  const searchPayload = await searchResponse.json();
+  const titles = (searchPayload.query?.search ?? []).map((item: any) => item.title).filter(Boolean);
+  if (!titles.length) return { found: 0, accepted: 0, rejected: 0, query, targetBox };
+  const infoParams = new URLSearchParams({
+    action: "query", format: "json", prop: "imageinfo", titles: titles.join("|"),
+    iiprop: "url|size|mime|extmetadata", iiurlwidth: "640",
   });
-  if (!response.ok) throw new Error(`Wikimedia Commons a répondu ${response.status}`);
-  const payload = await response.json();
+  const infoResponse = await fetch(`https://commons.wikimedia.org/w/api.php?${infoParams}`, { headers });
+  if (!infoResponse.ok) throw new Error(`Métadonnées Commons indisponibles (${infoResponse.status})`);
+  const payload = await infoResponse.json();
   const pages = Object.values(payload.query?.pages ?? {}) as any[];
   let accepted = 0, rejected = 0;
   for (const page of pages) {
@@ -66,7 +73,7 @@ async function scanCommons(query: string, targetBox: Box, limit: number) {
     const licenseName = plain(meta.LicenseShortName?.value);
     const licenseUrl = plain(meta.LicenseUrl?.value);
     if (!safeLicense(licenseName, licenseUrl)) { rejected++; continue; }
-    const title = plain(String(page.title ?? "").replace(/^File:/, "").replace(/\.[^.]+$/, ""));
+    const title = plain(String(page.title ?? "").replace(/^File:/, "").replace(/\\.[^.]+$/, ""));
     const artist = plain(meta.Artist?.value);
     const credit = plain(meta.Credit?.value);
     const attribution = [artist ? `Auteur : ${artist}` : "", credit, `Licence : ${licenseName}`, info.descriptionurl].filter(Boolean).join(" · ");
