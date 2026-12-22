@@ -48,7 +48,7 @@ type Box = "movie_box" | "box_officiel";
 async function scanCommons(query: string, targetBox: Box, limit: number) {
   const searchParams = new URLSearchParams({
     action: "query", format: "json", list: "search", srnamespace: "6",
-    srsearch: query.replace(/["']/g, " ").trim(),
+    srsearch: `${query.replace(/["\']/g, " ").trim()} filetype:video`,
     srlimit: String(Math.min(Math.max(limit, 1), 30)),
   });
   const headers = { "User-Agent": "GENOSContentBot/1.0 (https://genos-officiel.lovable.app)", Accept: "application/json" };
