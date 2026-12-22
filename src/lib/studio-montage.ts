@@ -16,6 +16,9 @@ export async function exportMontage(clips: MontageClip[], title: string, onProgr
   const urls: string[] = []; let frame = 0; let currentVideo: HTMLVideoElement | null = null; let currentAudio: HTMLAudioElement | null = null;
   const localUrl = async (url: string) => { const r = await fetch(url); if (!r.ok) throw new Error('Un fichier du montage est indisponible.'); const u = URL.createObjectURL(await r.blob()); urls.push(u); return u; };
   try {
+    // Fetch the first clip before recording so network delay cannot create a blank tail.
+    const first = clips[0]; if (!first) throw new Error('Montage vide.');
+    let pendingUrl = await localUrl(first.url);
     // The GENOS intro is rendered into the export itself, not just overlaid in the web player.
     const introStarted = performance.now();
     recorder.start(1000);
@@ -40,9 +43,6 @@ export async function exportMontage(clips: MontageClip[], title: string, onProgr
       frame = requestAnimationFrame(paintIntro);
     });
     cancelAnimationFrame(frame);
-    // Fetch the first clip before recording, avoiding a blank leading section.
-    const first = clips[0]; if (!first) throw new Error('Montage vide.');
-    let pendingUrl = await localUrl(first.url);
     for (const [index, clip] of clips.entries()) {
       const video = document.createElement('video'); currentVideo = video; video.playsInline = true; video.preload = 'auto'; video.src = pendingUrl;
       await new Promise<void>((resolve,reject) => { video.onloadeddata=()=>resolve(); video.onerror=()=>reject(new Error('Une scène ne peut pas être lue.')); video.load(); });
