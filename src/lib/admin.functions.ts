@@ -11,14 +11,10 @@ function isOfficialGenosAccount(claims: unknown) {
 }
 
 async function hasAdminAccess(context: { userId: string; claims: unknown }) {
- const { supabaseAdmin: db } = await import('@/integrations/supabase/client.server');
- const { data, error } = await db.from('user_roles')
-  .select('user_id')
-  .eq('user_id', context.userId)
-  .eq('role', 'admin')
-  .maybeSingle();
- if (error) throw new Error('Vérification des autorisations administrateur impossible.');
- return Boolean(data) || isOfficialGenosAccount(context.claims);
+ // Dashboard access is tied exclusively to the authenticated GENOS Official account.
+ // The user's normal Supabase account password authenticates the session; no shared
+ // dashboard password or client-side email check is used as an authorization control.
+ return isOfficialGenosAccount(context.claims);
 }
 
 export const getAdminAccess=createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
