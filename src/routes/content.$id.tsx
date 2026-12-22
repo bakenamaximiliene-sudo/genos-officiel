@@ -61,7 +61,7 @@ function Content() {
             {isRegularVideo ? (
               <section className="min-h-screen bg-[#09080d] text-white">
                 <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-white/10 bg-[#09080d]/95 px-3 backdrop-blur sm:px-6">
-                  <Link to="/" aria-label=tr("Retour à l’accueil") className="grid h-10 w-10 place-items-center rounded-full hover:bg-white/10"><ArrowLeft size={22} /></Link>
+                  <Link to="/" aria-label={tr("Retour à l’accueil")} className="grid h-10 w-10 place-items-center rounded-full hover:bg-white/10"><ArrowLeft size={22} /></Link>
                   <Link to="/" className="text-xl font-black tracking-tight">GEN<span className="text-violet-400">▶</span>S</Link>
                   <span className="text-sm text-zinc-400">Vidéos</span>
                 </header>
@@ -110,7 +110,7 @@ function Content() {
             ) : (
               <>
             <header className="movie-watch-header">
-              <Link to="/movie-box" className="movie-watch-back" aria-label=tr("Retour à Movie Box")><ArrowLeft size={23} /></Link>
+              <Link to="/movie-box" className="movie-watch-back" aria-label={tr("Retour à Movie Box")}><ArrowLeft size={23} /></Link>
               <Link to="/movie-box" className="movie-watch-brand" aria-label="GENOS Movie Box">
                 <span>GEN<span className="movie-watch-brand-play">▶</span>S</span>
                 <small>Movie Box</small>
@@ -119,7 +119,7 @@ function Content() {
               <span className="movie-watch-quality">GENOS</span>
             </header>
 
-            <section className="movie-watch-player-section" aria-label=tr("Lecteur vidéo")>
+            <section className="movie-watch-player-section" aria-label={tr("Lecteur vidéo")}>
               {playbackUrl ? (
                 <div className="movie-watch-player-frame">
                   <Player
