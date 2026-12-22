@@ -6,6 +6,8 @@ import { Logo } from "@/components/genos/ui";
 
 // Always return production users to the published GENOS domain, never to a Lovable preview or localhost.
 const GENOS_AUTH_REDIRECT = "https://genos-officiel.lovable.app/auth/callback";
+const GENOS_ADMIN_EMAIL = "billongekengjosephmariedevaleu@gmail.com";
+const GENOS_ADMIN_SESSION_MODE_KEY = "genos_admin_session_mode";
 
 export function AuthFrame({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
   return (
@@ -67,6 +69,8 @@ export function EmailAuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberAdmin, setRememberAdmin] = useState(true);
+  const isAdminLogin = mode === "sign-in" && email.trim().toLowerCase() === GENOS_ADMIN_EMAIL;
   const [age, setAge] = useState("");
   const [country, setCountry] = useState("");
   const [gender, setGender] = useState<"male" | "female" | "">("");
@@ -102,6 +106,12 @@ export function EmailAuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
     setBusy(true);
     try {
     if (mode === "sign-in") {
+      if (isAdminLogin && typeof window !== "undefined") {
+        window.localStorage.setItem(GENOS_ADMIN_SESSION_MODE_KEY, rememberAdmin ? "persistent" : "session");
+        const authKey = "sb-slajonfkgihscfdvwqyy-auth-token";
+        window.localStorage.removeItem(authKey);
+        window.sessionStorage.removeItem(authKey);
+      }
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       setBusy(false);
       if (error) return setMsg({ ok: false, text: error.message.includes("confirm") ? "Confirmez d’abord votre e-mail via le lien reçu." : "E-mail ou mot de passe incorrect." });
@@ -160,6 +170,7 @@ export function EmailAuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
             <div className="mb-2"><h2 className="text-sm font-semibold text-white">{mode === "sign-up" ? stepTitles[0] : "Bienvenue sur GENOS"}</h2>{mode === "sign-up" && <p className="mt-1 text-xs text-zinc-400">{stepDescriptions[0]}</p>}</div>
             <label className="block"><span className="mb-2 block text-xs font-medium text-zinc-300">E-mail</span><input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="genos-input" autoComplete="email" /></label>
             <label className="block"><span className="mb-2 block text-xs font-medium text-zinc-300">Mot de passe</span><input type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} className="genos-input" autoComplete={mode === "sign-in" ? "current-password" : "new-password"} /></label>
+            {isAdminLogin && <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-violet-400/20 bg-violet-500/[.06] p-3 text-xs text-zinc-200"><input type="checkbox" checked={rememberAdmin} onChange={(e) => setRememberAdmin(e.target.checked)} className="accent-violet-500" /><span><span className="block font-semibold">Se souvenir de moi</span><span className="mt-0.5 block text-zinc-400">Garder ma session administrateur sur cet appareil.</span></span></label>}
           </>
         ) : step === 1 ? (
           <div className="space-y-3"><h2 className="text-sm font-semibold text-white">{stepTitles[1]}</h2><p className="text-xs text-zinc-400">{stepDescriptions[1]}</p><label className="block"><span className="mb-2 block text-xs font-medium text-zinc-300">Votre âge</span><input type="number" required min={13} max={120} value={age} onChange={(e) => setAge(e.target.value)} className="genos-input" placeholder="Ex. 24" inputMode="numeric" /></label></div>
