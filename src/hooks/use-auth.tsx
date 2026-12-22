@@ -9,7 +9,7 @@ const AuthContext = createContext<AuthState>({ user: null, session: null, loadin
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
-  const [suspension, setSuspension] = useState<{ reason: string } | null>(null);\n  const [suspension, setSuspension] = useState<{ reason: string } | null>(null);
+  const [suspension, setSuspension] = useState<{ reason: string } | null>(null);
   const client = useQueryClient();
   const previousUser = useRef<string | null | undefined>(undefined);
 
