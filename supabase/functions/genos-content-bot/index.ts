@@ -19,7 +19,7 @@ function plain(value: unknown): string {
 }
 function safeLicense(name: string, url: string): boolean {
   const n = name.trim().toLowerCase();
-  if (!url.startsWith("https://") || n.includes("non-commercial") || n.includes("noncommercial") || n.includes("no-derivatives") || n.includes("nd ")) return false;
+  if (!url.startsWith("https://") || n.includes("non-commercial") || n.includes("noncommercial") || n.includes("no-derivatives") || n.includes("cc by-nc") || n.includes("cc by-nd")) return false;
   return n.startsWith("cc by") || n.startsWith("cc0") || n.includes("public domain");
 }
 async function sha256(value: string): Promise<string> {
@@ -95,8 +95,12 @@ async function publishApproved(limit: number) {
   monday.setUTCDate(monday.getUTCDate() - ((day + 6) % 7));
   const { count: weeklyCount } = await db.from("genos_content_bot_items").select("id", { count: "exact", head: true })
     .eq("status", "published").gte("published_at", monday.toISOString());
+  const utcDayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())).toISOString();
+  const { count: dailyCount } = await db.from("genos_content_bot_items").select("id", { count: "exact", head: true })
+    .eq("status", "published").gte("published_at", utcDayStart);
   const remaining = Math.max(0, settings.weekly_target - (weeklyCount ?? 0));
-  const cap = Math.min(limit, settings.daily_publish_limit, remaining);
+  const dailyRemaining = Math.max(0, settings.daily_publish_limit - (dailyCount ?? 0));
+  const cap = Math.min(limit, dailyRemaining, remaining);
   if (!cap) return { published: 0, weeklyCount: weeklyCount ?? 0, reason: "Objectif hebdomadaire atteint" };
   const { data: items, error } = await db.from("genos_content_bot_items").select("id,title,source")
     .eq("status", "approved").eq("rights_confirmed", true).eq("commercial_use", true)
@@ -154,7 +158,8 @@ Deno.serve(async (req: Request) => {
     const body = await req.json();
     const action = String(body.action ?? "");
     const scheduled = action === "scheduled_run";
-    if (!await authorize(req, scheduled)) return json({ error: "Accès refusé" }, 401);
+    const publicAction = action === "public_search";
+    if (!publicAction && !await authorize(req, scheduled)) return json({ error: "Accès refusé" }, 401);
 
     if (action === "stats") return json(await stats());
     if (action === "set_enabled") {
