@@ -199,7 +199,7 @@ Deno.serve(async (req: Request) => {
         genre: String(body.genre ?? "Film indépendant"), duration_seconds: Number(body.duration_seconds) || null,
         tvmaze_show_id: Number(body.tvmaze_show_id) || null, tvmaze_episode_id: Number(body.tvmaze_episode_id) || null,
         season_number: Number(body.season_number) || null, episode_number: Number(body.episode_number) || null,
-        status: "approved", metadata: { imported_by_admin: true, rights_evidence: rightsEvidence },
+        status: "approved", metadata: { imported_by_admin: true, rights_evidence: rightsEvidence, show_title: String(body.show_title ?? ""), show_synopsis: String(body.show_synopsis ?? "") },
       }, { onConflict: "source,external_id" });
       if (error) throw error;
       return json({ added: true, title });
