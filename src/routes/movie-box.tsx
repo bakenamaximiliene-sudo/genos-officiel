@@ -243,7 +243,7 @@ function MovieBox() {
           ))}
         </div>
 
-        <TvmazeSearchResults query={searchQuery} language={language} />
+        
         <MovieBoxShelf kind="trending" title={language === "fr" ? "Tendances" : "Trending"} items={shelfTrendingItems} loading={featureQuery.isLoading} error={featureQuery.isError} retry={() => void featureQuery.refetch()} />
         <AAdsPlacement placement="moviebox" />
         <SponsoredAd />
@@ -253,7 +253,7 @@ function MovieBox() {
           <div className="reference-section-heading reference-feed-heading">
             <div><h2><Clapperboard />{searchQuery ? t("search.contentLabel") : t("movie.latest")}</h2></div>
           </div>
-          {catalog.isLoading ? <Skeletons count={4} /> : catalog.isError ? (
+          {searchQuery ? <>{catalog.isLoading ? <Skeletons count={4} /> : catalog.isError ? <QueryError retry={() => void catalog.refetch()} /> : <TvmazeSearchResults query={searchQuery} creations={items} language={language} />}</> : catalog.isLoading ? <Skeletons count={4} /> : catalog.isError ? (
             <QueryError retry={() => void catalog.refetch()} />
           ) : items.length ? (
             <>
