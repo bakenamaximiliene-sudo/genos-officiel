@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, AudioLines, Download, Film, Music2, Plus, Save, Scissors, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, AudioLines, Download, Film, Music2, Plus, Save, Scissors, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,7 +10,7 @@ import type { Database } from "@/integrations/supabase/types";
 type Project = Database["public"]["Tables"]["projects"]["Row"];
 type Scene = Database["public"]["Tables"]["scenes"]["Row"];
 
-export function StudioMobileEditor({ project, scenes, userId, onSaved, onRegenerate }: { project: Project; scenes: Scene[]; userId: string; onSaved: () => Promise<void>; onRegenerate: (sceneId: string, prompt: string) => Promise<void> }) {
+export function StudioMobileEditor({ project, scenes, userId, onSaved, onRegenerate, onClose, onPublishReady }: { project: Project; scenes: Scene[]; userId: string; onSaved: () => Promise<void>; onRegenerate: (sceneId: string, prompt: string) => Promise<void>; onClose: () => void; onPublishReady: () => void }) {
   const [selectedId, setSelectedId] = useState(scenes[0]?.id ?? "");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -23,7 +23,7 @@ export function StudioMobileEditor({ project, scenes, userId, onSaved, onRegener
   const [exportUrl, setExportUrl] = useState("");
   const ordered = useMemo(() => [...scenes].sort((a,b) => a.position-b.position), [scenes]);
   const selected = ordered.find(s => s.id === selectedId) ?? ordered[0];
-  useEffect(() => { if (!selectedId && ordered[0]) { setSelectedId(ordered[0].id); setTitle(ordered[0].title); setDescription(ordered[0].description); setDialogue(ordered[0].dialogue ?? ""); setVisualPrompt(ordered[0].visual_prompt ?? ordered[0].description); } }, [ordered, selectedId]);
+  useEffect(() => { const first = ordered.find(s => s.id === selectedId) ?? ordered[0]; if (first && !title) { setSelectedId(first.id); setTitle(first.title); setDescription(first.description); setDialogue(first.dialogue ?? ""); setVisualPrompt(first.visual_prompt ?? first.description); } }, [ordered, selectedId, title]);
 
   const choose = (scene: Scene) => {
     setSelectedId(scene.id); setTitle(scene.title); setDescription(scene.description);
@@ -93,14 +93,14 @@ export function StudioMobileEditor({ project, scenes, userId, onSaved, onRegener
       const url = await uploadStudioFile(userId, project.id, file);
       const { error } = await supabase.from("projects").update({ final_video_url: url, pipeline_stage: "completed", montage_order: ordered.filter(s => s.video_url).map(s => s.id), updated_at: new Date().toISOString() }).eq("id", project.id);
       if (error) throw error;
-      setExportUrl(url); await onSaved(); toast.success("Montage exporté et enregistré dans le projet.");
+      setExportUrl(url); await onSaved(); toast.success("Montage prêt. Complétez les informations pour publier."); onPublishReady();
     } catch (error) { toast.error(error instanceof Error ? error.message : "Export impossible."); }
     finally { setBusy(""); }
   };
 
-  return <section className="space-y-5 rounded-2xl border border-violet-500/30 bg-[#09090d] p-3 text-white sm:p-5">
-    <header className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-[.2em] text-cyan-300">GENOS Studio · Montage</p><h2 className="text-xl font-bold sm:text-2xl">Éditeur vidéo</h2><p className="text-xs text-zinc-400">Modifiez vos scènes, dialogues et sons puis exportez une nouvelle vidéo.</p></div><span className="rounded-full bg-violet-500/15 px-3 py-1 text-xs text-violet-200">{ordered.length} scènes</span></header>
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(280px,.7fr)]">
+  return <section className="fixed inset-0 z-[100] flex h-[100dvh] flex-col overflow-y-auto bg-[#111114] p-3 text-white sm:p-5">
+    <header className="sticky top-0 z-20 -mx-3 flex items-center justify-between gap-2 border-b border-zinc-800 bg-[#111114]/95 px-2 py-2 backdrop-blur sm:-mx-5 sm:px-5"><div className="flex min-w-0 items-center gap-3"><Button type="button" variant="ghost" size="icon" onClick={onClose} aria-label="Fermer l’éditeur"><ArrowLeft/></Button><div className="min-w-0"><p className="truncate text-sm font-semibold">{project.title}</p><p className="text-[11px] text-zinc-400">GENOS Studio · Montage · {ordered.length} scènes</p></div></div><Button type="button" disabled={!!busy} onClick={()=>void exportVideo()} className="shrink-0 bg-cyan-400 text-black hover:bg-cyan-300"><Film size={16}/>{busy==="export"?`Préparation ${progress}%`:"Publier"}</Button></header>
+    <div className="mx-auto grid w-full max-w-6xl flex-1 gap-4 py-3 lg:grid-cols-[minmax(0,1.3fr)_minmax(280px,.7fr)]">
       <div className="space-y-3">
         <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-xl bg-black">
           {selected?.video_url ? <video key={selected.id} src={selected.video_url} controls playsInline className="h-full w-full object-contain" /> : selected?.image_url ? <img src={selected.image_url} alt={selected.title} className="h-full w-full object-contain" /> : <div className="text-center text-zinc-500"><Film className="mx-auto mb-2" /><p>Aucun aperçu pour cette scène</p></div>}
@@ -131,7 +131,7 @@ export function StudioMobileEditor({ project, scenes, userId, onSaved, onRegener
       <form onSubmit={addScene} className="space-y-3 rounded-xl border border-zinc-800 p-3"><h3 className="flex items-center gap-2 font-semibold"><Plus size={17}/>Ajouter une scène</h3><input required value={newTitle} onChange={e=>setNewTitle(e.target.value)} placeholder="Titre de la scène" className="w-full rounded-lg border border-zinc-700 bg-zinc-900 p-3 text-sm" /><textarea required value={newDescription} onChange={e=>setNewDescription(e.target.value)} placeholder="Décris la nouvelle scène…" className="min-h-20 w-full rounded-lg border border-zinc-700 bg-zinc-900 p-3 text-sm"/><Button disabled={!!busy}><Plus size={16}/>Créer la scène</Button></form>
       <div className="space-y-3 rounded-xl border border-zinc-800 p-3"><h3 className="flex items-center gap-2 font-semibold"><AudioLines size={17}/>Sons du montage</h3><label className="flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-700 p-3 text-sm"><Music2 size={17}/>Importer le son d’ouverture<input type="file" accept="audio/*" className="sr-only" onChange={e=>void uploadAudio(e.target.files?.[0],"intro")}/></label>{project.intro_audio_url&&<div className="space-y-2"><audio controls src={project.intro_audio_url} className="w-full"/><Button type="button" size="sm" variant="outline" disabled={!!busy} onClick={async()=>{setBusy("intro-remove");await supabase.from("projects").update({intro_audio_url:null,final_video_url:null,pipeline_stage:"editing"}).eq("id",project.id);await onSaved();setBusy("");}}>Supprimer le son d’ouverture</Button></div>}<label className="flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-700 p-3 text-sm"><Music2 size={17}/>Importer le son de fin<input type="file" accept="audio/*" className="sr-only" onChange={e=>void uploadAudio(e.target.files?.[0],"outro")}/></label>{project.outro_audio_url&&<div className="space-y-2"><audio controls src={project.outro_audio_url} className="w-full"/><Button type="button" size="sm" variant="outline" disabled={!!busy} onClick={async()=>{setBusy("outro-remove");await supabase.from("projects").update({outro_audio_url:null,final_video_url:null,pipeline_stage:"editing"}).eq("id",project.id);await onSaved();setBusy("");}}>Supprimer le son de fin</Button></div>}<p className="text-xs text-zinc-400">Les sons d’ouverture et de fin sont conservés dans le projet et intégrés à l’export.</p></div>
     </div>
-    <div className="flex flex-wrap items-center gap-3 border-t border-zinc-800 pt-4"><Button disabled={!!busy} onClick={()=>void exportVideo()}><Scissors size={16}/>{busy==="export" ? `Export en cours · ${progress}%` : "Exporter le montage"}</Button>{exportUrl&&<a href={exportUrl} download className="inline-flex items-center gap-2 text-sm text-cyan-300"><Download size={16}/>Télécharger la vidéo finale</a>}</div>
+    <div className="sticky bottom-0 mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-zinc-800 bg-[#111114] py-3"><span className="text-xs text-zinc-400">Les changements sont enregistrés dans votre projet.</span><div className="flex items-center gap-2">{exportUrl&&<a href={exportUrl} download className="inline-flex items-center gap-2 text-xs text-cyan-300"><Download size={15}/>Télécharger</a>}<Button disabled={!!busy} onClick={()=>void exportVideo()} className="bg-cyan-400 text-black hover:bg-cyan-300"><Film size={16}/>{busy==="export" ? `Préparation · ${progress}%` : "Publier"}</Button></div></div>
     {busy==="export"&&<progress value={progress} max={100} className="h-2 w-full"/>}
   </section>;
 }
