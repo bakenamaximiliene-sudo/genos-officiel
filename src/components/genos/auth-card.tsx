@@ -106,11 +106,13 @@ export function EmailAuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
     setBusy(true);
     try {
     if (mode === "sign-in") {
-      if (isAdminLogin && typeof window !== "undefined") {
-        window.localStorage.setItem(GENOS_ADMIN_SESSION_MODE_KEY, rememberAdmin ? "persistent" : "session");
-        const authKey = "sb-slajonfkgihscfdvwqyy-auth-token";
-        window.localStorage.removeItem(authKey);
-        window.sessionStorage.removeItem(authKey);
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem(GENOS_ADMIN_SESSION_MODE_KEY, isAdminLogin && !rememberAdmin ? "session" : "persistent");
+        if (isAdminLogin) {
+          const authKey = "sb-slajonfkgihscfdvwqyy-auth-token";
+          window.localStorage.removeItem(authKey);
+          window.sessionStorage.removeItem(authKey);
+        }
       }
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       setBusy(false);
