@@ -107,7 +107,7 @@ function Header({ reference = false }: { reference?: boolean }) {
         <Link to="/vote" onClick={closeMenu}><Vote /><span>Vote Anime</span></Link>
         <Link to="/ads" onClick={closeMenu}><Megaphone /><span>Publicité</span></Link>
         <Link to="/profile" hash="profile-contents" onClick={closeMenu}><Wallet /><span>Booster mes contenus</span></Link>
-        <Link to="/profile" hash="profile-library" onClick={closeMenu}><Bookmark /><span>Favoris & bibliothèque</span></Link>
+        <Link to="/library" onClick={closeMenu}><Bookmark /><span>Ma bibliothèque</span></Link>
         <Link to="/search" onClick={closeMenu}><Search /><span>Découvrir les créateurs</span></Link>
         {(adminAccess.data?.isAdmin || user.email?.toLowerCase() === "billongekengjosephmariedevaleu@gmail.com") && <Link to="/admin" onClick={closeMenu}><ShieldCheck /><span>Tableau de bord</span></Link>}
       </nav>
