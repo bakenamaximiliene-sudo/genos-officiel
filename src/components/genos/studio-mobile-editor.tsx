@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowUp, AudioLines, Download, Film, Music2, Plus, Save, Scissors, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,7 @@ export function StudioMobileEditor({ project, scenes, userId, onSaved }: { proje
   const [exportUrl, setExportUrl] = useState("");
   const ordered = useMemo(() => [...scenes].sort((a,b) => a.position-b.position), [scenes]);
   const selected = ordered.find(s => s.id === selectedId) ?? ordered[0];
+  useEffect(() => { if (!selectedId && ordered[0]) { setSelectedId(ordered[0].id); setTitle(ordered[0].title); setDescription(ordered[0].description); setDialogue(ordered[0].dialogue ?? ""); setVisualPrompt(ordered[0].visual_prompt ?? ordered[0].description); } }, [ordered, selectedId]);
 
   const choose = (scene: Scene) => {
     setSelectedId(scene.id); setTitle(scene.title); setDescription(scene.description);
