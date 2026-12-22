@@ -67,23 +67,15 @@ export function CommentsDialog({id,title,open,onOpenChange}:{id:number;title:str
 }
 
 export function ResponsiveComments({id,title}:{id:number;title:string}) {
- const [open,setOpen]=useState(false);
- const count=useQuery(commentsQuery(id));
  return (
   <div className="genos-responsive-comments">
-   <div className="genos-responsive-comments__mobile">
-    <button type="button" className="genos-mobile-comments-trigger" onClick={()=>setOpen(true)}>
-     <MessageCircle size={20} />
-     <span>Voir les commentaires</span>
-     <strong>{count.data?.length??0}</strong>
-    </button>
-    <CommentsDialog id={id} title={title} open={open} onOpenChange={setOpen} />
-   </div>
+   <div className="genos-responsive-comments__desktop"><Comments id={id} /></div>
+   <div className="genos-responsive-comments__mobile"><Comments id={id} mode="compact" /></div>
   </div>
  );
 }
 
-export function Comments({id,mode='embedded',enabled=true}:{id:number;mode?:'embedded'|'sheet';enabled?:boolean}) {
+export function Comments({id,mode='embedded',enabled=true}:{id:number;mode?:'embedded'|'sheet'|'compact';enabled?:boolean}) {
  const q=useQuery(commentsQuery(id,enabled));
  const {user}=useAuth();
  const mine=useQuery(myProfileQuery(user?.id??null));
@@ -91,6 +83,7 @@ export function Comments({id,mode='embedded',enabled=true}:{id:number;mode?:'emb
  const [body,setBody]=useState('');
  const [busy,setBusy]=useState(false);
  const isSheet=mode==='sheet';
+ const isCompact=mode==='compact';
  function addQuickReaction(emoji:string) { setBody((value)=>`${value}${emoji}`); }
 
  async function submitComment(event:FormEvent<HTMLFormElement>) {
@@ -112,7 +105,7 @@ export function Comments({id,mode='embedded',enabled=true}:{id:number;mode?:'emb
  }
 
  return (
-  <section className={`comments-panel ${isSheet?'comments-panel--sheet':'comments-panel--embedded'}`}>
+  <section className={`comments-panel ${isSheet?'comments-panel--sheet':isCompact?'comments-panel--compact':'comments-panel--embedded'}`}>
    <header className="comments-panel__header">
     {isSheet&&<span className="comments-panel__handle" aria-hidden="true" />}
     {isSheet&&<MessageCircle className="comments-panel__title-icon" size={22} />}
