@@ -69,8 +69,7 @@ export function CommentsDialog({id,title,open,onOpenChange}:{id:number;title:str
 export function ResponsiveComments({id}:{id:number;title:string}) {
  return (
   <div className="genos-responsive-comments">
-   <div className="genos-responsive-comments__desktop"><Comments id={id} /></div>
-   <div className="genos-responsive-comments__mobile"><Comments id={id} mode="compact" /></div>
+   <Comments id={id} />
   </div>
  );
 }
@@ -205,31 +204,50 @@ export function Player({url,id,title="Vidéo GENOS",posterUrl=null,episodeId=nul
  const isDrama=normalizedType==="drama";
  useEffect(()=>{setIntroPending(isMovieBoxTitle&&!isDrama);},[isMovieBoxTitle,isDrama,url,episodeId]);
  useEffect(()=>()=>{if(timerRef.current!==null)window.clearTimeout(timerRef.current);},[]);
- function playOuKling(){
+ function playVroom(){
   const AudioContextClass=window.AudioContext;
   if(!AudioContextClass)return;
   const context=new AudioContextClass();
   void context.resume();
   const now=context.currentTime;
-  // Stable synthesized low "Ou" vowel, followed by a bright metallic three-part chime.
-  const voice=context.createOscillator();const voiceGain=context.createGain();const voiceFilter=context.createBiquadFilter();
-  voice.type="sawtooth";voice.frequency.setValueAtTime(112,now);voice.frequency.exponentialRampToValueAtTime(96,now+0.48);
-  voiceFilter.type="lowpass";voiceFilter.frequency.setValueAtTime(720,now);voiceFilter.Q.value=0.7;
-  voiceGain.gain.setValueAtTime(0.0001,now);voiceGain.gain.exponentialRampToValueAtTime(0.16,now+0.12);voiceGain.gain.setValueAtTime(0.13,now+0.34);voiceGain.gain.exponentialRampToValueAtTime(0.0001,now+0.62);
-  voice.connect(voiceFilter);voiceFilter.connect(voiceGain);voiceGain.connect(context.destination);voice.start(now);voice.stop(now+0.64);
-  [880,1320,1760].forEach((frequency,index)=>{
-   const chime=context.createOscillator();const gain=context.createGain();const start=now+0.52+index*0.018;
-   chime.type="sine";chime.frequency.setValueAtTime(frequency,start);
-   gain.gain.setValueAtTime(0.0001,start);gain.gain.exponentialRampToValueAtTime(index===0?0.12:0.065,start+0.012);gain.gain.exponentialRampToValueAtTime(0.0001,start+0.62-index*0.08);
-   chime.connect(gain);gain.connect(context.destination);chime.start(start);chime.stop(start+0.66);
-  });
-  window.setTimeout(()=>void context.close(),1800);
+  // Vroom moteur cinématique : montée en régime, légère vibration, puis retombée grave.
+  const engine=context.createOscillator();
+  const harmonic=context.createOscillator();
+  const engineGain=context.createGain();
+  const harmonicGain=context.createGain();
+  const filter=context.createBiquadFilter();
+  engine.type="sawtooth";
+  engine.frequency.setValueAtTime(58,now);
+  engine.frequency.exponentialRampToValueAtTime(168,now+0.72);
+  engine.frequency.exponentialRampToValueAtTime(92,now+1.9);
+  harmonic.type="triangle";
+  harmonic.frequency.setValueAtTime(116,now);
+  harmonic.frequency.exponentialRampToValueAtTime(336,now+0.72);
+  harmonic.frequency.exponentialRampToValueAtTime(184,now+1.9);
+  filter.type="lowpass";
+  filter.frequency.setValueAtTime(520,now);
+  filter.frequency.exponentialRampToValueAtTime(1550,now+0.65);
+  filter.frequency.exponentialRampToValueAtTime(620,now+1.95);
+  filter.Q.value=1.1;
+  engineGain.gain.setValueAtTime(0.0001,now);
+  engineGain.gain.exponentialRampToValueAtTime(0.19,now+0.14);
+  engineGain.gain.setValueAtTime(0.15,now+0.72);
+  engineGain.gain.exponentialRampToValueAtTime(0.0001,now+2.08);
+  harmonicGain.gain.setValueAtTime(0.0001,now);
+  harmonicGain.gain.exponentialRampToValueAtTime(0.055,now+0.18);
+  harmonicGain.gain.exponentialRampToValueAtTime(0.0001,now+1.95);
+  engine.connect(filter);harmonic.connect(filter);
+  filter.connect(engineGain);engineGain.connect(context.destination);
+  harmonic.connect(harmonicGain);harmonicGain.connect(context.destination);
+  engine.start(now);harmonic.start(now);
+  engine.stop(now+2.12);harmonic.stop(now+2.02);
+  window.setTimeout(()=>void context.close(),2400);
  }
  function beginPlayback(){
   const video=videoRef.current;if(!video)return;
   if(!introPending){void video.play().catch(()=>undefined);return;}
   setIntroPlaying(true);
-  playOuKling();
+  playVroom();
   timerRef.current=window.setTimeout(()=>{
    setIntroPending(false);setIntroPlaying(false);
    void video.play().catch(()=>undefined);
@@ -248,7 +266,7 @@ export function Player({url,id,title="Vidéo GENOS",posterUrl=null,episodeId=nul
     onPlay={e=>{
       const video=e.currentTarget;
       if(isMovieBoxTitle&&!isDrama&&introPending&&!introPlaying){
-        video.pause();setIntroPlaying(true);playOuKling();
+        video.pause();setIntroPlaying(true);playVroom();
         timerRef.current=window.setTimeout(()=>{setIntroPending(false);setIntroPlaying(false);void video.play().catch(()=>undefined);},5000);
         return;
       }
