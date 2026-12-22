@@ -8,7 +8,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import { AuthProvider } from "@/hooks/use-auth";
 import { LanguageProvider } from "@/lib/language";
@@ -43,6 +43,10 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
+  useEffect(() => {
+    reportLovableError(error, { boundary: "tanstack_root_error_component" });
+  }, [error]);
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
@@ -135,20 +139,6 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-
-  useEffect(() => {
-    // Monetag Vignette zone 12542929: load once for the whole SPA.
-    if (document.querySelector('script[data-genos-monetag-zone="12542929"]')) return;
-    const script = document.createElement("script");
-    script.dataset.genosMonetagZone = "12542929";
-    script.dataset.zone = "12542929";
-    script.src = "https://n6wxm.com/vignette.min.js";
-    script.async = true;
-    document.body.appendChild(script);
-    return () => {
-      // Keep the site-wide ad script alive across route changes; it is loaded only once.
-    };
-  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
