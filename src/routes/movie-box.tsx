@@ -4,7 +4,7 @@ import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-quer
 import { ArrowRight, Bookmark, ChevronLeft, ChevronRight, Clapperboard, Eye, Film, Flame, Heart, Layers, MessageCircle, MoreHorizontal, Play, Rocket, Sparkles, Star, ThumbsUp, Tv } from "lucide-react";
 import { ContentSearchBar } from "@/components/genos/content-search";
 import { AnimeVoteBanner } from "@/components/genos/anime-vote-banner";
-import { TvmazeCatalog } from "@/components/genos/tvmaze-catalog";
+import { TvmazeSearchResults } from "@/components/genos/tvmaze-catalog";
 import { AAdsPlacement, useAdPlacementSettings } from "@/components/genos/aads-ad";
 import { SponsoredAd } from "@/components/genos/sponsored-ad";
 import { CommentsDialog, ContentLink } from "@/components/genos/content-tools";
@@ -176,7 +176,7 @@ function MovieBox() {
       <section className="shell reference-content">
         <ContentSearchBar value={searchText} onChange={setSearchText} studioOnly />
         <AnimeVoteBanner placement="movie" />
-        <TvmazeCatalog language={language} />
+
 
         <div
           className="reference-banner movie-box-feature"
@@ -243,6 +243,7 @@ function MovieBox() {
           ))}
         </div>
 
+        <TvmazeSearchResults query={searchQuery} language={language} />
         <MovieBoxShelf kind="trending" title={language === "fr" ? "Tendances" : "Trending"} items={shelfTrendingItems} loading={featureQuery.isLoading} error={featureQuery.isError} retry={() => void featureQuery.refetch()} />
         <AAdsPlacement placement="moviebox" />
         <SponsoredAd />
