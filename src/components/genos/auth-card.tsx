@@ -24,47 +24,6 @@ export function AuthFrame({ title, subtitle, children }: { title: string; subtit
   );
 }
 
-function SocialButtons() {
-  const [err, setErr] = useState("");
-  const [busy, setBusy] = useState<"google" | "apple" | null>(null);
-
-  const go = async (provider: "google" | "apple") => {
-    setErr("");
-    setBusy(provider);
-    try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider,
-        options: { redirectTo: GENOS_AUTH_REDIRECT },
-      });
-      if (error) {
-        setErr(provider === "apple"
-          ? "Connexion Apple indisponible. Le fournisseur Apple doit être activé dans Supabase."
-          : "Connexion Google indisponible. Vérifiez la configuration Google dans Supabase.");
-        setBusy(null);
-      }
-    } catch {
-      setErr("Connexion indisponible pour le moment. Réessayez ou utilisez votre adresse e-mail.");
-      setBusy(null);
-    }
-  };
-
-  const btn = "flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[.04] text-sm text-zinc-100 hover:bg-white/[.08] disabled:opacity-60";
-  return (
-    <div className="space-y-2">
-      <button type="button" disabled={busy !== null} className={btn} onClick={() => void go("google")}>
-        {busy === "google" ? <LoaderCircle size={15} className="animate-spin" /> : <span className="font-semibold">G</span>}
-        Continuer avec Google
-      </button>
-      <button type="button" disabled={busy !== null} className={btn} onClick={() => void go("apple")}>
-        {busy === "apple" ? <LoaderCircle size={15} className="animate-spin" /> : <span className="text-base">●</span>}
-        Continuer avec Apple
-      </button>
-      {err && <p className="text-xs text-red-300" role="alert">{err}</p>}
-      <div className="flex items-center gap-3 py-2 text-[11px] text-zinc-500"><span className="h-px flex-1 bg-white/10" />ou avec e-mail<span className="h-px flex-1 bg-white/10" /></div>
-    </div>
-  );
-}
-
 export function EmailAuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
@@ -159,7 +118,6 @@ export function EmailAuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
 
   return (
     <>
-      <SocialButtons />
       {mode === "sign-up" && (
         <div className="mb-5">
           <div className="mb-2 flex items-center justify-between text-[11px] text-zinc-400"><span>Étape {step + 1} sur 4</span><span>{Math.round(((step + 1) / 4) * 100)} %</span></div>
