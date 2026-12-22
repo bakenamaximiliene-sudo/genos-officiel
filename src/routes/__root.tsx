@@ -66,13 +66,32 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
           >
             Réessayer
           </button>
-          <a
-            href="/"
+          <Link
+            to="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
             Retour à l’accueil
-          </a>
+          </Link>
         </div>
+        <nav aria-label="Accès direct aux pages GENOS" className="mt-7 grid grid-cols-2 gap-2 text-left text-sm sm:grid-cols-3">
+          {[
+            ["/profile", "Mon profil"],
+            ["/movie-box", "Movie Box"],
+            ["/shorts", "Shorts"],
+            ["/studio", "Studio"],
+            ["/search", "Découvrir"],
+            ["/vote", "Votes"],
+            ["/ads", "Publicités"],
+            ["/premium", "Premium"],
+            ["/library", "Bibliothèque"],
+            ["/conditions", "Conditions"],
+            ["/confidentialite", "Confidentialité"],
+          ].map(([to, label]) => (
+            <Link key={to} to={to as never} className="rounded-lg border border-white/10 bg-white/[.03] px-3 py-2 text-foreground transition-colors hover:bg-white/[.08]">
+              {label}
+            </Link>
+          ))}
+        </nav>
       </div>
     </div>
   );
