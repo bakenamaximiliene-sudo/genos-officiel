@@ -21,8 +21,13 @@ export function LiveSetupDialog({ open, onOpenChange }: LiveSetupDialogProps) {
   const [starting, setStarting] = useState(false);
 
   useEffect(() => {
-    if (!open || !navigator.mediaDevices?.getUserMedia) return;
+    if (!open) return;
     let cancelled = false;
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setCameraError("La caméra nécessite un navigateur compatible et une connexion HTTPS. Ouvrez GENOS depuis son adresse sécurisée, puis réessayez.");
+      return () => { cancelled = true; };
+    }
 
     async function startPreview() {
       try {
@@ -51,12 +56,14 @@ export function LiveSetupDialog({ open, onOpenChange }: LiveSetupDialogProps) {
       cancelled = true;
       streamRef.current?.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
+      if (videoRef.current) videoRef.current.srcObject = null;
     };
   }, [open, cameraEnabled, micEnabled, facingMode]);
 
   function close() {
     streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
     onOpenChange(false);
   }
 
