@@ -1,5 +1,5 @@
 // Browser-native export: generated clips and their real audio are encoded into one file.
-export type MontageClip = { url: string; audio?: string | null; credit?: string };
+export type MontageClip = { url: string; audio?: string | null; credit?: string; caption?: string };
 export async function exportMontage(clips: MontageClip[], title: string, onProgress: (n: number) => void): Promise<File> {
   if (!clips.length) throw new Error('Aucune scène vidéo à assembler.');
   if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) throw new Error('Ce navigateur ne permet pas le montage. Essayez Chrome ou Edge.');
@@ -30,6 +30,7 @@ export async function exportMontage(clips: MontageClip[], title: string, onProgr
         const scale=Math.min(canvas.width/video.videoWidth,canvas.height/video.videoHeight); const w=video.videoWidth*scale,h=video.videoHeight*scale;
         drawing.drawImage(video,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
         if (clip.credit) { drawing.fillStyle='white'; drawing.font='32px sans-serif'; drawing.textAlign='center'; drawing.fillText(title,canvas.width/2,canvas.height-80,canvas.width-80); drawing.font='22px sans-serif'; drawing.fillText(clip.credit,canvas.width/2,canvas.height-42); }
+        if (clip.caption) { drawing.fillStyle='rgba(0,0,0,.72)'; drawing.fillRect(40,canvas.height-150,canvas.width-80,92); drawing.fillStyle='white'; drawing.font='bold 30px sans-serif'; drawing.textAlign='center'; drawing.textBaseline='middle'; drawing.fillText(clip.caption.slice(0,180),canvas.width/2,canvas.height-104,canvas.width-120); drawing.textBaseline='alphabetic'; }
         onProgress(Math.round(((index + (Number.isFinite(video.duration)?video.currentTime/video.duration:0))/clips.length)*100)); frame=requestAnimationFrame(draw);
       };
       draw(); if(recorder.state==='inactive') recorder.start(1000); else if(recorder.state==='paused') recorder.resume();

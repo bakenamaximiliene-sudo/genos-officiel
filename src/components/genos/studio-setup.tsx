@@ -39,6 +39,7 @@ export function NewProjectWizard({ userId, onCreated, initialDraft }: { userId: 
   const [importedVideo, setImportedVideo] = useState<File | null>(null);
   const [importedCover, setImportedCover] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState(1);
   useEffect(() => {
     if (!initialDraft) return;
     setName(initialDraft.title.slice(0, 120));
@@ -82,19 +83,22 @@ export function NewProjectWizard({ userId, onCreated, initialDraft }: { userId: 
   return (
     <form className="space-y-5 border-t pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0" onSubmit={submit}>
       <h2 className="text-xl font-semibold">Nouveau projet</h2>
+      <div className="grid grid-cols-4 gap-2">{["Projet","Histoire","Médias","Personnages"].map((label,index)=><button type="button" key={label} onClick={()=>setStep(index+1)} className={`rounded-lg border px-2 py-2 text-xs ${step===index+1?"border-cyan-400 bg-cyan-400/10 text-cyan-200":"border-zinc-700 text-zinc-400"}`}><span className="block text-[10px]">Étape {index+1}</span>{label}</button>)}</div>
+      {step===1 && <>
       <label className="block">Nom du projet<input required maxLength={120} className="genos-input mt-2" value={name} onChange={(e) => setName(e.target.value)} /></label>
-      <fieldset><legend className="mb-2">Catégorie</legend><div className="flex flex-wrap gap-2">{STUDIO_CATEGORIES.map((c) => <Button type="button" key={c.id} variant={category === c.id ? "default" : "outline"} onClick={() => { setCategory(c.id); setStyle(c.styles[0]); }}>{c.label}</Button>)}</div></fieldset>
-      <fieldset><legend className="mb-2">Type</legend><div className="flex flex-wrap gap-2">{stylesFor(category).map((s) => <Button type="button" key={s} variant={style === s ? "default" : "outline"} onClick={() => setStyle(s)}>{s}</Button>)}</div></fieldset>
-      <fieldset><legend className="mb-2">Genre</legend><div className="flex flex-wrap gap-2">{[...STUDIO_GENRES, MIXED_GENRE].map((g) => <Button type="button" key={g} aria-pressed={genres.includes(g)} variant={genres.includes(g) ? "default" : "outline"} onClick={() => toggle(g)}>{g === MIXED_GENRE ? "Mixte (tout)" : g}</Button>)}</div></fieldset>
-      <label className="block">Votre idée<textarea required maxLength={4000} className="genos-input mt-2 h-28 py-3" value={brief} onChange={(e) => setBrief(e.target.value)} /></label>
-      <fieldset className="space-y-3 rounded-lg border p-4">
+      <fieldset><legend className="mb-2">Type de création</legend><div className="flex flex-wrap gap-2">{STUDIO_CATEGORIES.map((c) => <Button type="button" key={c.id} variant={category === c.id ? "default" : "outline"} onClick={() => { setCategory(c.id); setStyle(c.styles[0]); }}>{c.label}</Button>)}</div></fieldset>
+      <fieldset><legend className="mb-2">Style visuel</legend><div className="flex flex-wrap gap-2">{stylesFor(category).map((s) => <Button type="button" key={s} variant={style === s ? "default" : "outline"} onClick={() => setStyle(s)}>{s}</Button>)}</div></fieldset>
+      </>}
+      {step===2 && <>
+      <fieldset><legend className="mb-2">Genre (facultatif)</legend><div className="flex flex-wrap gap-2">{[...STUDIO_GENRES, MIXED_GENRE].map((g) => <Button type="button" key={g} aria-pressed={genres.includes(g)} variant={genres.includes(g) ? "default" : "outline"} onClick={() => toggle(g)}>{g === MIXED_GENRE ? "Mixte (tout)" : g}</Button>)}</div></fieldset>
+      <label className="block">Votre idée<textarea required maxLength={4000} className="genos-input mt-2 h-28 py-3" value={brief} onChange={(e) => setBrief(e.target.value)} placeholder="Décrivez l'histoire, les personnages et ce qui doit se passer…" /></label>
+      </>}      {step===3 && <fieldset className="space-y-3 rounded-lg border p-4">
         <legend className="px-1 font-semibold">Importer un projet existant (facultatif)</legend>
         <p className="text-sm text-muted-foreground">Ajoutez une vidéo déjà montée pour la retrouver dans votre Studio, modifier son titre, sa catégorie, son synopsis et sa couverture, puis la publier dans Movie Box.</p>
         <FileButton label={importedVideo ? `Vidéo : ${importedVideo.name}` : "Importer une vidéo (MP4, MOV ou WebM)"} accept="video/mp4,video/quicktime,video/webm" onFile={(f) => setImportedVideo(f ?? null)} />
         <FileButton label={importedCover ? `Couverture : ${importedCover.name}` : "Importer une couverture (facultatif)"} accept="image/png,image/jpeg,image/webp" onFile={(f) => setImportedCover(f ?? null)} />
         <p className="text-xs text-muted-foreground">La vidéo importée devient l’aperçu et la première scène du projet.</p>
-      </fieldset>
-      <fieldset className="space-y-3"><legend className="mb-2">Personnages</legend>
+      </fieldset>}      {step===4 && <fieldset className="space-y-3"><legend className="mb-2">Personnages (facultatif)</legend>
         {chars.map((c, i) => <div key={i} className="space-y-2 rounded-lg border p-3">
           <div className="flex gap-2"><Button type="button" size="sm" variant={c.mode === "ai" ? "default" : "outline"} onClick={() => setChars(chars.map((x, j) => j === i ? { ...x, mode: "ai" } : x))}><Sparkles />Créer avec l’IA</Button><Button type="button" size="sm" variant={c.mode === "import" ? "default" : "outline"} onClick={() => setChars(chars.map((x, j) => j === i ? { ...x, mode: "import" } : x))}><Upload />Importer</Button></div>
           <input aria-label="Nom du personnage" placeholder="Nom" maxLength={80} className="genos-input" value={c.name} onChange={(e) => setChars(chars.map((x, j) => j === i ? { ...x, name: e.target.value } : x))} />
@@ -102,8 +106,11 @@ export function NewProjectWizard({ userId, onCreated, initialDraft }: { userId: 
           {c.mode === "import" && <FileButton label="Ajouter l’image du personnage" accept="image/*" onFile={(f) => setChars(chars.map((x, j) => j === i ? (f ? { ...x, file: f } : x) : x))} />}
         </div>)}
         <Button type="button" variant="outline" onClick={() => setChars([...chars, { name: "", description: "", mode: "ai" }])}><Plus />Ajouter un personnage</Button>
-      </fieldset>
-      <Button disabled={busy}><Plus />{busy ? "Création…" : "Créer le projet"}</Button>
+      </fieldset>}
+      <div className="flex flex-wrap justify-between gap-2 border-t border-zinc-800 pt-4">
+        <Button type="button" variant="outline" disabled={step===1||busy} onClick={()=>setStep(s=>Math.max(1,s-1))}>Précédent</Button>
+        {step<4 ? <Button type="button" disabled={step===1&&(!name.trim()||!category)||step===2&&!brief.trim()} onClick={()=>setStep(s=>Math.min(4,s+1))}>Continuer</Button> : <Button type="submit" disabled={busy || !name.trim() || !brief.trim()}><Plus />{busy ? "Création…" : "Créer le projet"}</Button>}
+      </div>
     </form>
   );
 }
