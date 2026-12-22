@@ -2,11 +2,22 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CalendarDays, ExternalLink, Tv } from "lucide-react";
 import { ContentLink } from "@/components/genos/content-tools";
+import { supabase } from "@/integrations/supabase/client";
 import type { ContentItem } from "@/lib/social-api";
 import { tvmazeSearchQuery, tvmazeShowQuery, tvmazePlainText, type TvmazeShow } from "@/lib/tvmaze-api";
 
 function TvmazeDetails({ show, onClose, language }: { show: TvmazeShow; onClose: () => void; language: "fr" | "en" }) {
   const details = useQuery(tvmazeShowQuery(show.id));
+  const playableQuery = useQuery({
+    queryKey: ["genos-tvmaze-playable-episodes", show.id],
+    queryFn: async () => {
+      const { data, error } = await supabase.functions.invoke("genos-content-bot", { body: { action: "public_search", tvmaze_show_id: show.id } });
+      if (error) throw error;
+      return data as { episodes: Array<{ id: number; title: string; playback_url: string; season_number: number | null; number: number; duration_seconds: number | null }> };
+    },
+    staleTime: 60_000,
+  });
+  const [playingUrl, setPlayingUrl] = useState<string | null>(null);
   const data = details.data ?? show;
   const episodes = data._embedded?.episodes ?? [];
   const seasons = data._embedded?.seasons ?? [];
@@ -22,10 +33,11 @@ function TvmazeDetails({ show, onClose, language }: { show: TvmazeShow; onClose:
           {summary && <p className="mt-5 text-sm leading-6 text-zinc-300">{summary}</p>}
           <div className="mt-4 flex flex-wrap gap-2">{(data.genres ?? []).map((genre) => <span key={genre} className="rounded-full bg-violet-500/15 px-3 py-1 text-xs text-violet-200">{genre}</span>)}</div>
           <div className="mt-5 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">{[[language === "fr" ? "Statut" : "Status", data.status], [language === "fr" ? "Première diffusion" : "Premier aired", data.premiered], [language === "fr" ? "Note" : "Rating", data.rating?.average]].map(([label, value]) => <div key={String(label)} className="rounded-xl bg-white/5 p-3"><span className="block text-xs text-zinc-500">{label}</span>{value ?? "—"}</div>)}</div>
+          {playingUrl && <div className="mt-5 overflow-hidden rounded-xl border border-violet-500/30 bg-black"><video key={playingUrl} src={playingUrl} controls autoPlay playsInline className="max-h-[55vh] w-full bg-black" /><button type="button" onClick={() => setPlayingUrl(null)} className="w-full px-3 py-2 text-left text-xs text-violet-200">{language === "fr" ? "Fermer le lecteur" : "Close player"}</button></div>}
           <h4 className="mt-6 font-semibold">{language === "fr" ? "Saisons" : "Seasons"} ({seasons.length})</h4>
           <div className="mt-2 flex flex-wrap gap-2">{seasons.map((season) => <span key={season.id} className="rounded-lg border border-white/10 px-3 py-2 text-xs">{language === "fr" ? "Saison" : "Season"} {season.number} · {season.episodeOrder ?? "?"} {language === "fr" ? "épisodes" : "episodes"}</span>)}</div>
-          <h4 className="mt-6 font-semibold">{language === "fr" ? "Épisodes référencés" : "Listed episodes"} ({episodes.length})</h4>
-          <div className="mt-2 max-h-64 space-y-2 overflow-y-auto">{episodes.slice(0, 100).map((episode) => <div key={episode.id} className="flex items-center justify-between gap-3 rounded-xl bg-white/5 p-3"><div className="min-w-0"><p className="truncate text-sm font-medium">{episode.name}</p><p className="text-xs text-zinc-500">{language === "fr" ? "Saison" : "Season"} {episode.season} · {language === "fr" ? "Épisode" : "Episode"} {episode.number ?? "—"} · {episode.airdate ?? "—"}</p></div><a href={episode.url} target="_blank" rel="noreferrer" className="shrink-0 text-violet-300" aria-label={language === "fr" ? "Voir la fiche de l’épisode" : "Open episode details"}><ExternalLink size={16}/></a></div>)}</div>
+          <h4 className="mt-6 font-semibold">{language === "fr" ? "Épisodes référencés" : "Listed episodes"} ({episodes.length}) {playableQuery.data?.episodes?.length ? <span className="text-emerald-300">· {playableQuery.data.episodes.length} {language === "fr" ? "vidéo(s) GENOS disponible(s)" : "GENOS video(s) available"}</span> : null}</h4>
+          <div className="mt-2 max-h-64 space-y-2 overflow-y-auto">{episodes.slice(0, 100).map((episode) => <div key={episode.id} className="flex items-center justify-between gap-3 rounded-xl bg-white/5 p-3"><div className="min-w-0"><p className="truncate text-sm font-medium">{episode.name}</p><p className="text-xs text-zinc-500">{language === "fr" ? "Saison" : "Season"} {episode.season} · {language === "fr" ? "Épisode" : "Episode"} {episode.number ?? "—"} · {episode.airdate ?? "—"}</p></div><div className="flex shrink-0 items-center gap-2">{playableQuery.data?.episodes?.find((item) => item.season_number === episode.season && item.number === episode.number) ? <button type="button" onClick={() => setPlayingUrl(playableQuery.data!.episodes.find((item) => item.season_number === episode.season && item.number === episode.number)!.playback_url)} className="rounded-lg bg-violet-600 px-2.5 py-1.5 text-[11px] font-semibold text-white">{language === "fr" ? "Regarder" : "Watch"}</button> : null}<a href={episode.url} target="_blank" rel="noreferrer" className="text-violet-300" aria-label={language === "fr" ? "Voir la fiche de l’épisode" : "Open episode details"}><ExternalLink size={16}/></a></div></div>)}</div>
         </>}
         <div className="mt-6 border-t border-white/10 pt-3 text-right text-[10px] text-zinc-500">{language === "fr" ? "Source : " : "Source: "}<a href="https://www.tvmaze.com/" target="_blank" rel="noreferrer" className="underline underline-offset-2">TVmaze</a></div>
       </section>
