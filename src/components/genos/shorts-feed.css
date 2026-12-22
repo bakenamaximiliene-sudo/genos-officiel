@@ -1178,3 +1178,37 @@
     font-size: 16px;
   }
 }
+
+
+/* Final sizing pass for the rebuilt comment composer. */
+.comments-panel__composer-field {
+  min-height: 52px;
+  border-radius: 16px;
+}
+.comments-panel__composer textarea {
+  min-height: 50px;
+  max-height: 120px;
+  resize: none;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: .8rem .95rem 1.3rem;
+}
+.comments-panel__composer .comments-panel__send {
+  width: 52px;
+  height: 52px;
+  flex-basis: 52px;
+  border-radius: 16px;
+}
+@media (max-width: 639px) {
+  .comments-panel__composer-field { min-height: 48px; }
+  .comments-panel__composer textarea {
+    min-height: 46px;
+    max-height: 104px;
+    font-size: 16px;
+  }
+  .comments-panel__composer .comments-panel__send {
+    width: 48px;
+    height: 48px;
+    flex-basis: 48px;
+  }
+}
