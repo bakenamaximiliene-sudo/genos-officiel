@@ -1226,3 +1226,36 @@
 @media (max-width: 639px) and (max-height: 560px) {
   .genos-comments-sheet { height: 78dvh !important; max-height: 78dvh !important; }
 }
+/* Sur téléphone, seul le champ de saisie des commentaires reste visible. */
+.genos-responsive-comments__mobile { display: none; }
+@media (max-width: 639px) {
+  .genos-responsive-comments__desktop { display: none !important; }
+  .genos-responsive-comments__mobile { display: block; }
+  .comments-panel--compact { display: block; height: auto; max-height: none; }
+  .comments-panel--compact .comments-panel__header,
+  .comments-panel--compact .comments-panel__list,
+  .comments-panel--compact .comments-panel__reactions { display: none !important; }
+  .comments-panel--compact .comments-panel__footer {
+    padding: .35rem 0;
+    border: 0;
+    background: transparent;
+  }
+  .comments-panel--compact .comments-panel__composer { gap: .45rem; }
+  .comments-panel--compact .comments-panel__composer-field {
+    min-height: 40px;
+    border-radius: 999px;
+    background: #211c2d;
+  }
+  .comments-panel--compact .comments-panel__composer textarea {
+    min-height: 38px;
+    max-height: 64px;
+    padding: .55rem .85rem;
+    font-size: 14px;
+  }
+  .comments-panel--compact .comments-panel__composer .comments-panel__send {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+    border-radius: 999px;
+  }
+}
