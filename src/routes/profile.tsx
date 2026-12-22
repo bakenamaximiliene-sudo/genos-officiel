@@ -56,7 +56,7 @@ function Profile() {
             <div className="reference-profile-identity">
               <div className="reference-profile-avatar">
                 <Avatar name={profile.displayName} url={profile.avatarUrl} size="lg" />
-                <Link to="/onboarding" className="reference-camera grid h-9 w-9 place-items-center text-white" aria-label=tr("Modifier la photo de profil")><Camera size={17} /></Link>
+                <Link to="/onboarding" className="reference-camera grid h-9 w-9 place-items-center text-white" aria-label={tr("Modifier la photo de profil")}><Camera size={17} /></Link>
               </div>
               <div className="reference-profile-text">
                 <h1>{profile.displayName}{profile.isVerified && <Verified />}</h1>
@@ -88,7 +88,7 @@ function Profile() {
               <div className="reference-tabs" aria-label="Filtrer mes contenus">
                 {[{ id: "all", label: tr("Tous") }, { id: "video", label: tr("Vidéos") }, { id: "short", label: "Shorts" }, { id: "manga", label: tr("Mangas") }, { id: "anime", label: tr("Animés") }].map((item) => <button key={item.id} type="button" data-active={filter === item.id} className="reference-tab" onClick={() => setFilter(item.id)}>{item.label}</button>)}
               </div>
-              <ProfileWorkList items={visible} loading={works.isLoading} error={works.isError} retry={() => void works.refetch()} empty=tr("Vos publications apparaîtront ici.") />
+              <ProfileWorkList items={visible} loading={works.isLoading} error={works.isError} retry={() => void works.refetch()} empty={tr("Vos publications apparaîtront ici.")} />
             </section>
 
           </>
