@@ -14,8 +14,8 @@ function Library(){
  const [urls,setUrls]=useState<Record<string,string>>({});
  const [busy,setBusy]=useState(true);
  const [error,setError]=useState("");
- async function refresh(){if(!user){setItems([]);setBusy(false);return;}setBusy(true);setError("");try{setItems(await listOfflineVideos(user.id));}catch(e){setError(e instanceof Error?e.message:"Bibliothèque inaccessible.");}finally{setBusy(false);}}
- useEffect(()=>{void refresh();},[user?.id]);
+ const userId=user?.id;
+ useEffect(()=>{let active=true;if(!userId){setItems([]);setBusy(false);return;}setBusy(true);setError("");void listOfflineVideos(userId).then(rows=>{if(active)setItems(rows);}).catch(e=>{if(active)setError(e instanceof Error?e.message:"Bibliothèque inaccessible.");}).finally(()=>{if(active)setBusy(false);});return()=>{active=false;};},[userId]);
  useEffect(()=>{const next:Record<string,string>={};for(const item of items)next[item.key]=URL.createObjectURL(item.blob);setUrls(next);return()=>Object.values(next).forEach(URL.revokeObjectURL);},[items]);
  async function remove(item:OfflineVideo){try{await deleteOfflineVideo(item.userId,item.contentId);setItems(current=>current.filter(row=>row.key!==item.key));}catch(e){setError(e instanceof Error?e.message:"Suppression impossible.");}}
  return <Shell reference><main className="shell min-h-[calc(100dvh-7rem)] py-7 sm:py-10">
