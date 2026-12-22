@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Activity, Bot, CheckCircle2, Film, Play, RefreshCw, ShieldCheck, Video } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -43,7 +43,7 @@ export function AdminContentBot() {
     } finally { setBusy(false); }
   };
 
-  const addIfn = async (event: React.FormEvent) => {
+  const addIfn = async (event: FormEvent) => {
     event.preventDefault();
     await run("Contenu IFN ajouté à la file de publication.", {
       action: "add_ifn", ...form,
