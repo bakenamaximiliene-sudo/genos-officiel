@@ -9,6 +9,7 @@ import { contentsQuery, type ContentItem, typeLabel } from "@/lib/social-api";
 import { supabase } from "@/integrations/supabase/client";
 import { ContentLink } from "@/components/genos/content-tools";
 import { ShareButton } from "@/components/genos/social-tools";
+import { translateText, useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/profile")({
   head: () => seo("Votre profil — GENOS", "Votre espace créateur sur GENOS."),
@@ -17,6 +18,8 @@ export const Route = createFileRoute("/profile")({
 
 function Profile() {
   const { user, loading } = useAuth();
+  const { language } = useLanguage();
+  const tr = (value: string) => translateText(language, value);
   const mine = useQuery(myProfileQuery(user?.id ?? null));
   const profile = mine.data;
   const profileId = profile?.id ?? 0;
@@ -53,13 +56,13 @@ function Profile() {
             <div className="reference-profile-identity">
               <div className="reference-profile-avatar">
                 <Avatar name={profile.displayName} url={profile.avatarUrl} size="lg" />
-                <Link to="/onboarding" className="reference-camera grid h-9 w-9 place-items-center text-white" aria-label="Modifier la photo de profil"><Camera size={17} /></Link>
+                <Link to="/onboarding" className="reference-camera grid h-9 w-9 place-items-center text-white" aria-label=tr("Modifier la photo de profil")><Camera size={17} /></Link>
               </div>
               <div className="reference-profile-text">
                 <h1>{profile.displayName}{profile.isVerified && <Verified />}</h1>
                 <p>@{profile.username}</p>
                 <div className="reference-stats"><span>{profile.followersCount.toLocaleString("fr-FR")} abonnés</span><span>{(stats.data?.followingCount ?? 0).toLocaleString("fr-FR")} abonnements</span><span>{(stats.data?.publicationCount ?? 0).toLocaleString("fr-FR")} contenus</span></div>
-                <p className="reference-profile-bio">{profile.bio || "Ajoutez une présentation pour aider les autres à découvrir votre univers."}</p>
+                <p className="reference-profile-bio">{profile.bio || tr("Ajoutez une présentation pour aider les autres à découvrir votre univers.")}</p>
               </div>
             </div>
 
@@ -83,9 +86,9 @@ function Profile() {
             <section id="profile-contents" className="reference-section">
               <div className="reference-section-heading"><h2><Clapperboard />Mes contenus</h2><Link to="/publish">Publier <Play size={14} /></Link></div>
               <div className="reference-tabs" aria-label="Filtrer mes contenus">
-                {[{ id: "all", label: "Tous" }, { id: "video", label: "Vidéos" }, { id: "short", label: "Shorts" }, { id: "manga", label: "Mangas" }, { id: "anime", label: "Animés" }].map((item) => <button key={item.id} type="button" data-active={filter === item.id} className="reference-tab" onClick={() => setFilter(item.id)}>{item.label}</button>)}
+                {[{ id: "all", label: tr("Tous") }, { id: "video", label: tr("Vidéos") }, { id: "short", label: "Shorts" }, { id: "manga", label: tr("Mangas") }, { id: "anime", label: tr("Animés") }].map((item) => <button key={item.id} type="button" data-active={filter === item.id} className="reference-tab" onClick={() => setFilter(item.id)}>{item.label}</button>)}
               </div>
-              <ProfileWorkList items={visible} loading={works.isLoading} error={works.isError} retry={() => void works.refetch()} empty="Vos publications apparaîtront ici." />
+              <ProfileWorkList items={visible} loading={works.isLoading} error={works.isError} retry={() => void works.refetch()} empty=tr("Vos publications apparaîtront ici.") />
             </section>
 
           </>
@@ -124,7 +127,7 @@ function WorkRow({ item }: { item: ContentItem }) {
 }
 
 function publishedLabel(value: string | null) {
-  if (!value) return "Publication récente";
+  if (!value) return tr("Publication récente");
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "Publication récente" : new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(date);
+  return Number.isNaN(date.getTime()) ? tr("Publication récente") : new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(date);
 }
