@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, ChevronDown, ChevronRight, Eye, Heart, ListVideo, MessageCircle, Play, Rocket, Share2 } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronRight, Eye, Heart, ListVideo, MessageCircle, Play, Rocket, Share2, Sparkles } from "lucide-react";
 import { recordContentView } from "@/lib/genos-api";
 import { recordRecommendationEvent } from "@/lib/social-api";
 import { syncViewCount } from "@/lib/view-counts";
@@ -138,7 +138,7 @@ function Content() {
 
               {!!data?.episodes.length && (
                 <section className="movie-watch-episodes">
-                  <div className="movie-watch-section-heading">
+                  <div className="movie-watch-section-heading mb-4 flex items-center justify-between gap-3">
                     <div><ListVideo size={20} /><h2>Épisodes</h2></div>
                     <span>{data.episodes.length} épisodes</span>
                   </div>
@@ -170,25 +170,25 @@ function Content() {
 
               <Comments id={content.id} />
 
-              <section className="movie-watch-recommendations" aria-label="Créations recommandées de Movie Box">
+              <section className="movie-watch-recommendations mt-8 border-t border-white/10 pt-6" aria-label="Créations recommandées de Movie Box">
                 <div className="movie-watch-section-heading">
-                  <div><Sparkles size={20} /><h2>À découvrir sur Movie Box</h2></div>
-                  <span>Créations GENOS</span>
+                  <div className="flex items-center gap-2 text-white"><Sparkles size={20} className="text-violet-300" /><h2 className="text-lg font-bold">À découvrir sur Movie Box</h2></div>
+                  <span className="text-xs text-zinc-400">Créations GENOS</span>
                 </div>
                 {recommendations.isLoading ? (
                   <p className="movie-watch-status">Chargement des recommandations…</p>
                 ) : recommendations.isError ? (
                   <p className="movie-watch-status">Les recommandations sont momentanément indisponibles.</p>
                 ) : recommendedItems.length ? (
-                  <div className="movie-watch-recommendation-grid">
+                  <div className="movie-watch-recommendation-grid grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                     {recommendedItems.map((item: ContentItem) => (
-                      <ContentLink key={item.id} item={item} className="movie-watch-recommendation-card">
-                        <div className="movie-watch-recommendation-poster">
-                          {item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" /> : item.playbackUrl ? <video src={item.playbackUrl} poster={item.posterUrl ?? item.imageUrl ?? undefined} preload="metadata" muted playsInline /> : <span>GENOS</span>}
-                          <span className="movie-watch-recommendation-play"><Play size={15} fill="currentColor" /></span>
+                      <ContentLink key={item.id} item={item} className="movie-watch-recommendation-card min-w-0 overflow-hidden rounded-xl border border-white/10 bg-zinc-900/70 p-2 transition hover:border-violet-400/50">
+                        <div className="movie-watch-recommendation-poster relative mb-2 aspect-[3/4] overflow-hidden rounded-lg bg-zinc-800">
+                          {item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" className="h-full w-full object-cover" /> : item.playbackUrl ? <video src={item.playbackUrl} poster={item.posterUrl ?? item.imageUrl ?? undefined} preload="metadata" muted playsInline /> : <span className="flex h-full items-center justify-center text-sm font-black tracking-widest text-violet-300">GENOS</span>}
+                          <span className="movie-watch-recommendation-play absolute bottom-2 right-2 flex h-8 w-8 items-center justify-center rounded-full bg-violet-600 text-white shadow-lg"><Play size={15} fill="currentColor" /></span>
                         </div>
-                        <strong>{item.title}</strong>
-                        <small>{item.creatorName}</small>
+                        <strong className="block truncate text-sm text-white">{item.title}</strong>
+                        <small className="mt-1 block truncate text-xs text-zinc-400">{item.creatorName}</small>
                       </ContentLink>
                     ))}
                   </div>
