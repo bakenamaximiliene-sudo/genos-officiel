@@ -109,7 +109,7 @@ export function NewProjectWizard({ userId, onCreated, initialDraft }: { userId: 
       </fieldset>}
       <div className="flex flex-wrap justify-between gap-2 border-t border-zinc-800 pt-4">
         <Button type="button" variant="outline" disabled={step===1||busy} onClick={()=>setStep(s=>Math.max(1,s-1))}>Précédent</Button>
-        {step<4 ? <Button type="button" disabled={step===1&&(!name.trim()||!category)||step===2&&!brief.trim()} onClick={()=>setStep(s=>Math.min(4,s+1))}>Continuer</Button> : <Button type="submit" disabled={busy}><Plus />{busy ? "Création…" : "Créer le projet"}</Button>}
+        {step<4 ? <Button type="button" disabled={step===1&&(!name.trim()||!category)||step===2&&!brief.trim()} onClick={()=>setStep(s=>Math.min(4,s+1))}>Continuer</Button> : <Button type="submit" disabled={busy || !name.trim() || !brief.trim()}><Plus />{busy ? "Création…" : "Créer le projet"}</Button>}
       </div>
     </form>
   );
