@@ -231,7 +231,15 @@ export function Player({url,id,title="Vidéo GENOS",posterUrl=null,episodeId=nul
     preload="metadata"
     className="aspect-video w-full bg-background"
     onLoadedMetadata={e=>{if(resume>0&&resume<e.currentTarget.duration)e.currentTarget.currentTime=resume;}}
-    onPlay={()=>{if(isMovieBoxTitle)void recordRecommendationEvent(id,"moviebox","watch_start").catch(()=>undefined);}}
+    onPlay={e=>{
+      const video=e.currentTarget;
+      if(isMovieBoxTitle&&!isDrama&&introPending&&!introPlaying){
+        video.pause();setIntroPlaying(true);playOuKling();
+        timerRef.current=window.setTimeout(()=>{setIntroPending(false);setIntroPlaying(false);void video.play().catch(()=>undefined);},5000);
+        return;
+      }
+      if(isMovieBoxTitle)void recordRecommendationEvent(id,"moviebox","watch_start").catch(()=>undefined);
+    }}
     onSeeked={e=>{const video=e.currentTarget;if(isMovieBoxTitle&&!isDrama&&video.currentTime<=0.5&&!introPlaying&&!introPending){video.pause();setIntroPending(true);}}}
     onTimeUpdate={e=>{
       const v=e.currentTarget;
