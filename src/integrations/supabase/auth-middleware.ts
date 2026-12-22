@@ -100,6 +100,11 @@ export const requireSupabaseAuth = createMiddleware({ type: 'function' }).server
       throw new Error('Unauthorized: No user ID found in token');
     }
 
+    const { data: accountProfile } = await (supabase as any).from("profiles").select("status").eq("user_id", data.claims.sub).maybeSingle();
+    if (accountProfile?.status === "suspended") {
+      throw new Error("Compte suspendu : les accès GENOS sont désactivés.");
+    }
+
     return next({
       context: {
         supabase,
