@@ -10,9 +10,10 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { contentDetailQuery } from "@/lib/social-api";
 import { myProfileQuery } from "@/lib/genos-api";
-import { Player, ContentActions, Comments } from "@/components/genos/content-tools";
+import { Player, ContentActions, Comments, ContentLink } from "@/components/genos/content-tools";
 import { TextWithLinks } from "@/components/genos/text-with-links";
 import { GenosSponsoredCreative } from "@/components/genos/genos-sponsored-creative";
+import { fetchPersonalizedContents, type ContentItem } from "@/lib/social-api";
 
 export const Route = createFileRoute("/content/$id")({
   head: ({ params }) => seo(`Lecture — GENOS`, "Regardez les films, séries et épisodes sur GENOS Movie Box."),
@@ -34,6 +35,8 @@ function Content() {
   const currentEpisodeIndex = data?.episodes.findIndex((item) => item.id === activeEpisode?.id) ?? -1;
   const nextEpisode = currentEpisodeIndex >= 0 ? data?.episodes[currentEpisodeIndex + 1] : undefined;
   const isOwner = Boolean(profile.data?.id && content?.creator_profile_id && Number(profile.data.id) === Number(content.creator_profile_id));
+  const recommendations = useQuery({ queryKey: ["moviebox-watch-recommendations", content?.id ?? null, user?.id ?? null], queryFn: () => fetchPersonalizedContents({ surface: "moviebox", limit: 12, offset: 0 }), enabled: Boolean(content?.id), staleTime: 5 * 60 * 1000 });
+  const recommendedItems = (recommendations.data ?? []).filter((item) => item.id !== content?.id).slice(0, 10);
 
   useEffect(() => {
     if (!content) return;
@@ -166,6 +169,33 @@ function Content() {
               )}
 
               <Comments id={content.id} />
+
+              <section className="movie-watch-recommendations" aria-label="Créations recommandées de Movie Box">
+                <div className="movie-watch-section-heading">
+                  <div><Sparkles size={20} /><h2>À découvrir sur Movie Box</h2></div>
+                  <span>Créations GENOS</span>
+                </div>
+                {recommendations.isLoading ? (
+                  <p className="movie-watch-status">Chargement des recommandations…</p>
+                ) : recommendations.isError ? (
+                  <p className="movie-watch-status">Les recommandations sont momentanément indisponibles.</p>
+                ) : recommendedItems.length ? (
+                  <div className="movie-watch-recommendation-grid">
+                    {recommendedItems.map((item: ContentItem) => (
+                      <ContentLink key={item.id} item={item} className="movie-watch-recommendation-card">
+                        <div className="movie-watch-recommendation-poster">
+                          {item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" /> : item.playbackUrl ? <video src={item.playbackUrl} poster={item.posterUrl ?? item.imageUrl ?? undefined} preload="metadata" muted playsInline /> : <span>GENOS</span>}
+                          <span className="movie-watch-recommendation-play"><Play size={15} fill="currentColor" /></span>
+                        </div>
+                        <strong>{item.title}</strong>
+                        <small>{item.creatorName}</small>
+                      </ContentLink>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="movie-watch-status">Aucune autre création disponible pour le moment.</p>
+                )}
+              </section>
             </div>
           </>
         )}
