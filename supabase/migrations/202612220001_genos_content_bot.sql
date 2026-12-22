@@ -1,0 +1,2 @@
+-- GENOS Content Bot foundation. Applied to the production Supabase project.
+-- See Supabase migration genos_content_bot_foundation for the live schema.
