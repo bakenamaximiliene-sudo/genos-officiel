@@ -23,26 +23,26 @@ export const getAdminAccess=createServerFn({method:'GET'}).middleware([requireSu
 export const adminOverview=createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
  if (!(await hasAdminAccess(context))) throw new Error('Accès administrateur refusé.');
  const {supabaseAdmin:db}=await import('@/integrations/supabase/client.server');
- const [profiles,contents,reports,jobs,ai]=await Promise.all([
+ const [profiles,contents,reports,jobs,ai,restoreRequests]=await Promise.all([
  db.from('profiles').select('id,username,display_name,status,is_verified,is_official').order('created_at',{ascending:false}).limit(100),
  db.from('published_contents').select('id,title,status,creator_profile_id').order('created_at',{ascending:false}).limit(100),
  db.from('reports').select('id,reason,target_content_id,target_profile_id,created_at').order('created_at',{ascending:false}).limit(100),
  db.from('video_jobs').select('id,model,status,error,progress,created_at').order('created_at',{ascending:false}).limit(30),
- db.from('ai_gateway_state').select('status,message,requires').eq('id','workspace').maybeSingle()]);
- for(const r of [profiles,contents,reports,jobs,ai])if(r.error)throw new Error('Tableau de bord indisponible.');
+ db.from('ai_gateway_state').select('status,message,requires').eq('id','workspace').maybeSingle(),\n db.from('studio_project_restore_requests').select('id,project_id,user_id,reason,status,created_at,projects!studio_project_restore_requests_project_id_fkey(title,deleted_at)').eq('status','pending').order('created_at',{ascending:true}).limit(100)]);
+ for(const r of [profiles,contents,reports,jobs,ai,restoreRequests])if(r.error)throw new Error('Tableau de bord indisponible.');
  let users=0,active7Days=0,active30Days=0;const now=Date.now(),weekAgo=now-7*24*60*60*1000,monthAgo=now-30*24*60*60*1000;
  for(let page=1;;page++){const {data,error}=await db.auth.admin.listUsers({page,perPage:1000});if(error)throw new Error('Statistiques utilisateurs indisponibles.');const batch=data.users??[];users+=batch.length;for(const account of batch){const last=account.last_sign_in_at?Date.parse(account.last_sign_in_at):0;if(last>=weekAgo)active7Days++;if(last>=monthAgo)active30Days++;}if(batch.length<1000)break;}
  let publications=0,views=0;for(let offset=0;;offset+=1000){const {data,error}=await db.from('published_contents').select('id,views_count').eq('status','published').eq('rights_confirmed',true).order('id',{ascending:true}).range(offset,offset+999);if(error)throw new Error('Statistiques publications indisponibles.');const batch=data??[];publications+=batch.length;for(const row of batch)views+=Number(row.views_count??0);if(batch.length<1000)break;}
- return {profiles:profiles.data??[],contents:contents.data??[],reports:reports.data??[],jobs:jobs.data??[],ai:ai.data,metrics:{users,active7Days,active30Days,publications,views,premiumAccounts:null,unsubscribedAccounts:null,monthlyRevenue:null}};
+ return {profiles:profiles.data??[],contents:contents.data??[],reports:reports.data??[],jobs:jobs.data??[],ai:ai.data,restoreRequests:restoreRequests.data??[],metrics:{users,active7Days,active30Days,publications,views,premiumAccounts:null,unsubscribedAccounts:null,monthlyRevenue:null}};
 });
 export const adminAction=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((d:unknown)=>z.discriminatedUnion('action',[
  z.object({action:z.literal('verify'),id:z.number().int(),value:z.boolean()}),
  z.object({action:z.literal('profileStatus'),id:z.number().int(),value:z.enum(['active','suspended'])}),
  z.object({action:z.literal('contentStatus'),id:z.number().int(),value:z.enum(['published','rejected'])}),
- z.object({action:z.literal('resumeAI')})]).parse(d)).handler(async({data,context})=>{
+ z.object({action:z.literal('resumeAI')}),\n z.object({action:z.literal('restoreProjectRequest'),requestId:z.string().uuid(),decision:z.enum(['approved','rejected'])})]).parse(d)).handler(async({data,context})=>{
  if (!(await hasAdminAccess(context))) throw new Error('Accès administrateur refusé.');
  const {supabaseAdmin:db}=await import('@/integrations/supabase/client.server');
- if(data.action==='resumeAI'){
+ if(data.action==='restoreProjectRequest'){\n const {data:req,error:reqError}=await db.from('studio_project_restore_requests').select('id,project_id,status').eq('id',data.requestId).maybeSingle();if(reqError||!req||req.status!=='pending')throw new Error('Demande introuvable ou déjà traitée.');\n if(data.decision==='approved'){const {data:p,error:pe}=await db.from('projects').select('id,deleted_at').eq('id',req.project_id).maybeSingle();if(pe||!p?.deleted_at||Date.now()-Date.parse(p.deleted_at)>=180*86400000)throw new Error('Le délai de restauration est expiré.');const {error:e1}=await db.from('projects').update({deleted_at:null,updated_at:new Date().toISOString()}).eq('id',req.project_id);if(e1)throw new Error('Restauration du projet impossible.');const {error:e2}=await db.from('published_contents').update({creator_deleted_at:null,expires_at:null,status:'published'}).eq('project_id',req.project_id).eq('creator_deleted_at',p.deleted_at);if(e2)throw new Error('Publication non restaurée.');}\n const {error:e3}=await db.from('studio_project_restore_requests').update({status:data.decision,admin_user_id:context.userId,reviewed_at:new Date().toISOString()}).eq('id',req.id).eq('status','pending');if(e3)throw new Error('Décision non enregistrée.');return {ok:true};\n }\n if(data.action==='resumeAI'){
  const {data:s}=await db.from('ai_gateway_state').select('requires').eq('id','workspace').maybeSingle();if(s?.requires==='provider_access')throw new Error('Rétablissez l’accès fournisseur avant de relancer le service.');
  const {error:e}=await db.from('ai_gateway_state').upsert({id:'workspace',status:'ready',message:null,requires:null,updated_at:new Date().toISOString()});if(e)throw new Error('Reprise impossible.');return {ok:true};
  }
