@@ -83,7 +83,6 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             ["/vote", "Votes"],
             ["/ads", "Publicités"],
             ["/premium", "Premium"],
-            ["/library", "Bibliothèque"],
             ["/conditions", "Conditions"],
             ["/confidentialite", "Confidentialité"],
           ].map(([to, label]) => (
