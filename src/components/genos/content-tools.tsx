@@ -161,16 +161,20 @@ export function Comments({id,mode='embedded',enabled=true}:{id:number;mode?:'emb
      <>
      <div className="comments-panel__reactions" aria-label="Réactions rapides">{["❤️","🙌","🔥","👏","😢","😍","😮","😂"].map((emoji)=><button key={emoji} type="button" onClick={()=>addQuickReaction(emoji)} aria-label={"Ajouter "+emoji}>{emoji}</button>)}</div>
      <form className="comments-panel__composer" onSubmit={submitComment}>
-      <input
-       required
-       maxLength={2000}
-       aria-label="Votre commentaire"
-       placeholder={`Commenter en tant que ${mine.data?.displayName??"GENOS"}…`}
-       value={body}
-       onChange={event=>setBody(event.target.value)}
-      />
-      <Button disabled={busy||!body.trim()} aria-label="Envoyer le commentaire">
-       <Send size={17} />
+      <div className="comments-panel__composer-field">
+       <textarea
+        required
+        maxLength={2000}
+        rows={1}
+        aria-label="Votre commentaire"
+        placeholder={`Écrire un commentaire…`}
+        value={body}
+        onChange={event=>setBody(event.target.value)}
+       />
+       <span className="comments-panel__composer-hint">{body.length}/2000</span>
+      </div>
+      <Button type="submit" disabled={busy||!body.trim()} aria-label="Envoyer le commentaire" className="comments-panel__send">
+       <Send size={18} />
        <span className="sr-only">Envoyer</span>
       </Button>
      </form>
