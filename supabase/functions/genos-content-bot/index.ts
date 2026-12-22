@@ -205,6 +205,21 @@ Deno.serve(async (req: Request) => {
       return json({ added: true, title });
     }
     if (action === "publish_now") return json(await publishApproved(Number(body.limit ?? 15)));
+    if (action === "public_catalog") {
+      const targetBox = body.target_box === "movie_box" ? "movie_box" : "box_officiel";
+      const { data: contents, error: contentError } = await db.from("published_contents")
+        .select("id,title,synopsis,content_type,poster_path,image_url,playback_url,genre,duration_seconds,tvmaze_show_id,published_at,catalog_box")
+        .eq("catalog_box", targetBox).eq("status", "published").eq("rights_confirmed", true)
+        .order("published_at", { ascending: false }).limit(100);
+      if (contentError) throw contentError;
+      const ids = (contents ?? []).map((item: any) => item.id);
+      if (!ids.length) return json({ contents: [], episodes: [] });
+      const { data: episodes, error: episodeError } = await db.from("episodes")
+        .select("id,content_id,number,title,playback_url,duration_seconds,season_number,tvmaze_episode_id,source_url,license_name,license_url,attribution")
+        .in("content_id", ids).order("season_number").order("number");
+      if (episodeError) throw episodeError;
+      return json({ contents: contents ?? [], episodes: episodes ?? [] });
+    }
     if (action === "public_search") {
       const query = String(body.query ?? "").trim();
       const showId = Number(body.tvmaze_show_id) || null;
