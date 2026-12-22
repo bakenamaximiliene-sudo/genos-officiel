@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { myProfileQuery } from "@/lib/genos-api";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { translateText, useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/premium")({
   head: () => seo("GENOS Premium — Créez sans limites", "Découvrez les abonnements GENOS Premium."),
@@ -16,47 +17,47 @@ export const Route = createFileRoute("/premium")({
 const plans = [
   {
     id: "africa-14d",
-    name: "Premium Afrique",
+    name: tr("Premium Afrique"),
     price: "3 $",
-    period: "pour 14 jours",
-    description: "L'offre pensée pour les créateurs en Afrique.",
+    period: tr("pour 14 jours"),
+    description: tr("L'offre pensée pour les créateurs en Afrique."),
     featured: true,
     benefits: [
-      "Jusqu'à 5 épisodes IA par semaine",
-      "Jusqu'à 10 épisodes sur 14 jours",
-      "Badge noir « Créateur vérifié » pendant l'abonnement",
-      "Accès au programme de monétisation, sous réserve des critères",
+      tr("Jusqu'à 5 épisodes IA par semaine"),
+      tr("Jusqu'à 10 épisodes sur 14 jours"),
+      tr("Badge noir « Créateur vérifié » pendant l'abonnement"),
+      tr("Accès au programme de monétisation, sous réserve des critères"),
     ],
   },
   {
     id: "weekly",
-    name: "Premium Hebdomadaire",
+    name: tr("Premium Hebdomadaire"),
     price: "10 $",
-    period: "par semaine",
-    description: "Pour accélérer vos créations au quotidien.",
+    period: tr("par semaine"),
+    description: tr("Pour accélérer vos créations au quotidien."),
     featured: false,
     benefits: [
-      "Jusqu'à 30 épisodes créés par jour",
-      "Accès aux outils de création Premium",
-      "Conservation de vos contenus après expiration",
-      "Accès au programme de monétisation, sous réserve des critères",
+      tr("Jusqu'à 30 épisodes créés par jour"),
+      tr("Accès aux outils de création Premium"),
+      tr("Conservation de vos contenus après expiration"),
+      tr("Accès au programme de monétisation, sous réserve des critères"),
     ],
   },
   {
     id: "monthly",
-    name: "Premium Mensuel",
+    name: tr("Premium Mensuel"),
     price: "15 $",
-    period: "par mois",
-    description: "L'expérience complète pour développer votre univers.",
+    period: tr("par mois"),
+    description: tr("L'expérience complète pour développer votre univers."),
     featured: false,
     benefits: [
-      "Création en fair use",
-      "Dessins animés jusqu'à 1 h 25",
-      "Dramas, chapitres manga illimités et saisons complètes",
-      "Continuité des personnages entre les épisodes",
-      "Streaming sans publicité et contenus exclusifs",
-      "Téléchargement jusqu'à 20 saisons",
-      "Conservation de vos contenus après expiration",
+      tr("Création en fair use"),
+      tr("Dessins animés jusqu'à 1 h 25"),
+      tr("Dramas, chapitres manga illimités et saisons complètes"),
+      tr("Continuité des personnages entre les épisodes"),
+      tr("Streaming sans publicité et contenus exclusifs"),
+      tr("Téléchargement jusqu'à 20 saisons"),
+      tr("Conservation de vos contenus après expiration"),
     ],
   },
 ];
@@ -64,10 +65,12 @@ const plans = [
 function PremiumPage() {
   const [buying, setBuying] = useState<string | null>(null);
   const { user, loading } = useAuth();
+  const { language } = useLanguage();
+  const tr = (value: string) => translateText(language, value);
   const profile = useQuery(myProfileQuery(user?.id ?? null));
   const officialTestAccess = profile.data?.isOfficial === true;
   async function buyPremium(planId: string) {
-    if (!user) { toast.error("Connectez-vous pour souscrire à Premium."); return; }
+    if (!user) { toast.error(tr("Connectez-vous pour souscrire à Premium.")); return; }
     setBuying(planId);
     try {
       const { data, error } = await (supabase as any).functions.invoke("genos-premium-checkout", { body: { plan: planId } });
@@ -76,7 +79,7 @@ function PremiumPage() {
       if (typeof data?.checkoutUrl !== "string") throw new Error("Lien de paiement ViaziPay manquant.");
       window.location.assign(data.checkoutUrl);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Le paiement Premium n'a pas pu démarrer.");
+      toast.error(error instanceof Error ? error.message : tr("Le paiement Premium n'a pas pu démarrer."));
       setBuying(null);
     }
   }
@@ -127,7 +130,7 @@ function PremiumPage() {
                 <ul className="flex-1 space-y-3">
                   {plan.benefits.map((benefit) => <li key={benefit} className="flex items-start gap-2.5 text-sm leading-5 text-zinc-300"><Check size={16} className="mt-0.5 shrink-0 text-violet-300" />{benefit}</li>)}
                 </ul>
-                {officialTestAccess ? <div className="mt-7 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-violet-400/30 bg-violet-500/10 px-4 text-sm font-semibold text-violet-100"><Check size={16} />Accès test gratuit activé</div> : <button type="button" disabled={buying !== null || !user || loading} onClick={() => void buyPremium(plan.id)} className="mt-7 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">{buying === plan.id ? "Préparation du paiement…" : "Payer avec ViaziPay"}</button>}
+                {officialTestAccess ? <div className="mt-7 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-violet-400/30 bg-violet-500/10 px-4 text-sm font-semibold text-violet-100"><Check size={16} />Accès test gratuit activé</div> : <button type="button" disabled={buying !== null || !user || loading} onClick={() => void buyPremium(plan.id)} className="mt-7 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">{buying === plan.id ? tr("Préparation du paiement…") : tr("Payer avec ViaziPay")}</button>}
               </article>
             ))}
           </div>
