@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
-import { Plus, Sparkles, Film, Image, Save, Upload, ArrowLeft, LoaderCircle, Send, MonitorPlay, Scissors, Music2, Type, WandSparkles, } from 'lucide-react';
+import { Plus, Sparkles, Film, Image, Save, Upload, ArrowLeft, LoaderCircle, Send, MonitorPlay, Scissors, Music2, Type, WandSparkles, Clapperboard, Drama, BookOpen, } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
@@ -18,12 +18,23 @@ import type { Database } from '@/integrations/supabase/types';
 type Project=Database['public']['Tables']['projects']['Row'];
 type Scene=Database['public']['Tables']['scenes']['Row'];
 export function StudioWorkspace(){
- const {user}=useAuth();const client=useQueryClient();const [selected,setSelected]=useState<string|null>(null);
+ const {user}=useAuth();const client=useQueryClient();const [selected,setSelected]=useState<string|null>(null);const [view,setView]=useState<'home'|'projects'|'new'>('home');
  const projects=useQuery({queryKey:['studio-projects',user?.id],enabled:!!user,queryFn:async()=>{if(!user)return [];const {data,error}=await supabase.from('projects').select('*').eq('user_id',user.id).order('updated_at',{ascending:false});if(error)throw error;return data;}});
  const project=projects.data?.find(p=>p.id===selected);
  if(!user)return <Button asChild><Link to="/sign-in">Se connecter pour créer</Link></Button>;
  if(project)return <ProjectEditor key={project.id} project={project} back={()=>setSelected(null)} />;
- return <><div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_360px]"><section><h2 className="text-xl font-semibold mb-6">Mes projets</h2>{projects.isError?<p role="alert">Projets indisponibles.</p>:projects.data?.length?<div className="grid gap-4 sm:grid-cols-2">{projects.data.map(p=><article key={p.id} className="rounded-lg border overflow-hidden bg-card">{p.cover_url&&<img src={p.cover_url} alt={p.title} className="aspect-video w-full object-cover" />}<div className="p-5"><h3 className="font-semibold break-words">{p.title}</h3><p className="my-2 text-xs text-muted-foreground">{p.kind}{p.style?` · ${p.style}`:''} · Ép. {p.episode_number} · {p.status}</p><Button variant="outline" onClick={()=>setSelected(p.id)}>Ouvrir le projet</Button></div></article>)}</div>:<p className="text-muted-foreground">Aucun projet pour le moment.</p>}</section><NewProjectWizard userId={user.id} onCreated={setSelected} /></div></>;
+ const categories=[{id:'anime',label:'Anime',icon:Sparkles,art:'linear-gradient(135deg,#102a58,#4c1d95,#090514)',symbol:'アニメ'},{id:'cartoon',label:'Dessin animé',icon:WandSparkles,art:'linear-gradient(135deg,#78350f,#c2410c,#2b0d24)',symbol:'★'},{id:'film',label:'Film',icon:Clapperboard,art:'linear-gradient(135deg,#292524,#57534e,#09090b)',symbol:'FILM'},{id:'drama',label:'Drama',icon:Drama,art:'linear-gradient(135deg,#881337,#701a75,#1e103b)',symbol:'DRAMA'},{id:'manga',label:'Manga',icon:BookOpen,art:'linear-gradient(135deg,#27272a,#475569,#09090b)',symbol:'漫画'}];
+ return <div className="mx-auto max-w-5xl">
+ {view!=='home'&&<Button variant="ghost" className="mb-5" onClick={()=>setView('home')}><ArrowLeft/>Retour au Studio</Button>}
+ {view==='home'&&<div className="space-y-7">
+  <header className="space-y-2 text-center"><div className="flex items-center justify-center gap-2 text-2xl font-bold tracking-tight sm:text-3xl"><span className="grid size-9 place-items-center rounded-xl bg-violet-600 text-white"><Sparkles size={21}/></span>GENOS AI Studio</div><p className="text-base text-muted-foreground sm:text-lg">Créez vos univers avec l’IA</p></header>
+  <div className="grid grid-cols-2 gap-3 sm:gap-5">{categories.map(cat=><button key={cat.id} type="button" onClick={()=>setView('new')} className="group relative min-h-36 overflow-hidden rounded-2xl border border-violet-400/20 p-4 text-left shadow-lg transition hover:-translate-y-1 hover:border-violet-400/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 sm:min-h-48" style={{background:cat.art}}><span className="absolute right-3 top-2 text-5xl font-black text-white/15 sm:text-7xl">{cat.symbol}</span><span className="relative flex h-full min-h-28 flex-col justify-between"><cat.icon size={25} className="text-violet-200"/><span className="text-base font-bold text-white sm:text-lg">{cat.label}</span></span></button>)}</div>
+  <Button className="h-14 w-full rounded-xl bg-violet-600 text-base font-bold hover:bg-violet-500" onClick={()=>setView('new')}><Plus/>Créer un projet</Button>
+  <div className="grid grid-cols-2 gap-3"><Button variant="outline" className="h-12 rounded-xl border-violet-400/30" onClick={()=>setView('projects')}><Film/>Mes projets</Button><Button variant="outline" className="h-12 rounded-xl border-violet-400/30" onClick={()=>toast.info('Les tutoriels arrivent bientôt.')}><BookOpen/>Tutoriels</Button></div>
+ </div>}
+ {view==='new'&&<div className="mx-auto max-w-2xl"><h2 className="mb-5 text-2xl font-bold">Créer un projet</h2><NewProjectWizard userId={user.id} onCreated={setSelected}/></div>}
+ {view==='projects'&&<section><div className="mb-6 flex items-center justify-between gap-3"><h2 className="text-xl font-semibold">Mes projets</h2><Button onClick={()=>setView('new')}><Plus/>Nouveau projet</Button></div>{projects.isError?<p role="alert">Projets indisponibles.</p>:projects.data?.length?<div className="grid gap-4 sm:grid-cols-2">{projects.data.map(p=><article key={p.id} className="overflow-hidden rounded-xl border bg-card">{p.cover_url&&<img src={p.cover_url} alt={p.title} className="aspect-video w-full object-cover"/>}<div className="p-5"><h3 className="break-words font-semibold">{p.title}</h3><p className="my-2 text-xs text-muted-foreground">{p.kind} · Ép. {p.episode_number} · {p.status}</p><Button variant="outline" onClick={()=>setSelected(p.id)}>Ouvrir le projet</Button></div></article>)}</div>:<p className="text-muted-foreground">Aucun projet pour le moment.</p>}</section>}
+ </div>;
 }
 function ProjectEditor({project:p,back}:{project:Project;back:()=>void}){
  const {user}=useAuth();const client=useQueryClient();const plan=useServerFn(planProject);const visual=useServerFn(generateVisual);const publish=useServerFn(publishProject);const createVideo=useServerFn(requestVideo);const poll=useServerFn(pollVideoJob);
