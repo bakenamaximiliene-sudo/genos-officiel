@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, ChevronDown, ChevronRight, Eye, Heart, ListVideo, MessageCircle, Play, Rocket, Share2, Sparkles } from "lucide-react";
 import { recordContentView } from "@/lib/genos-api";
-import { recordRecommendationEvent } from "@/lib/social-api";
+import { fetchPersonalizedContents, recordRecommendationEvent, type ContentItem } from "@/lib/social-api";
 import { syncViewCount } from "@/lib/view-counts";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -13,7 +13,6 @@ import { myProfileQuery } from "@/lib/genos-api";
 import { Player, ContentActions, Comments, ContentLink } from "@/components/genos/content-tools";
 import { TextWithLinks } from "@/components/genos/text-with-links";
 import { GenosSponsoredCreative } from "@/components/genos/genos-sponsored-creative";
-import { fetchPersonalizedContents, type ContentItem } from "@/lib/social-api";
 
 export const Route = createFileRoute("/content/$id")({
   head: ({ params }) => seo(`Lecture — GENOS`, "Regardez les films, séries et épisodes sur GENOS Movie Box."),
