@@ -27,7 +27,7 @@ export async function uploadStudioFile(userId: string, projectId: string, file: 
 
 type DraftChar = { name: string; description: string; mode: "ai" | "import"; file?: File };
 
-export function NewProjectWizard({ userId, onCreated, initialDraft }: { userId: string; onCreated: (id: string) => void; initialDraft?: { title: string; brief: string } | null }) {
+export function NewProjectWizard({ userId, onCreated, initialDraft, initialStep = 1 }: { userId: string; onCreated: (id: string) => void; initialDraft?: { title: string; brief: string } | null; initialStep?: number }) {
   const client = useQueryClient();
   const visual = useServerFn(generateVisual);
   const [name, setName] = useState("");
@@ -39,7 +39,7 @@ export function NewProjectWizard({ userId, onCreated, initialDraft }: { userId: 
   const [importedVideo, setImportedVideo] = useState<File | null>(null);
   const [importedCover, setImportedCover] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(initialStep);
   useEffect(() => {
     if (!initialDraft) return;
     setName(initialDraft.title.slice(0, 120));
@@ -82,7 +82,7 @@ export function NewProjectWizard({ userId, onCreated, initialDraft }: { userId: 
   };
   return (
     <form className="space-y-5 border-t pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0" onSubmit={submit}>
-      <h2 className="text-xl font-semibold">Nouveau projet</h2>
+      <h2 className="text-xl font-semibold">{initialStep === 3 ? "Importer un projet existant" : "Nouveau projet"}</h2>
       <div className="grid grid-cols-4 gap-2">{["Projet","Histoire","Médias","Personnages"].map((label,index)=><button type="button" key={label} onClick={()=>setStep(index+1)} className={`rounded-lg border px-2 py-2 text-xs ${step===index+1?"border-cyan-400 bg-cyan-400/10 text-cyan-200":"border-zinc-700 text-zinc-400"}`}><span className="block text-[10px]">Étape {index+1}</span>{label}</button>)}</div>
       {step===1 && <>
       <label className="block">Nom du projet<input required maxLength={120} className="genos-input mt-2" value={name} onChange={(e) => setName(e.target.value)} /></label>
