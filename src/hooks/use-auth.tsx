@@ -10,6 +10,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [suspension, setSuspension] = useState<{ reason: string } | null>(null);
+  const [appealName, setAppealName] = useState("");
+  const [appealAge, setAppealAge] = useState("");
+  const [appealReason, setAppealReason] = useState("");
+  const [appealDetails, setAppealDetails] = useState("");
+  const [appealStatus, setAppealStatus] = useState<string | null>(null);
+  const [appealBusy, setAppealBusy] = useState(false);
+  const [appealError, setAppealError] = useState("");
   const client = useQueryClient();
   const previousUser = useRef<string | null | undefined>(undefined);
 
@@ -22,7 +29,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSuspension(null);
       if (next?.user.id) {
         void (supabase as any).from("profiles").select("status,suspension_reason").eq("user_id", next.user.id).maybeSingle().then(({ data }: { data: { status?: string; suspension_reason?: string | null } | null }) => {
-          if (data?.status === "suspended") setSuspension({ reason: data.suspension_reason?.trim() || "Votre compte a été suspendu par l’administration GENOS." });
+          if (data?.status === "suspended") {
+            setSuspension({ reason: data.suspension_reason?.trim() || "Votre compte a été suspendu par l’administration GENOS." });
+            void (supabase as any).from("account_appeals").select("status,payment_status,admin_response").eq("user_id", next.user.id).order("created_at", { ascending: false }).limit(1).maybeSingle().then(({ data: appeal }: { data: { status: string; payment_status: string; admin_response?: string | null } | null }) => { if (appeal) setAppealStatus(appeal.status === "pending" ? "Votre demande est en cours d’examen." : appeal.status === "approved" ? "Votre appel a été accepté. Reconnectez-vous pour vérifier votre accès." : `Votre appel a été refusé.${appeal.admin_response ? " Motif : " + appeal.admin_response : ""}`); });
+          }
         });
       }
       setLoading(false);
@@ -43,8 +53,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           <h1 id="genos-suspension-title" className="text-xl font-extrabold">Compte suspendu</h1>
           <p className="mt-2 text-sm leading-6 text-slate-300">Votre compte GENOS est temporairement suspendu. Voici le motif communiqué par l’administration :</p>
           <div className="mt-4 rounded-xl border border-white/10 bg-black/30 p-4 text-sm leading-6 text-white">{suspension.reason}</div>
-          <p className="mt-4 text-xs text-slate-400">Vos publications, y compris celles de Movie Box, ne sont plus visibles pendant la suspension. Contactez l’administration GENOS si vous souhaitez contester cette décision.</p>
-          <button type="button" onClick={() => void supabase.auth.signOut()} className="mt-6 h-11 w-full rounded-xl bg-violet-600 font-bold text-white hover:bg-violet-500">Me déconnecter</button>
+          <p className="mt-4 text-xs text-slate-400">Vos publications, y compris celles de Movie Box, ne sont plus visibles pendant la suspension. Vous pouvez envoyer une demande de recours.</p>
+          {appealStatus ? <div className="mt-4 rounded-xl border border-violet-400/30 bg-violet-500/10 p-3 text-sm text-violet-100">{appealStatus}</div> : <form className="mt-5 space-y-3" onSubmit={async (event) => { event.preventDefault(); setAppealError(""); if (!session?.user.id) return; setAppealBusy(true); const { error } = await (supabase as any).from("account_appeals").insert({ user_id: session.user.id, full_name: appealName.trim(), age: Number(appealAge), appeal_reason: appealReason.trim(), additional_details: appealDetails.trim() || null, fee_amount: 0.70, payment_provider: null, payment_status: "pending_configuration" }); setAppealBusy(false); if (error) setAppealError("Impossible d’envoyer le recours. Vérifiez les informations puis réessayez."); else setAppealStatus("Votre recours est enregistré. Les frais de 0,70 € sont affichés, mais le paiement n’est pas encore configuré. GENOS vous informera après examen."); }}>
+            <h2 className="text-sm font-bold text-white">Faire appel et vérifier mon identité</h2>
+            <label className="block text-xs text-slate-300">Nom complet<input required minLength={2} maxLength={160} value={appealName} onChange={(e) => setAppealName(e.target.value)} className="mt-1 h-10 w-full rounded-lg border border-white/15 bg-black/30 px-3 text-sm text-white" /></label>
+            <label className="block text-xs text-slate-300">Âge<input required type="number" min={13} max={120} value={appealAge} onChange={(e) => setAppealAge(e.target.value)} className="mt-1 h-10 w-full rounded-lg border border-white/15 bg-black/30 px-3 text-sm text-white" /></label>
+            <label className="block text-xs text-slate-300">Pourquoi contestez-vous la suspension ?<textarea required minLength={10} maxLength={3000} value={appealReason} onChange={(e) => setAppealReason(e.target.value)} rows={3} className="mt-1 w-full rounded-lg border border-white/15 bg-black/30 p-3 text-sm text-white" /></label>
+            <label className="block text-xs text-slate-300">Informations complémentaires (facultatif)<textarea maxLength={3000} value={appealDetails} onChange={(e) => setAppealDetails(e.target.value)} rows={2} className="mt-1 w-full rounded-lg border border-white/15 bg-black/30 p-3 text-sm text-white" /></label>
+            <p className="text-xs text-slate-400">Frais de recours : 0,70 €. Moyen de paiement non configuré pour le moment : aucun débit ne sera effectué.</p>
+            {appealError && <p role="alert" className="text-xs text-red-300">{appealError}</p>}
+            <button disabled={appealBusy} className="h-11 w-full rounded-xl bg-violet-600 font-bold text-white disabled:opacity-50">{appealBusy ? "Envoi…" : "Envoyer mon recours"}</button>
+          </form>}
+          <button type="button" onClick={() => void supabase.auth.signOut()} className="mt-4 h-11 w-full rounded-xl border border-white/15 font-bold text-white hover:bg-white/5">Me déconnecter</button>
         </section>
       </div>}
     </AuthContext.Provider>
