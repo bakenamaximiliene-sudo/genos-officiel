@@ -5,7 +5,7 @@ import "./aads-ad.css";
 export type AdPlacementKind = "home" | "feed" | "shorts" | "moviebox" | "video";
 type PlacementConfig = {
   placement_key: AdPlacementKind;
-  network: "off" | "aads" | "monetag";
+  network: "off" | "aads";
   enabled: boolean;
   aads_unit_id: string;
   frequency: number;
@@ -28,9 +28,18 @@ export function useAdPlacementSettings(placement: AdPlacementKind) {
         .eq("placement_key", placement)
         .maybeSingle();
       if (error) throw error;
-      return (data as PlacementConfig | null) ?? DEFAULTS[placement];
+      const saved = data as Partial<PlacementConfig> | null;
+      // Monetag is deliberately unsupported: legacy database values fall back to A-Ads.
+      if (!saved || (saved.network !== "aads" && saved.network !== "off")) {
+        return DEFAULTS[placement];
+      }
+      return {
+        ...DEFAULTS[placement],
+        ...saved,
+        network: saved.network,
+        enabled: saved.network === "aads" && saved.enabled !== false,
+      };
     },
-    // Render the configured A-Ads fallback immediately, then refresh in the background.
     staleTime: 60_000,
     gcTime: 30 * 60_000,
     refetchOnWindowFocus: true,
@@ -41,7 +50,6 @@ export function useAdPlacementSettings(placement: AdPlacementKind) {
 export function AAdsPlacement({ placement }: { placement: AdPlacementKind }) {
   const query = useAdPlacementSettings(placement);
   const config = query.data ?? DEFAULTS[placement];
-  // Never show an A-Ads iframe when the administrator selected another network or disabled this slot.
   if (!config.enabled || config.network !== "aads") return null;
 
   const unitId = /^[0-9]{4,20}$/.test(config.aads_unit_id)
