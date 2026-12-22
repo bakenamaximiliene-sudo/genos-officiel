@@ -3,7 +3,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import {
-  Activity, ArrowRight, BadgeCheck, Ban, Bell, ChartNoAxesColumnIncreasing, Trophy,
+  Activity, ArrowRight, BadgeCheck, Ban, Bell, ChartNoAxesColumnIncreasing, Trophy, RotateCcw,
   CheckCircle2, Clapperboard, CreditCard, Eye, Flag, Gem, Home, Megaphone, Rocket,
   Search, Settings, ShieldCheck, Users, Wallet, RefreshCw,
 } from 'lucide-react';
@@ -20,7 +20,7 @@ export const Route = createFileRoute('/admin')({
   component: Admin,
 });
 
-type AdminTab = 'home' | 'users' | 'contents' | 'reports' | 'ai' | 'votes' | 'ads' | 'settings' | 'profile';
+type AdminTab = 'home' | 'users' | 'contents' | 'reports' | 'ai' | 'votes' | 'ads' | 'restoreRequests' | 'settings' | 'profile';
 
 function StatCard({ label, value, icon: Icon, color, trend }: {
   label: string; value: number | string; icon: typeof Users; color: string; trend?: string;
@@ -96,7 +96,7 @@ function Admin() {
     { id: 'reports', label: 'Signalements', icon: Flag },
     { id: 'ai', label: 'Studio IA', icon: Rocket },
     { id: 'votes', label: 'Votes', icon: Trophy },
-    { id: 'ads', label: 'Publicités', icon: Megaphone },
+    { id: 'ads', label: 'Publicités', icon: Megaphone },\n    { id: 'restoreRequests', label: 'Restaurations', icon: RotateCcw },
     { id: 'settings', label: 'Paramètres', icon: Settings },
     { id: 'profile', label: 'Profil', icon: ShieldCheck },
   ];
@@ -181,7 +181,8 @@ function Admin() {
 
           {tab === 'ai' && <section className="space-y-4"><div><h1 className="text-2xl font-extrabold">Studio IA</h1><p className="mt-1 text-sm text-slate-400">État du service et dernières tâches vidéo.</p></div><div className="rounded-2xl border border-white/10 bg-[#11101b] p-5"><div className="flex items-center justify-between gap-3"><div><p className="text-xs text-slate-400">Service de génération</p><h2 className="mt-1 text-lg font-bold">{aiPaused ? 'Service en pause' : 'Service actif'}</h2></div><span className={`rounded-full px-3 py-1 text-xs ${aiPaused ? 'bg-orange-500/10 text-orange-300' : 'bg-emerald-500/10 text-emerald-300'}`}>{aiPaused ? 'À vérifier' : 'En ligne'}</span></div>{q.data?.ai?.message && <p className="mt-3 text-sm text-red-300">{q.data.ai.message}</p>}{aiPaused && <Button className="mt-4" disabled={busy} onClick={() => void run({ action: 'resumeAI' })}><RefreshCw size={15} />Reprendre le service</Button>}</div><div className="overflow-hidden rounded-2xl border border-white/10 bg-[#11101b]"><h2 className="border-b border-white/10 p-4 text-sm font-bold">Dernières tâches vidéo</h2>{q.data?.jobs.length ? q.data.jobs.map((j) => <div key={j.id} className="border-b border-white/10 p-4"><div className="flex justify-between gap-3 text-sm"><span>{j.model}</span><span className="text-slate-400">{j.status}</span></div>{j.error && <p className="mt-2 text-xs text-red-300">{j.error}</p>}</div>) : <p className="p-8 text-center text-sm text-slate-400">Aucune tâche vidéo récente.</p>}</div></section>}
 
-          {tab === 'ads' && <AdminAdPlacementManager />}
+          {tab === 'restoreRequests' && <section className="space-y-4"><div><h1 className="text-2xl font-extrabold">Demandes de restauration</h1><p className="mt-1 text-sm text-slate-400">L’administrateur décide après lecture du motif fourni par le créateur. Un refus ne modifie pas la date limite initiale de 180 jours.</p></div><div className="space-y-3">{(q.data?.restoreRequests ?? []).map((r:any) => <article key={r.id} className="rounded-2xl border border-white/10 bg-[#11101b] p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="font-bold">{r.projects?.title || 'Projet GENOS'}</h2><p className="mt-1 text-xs text-slate-400">Créateur : {r.user_id} · Demande du {new Date(r.created_at).toLocaleString('fr-FR')}</p></div><span className="rounded-full bg-amber-500/10 px-3 py-1 text-xs text-amber-300">En attente</span></div><div className="mt-4 rounded-xl bg-white/[.04] p-3"><p className="mb-1 text-xs font-semibold uppercase tracking-wide text-violet-300">Motif du créateur</p><p className="whitespace-pre-wrap text-sm text-slate-200">{r.reason}</p></div><div className="mt-4 flex flex-wrap gap-2"><Button disabled={busy} onClick={() => {if(window.confirm('Accepter la restauration ? Le projet et sa publication Movie Box seront réactivés.'))void run({action:'restoreProjectRequest',requestId:r.id,decision:'approved'});}}><RotateCcw size={15}/>Accepter</Button><Button variant="destructive" disabled={busy} onClick={() => {if(window.confirm('Refuser cette demande ? La publication restera soumise à son délai initial de 180 jours.'))void run({action:'restoreProjectRequest',requestId:r.id,decision:'rejected'});}}>Refuser</Button></div></article>)}{!q.data?.restoreRequests?.length&&<p className="rounded-xl border border-white/10 p-8 text-center text-sm text-slate-400">Aucune demande en attente.</p>}</div></section>}
+\n          {tab === 'ads' && <AdminAdPlacementManager />}
           {tab === 'settings' && <section className="space-y-3"><h1 className="text-2xl font-extrabold">Paramètres</h1><div className="rounded-2xl border border-white/10 bg-[#11101b] p-4"><p className="font-semibold">Sécurité administrateur</p><p className="mt-1 text-sm text-slate-400">L’accès à cette page reste contrôlé côté serveur. Les comptes non autorisés ne peuvent pas consulter les outils d’administration.</p></div><div className="rounded-2xl border border-white/10 bg-[#11101b] p-4"><p className="font-semibold">Actualisation des données</p><p className="mt-1 text-sm text-slate-400">Les données affichées proviennent des services GENOS actuellement connectés.</p><Button className="mt-3" variant="outline" disabled={q.isFetching} onClick={() => void q.refetch()}><RefreshCw size={15} />Actualiser</Button></div></section>}
 
           {tab === 'votes' && <section className="space-y-4"><div><h1 className="text-2xl font-extrabold">Vote Anime du Mois</h1><p className="mt-1 text-sm text-slate-400">Configurez le duel mensuel, les deux affiches et le calendrier de vote. Cette rubrique est maintenant directement accessible depuis la navigation administrateur.</p></div><AdminAnimeVoteSettings /></section>}
