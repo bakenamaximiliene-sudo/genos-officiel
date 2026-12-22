@@ -6,13 +6,30 @@ import type { Database } from "./types";
 const SUPABASE_URL = "https://slajonfkgihscfdvwqyy.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_qtNonaHRqRXLnXmKWFC2oQ_qlXn3kVh";
 
+const ADMIN_SESSION_MODE_KEY = "genos_admin_session_mode";
+
 function createSupabaseClient() {
+  const authStorage = typeof window === "undefined" ? undefined : {
+    getItem: (key: string) => {
+      const persistent = window.localStorage.getItem(ADMIN_SESSION_MODE_KEY) !== "session";
+      return (persistent ? window.localStorage : window.sessionStorage).getItem(key);
+    },
+    setItem: (key: string, value: string) => {
+      const persistent = window.localStorage.getItem(ADMIN_SESSION_MODE_KEY) !== "session";
+      (persistent ? window.localStorage : window.sessionStorage).setItem(key, value);
+    },
+    removeItem: (key: string) => {
+      window.localStorage.removeItem(key);
+      window.sessionStorage.removeItem(key);
+    },
+  };
+
   return createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     auth: {
       persistSession: true,
       autoRefreshToken: true,
       detectSessionInUrl: true,
-      storage: typeof window !== "undefined" ? window.localStorage : undefined,
+      storage: authStorage,
     },
   });
 }
