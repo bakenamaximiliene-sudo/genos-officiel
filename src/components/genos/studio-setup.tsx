@@ -95,8 +95,8 @@ export function NewProjectWizard({ userId, onCreated, initialDraft }: { userId: 
       </>}      {step===3 && <fieldset className="space-y-3 rounded-lg border p-4">
         <legend className="px-1 font-semibold">Importer un projet existant (facultatif)</legend>
         <p className="text-sm text-muted-foreground">Ajoutez une vidéo déjà montée pour la retrouver dans votre Studio, modifier son titre, sa catégorie, son synopsis et sa couverture, puis la publier dans Movie Box.</p>
-        <FileButton label={importedVideo ? \`Vidéo : \${importedVideo.name}\` : "Importer une vidéo (MP4, MOV ou WebM)"} accept="video/mp4,video/quicktime,video/webm" onFile={(f) => setImportedVideo(f ?? null)} />
-        <FileButton label={importedCover ? \`Couverture : \${importedCover.name}\` : "Importer une couverture (facultatif)"} accept="image/png,image/jpeg,image/webp" onFile={(f) => setImportedCover(f ?? null)} />
+        <FileButton label={importedVideo ? `Vidéo : ${importedVideo.name}` : "Importer une vidéo (MP4, MOV ou WebM)"} accept="video/mp4,video/quicktime,video/webm" onFile={(f) => setImportedVideo(f ?? null)} />
+        <FileButton label={importedCover ? `Couverture : ${importedCover.name}` : "Importer une couverture (facultatif)"} accept="image/png,image/jpeg,image/webp" onFile={(f) => setImportedCover(f ?? null)} />
         <p className="text-xs text-muted-foreground">La vidéo importée devient l’aperçu et la première scène du projet.</p>
       </fieldset>}      {step===4 && <fieldset className="space-y-3"><legend className="mb-2">Personnages (facultatif)</legend>
         {chars.map((c, i) => <div key={i} className="space-y-2 rounded-lg border p-3">
@@ -110,7 +110,7 @@ export function NewProjectWizard({ userId, onCreated, initialDraft }: { userId: 
       <div className="flex flex-wrap justify-between gap-2 border-t border-zinc-800 pt-4">
         <Button type="button" variant="outline" disabled={step===1||busy} onClick={()=>setStep(s=>Math.max(1,s-1))}>Précédent</Button>
         {step<4 ? <Button type="button" disabled={step===1&&(!name.trim()||!category)||step===2&&!brief.trim()} onClick={()=>setStep(s=>Math.min(4,s+1))}>Continuer</Button> : <Button type="submit" disabled={busy}><Plus />{busy ? "Création…" : "Créer le projet"}</Button>}
-      </div>      <Button disabled={busy}><Plus />{busy ? "Création…" : "Créer le projet"}</Button>
+      </div>
     </form>
   );
 }
