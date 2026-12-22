@@ -140,9 +140,9 @@ function Publish() {
     <Shell>
       <section className="shell py-12">
         <PageHeading
-          eyebrow=tr("Votre espace")
-          title=tr("Publier une création")
-          description=tr("Photos, vidéos et nouvelles histoires.")
+          eyebrow={tr("Votre espace")}
+          title={tr("Publier une création")}
+          description={tr("Photos, vidéos et nouvelles histoires.")}
         />
         {!user ? (
           <Button asChild>
@@ -159,7 +159,7 @@ function Publish() {
                 <Upload />
                 Photo ou vidéo
               </span>
-              <FileButton required variant="default" label=tr("Ajouter une photo ou une vidéo") accept="image/*,video/*" onFile={(f) => { setFile(f); setBannerFile(null); setShort(false); }} />
+              <FileButton required variant="default" label={tr("Ajouter une photo ou une vidéo")} accept="image/*,video/*" onFile={(f) => { setFile(f); setBannerFile(null); setShort(false); }} />
             </label>
 
             {preview &&
@@ -173,7 +173,7 @@ function Publish() {
               ) : (
                 <img
                   src={preview}
-                  alt=tr("Aperçu de votre création")
+                  alt={tr("Aperçu de votre création")}
                   className="max-h-96 w-full rounded-xl object-contain"
                 />
               ))}
@@ -215,7 +215,7 @@ function Publish() {
                       <span className="font-medium">
                         Ajouter une bannière (facultatif)
                       </span>
-                      <FileButton className="mt-3" label=tr("Ajouter une bannière") accept="image/jpeg,image/png,image/webp" onFile={setBannerFile} />
+                      <FileButton className="mt-3" label={tr("Ajouter une bannière")} accept="image/jpeg,image/png,image/webp" onFile={setBannerFile} />
                     </label>
                     <p className="text-xs text-muted-foreground">
                       Elle servira d’image de couverture de la vidéo dans le
