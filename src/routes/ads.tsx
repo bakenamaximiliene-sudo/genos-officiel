@@ -83,24 +83,24 @@ function AdsDashboard() {
     if (!user) return;
     setPrivacyBusy(true);
     const { error: deleteError } = await db.from("profile_ad_demographics").delete().eq("user_id", user.id);
-    if (deleteError) { setPrivacyBusy(false); toast.error("Impossible de retirer vos données de ciblage."); return; }
+    if (deleteError) { setPrivacyBusy(false); toast.error(tr("Impossible de retirer vos données de ciblage.")); return; }
     const { error: metadataError } = await supabase.auth.updateUser({ data: { age: null, country: null, gender: null, ad_personalization_consent: false } });
     setPrivacyBusy(false);
-    if (metadataError) { toast.error("Les données de ciblage ont été retirées, mais la préférence du compte n’a pas pu être actualisée."); }
-    else toast.success("La personnalisation publicitaire est désactivée.");
+    if (metadataError) { toast.error(tr("Les données de ciblage ont été retirées, mais la préférence du compte n’a pas pu être actualisée.")); }
+    else toast.success(tr("La personnalisation publicitaire est désactivée."));
     await client.invalidateQueries({ queryKey: ["ad-personalization-consent", user.id] });
     await client.invalidateQueries({ queryKey: ["matched-genos-ad", user.id] });
   }
 
   async function createCampaign(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!user) { toast.error("Connectez-vous pour créer une publicité."); return; }
-    if (!selectedCreation && !/^https?:\/\//i.test(destination.trim())) { toast.error("Ajoutez une URL complète ou sélectionnez une création Movie Box."); return; }
+    if (!user) { toast.error(tr("Connectez-vous pour créer une publicité.")); return; }
+    if (!selectedCreation && !/^https?:\/\//i.test(destination.trim())) { toast.error(tr("Ajoutez une URL complète ou sélectionnez une création Movie Box.")); return; }
     if (!numericBudget || numericBudget < price) { toast.error(`Le budget minimum est de ${price.toLocaleString("fr-FR")} ${currency}.`); return; }
     const min = ageMin ? Number(ageMin) : null;
     const max = ageMax ? Number(ageMax) : null;
     if (min !== null && (min < 13 || min > 120) || max !== null && (max < 13 || max > 120) || min !== null && max !== null && min > max) {
-      toast.error("Vérifiez la tranche d'âge sélectionnée."); return;
+      toast.error(tr("Vérifiez la tranche d'âge sélectionnée.")); return;
     }
     setSaving(true);
     const { data, error } = await supabase.functions.invoke("genos-product-checkout", { body: {
@@ -112,7 +112,7 @@ function AdsDashboard() {
       gender, personType: personType.trim() || null,
     }});
     setSaving(false);
-    if (error || !data?.checkoutUrl) { toast.error(data?.error || error?.message || "Impossible de démarrer le paiement ViaziPay."); return; }
+    if (error || !data?.checkoutUrl) { toast.error(data?.error || error?.message || tr("Impossible de démarrer le paiement ViaziPay.")); return; }
     window.location.assign(data.checkoutUrl);
   }
 
@@ -142,8 +142,8 @@ function AdsDashboard() {
                   <label className="block"><span className="mb-2 block text-xs text-zinc-300">Nom de la campagne</span><input required maxLength={100} value={name} onChange={e => setName(e.target.value)} className="genos-input" placeholder="Ex. Lancement de mon produit" /></label>
                   <label className="block"><span className="mb-2 block text-xs text-zinc-300">Zone du public ciblé (tarif appliqué)</span><select value={region} onChange={e => { const value = e.target.value as "africa" | "international"; setRegion(value); setBudget(value === "africa" ? "10000" : "20"); }} className="genos-input"><option value="africa">Afrique — 1 000 FCFA / 1 000 vues</option><option value="international">International — 2 $ / 1 000 vues</option></select></label>
                 </div>
-                <label className="block"><span className="mb-2 block text-xs text-zinc-300">Création Movie Box à promouvoir (facultatif)</span><select value={selectedContentId} onChange={e => { setSelectedContentId(e.target.value); if (e.target.value) setCta("Regarder"); }} className="genos-input"><option value="">Publicité classique — lien externe</option>{(myCreations.data ?? []).map(item => <option key={item.id} value={item.id}>{item.title} · {item.content_type}</option>)}</select><span className="mt-2 block text-[10px] text-zinc-500">{myCreations.isLoading ? "Chargement de vos créations…" : myCreations.data?.length ? "La publicité ouvrira directement cette création Movie Box." : "Aucune création Movie Box publiée et éligible pour le moment."}</span></label>
-                <label className="block"><span className="mb-2 block text-xs text-zinc-300">Description de la publicité</span><textarea maxLength={500} rows={3} value={description} onChange={e => setDescription(e.target.value)} className="genos-input" placeholder="Présentez brièvement votre offre ou votre service." /></label>
+                <label className="block"><span className="mb-2 block text-xs text-zinc-300">Création Movie Box à promouvoir (facultatif)</span><select value={selectedContentId} onChange={e => { setSelectedContentId(e.target.value); if (e.target.value) setCta("Regarder"); }} className="genos-input"><option value="">Publicité classique — lien externe</option>{(myCreations.data ?? []).map(item => <option key={item.id} value={item.id}>{item.title} · {item.content_type}</option>)}</select><span className="mt-2 block text-[10px] text-zinc-500">{myCreations.isLoading ? tr("Chargement de vos créations…") : myCreations.data?.length ? tr("La publicité ouvrira directement cette création Movie Box.") : tr("Aucune création Movie Box publiée et éligible pour le moment.")}</span></label>
+                <label className="block"><span className="mb-2 block text-xs text-zinc-300">Description de la publicité</span><textarea maxLength={500} rows={3} value={description} onChange={e => setDescription(e.target.value)} className="genos-input" placeholder={tr("Présentez brièvement votre offre ou votre service.")} /></label>
                 <label className="block"><span className="mb-2 block text-xs text-zinc-300">Lien de destination {selectedCreation ? "(remplacé par la création sélectionnée)" : ""}</span><input required={!selectedCreation} type="url" value={destination} onChange={e => setDestination(e.target.value)} className="genos-input" placeholder="https://exemple.com" /></label>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <label className="block"><span className="mb-2 block text-xs text-zinc-300">Bouton d'action</span><select value={cta} onChange={e => setCta(e.target.value)} className="genos-input">{CTA_OPTIONS.map(v => <option key={v}>{v}</option>)}</select></label>
@@ -164,7 +164,7 @@ function AdsDashboard() {
               </form>
             )}
             {campaigns.isLoading ? <div className="h-24 animate-pulse rounded-2xl bg-white/[.04]" /> : campaigns.isError ? <QueryError retry={() => void campaigns.refetch()} /> : campaigns.data?.length ? (
-              <div className="space-y-3">{campaigns.data.map(c => <article key={c.id} className="soft-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4"><div className="min-w-0"><h3 className="truncate text-sm font-semibold text-white">{c.name}</h3>{c.content_id && <Link to="/content/$id" params={{ id: String(c.content_id) }} className="mt-1 inline-block text-[10px] text-violet-300">Création Movie Box liée · Voir</Link>}<p className="mt-1 text-xs text-zinc-400">{c.budget.toLocaleString("fr-FR")} {c.currency} · {c.estimated_impressions.toLocaleString("fr-FR")} impressions estimées · {Number(c.impressions_count ?? 0).toLocaleString("fr-FR")} diffusées · {Number(c.clicks_count ?? 0).toLocaleString("fr-FR")} clics</p><a href={c.destination_url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-[10px] text-violet-300">Destination <ExternalLink size={11} /></a></div><span className={`rounded-full px-3 py-1 text-[10px] font-semibold ${c.status === "active" ? "bg-emerald-400/10 text-emerald-200" : "bg-amber-300/10 text-amber-200"}`}>{c.status === "active" ? "Active" : "En attente de paiement"}</span></article>)}</div>
+              <div className="space-y-3">{campaigns.data.map(c => <article key={c.id} className="soft-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4"><div className="min-w-0"><h3 className="truncate text-sm font-semibold text-white">{c.name}</h3>{c.content_id && <Link to="/content/$id" params={{ id: String(c.content_id) }} className="mt-1 inline-block text-[10px] text-violet-300">Création Movie Box liée · Voir</Link>}<p className="mt-1 text-xs text-zinc-400">{c.budget.toLocaleString("fr-FR")} {c.currency} · {c.estimated_impressions.toLocaleString("fr-FR")} impressions estimées · {Number(c.impressions_count ?? 0).toLocaleString("fr-FR")} diffusées · {Number(c.clicks_count ?? 0).toLocaleString("fr-FR")} clics</p><a href={c.destination_url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-[10px] text-violet-300">Destination <ExternalLink size={11} /></a></div><span className={`rounded-full px-3 py-1 text-[10px] font-semibold ${c.status === "active" ? "bg-emerald-400/10 text-emerald-200" : "bg-amber-300/10 text-amber-200"}`}>{c.status === "active" ? tr("Active") : tr("En attente de paiement")}</span></article>)}</div>
             ) : <div className="reference-empty">Vous n'avez pas encore créé de campagne publicitaire.</div>}
           </>
         )}
