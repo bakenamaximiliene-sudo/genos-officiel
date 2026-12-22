@@ -82,7 +82,7 @@ export function SponsoredAd() {
             {campaign.data.call_to_action}<ExternalLink size={13} />
           </Link>
         ) : (
-          <a href={campaign.data.destination_url} target="_blank" rel="noopener noreferrer" onClick={() => { if (user) void db.rpc("record_genos_ad_click", { p_campaign_id: campaign.data!.id }); }} className="mt-3 inline-flex items-center gap-2 rounded-full bg-violet-600 px-4 py-2 text-xs font-semibold text-white hover:bg-violet-500">
+          <a href={campaign.data.destination_url} target="_blank" rel="noopener noreferrer" onClick={trackClick} className="mt-3 inline-flex items-center gap-2 rounded-full bg-violet-600 px-4 py-2 text-xs font-semibold text-white hover:bg-violet-500">
             {campaign.data.call_to_action}<ExternalLink size={13} />
           </a>
         )}
