@@ -54,8 +54,14 @@ async function scanCommons(query: string, targetBox: Box, limit: number) {
   const headers = { "User-Agent": "GENOSContentBot/1.0 (https://genos-officiel.lovable.app)", Accept: "application/json" };
   const searchResponse = await fetch(`https://commons.wikimedia.org/w/api.php?${searchParams}`, { headers });
   if (!searchResponse.ok) throw new Error(`Wikimedia Commons a répondu ${searchResponse.status}`);
-  const searchPayload = await searchResponse.json();
-  const titles = (searchPayload.query?.search ?? []).map((item: any) => item.title).filter(Boolean);
+  let searchPayload = await searchResponse.json();
+  let results = searchPayload.query?.search ?? [];
+  if (!results.length) {
+    const fallbackParams = new URLSearchParams({ action: "query", format: "json", list: "search", srnamespace: "6", srsearch: "filetype:video", srlimit: String(Math.min(Math.max(limit, 1), 30)) });
+    const fallbackResponse = await fetch(`https://commons.wikimedia.org/w/api.php?${fallbackParams}`, { headers });
+    if (fallbackResponse.ok) { searchPayload = await fallbackResponse.json(); results = searchPayload.query?.search ?? []; }
+  }
+  const titles = results.map((item: any) => item.title).filter(Boolean);
   if (!titles.length) return { found: 0, accepted: 0, rejected: 0, query, targetBox };
   const infoParams = new URLSearchParams({
     action: "query", format: "json", prop: "imageinfo", titles: titles.join("|"),
