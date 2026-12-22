@@ -12,6 +12,7 @@ import { requestVideo, pollVideoJob } from '@/lib/ai/video.functions';
 import { VIDEO_MODELS } from '@/lib/ai/video-models';
 import { NewProjectWizard, CreationSteps } from './studio-setup';
 import { PublishFlow } from './studio-publish';
+import { StudioMobileEditor } from './studio-mobile-editor';
 import type { Database } from '@/integrations/supabase/types';
 
 type Project=Database['public']['Tables']['projects']['Row'];
