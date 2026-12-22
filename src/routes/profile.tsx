@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Bookmark, Camera, Clapperboard, MessageCircle, Pencil, Play, Sparkles, UserRound, Megaphone, Crown, Tags, Rocket } from "lucide-react";
+import { Camera, Clapperboard, MessageCircle, Pencil, Play, Sparkles, UserRound, Megaphone, Crown, Rocket } from "lucide-react";
 import { Avatar, QueryError, Shell, Verified, seo } from "@/components/genos/ui";
 import { useAuth } from "@/hooks/use-auth";
 import { myProfileQuery } from "@/lib/genos-api";
