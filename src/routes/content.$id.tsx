@@ -14,6 +14,7 @@ import { Player, ContentActions, ResponsiveComments, ContentLink } from "@/compo
 import { TextWithLinks } from "@/components/genos/text-with-links";
 import { GenosSponsoredCreative } from "@/components/genos/genos-sponsored-creative";
 import { CreatorFollowButton } from "@/components/genos/social-tools";
+import { translateText, useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/content/$id")({
   head: ({ params }) => seo(`Lecture — GENOS`, "Regardez les films, séries et épisodes sur GENOS Movie Box."),
@@ -23,6 +24,8 @@ export const Route = createFileRoute("/content/$id")({
 function Content() {
   const { id } = Route.useParams();
   const { user } = useAuth();
+  const { language } = useLanguage();
+  const tr = (value: string) => translateText(language, value);
   const query = useQuery(contentDetailQuery(Number(id), user?.id ?? null));
   const profile = useQuery(myProfileQuery(user?.id ?? null));
   const [episode, setEpisode] = useState<number | null>(null);
@@ -58,7 +61,7 @@ function Content() {
             {isRegularVideo ? (
               <section className="min-h-screen bg-[#09080d] text-white">
                 <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-white/10 bg-[#09080d]/95 px-3 backdrop-blur sm:px-6">
-                  <Link to="/" aria-label="Retour à l’accueil" className="grid h-10 w-10 place-items-center rounded-full hover:bg-white/10"><ArrowLeft size={22} /></Link>
+                  <Link to="/" aria-label=tr("Retour à l’accueil") className="grid h-10 w-10 place-items-center rounded-full hover:bg-white/10"><ArrowLeft size={22} /></Link>
                   <Link to="/" className="text-xl font-black tracking-tight">GEN<span className="text-violet-400">▶</span>S</Link>
                   <span className="text-sm text-zinc-400">Vidéos</span>
                 </header>
@@ -81,14 +84,14 @@ function Content() {
                       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[.04] p-3 sm:p-4">
                         <div className="flex min-w-0 items-center gap-3">
                           <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-700 text-lg font-black">{(content.creator?.display_name ?? "G").slice(0,1).toUpperCase()}</div>
-                          <div className="min-w-0"><p className="truncate font-semibold">{content.creator?.display_name ?? "Créateur GENOS"} {content.creator?.is_verified && <Verified />}</p><p className="text-xs text-zinc-400">Chaîne GENOS</p></div>
+                          <div className="min-w-0"><p className="truncate font-semibold">{content.creator?.display_name ?? tr("Créateur GENOS")} {content.creator?.is_verified && <Verified />}</p><p className="text-xs text-zinc-400">Chaîne GENOS</p></div>
                         </div>
                         {content.creator_profile_id && <CreatorFollowButton profileId={Number(content.creator_profile_id)} username={content.creator?.username ?? "createur"} />}
                       </div>
                       <div className="mt-4 rounded-2xl bg-white/[.06] p-4">
                         <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-violet-300">Description</p>
-                        <p className={descriptionExpanded ? "whitespace-pre-wrap text-sm leading-6 text-zinc-200" : "line-clamp-3 whitespace-pre-wrap text-sm leading-6 text-zinc-200"}><TextWithLinks text={content.synopsis || content.body || "Découvrez cette vidéo sur GENOS."} /></p>
-                        {(content.synopsis || content.body) && <button type="button" onClick={() => setDescriptionExpanded(v => !v)} className="mt-2 text-sm font-semibold text-violet-300">{descriptionExpanded ? "Voir moins" : "Voir plus"}</button>}
+                        <p className={descriptionExpanded ? "whitespace-pre-wrap text-sm leading-6 text-zinc-200" : "line-clamp-3 whitespace-pre-wrap text-sm leading-6 text-zinc-200"}><TextWithLinks text={content.synopsis || content.body || tr("Découvrez cette vidéo sur GENOS.")} /></p>
+                        {(content.synopsis || content.body) && <button type="button" onClick={() => setDescriptionExpanded(v => !v)} className="mt-2 text-sm font-semibold text-violet-300">{descriptionExpanded ? tr("Voir moins") : tr("Voir plus")}</button>}
                       </div>
                       <div className="mt-5"><ContentActions id={content.id} title={content.title} liked={data?.liked ?? false} favorite={data?.favorite ?? false} likes={data?.likes ?? 0} /></div>
                       <div className="mt-6"><ResponsiveComments id={content.id} title={content.title} /></div>
@@ -107,7 +110,7 @@ function Content() {
             ) : (
               <>
             <header className="movie-watch-header">
-              <Link to="/movie-box" className="movie-watch-back" aria-label="Retour à Movie Box"><ArrowLeft size={23} /></Link>
+              <Link to="/movie-box" className="movie-watch-back" aria-label=tr("Retour à Movie Box")><ArrowLeft size={23} /></Link>
               <Link to="/movie-box" className="movie-watch-brand" aria-label="GENOS Movie Box">
                 <span>GEN<span className="movie-watch-brand-play">▶</span>S</span>
                 <small>Movie Box</small>
@@ -116,7 +119,7 @@ function Content() {
               <span className="movie-watch-quality">GENOS</span>
             </header>
 
-            <section className="movie-watch-player-section" aria-label="Lecteur vidéo">
+            <section className="movie-watch-player-section" aria-label=tr("Lecteur vidéo")>
               {playbackUrl ? (
                 <div className="movie-watch-player-frame">
                   <Player
@@ -159,7 +162,7 @@ function Content() {
 
               <div className="movie-watch-creator">
                 <div>
-                  <strong>{content.creator?.display_name ?? "Créateur GENOS"}</strong>
+                  <strong>{content.creator?.display_name ?? tr("Créateur GENOS")}</strong>
                   {content.creator?.is_verified && <Verified />}
                 </div>
                 <span>Sur GENOS</span>
@@ -167,11 +170,11 @@ function Content() {
 
               <div className="movie-watch-description">
                 <p className={descriptionExpanded ? "" : "movie-watch-description-clamp"}>
-                  <TextWithLinks text={content.synopsis || content.body || "Découvrez ce contenu sur GENOS Movie Box."} />
+                  <TextWithLinks text={content.synopsis || content.body || tr("Découvrez ce contenu sur GENOS Movie Box.")} />
                 </p>
                 {(content.synopsis || content.body) && (
                   <button type="button" onClick={() => setDescriptionExpanded((value) => !value)}>
-                    {descriptionExpanded ? "Voir moins" : "Voir plus"} <ChevronDown size={16} className={descriptionExpanded ? "rotate-180" : ""} />
+                    {descriptionExpanded ? tr("Voir moins") : tr("Voir plus")} <ChevronDown size={16} className={descriptionExpanded ? "rotate-180" : ""} />
                   </button>
                 )}
               </div>
@@ -215,7 +218,7 @@ function Content() {
                   </div>
                   {nextEpisode && (
                     <button type="button" className="movie-watch-next" onClick={() => setEpisode(nextEpisode.id)}>
-                      <span><small>PROCHAIN ÉPISODE</small><strong>Épisode {nextEpisode.number} — {nextEpisode.title || "À suivre"}</strong></span>
+                      <span><small>PROCHAIN ÉPISODE</small><strong>Épisode {nextEpisode.number} — {nextEpisode.title || tr("À suivre")}</strong></span>
                       <span className="movie-watch-next-button"><Play size={15} fill="currentColor" /> Lire <ChevronRight size={16} /></span>
                     </button>
                   )}
