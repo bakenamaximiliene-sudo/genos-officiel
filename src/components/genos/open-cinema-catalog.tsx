@@ -93,15 +93,12 @@ function IfnFilmCard({ film, onPlay }: { film: IfnFilm; onPlay: (film: IfnFilm) 
         <p className="mt-2 line-clamp-3 text-xs leading-5 text-zinc-500">{film.synopsis}</p>
         <p className="mt-2 text-[10px] text-zinc-500">{film.license}</p>
       </div>
-      {canPlayInGenos ? (
-        <button type="button" onClick={() => onPlay(film)} className="flex min-h-10 w-full items-center justify-center gap-2 border-t border-white/10 bg-violet-500/10 text-xs font-semibold text-violet-200 hover:bg-violet-500/20">
-          <Play size={14} fill="currentColor" /> Chercher la vidéo libre
-        </button>
-      ) : (
-        <a href={`https://www.theindiefilmnetwork.com/movies/${film.slug}`} target="_blank" rel="noreferrer" className="flex min-h-10 w-full items-center justify-center gap-1 border-t border-white/10 text-[11px] text-violet-200 hover:bg-white/5">
-          Voir sur IFN <ExternalLink size={12} />
-        </a>
-      )}
+      <button type="button" onClick={() => onPlay(film)} className="flex min-h-10 w-full items-center justify-center gap-2 border-t border-white/10 bg-violet-500/10 text-xs font-semibold text-violet-200 hover:bg-violet-500/20">
+        <Play size={14} fill="currentColor" /> Lire dans GENOS
+      </button>
+      <a href={`https://www.theindiefilmnetwork.com/movies/${film.slug}`} target="_blank" rel="noreferrer" className="flex min-h-8 w-full items-center justify-center gap-1 text-[10px] text-zinc-500 hover:text-violet-200">
+        Ouvrir directement sur IFN <ExternalLink size={11} />
+      </a>
     </article>
   );
 }
@@ -125,6 +122,7 @@ function CommonsCard({ video, onPlay }: { video: CommonsVideo; onPlay: (video: C
 export function OpenCinemaCatalog() {
   const [search, setSearch] = useState("");
   const [activeCommons, setActiveCommons] = useState<CommonsVideo | null>(null);
+  const [activeIfn, setActiveIfn] = useState<IfnFilm | null>(null);
   const [notice, setNotice] = useState("");
   const [searchingIfn, setSearchingIfn] = useState(false);
   const commons = useQuery({
@@ -134,21 +132,7 @@ export function OpenCinemaCatalog() {
     retry: 1,
   });
 
-  async function playIfnOpenLicenseFilm(film: IfnFilm) {
-    if (!film.commonsSearch) return;
-    setNotice("");
-    setSearchingIfn(true);
-    try {
-      const results = await searchCommonsVideos(film.commonsSearch);
-      const match = results.find((video) => video.license);
-      if (match) setActiveCommons(match);
-      else setNotice(`Aucun fichier vidéo réutilisable trouvé dans Wikimedia Commons pour « ${film.title} ». La fiche IFN reste accessible depuis son site.`);
-    } catch {
-      setNotice("La recherche de la vidéo source a échoué. Réessayez plus tard.");
-    } finally {
-      setSearchingIfn(false);
-    }
-  }
+
 
   return (
     <>
@@ -170,7 +154,7 @@ export function OpenCinemaCatalog() {
       <section className="reference-section" aria-label="Films indépendants The Indie Film Network">
         <div className="reference-section-heading"><h2><Clapperboard />Films indépendants · IFN</h2><a href="https://www.theindiefilmnetwork.com/watch" target="_blank" rel="noreferrer" className="movie-box-shelf-more">Catalogue IFN <ExternalLink size={13} /></a></div>
         <p className="mb-3 text-xs leading-5 text-zinc-500">Les films IFN sous licence Creative Commons peuvent être lus dans GENOS lorsqu’un fichier source libre est disponible sur Commons. Les titres sous licence IFN uniquement restent consultables chez IFN : leur licence n’autorise pas leur copie ni leur rediffusion dans GENOS.</p>
-        <div className="flex gap-3 overflow-x-auto pb-3">{IFN_FILMS.map((film) => <IfnFilmCard key={film.slug} film={film} onPlay={(selected) => void playIfnOpenLicenseFilm(selected)} />)}</div>
+        <div className="flex gap-3 overflow-x-auto pb-3">{IFN_FILMS.map((film) => <IfnFilmCard key={film.slug} film={film} onPlay={setActiveIfn} />)}</div>
         {searchingIfn && <p className="mt-2 text-xs text-zinc-400">Recherche de la copie libre du film…</p>}
         {notice && <p role="status" className="mt-2 rounded-lg border border-amber-400/20 bg-amber-400/5 p-3 text-xs text-amber-100">{notice}</p>}
       </section>
@@ -181,6 +165,15 @@ export function OpenCinemaCatalog() {
             <div className="flex items-center justify-between gap-3 p-3 sm:p-4"><div className="min-w-0"><h3 className="truncate font-semibold">{activeCommons.title}</h3><p className="text-xs text-zinc-400">{activeCommons.license} · {activeCommons.artist}</p></div><button type="button" onClick={() => setActiveCommons(null)} aria-label="Fermer le lecteur" className="grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-white/10"><X /></button></div>
             <video key={activeCommons.fileUrl} src={activeCommons.fileUrl} controls autoPlay playsInline preload="metadata" className="max-h-[68vh] w-full bg-black" />
             <div className="flex flex-wrap items-center justify-between gap-2 p-3 text-xs text-zinc-400"><span className="inline-flex items-center gap-1"><ShieldCheck size={14} className="text-emerald-300" />Licence : {activeCommons.license}</span><a href={activeCommons.descriptionUrl} target="_blank" rel="noreferrer" className="text-violet-300 underline">Auteur, source et conditions de réutilisation</a></div>
+          </section>
+        </div>
+      )}
+      {activeIfn && (
+        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/90 p-3 backdrop-blur-sm" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setActiveIfn(null); }}>
+          <section role="dialog" aria-modal="true" aria-label={activeIfn.title} className="w-full max-w-5xl overflow-hidden rounded-2xl border border-white/10 bg-[#111018] text-white">
+            <div className="flex items-center justify-between gap-3 p-3 sm:p-4"><div className="min-w-0"><h3 className="truncate font-semibold">{activeIfn.title}</h3><p className="text-xs text-zinc-400">{activeIfn.year} · {activeIfn.genre} · {activeIfn.duration} · {activeIfn.license}</p></div><button type="button" onClick={() => setActiveIfn(null)} aria-label="Fermer le lecteur" className="grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-white/10"><X /></button></div>
+            <iframe title={activeIfn.title + " · lecteur IFN"} src={`https://www.theindiefilmnetwork.com/movies/${activeIfn.slug}`} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" className="aspect-video w-full border-0 bg-black" />
+            <div className="flex flex-wrap items-center justify-between gap-2 p-3 text-xs text-zinc-400"><span>Le lecteur officiel IFN est intégré dans GENOS. Les restrictions de lecture et de territoire d’IFN restent applicables.</span><a href={`https://www.theindiefilmnetwork.com/movies/${activeIfn.slug}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-violet-300 underline">Si le lecteur ne s’affiche pas, ouvrir IFN <ExternalLink size={12} /></a></div>
           </section>
         </div>
       )}
