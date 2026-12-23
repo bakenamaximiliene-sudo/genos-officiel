@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ArrowLeft, ChevronDown, ChevronRight, Eye, Heart, ListVideo, MessageCircle, Play, Rocket, Share2, Sparkles } from "lucide-react";
-import { recordContentView } from "@/lib/genos-api";
+
 import { fetchPersonalizedContents, recordRecommendationEvent, type ContentItem } from "@/lib/social-api";
-import { syncViewCount } from "@/lib/view-counts";
+
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Shell, Verified, seo } from "@/components/genos/ui";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
@@ -30,7 +30,6 @@ function Content() {
   const profile = useQuery(myProfileQuery(user?.id ?? null));
   const [episode, setEpisode] = useState<number | null>(null);
   const [descriptionExpanded, setDescriptionExpanded] = useState(false);
-  const client = useQueryClient();
   const data = query.data;
   const content = data?.content;
   const isRegularVideo = (content?.content_type ?? "").toLowerCase() === "video";
@@ -41,13 +40,6 @@ function Content() {
   const isOwner = Boolean(profile.data?.id && content?.creator_profile_id && Number(profile.data.id) === Number(content.creator_profile_id));
   const recommendations = useQuery({ queryKey: ["moviebox-watch-recommendations", content?.id ?? null, user?.id ?? null], queryFn: () => fetchPersonalizedContents({ surface: isRegularVideo ? "home" : "moviebox", limit: 12, offset: 0 }), enabled: Boolean(content?.id), staleTime: 5 * 60 * 1000 });
   const recommendedItems = (recommendations.data ?? []).filter((item) => item.id !== content?.id).slice(0, 10);
-
-  useEffect(() => {
-    if (!content) return;
-    void recordContentView(content.id).then((count) => {
-      if (count !== null) syncViewCount(client, content.id, count);
-    });
-  }, [content?.id, client]);
 
   return (
     <Shell>
