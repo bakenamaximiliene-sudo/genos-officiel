@@ -279,6 +279,7 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
               viewCountSentRef.current = true;
               void recordContentView(item.id).then((count) => {
                 if (count !== null) syncViewCount(queryClient, item.id, count);
+                else viewCountSentRef.current = false;
               });
             }
             if (current + 0.75 < lastProgressRef.current) {
