@@ -12,6 +12,7 @@ import { ContentSearchBar } from "@/components/genos/content-search";
 import { AAdsPlacement, useAdPlacementSettings } from "@/components/genos/aads-ad";
 import { SponsoredAd } from "@/components/genos/sponsored-ad";
 import { SponsoredMovieBoxShelf } from "@/components/genos/sponsored-movie-box";
+import { TvmazeHomeFeedInsert } from "@/components/genos/tvmaze-catalog";
 import { AnimeVoteBanner } from "@/components/genos/anime-vote-banner";
 import { translateContentType, useLanguage } from "@/lib/language";
 import { toast } from "sonner";
@@ -324,6 +325,7 @@ function ContentFeed({
                     <span className="inline-flex items-center gap-1.5"><MessageCircle size={14} />{formatCount(item.commentsCount, language)} {language === "fr" ? "commentaires" : "comments"}</span>
                   </div>
                 </article>
+                {index === 4 && !searching && <TvmazeHomeFeedInsert language={language} />}
                 {shorts.length > 0 && (index + 1) % 10 === 0 && (
                   <ShortsSelection items={selectShorts(shorts, Math.floor((index + 1) / 10) - 1)} />
                 )}

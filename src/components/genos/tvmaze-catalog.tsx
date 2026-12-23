@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, Flame, Search, Star, Tv } from "lucide-react";
@@ -81,10 +82,10 @@ export function TvmazeSearchResults({ query, creations, language = "fr" }: { que
               <div className="p-3"><span className="text-[9px] font-semibold uppercase tracking-wider text-violet-300">{isFrench ? "Création GENOS" : "GENOS creation"}</span><h3 className="mt-1 line-clamp-2 text-sm font-semibold text-white">{entry.item.title}</h3><p className="mt-1 line-clamp-2 text-xs leading-5 text-zinc-400">{entry.item.synopsis || entry.item.creatorName}</p></div>
             </ContentLink>
           ) : (
-            <button key={`tvmaze-${entry.item.id}`} type="button" onClick={() => setSelected(entry.item)} className="group min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#111018] text-left transition hover:border-violet-400/50">
+            <article key={`tvmaze-${entry.item.id}`} role="button" tabIndex={0} onClick={() => setSelected(entry.item)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelected(entry.item); } }} className="group min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#111018] text-left transition hover:border-violet-400/50">
               <div className="aspect-[2/3] overflow-hidden bg-white/5"><CatalogPoster src={entry.item.image?.original || entry.item.image?.medium} alt={entry.item.name}/></div>
-              <div className="p-3"><span className="text-[9px] font-semibold uppercase tracking-wider text-zinc-500">{isFrench ? "Catalogue mondial · TVmaze" : "Global catalogue · TVmaze"}</span><h3 className="mt-1 line-clamp-2 text-sm font-semibold text-white">{entry.item.name}</h3><p className="mt-1 text-xs text-zinc-400">{[entry.item.premiered?.slice(0,4), entry.item.type, entry.item.network?.name ?? entry.item.webChannel?.name].filter(Boolean).join(" · ")}</p><p className="mt-2 line-clamp-2 text-xs leading-5 text-zinc-400">{tvmazePlainText(entry.item.summary) || (isFrench ? "Description non renseignée." : "No description available.")}</p></div>
-            </button>
+              <div className="p-3"><span className="text-[9px] font-semibold uppercase tracking-wider text-zinc-500">{isFrench ? "Catalogue mondial · TVmaze" : "Global catalogue · TVmaze"}</span><h3 className="mt-1 line-clamp-2 text-sm font-semibold text-white">{entry.item.name}</h3><p className="mt-1 text-xs text-zinc-400">{[entry.item.premiered?.slice(0,4), entry.item.type, entry.item.network?.name ?? entry.item.webChannel?.name].filter(Boolean).join(" · ")}</p><p className="mt-2 line-clamp-2 text-xs leading-5 text-zinc-400">{tvmazePlainText(entry.item.summary) || (isFrench ? "Description non renseignée." : "No description available.")}</p><Link to="/box-officiel" onClick={(event) => event.stopPropagation()} className="mt-3 inline-flex w-full items-center justify-center rounded-lg border border-violet-400/30 bg-violet-500/10 px-3 py-2 text-[11px] font-semibold text-violet-200 transition hover:bg-violet-500/20">{isFrench ? "Voir le Box officiel de GENOS" : "View GENOS Official Box"}</Link></div>
+            </article>
           ))}
         </div>
       ) : !results.isFetching && !creations.length ? <p className="py-4 text-sm text-zinc-400">{isFrench ? "Aucun film, série ou création trouvé." : "No films, shows or creations found."}</p> : null}
@@ -94,6 +95,80 @@ export function TvmazeSearchResults({ query, creations, language = "fr" }: { que
   );
 }
 
+
+
+/** Renders every TVmaze discovery as its own publication in the home feed. */
+export function TvmazeHomeFeedInsert({ language = "fr" }: { language?: "fr" | "en" }) {
+  const [selected, setSelected] = useState<TvmazeShow | null>(null);
+  const [visibleCount, setVisibleCount] = useState(5);
+  const results = useInfiniteQuery({
+    queryKey: ["tvmaze-home-feed-discovery"],
+    initialPageParam: 0,
+    queryFn: ({ pageParam, signal }) => getTvmazeCategoryBatch("all", pageParam, signal),
+    getNextPageParam: (lastPage) => lastPage.nextPage ?? undefined,
+    staleTime: 30 * 60 * 1000,
+    gcTime: 24 * 60 * 60 * 1000,
+    retry: 1,
+  });
+  const shows = results.data?.pages.flatMap((page) => page.shows) ?? [];
+  const visible = shows.slice(0, visibleCount);
+  const french = language === "fr";
+
+  async function showMore() {
+    if (visibleCount < shows.length) {
+      setVisibleCount((count) => count + 5);
+      return;
+    }
+    if (results.hasNextPage) {
+      const next = await results.fetchNextPage();
+      if (next.data) setVisibleCount((count) => count + 5);
+    }
+  }
+
+  return (
+    <>
+      {results.isLoading && Array.from({ length: 5 }, (_, index) => (
+        <article key={`tvmaze-skeleton-${index}`} className="reference-feed-card animate-pulse">
+          <div className="reference-feed-media bg-white/5" />
+          <div className="reference-feed-copy"><div className="h-4 w-2/3 rounded bg-white/10" /><div className="mt-2 h-3 w-full rounded bg-white/5" /></div>
+        </article>
+      ))}
+      {visible.map((show) => (
+        <article key={`tvmaze-post-${show.id}`} className="reference-feed-card">
+          <button type="button" onClick={() => setSelected(show)} className="reference-feed-post-link group w-full text-left">
+            <div className="reference-feed-media relative">
+              <CatalogPoster src={show.image?.original || show.image?.medium} alt={show.name} />
+              <span className="absolute left-3 top-3 rounded-full border border-violet-300/30 bg-black/75 px-2.5 py-1 text-[10px] font-semibold text-violet-200">TVmaze</span>
+            </div>
+            <div className="reference-feed-copy">
+              <h3>{show.name}</h3>
+              <p className="reference-feed-synopsis">{tvmazePlainText(show.summary) || (french ? "Découvrez cette fiche du catalogue TVmaze." : "Discover this title from the TVmaze catalogue.")}</p>
+            </div>
+          </button>
+          <div className="reference-feed-meta px-3 pb-3">
+            <div className="reference-feed-creator">
+              <span className="reference-feed-avatar"><span className="grid h-9 w-9 place-items-center rounded-full bg-violet-500/15 text-violet-300"><Tv size={16}/></span></span>
+              <span className="reference-feed-creator-copy">
+                <strong>TVmaze</strong>
+                <span>{[show.type, show.premiered?.slice(0, 4), ...(show.genres ?? []).slice(0, 2)].filter(Boolean).join(" · ")}</span>
+              </span>
+            </div>
+            <button type="button" onClick={() => setSelected(show)} className="text-xs font-semibold text-violet-300">{french ? "Voir la fiche" : "View details"}</button>
+          </div>
+        </article>
+      ))}
+      {results.isError && <p className="reference-feed-discovery text-sm text-zinc-400">{french ? "Les découvertes TVmaze sont momentanément indisponibles." : "TVmaze discoveries are temporarily unavailable."} <button type="button" onClick={() => void results.refetch()} className="text-violet-300 underline">{french ? "Réessayer" : "Retry"}</button></p>}
+      {(visibleCount < shows.length || results.hasNextPage) && (
+        <div className="reference-feed-discovery">
+          <button type="button" className="reference-load-more w-full" onClick={() => void showMore()} disabled={results.isFetchingNextPage}>
+            {results.isFetchingNextPage ? (french ? "Chargement…" : "Loading…") : (french ? "Afficher 5 autres publications TVmaze" : "Load 5 more TVmaze posts")}
+          </button>
+        </div>
+      )}
+      {selected && <TvmazeDetails show={selected} onClose={() => setSelected(null)} language={language}/>}
+    </>
+  );
+}
 
 function CatalogPoster({ src, alt }: { src?: string | null; alt: string }) {
   const [failed, setFailed] = useState(false);
