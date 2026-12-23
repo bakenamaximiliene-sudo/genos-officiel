@@ -4,9 +4,6 @@ import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-quer
 import { ArrowRight, Bookmark, ChevronLeft, ChevronRight, Clapperboard, Eye, Film, Flame, Heart, Layers, MessageCircle, MoreHorizontal, Play, Rocket, Sparkles, Star, ThumbsUp, Tv } from "lucide-react";
 import { ContentSearchBar } from "@/components/genos/content-search";
 import { AnimeVoteBanner } from "@/components/genos/anime-vote-banner";
-import { TvmazeSearchResults, TvmazeCategoryResults } from "@/components/genos/tvmaze-catalog";
-import { TvmazeUnifiedShelves } from "@/components/genos/tvmaze-catalog";
-import { AniListTrendingShelf } from "@/components/genos/anilist-catalog";
 import { AAdsPlacement, useAdPlacementSettings } from "@/components/genos/aads-ad";
 import { SponsoredAd } from "@/components/genos/sponsored-ad";
 import { CommentsDialog, ContentLink } from "@/components/genos/content-tools";
@@ -19,7 +16,7 @@ import { toast } from "sonner";
 import { favoritesQuery, fetchMovieBoxHighlights, fetchPersonalizedContents, fetchStudioContents, recordRecommendationEvent, likedContentIdsQuery, toggleFavorite, toggleLike, type ListArgs, type ContentItem, type MovieBoxHighlight } from "@/lib/social-api";
 
 export const Route = createFileRoute("/movie-box")({
-  head: () => seo("Movie Box — GENOS", "Films, séries, animés et créations des artistes GENOS."),
+  head: () => seo("Movie Box — GENOS", "Films, séries et créations publiées avec GENOS Studio."),
   component: MovieBox,
 });
 
@@ -234,9 +231,6 @@ function MovieBox() {
         </div>
 
         
-        <TvmazeUnifiedShelves language={language} trendingStudioItems={shelfTrendingItems} popularStudioItems={shelfPopularItems} />
-        <AniListTrendingShelf language={language} />
-        {category !== "all" && !searchQuery && <TvmazeCategoryResults category={category} language={language} />}
         <AAdsPlacement placement="moviebox" />
         <SponsoredAd />
 
@@ -244,7 +238,7 @@ function MovieBox() {
           <div className="reference-section-heading reference-feed-heading">
             <div><h2><Clapperboard />{searchQuery ? t("search.contentLabel") : t("movie.latest")}</h2></div>
           </div>
-          {searchQuery ? <>{catalog.isLoading ? <Skeletons count={4} /> : catalog.isError ? <QueryError retry={() => void catalog.refetch()} /> : <TvmazeSearchResults query={searchQuery} creations={items} language={language} />}</> : catalog.isLoading ? <Skeletons count={4} /> : catalog.isError ? (
+          {searchQuery ? <>{catalog.isLoading ? <Skeletons count={4} /> : catalog.isError ? <QueryError retry={() => void catalog.refetch()} /> : <div className="movie-box-feed">{feedItems.map((item) => <MovieBoxPost key={item.id} item={item} liked={likedContentIds.data?.includes(item.id) ?? false} saved={favorites.data?.includes(item.id) ?? false} hasProfile={Boolean(profile.data)} profileId={profile.data?.id ?? null} />)}</div>}</> : catalog.isLoading ? <Skeletons count={4} /> : catalog.isError ? (
             <QueryError retry={() => void catalog.refetch()} />
           ) : items.length ? (
             <>
