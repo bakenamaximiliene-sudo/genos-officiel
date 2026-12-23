@@ -96,7 +96,7 @@ export function TvmazeSearchResults({ query, creations, language = "fr" }: { que
 
 
 
-/** Five TVmaze discoveries inserted directly into the home feed, with progressive loading. */
+/** Renders every TVmaze discovery as its own publication in the home feed. */
 export function TvmazeHomeFeedInsert({ language = "fr" }: { language?: "fr" | "en" }) {
   const [selected, setSelected] = useState<TvmazeShow | null>(null);
   const [visibleCount, setVisibleCount] = useState(5);
@@ -124,26 +124,48 @@ export function TvmazeHomeFeedInsert({ language = "fr" }: { language?: "fr" | "e
     }
   }
 
-  if (results.isLoading) return <section className="reference-section"><div className="reference-section-heading"><h2><Tv />{french ? "À découvrir · TVmaze" : "Discover · TVmaze"}</h2></div><div className="flex gap-3 overflow-hidden">{Array.from({ length: 5 }, (_, i) => <div key={i} className="h-52 w-32 shrink-0 animate-pulse rounded-xl bg-white/5" />)}</div></section>;
-  if (results.isError || !visible.length) return null;
-
   return (
-    <section className="reference-section rounded-2xl border border-violet-500/20 bg-gradient-to-br from-[#171124] to-[#0d0b12] p-3 sm:p-4" aria-label={french ? "Découvertes TVmaze dans le fil" : "TVmaze discoveries in feed"}>
-      <div className="reference-section-heading">
-        <div><h2><Tv />{french ? "À découvrir" : "Discover"} <span className="text-[10px] font-semibold uppercase tracking-wider text-violet-300">TVmaze</span></h2><p>{french ? "Séries, animés, drames et documentaires" : "Series, anime, drama and documentaries"}</p></div>
-      </div>
-      <div className="flex gap-3 overflow-x-auto pb-2">
-        {visible.map((show) => (
-          <button key={show.id} type="button" onClick={() => setSelected(show)} className="group w-[138px] shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[#111018] text-left transition hover:border-violet-400/60 sm:w-[152px]">
-            <div className="aspect-[2/3] overflow-hidden bg-white/5"><CatalogPoster src={show.image?.original || show.image?.medium} alt={show.name}/></div>
-            <div className="p-2.5"><span className="text-[9px] font-semibold uppercase tracking-wider text-violet-300">{french ? "Catalogue TVmaze" : "TVmaze catalogue"}</span><h3 className="mt-1 line-clamp-2 text-xs font-semibold text-white">{show.name}</h3><p className="mt-1 line-clamp-2 text-[10px] text-zinc-400">{[show.premiered?.slice(0,4), ...(show.genres ?? []).slice(0,2)].filter(Boolean).join(" · ")}</p></div>
+    <>
+      {results.isLoading && Array.from({ length: 5 }, (_, index) => (
+        <article key={`tvmaze-skeleton-${index}`} className="reference-feed-card animate-pulse">
+          <div className="reference-feed-media bg-white/5" />
+          <div className="reference-feed-copy"><div className="h-4 w-2/3 rounded bg-white/10" /><div className="mt-2 h-3 w-full rounded bg-white/5" /></div>
+        </article>
+      ))}
+      {visible.map((show) => (
+        <article key={`tvmaze-post-${show.id}`} className="reference-feed-card">
+          <button type="button" onClick={() => setSelected(show)} className="reference-feed-post-link group w-full text-left">
+            <div className="reference-feed-media relative">
+              <CatalogPoster src={show.image?.original || show.image?.medium} alt={show.name} />
+              <span className="absolute left-3 top-3 rounded-full border border-violet-300/30 bg-black/75 px-2.5 py-1 text-[10px] font-semibold text-violet-200">TVmaze</span>
+            </div>
+            <div className="reference-feed-copy">
+              <h3>{show.name}</h3>
+              <p className="reference-feed-synopsis">{tvmazePlainText(show.summary) || (french ? "Découvrez cette fiche du catalogue TVmaze." : "Discover this title from the TVmaze catalogue.")}</p>
+            </div>
           </button>
-        ))}
-      </div>
-      {(visibleCount < shows.length || results.hasNextPage) && <button type="button" className="reference-load-more mt-3 w-full" onClick={() => void showMore()} disabled={results.isFetchingNextPage}>{results.isFetchingNextPage ? (french ? "Chargement…" : "Loading…") : (french ? "Afficher 5 autres programmes" : "Load 5 more shows")}</button>}
-      <p className="mt-2 text-[10px] text-zinc-500">{french ? "Fiches, affiches, descriptions, saisons et épisodes référencés par TVmaze. Les vidéos ne sont pas hébergées par TVmaze." : "Show information, posters, descriptions, seasons and episodes referenced by TVmaze. Videos are not hosted by TVmaze."}</p>
+          <div className="reference-feed-meta px-3 pb-3">
+            <div className="reference-feed-creator">
+              <span className="reference-feed-avatar"><span className="grid h-9 w-9 place-items-center rounded-full bg-violet-500/15 text-violet-300"><Tv size={16}/></span></span>
+              <span className="reference-feed-creator-copy">
+                <strong>TVmaze</strong>
+                <span>{[show.type, show.premiered?.slice(0, 4), ...(show.genres ?? []).slice(0, 2)].filter(Boolean).join(" · ")}</span>
+              </span>
+            </div>
+            <button type="button" onClick={() => setSelected(show)} className="text-xs font-semibold text-violet-300">{french ? "Voir la fiche" : "View details"}</button>
+          </div>
+        </article>
+      ))}
+      {results.isError && <p className="reference-feed-discovery text-sm text-zinc-400">{french ? "Les découvertes TVmaze sont momentanément indisponibles." : "TVmaze discoveries are temporarily unavailable."} <button type="button" onClick={() => void results.refetch()} className="text-violet-300 underline">{french ? "Réessayer" : "Retry"}</button></p>}
+      {(visibleCount < shows.length || results.hasNextPage) && (
+        <div className="reference-feed-discovery">
+          <button type="button" className="reference-load-more w-full" onClick={() => void showMore()} disabled={results.isFetchingNextPage}>
+            {results.isFetchingNextPage ? (french ? "Chargement…" : "Loading…") : (french ? "Afficher 5 autres publications TVmaze" : "Load 5 more TVmaze posts")}
+          </button>
+        </div>
+      )}
       {selected && <TvmazeDetails show={selected} onClose={() => setSelected(null)} language={language}/>}
-    </section>
+    </>
   );
 }
 
