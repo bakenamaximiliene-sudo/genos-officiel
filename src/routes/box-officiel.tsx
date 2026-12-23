@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Clapperboard, Play, Tv } from "lucide-react";
 import { Shell, seo } from "@/components/genos/ui";
 import { TvmazeCategoryResults, TvmazeSearchResults } from "@/components/genos/tvmaze-catalog";
+import { AniListTrendingShelf } from "@/components/genos/anilist-catalog";
 import { ContentSearchBar } from "@/components/genos/content-search";
 import { useLanguage } from "@/lib/language";
 import type { TvmazeCategory } from "@/lib/tvmaze-api";
@@ -80,7 +81,7 @@ function OfficialBox() {
           <div className="relative z-10 max-w-2xl">
             <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[.2em] text-violet-300"><Clapperboard size={15}/>GENOS</span>
             <h1 className="mt-3 text-3xl font-black sm:text-5xl">Box officiel</h1>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-slate-300">Émissions, documentaires et séries autorisés. Retrouvez les saisons et les épisodes disponibles en lecture.</p>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-slate-300">Catalogue officiel : séries, émissions, documentaires et animés. Consultez les fiches, genres, saisons et épisodes référencés.</p>
           </div>
           <Tv className="absolute -bottom-8 -right-5 h-48 w-48 text-white/[.04]" />
         </header>
@@ -99,6 +100,11 @@ function OfficialBox() {
             : searchQuery.length === 1
               ? <p className="text-xs text-slate-500">{isFrench ? "Saisissez au moins 2 caractères." : "Enter at least 2 characters."}</p>
               : <TvmazeCategoryResults category={tvmazeCategory} language={language} />}
+        </section>
+
+        <section className="mb-8 space-y-4">
+          <div><h2 className="text-xl font-black">{isFrench ? "Catalogue des animés" : "Anime catalogue"}</h2><p className="mt-1 text-xs leading-5 text-slate-400">{isFrench ? "Découvrez les animés populaires et tendance référencés par AniList." : "Discover popular and trending anime indexed by AniList."}</p></div>
+          <AniListTrendingShelf language={language} />
         </section>
 
         {playing && <section className="mb-6 overflow-hidden rounded-2xl border border-violet-500/30 bg-black">

@@ -4,8 +4,6 @@ import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-quer
 import { ArrowRight, Bookmark, ChevronLeft, ChevronRight, Clapperboard, Eye, Film, Flame, Heart, Layers, MessageCircle, MoreHorizontal, Play, Rocket, Sparkles, Star, ThumbsUp, Tv } from "lucide-react";
 import { ContentSearchBar } from "@/components/genos/content-search";
 import { AnimeVoteBanner } from "@/components/genos/anime-vote-banner";
-import { TvmazeSearchResults, TvmazeCategoryResults } from "@/components/genos/tvmaze-catalog";
-import { TvmazeUnifiedShelves } from "@/components/genos/tvmaze-catalog";
 import { AAdsPlacement, useAdPlacementSettings } from "@/components/genos/aads-ad";
 import { SponsoredAd } from "@/components/genos/sponsored-ad";
 import { CommentsDialog, ContentLink } from "@/components/genos/content-tools";
@@ -18,7 +16,7 @@ import { toast } from "sonner";
 import { favoritesQuery, fetchMovieBoxHighlights, fetchPersonalizedContents, fetchStudioContents, recordRecommendationEvent, likedContentIdsQuery, toggleFavorite, toggleLike, type ListArgs, type ContentItem, type MovieBoxHighlight } from "@/lib/social-api";
 
 export const Route = createFileRoute("/movie-box")({
-  head: () => seo("Movie Box — GENOS", "Films, séries, animés et créations des artistes GENOS."),
+  head: () => seo("Movie Box — GENOS", "Films, séries et créations publiées avec GENOS Studio."),
   component: MovieBox,
 });
 
@@ -117,16 +115,6 @@ function MovieBox() {
     queryFn: () => fetchMovieBoxHighlights({ ...selected.filter, query: searchQuery || null }),
     staleTime: 5 * 60 * 1000,
   });
-  const trendingItems = (featureQuery.data ?? [])
-    .filter((highlight) => highlight.source === "trending")
-    .map((highlight) => highlight.item)
-    .filter((item) => item.contentType !== "short")
-    .slice(0, 12);
-  const popularItems = (featureQuery.data ?? [])
-    .filter((highlight) => highlight.source === "popular")
-    .map((highlight) => highlight.item)
-    .filter((item) => item.contentType !== "short")
-    .slice(0, 12);
   const fallbackHighlights = items.slice(0, 8).map((item) => ({ item, source: "latest" as const }));
   const highlights: (MovieBoxHighlight | (typeof fallbackHighlights)[number])[] =
     featureQuery.data?.length ? featureQuery.data : fallbackHighlights;
@@ -145,20 +133,8 @@ function MovieBox() {
   const activeHighlight = highlights[featureIndex] ?? null;
   const feature = activeHighlight?.item ?? null;
 
-  // Keep each creation in one place: featured titles are not repeated in shelves or the latest feed.
   const featuredId = feature?.id;
-  const displayedShelfIds = new Set<number>();
-  const shelfTrendingItems = trendingItems.filter((item) => {
-    if (item.id === featuredId || displayedShelfIds.has(item.id)) return false;
-    displayedShelfIds.add(item.id);
-    return true;
-  });
-  const shelfPopularItems = popularItems.filter((item) => {
-    if (item.id === featuredId || displayedShelfIds.has(item.id)) return false;
-    displayedShelfIds.add(item.id);
-    return true;
-  });
-  const feedItems = items.filter((item) => item.id !== featuredId && !displayedShelfIds.has(item.id));
+  const feedItems = items.filter((item) => item.id !== featuredId);
 
   return (
     <Shell reference>
@@ -233,8 +209,6 @@ function MovieBox() {
         </div>
 
         
-        <TvmazeUnifiedShelves language={language} trendingStudioItems={shelfTrendingItems} popularStudioItems={shelfPopularItems} />
-        {category !== "all" && !searchQuery && <TvmazeCategoryResults category={category} language={language} />}
         <AAdsPlacement placement="moviebox" />
         <SponsoredAd />
 
@@ -242,7 +216,7 @@ function MovieBox() {
           <div className="reference-section-heading reference-feed-heading">
             <div><h2><Clapperboard />{searchQuery ? t("search.contentLabel") : t("movie.latest")}</h2></div>
           </div>
-          {searchQuery ? <>{catalog.isLoading ? <Skeletons count={4} /> : catalog.isError ? <QueryError retry={() => void catalog.refetch()} /> : <TvmazeSearchResults query={searchQuery} creations={items} language={language} />}</> : catalog.isLoading ? <Skeletons count={4} /> : catalog.isError ? (
+          {searchQuery ? <>{catalog.isLoading ? <Skeletons count={4} /> : catalog.isError ? <QueryError retry={() => void catalog.refetch()} /> : <div className="movie-box-feed">{feedItems.map((item) => <MovieBoxPost key={item.id} item={item} liked={likedContentIds.data?.includes(item.id) ?? false} saved={favorites.data?.includes(item.id) ?? false} hasProfile={Boolean(profile.data)} profileId={profile.data?.id ?? null} />)}</div>}</> : catalog.isLoading ? <Skeletons count={4} /> : catalog.isError ? (
             <QueryError retry={() => void catalog.refetch()} />
           ) : items.length ? (
             <>
