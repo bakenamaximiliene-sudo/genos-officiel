@@ -1,8 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Clapperboard, Play, Tv } from "lucide-react";
 import { Shell, seo } from "@/components/genos/ui";
+import { TvmazeCategoryResults, TvmazeSearchResults } from "@/components/genos/tvmaze-catalog";
+import { ContentSearchBar } from "@/components/genos/content-search";
+import { useLanguage } from "@/lib/language";
+import type { TvmazeCategory } from "@/lib/tvmaze-api";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/box-officiel")({
@@ -22,7 +26,40 @@ type OfficialEpisode = {
 };
 type CatalogResponse = { contents: OfficialContent[]; episodes: OfficialEpisode[] };
 
+const tvmazeGenres: Array<{ id: TvmazeCategory; fr: string; en: string }> = [
+  { id: "all", fr: "Tout", en: "All" },
+  { id: "series", fr: "Séries", en: "Series" },
+  { id: "anime", fr: "Animé", en: "Anime" },
+  { id: "drama", fr: "Drame", en: "Drama" },
+  { id: "documentary", fr: "Documentaire", en: "Documentary" },
+  { id: "action", fr: "Action", en: "Action" },
+  { id: "adventure", fr: "Aventure", en: "Adventure" },
+  { id: "comedy", fr: "Comédie", en: "Comedy" },
+  { id: "crime", fr: "Policier", en: "Crime" },
+  { id: "family", fr: "Famille", en: "Family" },
+  { id: "fantasy", fr: "Fantastique", en: "Fantasy" },
+  { id: "history", fr: "Histoire", en: "History" },
+  { id: "horror", fr: "Horreur", en: "Horror" },
+  { id: "music", fr: "Musique", en: "Music" },
+  { id: "mystery", fr: "Mystère", en: "Mystery" },
+  { id: "romance", fr: "Romance", en: "Romance" },
+  { id: "science-fiction", fr: "Science-fiction", en: "Science fiction" },
+  { id: "sports", fr: "Sport", en: "Sports" },
+  { id: "thriller", fr: "Thriller", en: "Thriller" },
+  { id: "war", fr: "Guerre", en: "War" },
+  { id: "western", fr: "Western", en: "Western" },
+];
+
 function OfficialBox() {
+  const { language } = useLanguage();
+  const isFrench = language === "fr";
+  const [tvmazeCategory, setTvmazeCategory] = useState<TvmazeCategory>("all");
+  const [searchText, setSearchText] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSearchQuery(searchText.trim()), 250);
+    return () => window.clearTimeout(timer);
+  }, [searchText]);
   const [playing, setPlaying] = useState<{ url: string; title: string } | null>(null);
   const catalog = useQuery({
     queryKey: ["genos-official-box-catalog"],
@@ -47,6 +84,22 @@ function OfficialBox() {
           </div>
           <Tv className="absolute -bottom-8 -right-5 h-48 w-48 text-white/[.04]" />
         </header>
+
+        <section className="mb-8 space-y-4">
+          <div>
+            <h2 className="text-xl font-black">{isFrench ? "Catalogue TVmaze" : "TVmaze catalogue"}</h2>
+            <p className="mt-1 text-xs leading-5 text-slate-400">{isFrench ? "Recherchez des programmes et explorez les genres, saisons et épisodes référencés par TVmaze." : "Search shows and explore genres, seasons and episodes indexed by TVmaze."}</p>
+          </div>
+          <ContentSearchBar value={searchText} onChange={setSearchText} />
+          {!searchQuery && <div className="flex gap-2 overflow-x-auto pb-2" role="group" aria-label={isFrench ? "Genres TVmaze" : "TVmaze genres"}>
+            {tvmazeGenres.map((genre) => <button key={genre.id} type="button" aria-pressed={tvmazeCategory === genre.id} onClick={() => setTvmazeCategory(genre.id)} className={`shrink-0 rounded-full border px-3 py-2 text-xs font-semibold transition ${tvmazeCategory === genre.id ? "border-violet-400 bg-violet-500/20 text-violet-100" : "border-white/10 bg-white/[.03] text-slate-400 hover:border-violet-400/40"}`}>{isFrench ? genre.fr : genre.en}</button>)}
+          </div>}
+          {searchQuery.length >= 2
+            ? <TvmazeSearchResults query={searchQuery} creations={[]} language={language} />
+            : searchQuery.length === 1
+              ? <p className="text-xs text-slate-500">{isFrench ? "Saisissez au moins 2 caractères." : "Enter at least 2 characters."}</p>
+              : <TvmazeCategoryResults category={tvmazeCategory} language={language} />}
+        </section>
 
         {playing && <section className="mb-6 overflow-hidden rounded-2xl border border-violet-500/30 bg-black">
           <div className="flex items-center justify-between gap-3 p-3"><h2 className="truncate text-sm font-semibold">{playing.title}</h2><button type="button" onClick={() => setPlaying(null)} className="rounded-lg bg-white/10 px-3 py-1.5 text-xs">Fermer</button></div>
