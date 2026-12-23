@@ -4,7 +4,7 @@ import { CalendarDays, ExternalLink, Play, Search, Tv } from "lucide-react";
 import { ContentLink } from "@/components/genos/content-tools";
 import { supabase } from "@/integrations/supabase/client";
 import type { ContentItem } from "@/lib/social-api";
-import { searchCommonsVideos, type CommonsVideo } from "@/lib/open-cinema-api";
+import { searchAllVideoProviders, type ProviderVideo } from "@/lib/video-provider-search";
 import { tvmazeSearchQuery, tvmazeShowQuery, tvmazePlainText, type TvmazeShow } from "@/lib/tvmaze-api";
 
 type ListedEpisode = {
@@ -22,46 +22,33 @@ function EpisodeProviderSearch({ showName, episode, language, onPlay }: {
   showName: string;
   episode: ListedEpisode;
   language: "fr" | "en";
-  onPlay: (video: CommonsVideo) => void;
+  onPlay: (video: ProviderVideo) => void;
 }) {
   const [requested, setRequested] = useState(false);
-  const query = [showName, `S${String(episode.season).padStart(2, "0")}E${String(episode.number ?? "").padStart(2, "0")}`, episode.name]
-    .filter(Boolean).join(" ");
+  const query = [showName, `S${String(episode.season).padStart(2, "0")}E${String(episode.number ?? "").padStart(2, "0")}`, episode.name].filter(Boolean).join(" ");
   const search = useQuery({
-    queryKey: ["tvmaze-episode-provider-search", episode.id, query],
-    queryFn: ({ signal }) => searchCommonsVideos(query, signal),
+    queryKey: ["tvmaze-multi-provider-search", episode.id, query],
+    queryFn: ({ signal }) => searchAllVideoProviders(query, signal),
     enabled: requested,
     staleTime: 30 * 60 * 1000,
     retry: 1,
   });
-
-  return (
-    <div className="mt-2">
-      {!requested ? (
-        <button type="button" onClick={() => setRequested(true)} className="inline-flex items-center gap-1 rounded-lg border border-violet-400/30 px-2.5 py-1.5 text-[10px] font-semibold text-violet-200 hover:bg-violet-500/10">
-          <Search size={12} />{language === "fr" ? "Chercher une vidéo chez les fournisseurs" : "Find video from providers"}
-        </button>
-      ) : search.isLoading ? (
-        <p className="text-[10px] text-zinc-400">{language === "fr" ? "Recherche chez Wikimedia Commons…" : "Searching Wikimedia Commons…"}</p>
-      ) : search.isError ? (
-        <button type="button" onClick={() => void search.refetch()} className="text-[10px] text-amber-300 underline">{language === "fr" ? "Recherche impossible · Réessayer" : "Search failed · Retry"}</button>
-      ) : search.data?.length ? (
-        <div className="space-y-2 rounded-lg border border-white/10 bg-black/20 p-2">
-          <p className="text-[10px] text-zinc-400">{language === "fr" ? "Résultats libres possibles · vérifiez le titre avant lecture" : "Possible free results · check the title before playback"}</p>
-          {search.data.slice(0, 3).map((video) => (
-            <div key={video.pageId} className="flex items-center gap-2">
-              {video.thumbnailUrl ? <img src={video.thumbnailUrl} alt="" className="h-10 w-7 rounded object-cover" /> : <div className="grid h-10 w-7 place-items-center rounded bg-white/5"><Tv size={13}/></div>}
-              <div className="min-w-0 flex-1"><p className="truncate text-[10px] font-medium text-zinc-200">{video.title}</p><p className="truncate text-[9px] text-zinc-500">Wikimedia Commons · {video.license}</p></div>
-              <button type="button" onClick={() => onPlay(video)} className="inline-flex shrink-0 items-center gap-1 rounded-md bg-violet-600 px-2 py-1.5 text-[10px] font-semibold text-white"><Play size={11} fill="currentColor"/>{language === "fr" ? "Lire" : "Play"}</button>
-              <a href={video.descriptionUrl} target="_blank" rel="noreferrer" className="text-zinc-400" aria-label="Source et licence"><ExternalLink size={13}/></a>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <p className="text-[10px] text-zinc-500">{language === "fr" ? "Aucune vidéo libre trouvée pour cet épisode. Cela ne signifie pas qu’aucune source autorisée n’existe." : "No free video found for this episode. Other authorized sources may exist."}</p>
-      )}
+  return <div className="mt-2">
+    {!requested ? <button type="button" onClick={() => setRequested(true)} className="inline-flex items-center gap-1 rounded-lg border border-violet-400/30 px-2.5 py-1.5 text-[10px] font-semibold text-violet-200 hover:bg-violet-500/10"><Search size={12}/>{language === "fr" ? "Chercher chez tous les fournisseurs" : "Search all providers"}</button>
+    : search.isLoading ? <p className="text-[10px] text-zinc-400">{language === "fr" ? "Recherche multi-catalogues en cours…" : "Searching video providers…"}</p>
+    : search.isError ? <button type="button" onClick={() => void search.refetch()} className="text-[10px] text-amber-300 underline">{language === "fr" ? "Recherche impossible · Réessayer" : "Search failed · Retry"}</button>
+    : search.data?.videos.length ? <div className="space-y-2 rounded-lg border border-white/10 bg-black/20 p-2">
+      <p className="text-[10px] text-zinc-400">{language === "fr" ? `${search.data.videos.length} résultat(s) · vérifiez le titre et les droits avant lecture` : `${search.data.videos.length} results · verify title and rights before playback`}</p>
+      {search.data.videos.slice(0, 8).map((video) => <div key={video.provider + video.id} className="flex items-center gap-2">
+        {video.thumbnailUrl ? <img src={video.thumbnailUrl} alt="" className="h-10 w-7 rounded object-cover"/> : <div className="grid h-10 w-7 place-items-center rounded bg-white/5"><Tv size={13}/></div>}
+        <div className="min-w-0 flex-1"><p className="truncate text-[10px] font-medium text-zinc-200">{video.title}</p><p className="truncate text-[9px] text-zinc-500">{video.provider} · {video.license}</p></div>
+        <button type="button" onClick={() => onPlay(video)} className="inline-flex shrink-0 items-center gap-1 rounded-md bg-violet-600 px-2 py-1.5 text-[10px] font-semibold text-white"><Play size={11} fill="currentColor"/>{language === "fr" ? "Lire" : "Play"}</button>
+        <a href={video.sourceUrl} target="_blank" rel="noreferrer" className="text-zinc-400" aria-label="Source"><ExternalLink size={13}/></a>
+      </div>)}
+      {search.data.errors.length > 0 && <p className="text-[9px] text-amber-300">{language === "fr" ? "Fournisseurs momentanément indisponibles : " : "Temporarily unavailable providers: "}{search.data.errors.join(", ")}</p>}
     </div>
-  );
+    : <p className="text-[10px] text-zinc-500">{language === "fr" ? "Aucune vidéo trouvée dans les fournisseurs publics interrogés." : "No video found in the public providers queried."}</p>}
+  </div>;
 }
 
 function TvmazeDetails({ show, onClose, language }: { show: TvmazeShow; onClose: () => void; language: "fr" | "en" }) {
@@ -76,7 +63,7 @@ function TvmazeDetails({ show, onClose, language }: { show: TvmazeShow; onClose:
     staleTime: 60_000,
   });
   const [playingUrl, setPlayingUrl] = useState<string | null>(null);
-  const [playingSource, setPlayingSource] = useState<CommonsVideo | null>(null);
+  const [playingSource, setPlayingSource] = useState<ProviderVideo | null>(null);
   const data = details.data ?? show;
   const episodes = data._embedded?.episodes ?? [];
   const seasons = data._embedded?.seasons ?? [];
@@ -93,7 +80,7 @@ function TvmazeDetails({ show, onClose, language }: { show: TvmazeShow; onClose:
           <div className="mt-4 flex flex-wrap gap-2">{(data.genres ?? []).map((genre) => <span key={genre} className="rounded-full bg-violet-500/15 px-3 py-1 text-xs text-violet-200">{genre}</span>)}</div>
           <div className="mt-5 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">{[[language === "fr" ? "Statut" : "Status", data.status], [language === "fr" ? "Première diffusion" : "Premier aired", data.premiered], [language === "fr" ? "Note" : "Rating", data.rating?.average]].map(([label, value]) => <div key={String(label)} className="rounded-xl bg-white/5 p-3"><span className="block text-xs text-zinc-500">{label}</span>{value ?? "—"}</div>)}</div>
           {playingUrl && <div className="mt-5 overflow-hidden rounded-xl border border-violet-500/30 bg-black"><video key={playingUrl} src={playingUrl} controls autoPlay playsInline className="max-h-[55vh] w-full bg-black" /><button type="button" onClick={() => setPlayingUrl(null)} className="w-full px-3 py-2 text-left text-xs text-violet-200">{language === "fr" ? "Fermer le lecteur" : "Close player"}</button></div>}
-          {playingSource && <div className="mt-5 overflow-hidden rounded-xl border border-violet-500/30 bg-black"><video key={playingSource.fileUrl} src={playingSource.fileUrl} controls autoPlay playsInline className="max-h-[55vh] w-full bg-black" /><div className="flex flex-wrap items-center justify-between gap-2 p-3 text-[10px] text-zinc-400"><span>Wikimedia Commons · {playingSource.license}</span><a href={playingSource.descriptionUrl} target="_blank" rel="noreferrer" className="text-violet-300 underline">{language === "fr" ? "Voir la licence et les crédits" : "View license and credits"}</a><button type="button" onClick={() => setPlayingSource(null)} className="text-violet-200">{language === "fr" ? "Fermer" : "Close"}</button></div></div>}
+          {playingSource && <div className="mt-5 overflow-hidden rounded-xl border border-violet-500/30 bg-black">{playingSource.playbackMode === "direct" ? <video key={playingSource.playbackUrl} src={playingSource.playbackUrl} controls autoPlay playsInline className="max-h-[55vh] w-full bg-black"/> : <iframe key={playingSource.playbackUrl} src={playingSource.playbackUrl} title={playingSource.title} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" className="aspect-video w-full border-0 bg-black"/>}<div className="flex flex-wrap items-center justify-between gap-2 p-3 text-[10px] text-zinc-400"><span>{playingSource.provider} · {playingSource.license} · {playingSource.attribution}</span><a href={playingSource.sourceUrl} target="_blank" rel="noreferrer" className="text-violet-300 underline">{language === "fr" ? "Voir la source et les conditions" : "View source and terms"}</a><button type="button" onClick={() => setPlayingSource(null)} className="text-violet-200">{language === "fr" ? "Fermer" : "Close"}</button></div></div>}
           <h4 className="mt-6 font-semibold">{language === "fr" ? "Saisons" : "Seasons"} ({seasons.length})</h4>
           <div className="mt-2 flex flex-wrap gap-2">{seasons.map((season) => <span key={season.id} className="rounded-lg border border-white/10 px-3 py-2 text-xs">{language === "fr" ? "Saison" : "Season"} {season.number} · {season.episodeOrder ?? "?"} {language === "fr" ? "épisodes" : "episodes"}</span>)}</div>
           <h4 className="mt-6 font-semibold">{language === "fr" ? "Épisodes référencés" : "Listed episodes"} ({episodes.length}) {playableQuery.data?.episodes?.length ? <span className="text-emerald-300">· {playableQuery.data.episodes.length} {language === "fr" ? "vidéo(s) GENOS disponible(s)" : "GENOS video(s) available"}</span> : null}</h4>
