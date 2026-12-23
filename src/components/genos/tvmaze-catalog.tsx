@@ -136,7 +136,14 @@ export function TvmazeSearchResults({ query, creations, language = "fr" }: { que
 
 function CatalogPoster({ src, alt }: { src?: string | null; alt: string }) {
   const [failed, setFailed] = useState(false);
-  if (!src || failed) return <div className="grid h-full w-full place-items-center bg-gradient-to-br from-[#211438] to-[#09080e] text-violet-300"><Tv size={28}/></div>;
+  if (!src || failed) return (
+    <div className="relative flex h-full w-full flex-col items-center justify-end overflow-hidden bg-gradient-to-br from-[#35145f] via-[#17102b] to-[#09080e] p-3 text-center" role="img" aria-label={alt}>
+      <div className="pointer-events-none absolute inset-0 opacity-45" style={{ background: "radial-gradient(ellipse at 50% 18%, rgba(139,92,246,.85), transparent 60%)" }} />
+      <Tv size={26} className="relative mb-3 shrink-0 text-violet-200/80"/>
+      <strong className="relative line-clamp-4 text-xs font-black leading-tight text-white drop-shadow-lg">{alt}</strong>
+      <span className="relative mt-2 text-[8px] font-semibold uppercase tracking-[.18em] text-violet-200/75">GENOS MOVIE BOX</span>
+    </div>
+  );
   return <img src={src} alt={alt} loading="lazy" decoding="async" onError={() => setFailed(true)} className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.04]" />;
 }
 
