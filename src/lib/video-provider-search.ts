@@ -52,8 +52,10 @@ async function searchLibraryOfCongress(query: string, signal?: AbortSignal): Pro
   const found = await Promise.all(items.map(async (item: any) => {
     if (!item.id) return null;
     try {
-      const detail = await jsonFetch(`${String(item.id).replace(/\/$/, "")}/?fo=json`, signal);
+      const itemUrl = String(item.id).replace(/^http:/, "https:").replace(/\/$/, "");
+      const detail = await jsonFetch(`${itemUrl}/?fo=json`, signal);
       const resources = detail.resources ?? [];
+      if (detail.item?.download_restricted === true) return null;
       const candidates: any[] = [];
       const walk = (value: any) => {
         if (!value || typeof value !== "object") return;
@@ -69,7 +71,7 @@ async function searchLibraryOfCongress(query: string, signal?: AbortSignal): Pro
       return {
         id: String(item.id), title: String(item.title ?? detail.item?.title ?? "Library of Congress video"),
         provider: "Library of Congress", playbackUrl: media, playbackMode: "direct" as const,
-        thumbnailUrl: item.image ?? null, sourceUrl: String(item.id),
+        thumbnailUrl: item.image ?? null, sourceUrl: itemUrl,
         license: "Conditions à vérifier sur la fiche de l’archive",
         attribution: "Library of Congress",
       };
@@ -79,7 +81,7 @@ async function searchLibraryOfCongress(query: string, signal?: AbortSignal): Pro
 }
 
 async function searchPeerTube(query: string, signal?: AbortSignal): Promise<ProviderVideo[]> {
-  const instances = ["https://peertube2.cpy.re", "https://peertube3.cpy.re"];
+  const instances = ["https://peertube2.cpy.re"];
   const results = await Promise.all(instances.map(async (instance) => {
     try {
       const params = new URLSearchParams({ search: query, count: "8", sort: "-match" });
