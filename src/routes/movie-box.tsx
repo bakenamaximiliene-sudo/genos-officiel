@@ -5,7 +5,7 @@ import { ArrowRight, Bookmark, ChevronLeft, ChevronRight, Clapperboard, Eye, Fil
 import { ContentSearchBar } from "@/components/genos/content-search";
 import { AnimeVoteBanner } from "@/components/genos/anime-vote-banner";
 import { TvmazeSearchResults } from "@/components/genos/tvmaze-catalog";
-import { TvmazeDiscoveryShelves } from "@/components/genos/tvmaze-catalog";
+import { TvmazeUnifiedShelves } from "@/components/genos/tvmaze-catalog";
 import { AAdsPlacement, useAdPlacementSettings } from "@/components/genos/aads-ad";
 import { SponsoredAd } from "@/components/genos/sponsored-ad";
 import { CommentsDialog, ContentLink } from "@/components/genos/content-tools";
@@ -117,13 +117,6 @@ function MovieBox() {
     queryFn: () => fetchMovieBoxHighlights({ ...selected.filter, query: searchQuery || null }),
     staleTime: 5 * 60 * 1000,
   });
-  const dramaShowQuery = useQuery({
-    queryKey: ["personalized-contents", "moviebox-drama-shelf", searchQuery, viewer],
-    queryFn: () => searchQuery
-      ? fetchStudioContents({ type: "drama", query: searchQuery, limit: 12 })
-      : fetchPersonalizedContents({ surface: "moviebox", type: "drama", limit: 12 }),
-    staleTime: 5 * 60 * 1000,
-  });
   const trendingItems = (featureQuery.data ?? [])
     .filter((highlight) => highlight.source === "trending")
     .map((highlight) => highlight.item)
@@ -161,11 +154,6 @@ function MovieBox() {
     return true;
   });
   const shelfPopularItems = popularItems.filter((item) => {
-    if (item.id === featuredId || displayedShelfIds.has(item.id)) return false;
-    displayedShelfIds.add(item.id);
-    return true;
-  });
-  const shelfDramaItems = (dramaShowQuery.data ?? []).filter((item) => {
     if (item.id === featuredId || displayedShelfIds.has(item.id)) return false;
     displayedShelfIds.add(item.id);
     return true;
@@ -245,11 +233,9 @@ function MovieBox() {
         </div>
 
         
-        <MovieBoxShelf kind="trending" title={language === "fr" ? "Tendances" : "Trending"} items={shelfTrendingItems} loading={featureQuery.isLoading} error={featureQuery.isError} retry={() => void featureQuery.refetch()} />
+        <TvmazeUnifiedShelves language={language} trendingStudioItems={shelfTrendingItems} popularStudioItems={shelfPopularItems} />
         <AAdsPlacement placement="moviebox" />
         <SponsoredAd />
-        <MovieBoxShelf kind="popular" title={language === "fr" ? "Populaires" : "Popular"} items={shelfPopularItems} loading={featureQuery.isLoading} error={featureQuery.isError} retry={() => void featureQuery.refetch()} />
-        <TvmazeDiscoveryShelves language={language} />
 
         <section id="movie-box-publications" className="reference-section">
           <div className="reference-section-heading reference-feed-heading">
@@ -269,15 +255,9 @@ function MovieBox() {
                       hasProfile={Boolean(profile.data)} profileId={profile.data?.id ?? null}
                     />
                     {(index + 1) % movieAdFrequency === 0 && index < items.length - 1 && <AAdsPlacement placement="moviebox" />}
-                    {index === 4 && (
-                      <MovieBoxShelf kind="drama" title="Drama Show !" items={shelfDramaItems} loading={dramaShowQuery.isLoading} error={dramaShowQuery.isError} retry={() => void dramaShowQuery.refetch()} />
-                    )}
                   </Fragment>
                 ))}
               </div>
-              {!catalog.hasNextPage && items.length > 0 && feedItems.length < 5 && (
-                <MovieBoxShelf kind="drama" title="Drama Show !" items={dramaShowQuery.data ?? []} loading={dramaShowQuery.isLoading} error={dramaShowQuery.isError} retry={() => void dramaShowQuery.refetch()} />
-              )}
               {catalog.hasNextPage && (
                 <button
                   type="button"
@@ -308,55 +288,6 @@ function MovieBox() {
         </section>
       </section>
     </Shell>
-  );
-}
-
-function MovieBoxShelf({ kind, title, items, loading, error, retry }: {
-  kind: "trending" | "popular" | "drama";
-  title: string;
-  items: ContentItem[];
-  loading: boolean;
-  error: boolean;
-  retry: () => void;
-}) {
-  const { language } = useLanguage();
-  const playableItems = items;
-  const Icon = kind === "trending" ? Flame : kind === "popular" ? Star : Clapperboard;
-  return (
-    <section className={`reference-section movie-box-shelf movie-box-shelf--${kind}`}>
-      <div className="reference-section-heading">
-        <h2><Icon />{title}</h2>
-        <a href="#movie-box-publications" className="movie-box-shelf-more">{language === "fr" ? "Tout voir" : "View all"}<ArrowRight size={14} /></a>
-      </div>
-      {loading ? <Skeletons count={4} /> : error ? <QueryError retry={retry} /> : playableItems.length ? (
-        <div className="reference-rail movie-box-shelf-rail">
-          {playableItems.map((item, index) => <MovieBoxShelfCard key={item.id} item={item} kind={kind} rank={index + 1} />)}
-        </div>
-      ) : <div className="reference-empty">{language === "fr" ? "Aucun contenu disponible pour le moment." : "No content available yet."}</div>}
-    </section>
-  );
-}
-
-function MovieBoxShelfCard({ item, kind, rank }: { item: ContentItem; kind: "trending" | "popular" | "drama"; rank: number }) {
-  const { language } = useLanguage();
-  useEffect(() => {
-    void recordRecommendationEvent(item.id, "moviebox", "impression").catch(() => undefined);
-  }, [item.id]);
-  return (
-    <ContentLink item={item} className={`reference-card reference-card--portrait movie-box-shelf-card movie-box-shelf-card--${kind}`}>
-      <div className="reference-card-media movie-box-shelf-media">
-        {item.posterUrl || item.imageUrl ? (
-          <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" />
-        ) : item.playbackUrl ? (
-          <video src={item.playbackUrl} poster={item.posterUrl ?? item.imageUrl ?? undefined} preload="metadata" muted playsInline />
-        ) : <div className="reference-media-placeholder" aria-hidden="true" />}
-        {kind === "trending" && <span className="movie-box-trend-rank">{rank}</span>}
-        {kind === "popular" && <span className="movie-box-popular-mark" aria-label={language === "fr" ? "Populaire" : "Popular"}><Star size={12} fill="currentColor" /></span>}
-        {kind === "drama" && <div className="movie-box-drama-caption"><h3>{item.title}</h3></div>}
-      </div>
-      {kind !== "drama" && <h3>{item.title}</h3>}
-      <p>{kind === "trending" ? translateContentType(item.contentType, language) : item.creatorName}</p>
-    </ContentLink>
   );
 }
 
