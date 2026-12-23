@@ -85,6 +85,50 @@ export async function getTvmazeDiscoveryShows(signal?: AbortSignal): Promise<Tvm
   return [...unique.values()];
 }
 
+export type TvmazeCategory = "all" | "film" | "series" | "anime" | "drama" | "documentary";
+
+export async function getTvmazeCategoryBatch(
+  category: TvmazeCategory,
+  startPage: number,
+  signal?: AbortSignal,
+): Promise<{ shows: TvmazeShow[]; nextPage: number | null }> {
+  // TVmaze exposes a paginated show catalogue, not a genre endpoint.
+  // Scan pages until a useful batch is ready, then continue from the next page.
+  const genreByCategory: Partial<Record<TvmazeCategory, string>> = {
+    anime: "Animation",
+    drama: "Drama",
+    documentary: "Documentary",
+  };
+  const pageSize = 24;
+  const maxPage = 20;
+  const shows: TvmazeShow[] = [];
+  let page = startPage;
+
+  while (shows.length < pageSize && page <= maxPage) {
+    let batch: TvmazeShow[];
+    try {
+      batch = await tvmazeFetch<TvmazeShow[]>(`/shows?page=${page}`, signal);
+    } catch (error) {
+      if (page > startPage || (error instanceof Error && error.message === "Aucun résultat TVmaze.")) break;
+      throw error;
+    }
+    if (!batch.length) break;
+
+    const genre = genreByCategory[category];
+    const matches = batch.filter((show) => {
+      if (!show?.id || !show.name || !(show.image?.original || show.image?.medium)) return false;
+      if (genre) return show.genres?.includes(genre);
+      if (category === "series") return show.type === "Scripted";
+      return category === "all";
+    });
+    shows.push(...matches);
+    page += 1;
+    if (batch.length < 250) break;
+  }
+
+  return { shows: shows.slice(0, pageSize), nextPage: page <= maxPage ? page : null };
+}
+
 export const tvmazeDiscoveryQuery = () => queryOptions({
   queryKey: ["tvmaze-discovery-shelves"],
   queryFn: ({ signal }) => getTvmazeDiscoveryShows(signal),
