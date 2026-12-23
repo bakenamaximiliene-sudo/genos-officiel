@@ -115,16 +115,6 @@ function MovieBox() {
     queryFn: () => fetchMovieBoxHighlights({ ...selected.filter, query: searchQuery || null }),
     staleTime: 5 * 60 * 1000,
   });
-  const trendingItems = (featureQuery.data ?? [])
-    .filter((highlight) => highlight.source === "trending")
-    .map((highlight) => highlight.item)
-    .filter((item) => item.contentType !== "short")
-    .slice(0, 12);
-  const popularItems = (featureQuery.data ?? [])
-    .filter((highlight) => highlight.source === "popular")
-    .map((highlight) => highlight.item)
-    .filter((item) => item.contentType !== "short")
-    .slice(0, 12);
   const fallbackHighlights = items.slice(0, 8).map((item) => ({ item, source: "latest" as const }));
   const highlights: (MovieBoxHighlight | (typeof fallbackHighlights)[number])[] =
     featureQuery.data?.length ? featureQuery.data : fallbackHighlights;
@@ -143,20 +133,8 @@ function MovieBox() {
   const activeHighlight = highlights[featureIndex] ?? null;
   const feature = activeHighlight?.item ?? null;
 
-  // Keep each creation in one place: featured titles are not repeated in shelves or the latest feed.
   const featuredId = feature?.id;
-  const displayedShelfIds = new Set<number>();
-  const shelfTrendingItems = trendingItems.filter((item) => {
-    if (item.id === featuredId || displayedShelfIds.has(item.id)) return false;
-    displayedShelfIds.add(item.id);
-    return true;
-  });
-  const shelfPopularItems = popularItems.filter((item) => {
-    if (item.id === featuredId || displayedShelfIds.has(item.id)) return false;
-    displayedShelfIds.add(item.id);
-    return true;
-  });
-  const feedItems = items.filter((item) => item.id !== featuredId && !displayedShelfIds.has(item.id));
+  const feedItems = items.filter((item) => item.id !== featuredId);
 
   return (
     <Shell reference>
