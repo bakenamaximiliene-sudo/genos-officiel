@@ -205,35 +205,3 @@ export function TvmazeUnifiedShelves({ language = "fr", trendingStudioItems = []
   );
 }
 
-export function TvmazeDiscoveryShelves({ language = "fr" }: { language?: "fr" | "en" }) {
-  const [selected, setSelected] = useState<TvmazeShow | null>(null);
-  const discovery = useQuery(tvmazeDiscoveryQuery());
-  const shows = discovery.data ?? [];
-  const rated = shows.filter((show) => show.rating?.average != null);
-  const popular = [...rated].sort((a, b) => (b.rating.average ?? 0) - (a.rating.average ?? 0)).slice(0, 12);
-  const trending = [...shows]
-    .filter((show) => show.premiered && new Date(show.premiered).getTime() >= Date.now() - 3 * 365 * 24 * 60 * 60 * 1000)
-    .sort((a, b) => (b.rating?.average ?? 0) - (a.rating?.average ?? 0))
-    .slice(0, 12);
-  const shelves = [
-    { key: "trending", title: language === "fr" ? "Films et séries tendance" : "Trending films and series", icon: Flame, items: trending },
-    { key: "popular", title: language === "fr" ? "Films et séries populaires" : "Popular films and series", icon: Star, items: popular },
-  ];
-  return (
-    <>
-      {shelves.map((shelf) => {
-        const Icon = shelf.icon;
-        return (
-          <section key={shelf.key} className="reference-section movie-box-shelf">
-            <div className="reference-section-heading"><h2><Icon />{shelf.title}</h2><span className="text-[10px] text-zinc-500">TVmaze</span></div>
-            {discovery.isLoading ? <div className="flex gap-3 overflow-hidden"><div className="h-56 w-36 animate-pulse rounded-xl bg-white/5"/><div className="h-56 w-36 animate-pulse rounded-xl bg-white/5"/><div className="h-56 w-36 animate-pulse rounded-xl bg-white/5"/></div>
-            : discovery.isError ? <p className="text-xs text-zinc-500">{language === "fr" ? "Catalogue temporairement indisponible." : "Catalogue temporarily unavailable."} <button type="button" onClick={() => void discovery.refetch()} className="text-violet-300 underline">{language === "fr" ? "Réessayer" : "Retry"}</button></p>
-            : shelf.items.length ? <div className="flex gap-3 overflow-x-auto pb-3">{shelf.items.map((show) => <TvmazeDiscoveryCard key={show.id} show={show} onSelect={setSelected}/>)}</div>
-            : <p className="text-xs text-zinc-500">{language === "fr" ? "Aucun titre disponible pour le moment." : "No titles available yet."}</p>}
-          </section>
-        );
-      })}
-      {selected && <TvmazeDetails show={selected} onClose={() => setSelected(null)} language={language}/>}
-    </>
-  );
-}
