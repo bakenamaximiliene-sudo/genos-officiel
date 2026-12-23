@@ -123,31 +123,15 @@ type UnifiedShelfData = {
   studio: ContentItem[];
 };
 
-function UnifiedShelf({ shelf, language, onSelectShow, onSelectVideo }: {
+function UnifiedShelf({ shelf, language, onSelectShow }: {
   shelf: UnifiedShelfData;
   language: "fr" | "en";
   onSelectShow: (show: TvmazeShow) => void;
-  onSelectVideo: (video: ProviderVideo) => void;
 }) {
-  const providerSearch = useQuery({
-    queryKey: ["moviebox-provider-shelf", shelf.key, shelf.external.slice(0, 2).map((show) => show.id)],
-    queryFn: async ({ signal }) => {
-      const results = await Promise.all(shelf.external.slice(0, 2).map((show) => searchAllVideoProviders(show.name, signal)));
-      const unique = new Map<string, ProviderVideo>();
-      for (const result of results) {
-        for (const video of result.videos) unique.set(`${video.provider}:${video.id}`, video);
-      }
-      return [...unique.values()].slice(0, 8);
-    },
-    enabled: shelf.external.length > 0,
-    staleTime: 30 * 60 * 1000,
-    retry: 0,
-  });
-  const videos = providerSearch.data ?? [];
   const Icon = shelf.icon;
   return (
     <section className={`reference-section movie-box-shelf movie-box-shelf--${shelf.key}`}>
-      <div className="reference-section-heading"><h2><Icon />{shelf.title}</h2><span className="text-[10px] text-zinc-500">{language === "fr" ? "GENOS Studio · TVmaze · Commons · PeerTube · NASA · LOC" : "GENOS Studio · TVmaze · Commons · PeerTube · NASA · LOC"}</span></div>
+      <div className="reference-section-heading"><h2><Icon />{shelf.title}</h2><span className="text-[10px] text-zinc-500">GENOS Studio · TVmaze</span></div>
       <div className="flex gap-3 overflow-x-auto pb-3">
         {shelf.studio.map((item) => (
           <ContentLink key={`studio-${item.id}`} item={item} className="group w-[148px] shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[#111018] text-left transition hover:border-violet-400/50 sm:w-[160px]">
@@ -156,22 +140,13 @@ function UnifiedShelf({ shelf, language, onSelectShow, onSelectVideo }: {
           </ContentLink>
         ))}
         {shelf.external.map((show) => <TvmazeDiscoveryCard key={`tvmaze-${show.id}`} show={show} onSelect={onSelectShow}/>)}
-        {videos.map((video) => (
-          <button key={`provider-${video.provider}-${video.id}`} type="button" onClick={() => onSelectVideo(video)} className="group w-[148px] shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[#111018] text-left transition hover:border-violet-400/50 sm:w-[160px]">
-            <div className="aspect-[2/3] overflow-hidden bg-white/5"><CatalogPoster src={video.thumbnailUrl} alt={video.title}/></div>
-            <div className="p-2.5"><span className="text-[9px] font-semibold uppercase tracking-wider text-emerald-300">{video.provider}</span><h3 className="mt-1 line-clamp-2 text-xs font-semibold text-white">{video.title}</h3><p className="mt-1 line-clamp-2 text-[10px] text-zinc-400">{video.license}</p></div>
-          </button>
-        ))}
       </div>
-      {providerSearch.isFetching && <p className="mt-1 text-[10px] text-zinc-500">{language === "fr" ? "Recherche de vidéos chez les fournisseurs…" : "Searching video providers…"}</p>}
-      {!providerSearch.isFetching && !videos.length && <p className="mt-1 text-[10px] text-zinc-500">{language === "fr" ? "Aucune vidéo correspondante trouvée chez les fournisseurs pour le moment." : "No matching provider videos found yet."}</p>}
     </section>
   );
 }
 
 /**
- * Tendances et Populaires mélangent les créations GENOS, les fiches TVmaze et
- * les vidéos réellement trouvées chez les fournisseurs publics autorisés.
+ * Tendances et Populaires mélangent uniquement les créations GENOS et les fiches TVmaze.
  */
 export function TvmazeUnifiedShelves({ language = "fr", trendingStudioItems = [], popularStudioItems = [] }: {
   language?: "fr" | "en";
@@ -179,7 +154,6 @@ export function TvmazeUnifiedShelves({ language = "fr", trendingStudioItems = []
   popularStudioItems?: ContentItem[];
 }) {
   const [selected, setSelected] = useState<TvmazeShow | null>(null);
-  const [selectedVideo, setSelectedVideo] = useState<ProviderVideo | null>(null);
   const discovery = useQuery(tvmazeDiscoveryQuery());
   const shows = discovery.data ?? [];
   const withPosters = shows.filter((show) => show.image?.original || show.image?.medium);
@@ -197,15 +171,9 @@ export function TvmazeUnifiedShelves({ language = "fr", trendingStudioItems = []
     <>
       {discovery.isLoading ? <div className="reference-section flex gap-3 overflow-hidden"><div className="h-56 w-36 animate-pulse rounded-xl bg-white/5"/><div className="h-56 w-36 animate-pulse rounded-xl bg-white/5"/></div>
       : discovery.isError ? <p className="reference-section text-xs text-zinc-500">{language === "fr" ? "Le catalogue TVmaze est temporairement indisponible." : "TVmaze catalogue temporarily unavailable."} <button type="button" onClick={() => void discovery.refetch()} className="text-violet-300 underline">{language === "fr" ? "Réessayer" : "Retry"}</button></p>
-      : shelves.map((shelf) => <UnifiedShelf key={shelf.key} shelf={shelf} language={language} onSelectShow={setSelected} onSelectVideo={setSelectedVideo}/>)}
+      : shelves.map((shelf) => <UnifiedShelf key={shelf.key} shelf={shelf} language={language} onSelectShow={setSelected}/>)}
       {selected && <TvmazeDetails show={selected} onClose={() => setSelected(null)} language={language}/>}
-      {selectedVideo && <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/90 p-3 backdrop-blur-sm sm:p-6" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedVideo(null); }}>
-        <section role="dialog" aria-modal="true" aria-label={selectedVideo.title} className="max-h-[94dvh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-white/10 bg-[#111018] p-3 text-white sm:p-5">
-          <div className="mb-3 flex items-start justify-between gap-3"><div className="min-w-0"><h3 className="line-clamp-2 text-lg font-bold">{selectedVideo.title}</h3><p className="text-xs text-zinc-400">{selectedVideo.provider}</p></div><button type="button" onClick={() => setSelectedVideo(null)} className="shrink-0 rounded-lg border border-white/10 px-3 py-2 text-xs text-violet-200">{language === "fr" ? "Fermer" : "Close"}</button></div>
-          <div className="overflow-hidden rounded-xl bg-black"><Player url={selectedVideo.playbackUrl} id={0} title={selectedVideo.title} posterUrl={selectedVideo.thumbnailUrl} contentType="film" playbackMode={selectedVideo.playbackMode} trackingEnabled={false} allowDownload={false}/></div>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400"><span>{selectedVideo.license} · {selectedVideo.attribution}</span><a href={selectedVideo.sourceUrl} target="_blank" rel="noreferrer" className="text-violet-300 underline">{language === "fr" ? "Source et conditions" : "Source and terms"}</a></div>
-        </section>
-      </div>}
+
     </>
   );
 }
