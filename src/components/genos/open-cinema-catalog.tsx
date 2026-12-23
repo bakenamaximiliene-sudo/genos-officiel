@@ -81,7 +81,6 @@ const IFN_FILMS: IfnFilm[] = [
 ];
 
 function IfnFilmCard({ film, onPlay }: { film: IfnFilm; onPlay: (film: IfnFilm) => void }) {
-  const canPlayInGenos = Boolean(film.commonsSearch);
   return (
     <article className="min-w-[160px] max-w-[190px] flex-1 overflow-hidden rounded-xl border border-white/10 bg-[#111018]">
       <div className="grid aspect-[2/3] place-items-center bg-gradient-to-br from-violet-950 via-zinc-900 to-black">
@@ -123,8 +122,6 @@ export function OpenCinemaCatalog() {
   const [search, setSearch] = useState("");
   const [activeCommons, setActiveCommons] = useState<CommonsVideo | null>(null);
   const [activeIfn, setActiveIfn] = useState<IfnFilm | null>(null);
-  const [notice, setNotice] = useState("");
-  const [searchingIfn, setSearchingIfn] = useState(false);
   const commons = useQuery({
     queryKey: ["open-cinema-commons", search],
     queryFn: ({ signal }) => searchCommonsVideos(search, signal),
