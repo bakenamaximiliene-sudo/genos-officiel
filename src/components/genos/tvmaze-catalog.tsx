@@ -168,9 +168,9 @@ function UnifiedShelf({ shelf, language, onSelectShow, onSelectVideo }: {
   onSelectVideo: (video: ProviderVideo) => void;
 }) {
   const providerSearch = useQuery({
-    queryKey: ["moviebox-provider-shelf", shelf.key, shelf.external.slice(0, 4).map((show) => show.id)],
+    queryKey: ["moviebox-provider-shelf", shelf.key, shelf.external.slice(0, 2).map((show) => show.id)],
     queryFn: async ({ signal }) => {
-      const results = await Promise.all(shelf.external.slice(0, 4).map((show) => searchAllVideoProviders(show.name, signal)));
+      const results = await Promise.all(shelf.external.slice(0, 2).map((show) => searchAllVideoProviders(show.name, signal)));
       const unique = new Map<string, ProviderVideo>();
       for (const result of results) {
         for (const video of result.videos) unique.set(`${video.provider}:${video.id}`, video);
