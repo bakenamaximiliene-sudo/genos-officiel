@@ -196,13 +196,13 @@ function formatCommentTime(value:string) {
  }
  return '';
 }
-export function Player({url,id,title="Vidéo GENOS",posterUrl=null,episodeId=null,resume=0,contentType,trackingEnabled=true,allowDownload=true}:{url:string;id:number;title?:string;posterUrl?:string|null;episodeId?:number|null;resume?:number;contentType?:string;trackingEnabled?:boolean;allowDownload?:boolean}) {
+export function Player({url,id,title="Vidéo GENOS",posterUrl=null,episodeId=null,resume=0,contentType,trackingEnabled=true,allowDownload=true,playbackMode="direct"}:{url:string;id:number;title?:string;posterUrl?:string|null;episodeId?:number|null;resume?:number;contentType?:string;trackingEnabled?:boolean;allowDownload?:boolean;playbackMode?:"direct"|"embed"}) {
  const {user}=useAuth();const {t}=useLanguage();const last=useRef(0);const lastRecommendationProgress=useRef(0);const recommendationCompletionSent=useRef(false);const videoRef=useRef<HTMLVideoElement>(null);const timerRef=useRef<number|null>(null);
  const [introPending,setIntroPending]=useState(false);const [introPlaying,setIntroPlaying]=useState(false);const [videoAdVisible,setVideoAdVisible]=useState(false);const [downloading,setDownloading]=useState(false);const [downloaded,setDownloaded]=useState(false);
  const normalizedType=(contentType??"").toLowerCase();
  const isMovieBoxTitle=["film","drama","manga","anime","cartoon"].includes(normalizedType);
- const isDrama=normalizedType==="drama";
- useEffect(()=>{setIntroPending(isMovieBoxTitle&&!isDrama);},[isMovieBoxTitle,isDrama,url,episodeId]);
+ const isDrama=normalizedType==="drama";const isDirect=playbackMode==="direct";
+ useEffect(()=>{setIntroPending(isDirect&&isMovieBoxTitle&&!isDrama);},[isDirect,isMovieBoxTitle,isDrama,url,episodeId]);
  useEffect(()=>{let active=true;setDownloaded(false);if(!user||!allowDownload)return;void listOfflineVideos(user.id).then(items=>{if(active)setDownloaded(items.some(item=>item.contentId===id));}).catch(()=>undefined);return()=>{active=false;};},[user?.id,id,allowDownload]);
  useEffect(()=>()=>{if(timerRef.current!==null)window.clearTimeout(timerRef.current);},[]);
  function playVroom(){
@@ -246,7 +246,7 @@ export function Player({url,id,title="Vidéo GENOS",posterUrl=null,episodeId=nul
  }
  function beginPlayback(){
   const video=videoRef.current;if(!video)return;
-  if(!introPending){void video.play().catch(()=>undefined);return;}
+  if(!video)return;if(!introPending){void video.play().catch(()=>undefined);return;}
   setIntroPlaying(true);
   playVroom();
   timerRef.current=window.setTimeout(()=>{
@@ -255,7 +255,7 @@ export function Player({url,id,title="Vidéo GENOS",posterUrl=null,episodeId=nul
   },5000);
  }
  return <div className="genos-player-wrap">
-  <video
+  {isDirect ? <video
     ref={videoRef}
     key={url}
     src={url}
@@ -301,12 +301,12 @@ export function Player({url,id,title="Vidéo GENOS",posterUrl=null,episodeId=nul
       if(isMovieBoxTitle&&!isDrama){e.currentTarget.currentTime=0;setIntroPending(true);}
     }}
     onPause={e=>{const v=e.currentTarget;if(isMovieBoxTitle&&!isDrama&&v.currentTime>0.5&&v.currentTime<v.duration-0.5&&!introPlaying&&!introPending)setIntroPending(true);if(trackingEnabled&&user)void saveProgress(user.id,id,v.currentTime,Number.isFinite(v.duration)?v.duration:null,episodeId);}}
-  />
-  {user&&allowDownload&&!downloaded&&<div className="mt-3 flex justify-end"><Button type="button" variant="outline" disabled={downloading} onClick={()=>{setDownloading(true);void saveOfflineVideo({userId:user.id,contentId:id,title,sourceUrl:url,posterUrl}).then(()=>{setDownloaded(true);toast.success(t("player.saved"));}).catch(error=>toast.error(error instanceof Error?error.message:t("player.downloadError"))).finally(()=>setDownloading(false));}}><Download size={16}/>{downloading?t("player.saving"):t("player.download")}</Button></div>}
-  {isMovieBoxTitle&&<div className="genos-movie-watermark" aria-label="Movie by GENOS"><span className="genos-movie-watermark-g">G</span><span className="genos-movie-watermark-label">MOVIE BY GENOS</span></div>}
-  {videoAdVisible&&<div className="mt-3"><AAdsPlacement placement="video" /></div>}
-  {introPending&&!introPlaying&&<button type="button" className="genos-intro-start" onClick={beginPlayback} aria-label="Lancer la vidéo"><span className="genos-intro-start-icon">▶</span><span>Lire</span></button>}
-  {introPlaying&&<div className="genos-intro-overlay genos-intro-overlay--cinematic" role="status" aria-label="Introduction GENOS">
+  /> : <div className="aspect-video w-full bg-black"><iframe key={url} src={url} title={title} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" className="h-full w-full border-0 bg-black" /></div>}
+  {isDirect&&user&&allowDownload&&!downloaded&&<div className="mt-3 flex justify-end"><Button type="button" variant="outline" disabled={downloading} onClick={()=>{setDownloading(true);void saveOfflineVideo({userId:user.id,contentId:id,title,sourceUrl:url,posterUrl}).then(()=>{setDownloaded(true);toast.success(t("player.saved"));}).catch(error=>toast.error(error instanceof Error?error.message:t("player.downloadError"))).finally(()=>setDownloading(false));}}><Download size={16}/>{downloading?t("player.saving"):t("player.download")}</Button></div>}
+  {isDirect&&isMovieBoxTitle&&<div className="genos-movie-watermark" aria-label="Movie by GENOS"><span className="genos-movie-watermark-g">G</span><span className="genos-movie-watermark-label">MOVIE BY GENOS</span></div>}
+  {isDirect&&videoAdVisible&&<div className="mt-3"><AAdsPlacement placement="video" /></div>}
+  {isDirect&&introPending&&!introPlaying&&<button type="button" className="genos-intro-start" onClick={beginPlayback} aria-label="Lancer la vidéo"><span className="genos-intro-start-icon">▶</span><span>Lire</span></button>}
+  {isDirect&&introPlaying&&<div className="genos-intro-overlay genos-intro-overlay--cinematic" role="status" aria-label="Introduction GENOS">
    <span className="genos-intro-light-trail" aria-hidden="true" />
    <span className="genos-intro-cinematic-logo">GENOS</span>
   </div>}
