@@ -1361,3 +1361,53 @@
 .shorts-reel__actions {
   min-width: 0;
 }
+
+
+/* Barre de commentaire persistante au bas de chaque Short. */
+.shorts-reel__comment-strip {
+  position: absolute;
+  z-index: 5;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: .55rem .8rem calc(.55rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid rgb(255 255 255 / 9%);
+  background: linear-gradient(180deg, rgb(10 9 16 / 82%), rgb(10 9 16 / 96%));
+  backdrop-filter: blur(14px);
+}
+.shorts-reel__comment-strip .comments-panel--compact {
+  width: 100%;
+  margin: 0;
+}
+.shorts-reel__comment-strip .comments-panel--compact .comments-panel__footer {
+  padding: 0;
+  background: transparent;
+}
+.shorts-reel__comment-strip .comments-panel--compact .comments-panel__composer {
+  gap: .55rem;
+}
+.shorts-reel__comment-strip .comments-panel--compact .comments-panel__composer-field {
+  min-height: 42px;
+  border: 1px solid rgb(255 255 255 / 14%);
+  background: rgb(255 255 255 / 8%);
+}
+.shorts-reel__comment-strip .comments-panel--compact .comments-panel__composer textarea {
+  min-height: 40px;
+  max-height: 56px;
+  padding: .65rem .9rem;
+  color: #fff;
+  font-size: 14px;
+}
+.shorts-reel__comment-strip .comments-panel--compact .comments-panel__composer textarea::placeholder {
+  color: rgb(255 255 255 / 72%);
+}
+.shorts-reel__comment-strip .comments-panel--compact .comments-panel__composer .comments-panel__send {
+  width: 42px;
+  height: 42px;
+  flex-basis: 42px;
+}
+.shorts-reel__caption { bottom: 4.9rem; }
+@media (min-width: 768px) {
+  .shorts-reel__comment-strip { padding-inline: 1rem; }
+  .shorts-reel__caption { bottom: 5.2rem; }
+}

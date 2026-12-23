@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar } from "@/components/genos/ui";
-import { CommentsDialog } from "@/components/genos/content-tools";
+import { Comments, CommentsDialog } from "@/components/genos/content-tools";
 import { ShortsAd } from "@/components/genos/shorts-ad";
 import { useAdPlacementSettings } from "@/components/genos/aads-ad";
 import { AnimeVoteShort } from "@/components/genos/anime-vote-short";
@@ -420,6 +420,10 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
             <Pause size={14} aria-hidden="true" />
           )}
         </div>
+      </div>
+
+      <div className="shorts-reel__comment-strip">
+        <Comments id={item.id} mode="compact" />
       </div>
 
       <CommentsDialog
