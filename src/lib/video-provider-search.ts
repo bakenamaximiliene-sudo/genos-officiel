@@ -23,7 +23,7 @@ async function jsonFetch(url: string, signal?: AbortSignal) {
 async function searchNasa(query: string, signal?: AbortSignal): Promise<ProviderVideo[]> {
   const params = new URLSearchParams({ q: query, media_type: "video", page_size: "8" });
   const data = await jsonFetch(`https://images-api.nasa.gov/search?${params}`, signal);
-  const items = (data.collection?.items ?? []).slice(0, 8);
+  const items = (data.collection?.items ?? []).slice(0, 4);
   const found = await Promise.all(items.map(async (item: any) => {
     const nasaId = item.data?.[0]?.nasa_id;
     if (!nasaId) return null;
@@ -48,7 +48,7 @@ async function searchNasa(query: string, signal?: AbortSignal): Promise<Provider
 async function searchLibraryOfCongress(query: string, signal?: AbortSignal): Promise<ProviderVideo[]> {
   const params = new URLSearchParams({ q: query, fo: "json", c: "8" });
   const data = await jsonFetch(`https://www.loc.gov/film-and-videos/?${params}`, signal);
-  const items = (data.results ?? []).slice(0, 8);
+  const items = (data.results ?? []).slice(0, 4);
   const found = await Promise.all(items.map(async (item: any) => {
     if (!item.id) return null;
     try {

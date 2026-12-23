@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef, type FormEvent, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Heart, Bookmark, MessageCircle, Play, Trash2, Send, BadgeCheck, Download } from 'lucide-react';
+import { Heart, Bookmark, MessageCircle, Play, Pause, Volume2, VolumeX, Maximize2, Trash2, Send, BadgeCheck, Download } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
@@ -13,7 +13,8 @@ import { ShareButton, SafetyTools } from './social-tools';
 import './shorts-feed.css';
 import './movie-box-intro.css';
 import { AAdsPlacement } from '@/components/genos/aads-ad';
-import { saveOfflineVideo } from '@/lib/offline-library';
+import { saveOfflineVideo, listOfflineVideos } from '@/lib/offline-library';
+import { useLanguage } from '@/lib/language';
 
 export function ContentGrid({items}:{items:ContentItem[]}) {
  return items.length ? (
@@ -196,14 +197,14 @@ function formatCommentTime(value:string) {
  }
  return '';
 }
-export function Player({url,id,title="Vidéo GENOS",posterUrl=null,episodeId=null,resume=0,contentType}:{url:string;id:number;title?:string;posterUrl?:string|null;episodeId?:number|null;resume?:number;contentType?:string}) {
- const {user}=useAuth();const {t}=useLanguage();const last=useRef(0);const lastRecommendationProgress=useRef(0);const recommendationCompletionSent=useRef(false);const videoRef=useRef<HTMLVideoElement>(null);const timerRef=useRef<number|null>(null);
- const [introPending,setIntroPending]=useState(false);const [introPlaying,setIntroPlaying]=useState(false);const [videoAdVisible,setVideoAdVisible]=useState(false);const [downloading,setDownloading]=useState(false);const [downloaded,setDownloaded]=useState(false);
+export function Player({url,id,title="Vidéo GENOS",posterUrl=null,episodeId=null,resume=0,contentType,trackingEnabled=true,allowDownload=true,playbackMode="direct"}:{url:string;id:number;title?:string;posterUrl?:string|null;episodeId?:number|null;resume?:number;contentType?:string;trackingEnabled?:boolean;allowDownload?:boolean;playbackMode?:"direct"|"embed"}) {
+ const {user}=useAuth();const {t}=useLanguage();const last=useRef(0);const lastRecommendationProgress=useRef(0);const recommendationCompletionSent=useRef(false);const videoRef=useRef<HTMLVideoElement>(null);const playerRef=useRef<HTMLDivElement>(null);const timerRef=useRef<number|null>(null);const [playing,setPlaying]=useState(false);const [muted,setMuted]=useState(false);const [currentTime,setCurrentTime]=useState(0);const [duration,setDuration]=useState(0);
+ const [introPending,setIntroPending]=useState(playbackMode==="direct"&&["film","drama","manga","anime","cartoon"].includes((contentType??"").toLowerCase())&&(contentType??"").toLowerCase()!=="drama");const [introPlaying,setIntroPlaying]=useState(false);const [videoAdVisible,setVideoAdVisible]=useState(false);const [downloading,setDownloading]=useState(false);const [downloaded,setDownloaded]=useState(false);const [playbackError,setPlaybackError]=useState(false);
  const normalizedType=(contentType??"").toLowerCase();
  const isMovieBoxTitle=["film","drama","manga","anime","cartoon"].includes(normalizedType);
- const isDrama=normalizedType==="drama";
- useEffect(()=>{setIntroPending(isMovieBoxTitle&&!isDrama);},[isMovieBoxTitle,isDrama,url,episodeId]);
- useEffect(()=>{let active=true;setDownloaded(false);if(!user)return;void listOfflineVideos(user.id).then(items=>{if(active)setDownloaded(items.some(item=>item.contentId===id));}).catch(()=>undefined);return()=>{active=false;};},[user?.id,id]);
+ const isDrama=normalizedType==="drama";const isDirect=playbackMode==="direct";
+ useEffect(()=>{setIntroPending(isDirect&&isMovieBoxTitle&&!isDrama);setPlaybackError(false);},[isDirect,isMovieBoxTitle,isDrama,url,episodeId]);
+ useEffect(()=>{let active=true;setDownloaded(false);if(!user||!allowDownload)return;void listOfflineVideos(user.id).then(items=>{if(active)setDownloaded(items.some(item=>item.contentId===id));}).catch(()=>undefined);return()=>{active=false;};},[user?.id,id,allowDownload]);
  useEffect(()=>()=>{if(timerRef.current!==null)window.clearTimeout(timerRef.current);},[]);
  function playVroom(){
   const AudioContextClass=window.AudioContext;
@@ -252,32 +253,36 @@ export function Player({url,id,title="Vidéo GENOS",posterUrl=null,episodeId=nul
   timerRef.current=window.setTimeout(()=>{
    setIntroPending(false);setIntroPlaying(false);
    void video.play().catch(()=>undefined);
-  },5000);
+  },1500);
  }
- return <div className="genos-player-wrap">
-  <video
+ return <div ref={playerRef} className="genos-player-wrap group relative isolate w-full overflow-hidden bg-black text-white">
+  {isDirect ? <video
     ref={videoRef}
     key={url}
     src={url}
-    controls={!introPending&&!introPlaying}
+    poster={posterUrl ?? undefined}
+    controls={false}
     playsInline
     preload="metadata"
     className="aspect-video w-full bg-background"
-    onLoadedMetadata={e=>{if(resume>0&&resume<e.currentTarget.duration)e.currentTarget.currentTime=resume;}}
+    onLoadedMetadata={e=>{setDuration(Number.isFinite(e.currentTarget.duration)?e.currentTarget.duration:0);if(resume>0&&resume<e.currentTarget.duration)e.currentTarget.currentTime=resume;}}
+    onError={()=>setPlaybackError(true)}
     onPlay={e=>{
+      setPlaying(true);
       const video=e.currentTarget;
       if(isMovieBoxTitle&&!isDrama&&introPending&&!introPlaying){
         video.pause();setIntroPlaying(true);playVroom();
-        timerRef.current=window.setTimeout(()=>{setIntroPending(false);setIntroPlaying(false);void video.play().catch(()=>undefined);},5000);
+        timerRef.current=window.setTimeout(()=>{setIntroPending(false);setIntroPlaying(false);void video.play().catch(()=>undefined);},1500);
         return;
       }
-      if(isMovieBoxTitle)void recordRecommendationEvent(id,"moviebox","watch_start").catch(()=>undefined);
+      if(trackingEnabled&&isMovieBoxTitle)void recordRecommendationEvent(id,"moviebox","watch_start").catch(()=>undefined);
     }}
     onSeeked={e=>{const video=e.currentTarget;if(isMovieBoxTitle&&!isDrama&&video.currentTime<=0.5&&!introPlaying&&!introPending){video.pause();setIntroPending(true);}}}
     onTimeUpdate={e=>{
       const v=e.currentTarget;
+      setCurrentTime(v.currentTime);
       if(v.currentTime>=60)setVideoAdVisible(true);
-      if(isMovieBoxTitle&&Number.isFinite(v.duration)&&v.duration>0){
+      if(trackingEnabled&&isMovieBoxTitle&&Number.isFinite(v.duration)&&v.duration>0){
         if(v.currentTime+0.75<lastRecommendationProgress.current){
           recommendationCompletionSent.current=false;
           void recordRecommendationEvent(id,"moviebox","replay").catch(()=>undefined);
@@ -291,22 +296,25 @@ export function Player({url,id,title="Vidéo GENOS",posterUrl=null,episodeId=nul
         }
         lastRecommendationProgress.current=v.currentTime;
       }
-      if(user&&v.currentTime-last.current>10){
+      if(trackingEnabled&&user&&v.currentTime-last.current>10){
         last.current=v.currentTime;
         void saveProgress(user.id,id,v.currentTime,Number.isFinite(v.duration)?v.duration:null,episodeId);
       }
     }}
     onEnded={e=>{
-      if(isMovieBoxTitle&&!recommendationCompletionSent.current){recommendationCompletionSent.current=true;void recordRecommendationEvent(id,"moviebox","watch_complete",e.currentTarget.duration,1).catch(()=>undefined);}
+      setPlaying(false);
+      if(trackingEnabled&&isMovieBoxTitle&&!recommendationCompletionSent.current){recommendationCompletionSent.current=true;void recordRecommendationEvent(id,"moviebox","watch_complete",e.currentTarget.duration,1).catch(()=>undefined);}
       if(isMovieBoxTitle&&!isDrama){e.currentTarget.currentTime=0;setIntroPending(true);}
     }}
-    onPause={e=>{const v=e.currentTarget;if(isMovieBoxTitle&&!isDrama&&v.currentTime>0.5&&v.currentTime<v.duration-0.5&&!introPlaying&&!introPending)setIntroPending(true);if(user)void saveProgress(user.id,id,v.currentTime,Number.isFinite(v.duration)?v.duration:null,episodeId);}}
-  />
-  {user&&!downloaded&&<div className="mt-3 flex justify-end"><Button type="button" variant="outline" disabled={downloading} onClick={()=>{setDownloading(true);void saveOfflineVideo({userId:user.id,contentId:id,title,sourceUrl:url,posterUrl}).then(()=>{setDownloaded(true);toast.success(t("player.saved"));}).catch(error=>toast.error(error instanceof Error?error.message:t("player.downloadError"))).finally(()=>setDownloading(false));}}><Download size={16}/>{downloading?t("player.saving"):t("player.download")}</Button></div>}
-  {isMovieBoxTitle&&<div className="genos-movie-watermark" aria-label="Movie by GENOS"><span className="genos-movie-watermark-g">G</span><span className="genos-movie-watermark-label">MOVIE BY GENOS</span></div>}
-  {videoAdVisible&&<div className="mt-3"><AAdsPlacement placement="video" /></div>}
-  {introPending&&!introPlaying&&<button type="button" className="genos-intro-start" onClick={beginPlayback} aria-label="Lancer la vidéo"><span className="genos-intro-start-icon">▶</span><span>Lire</span></button>}
-  {introPlaying&&<div className="genos-intro-overlay genos-intro-overlay--cinematic" role="status" aria-label="Introduction GENOS">
+    onPause={e=>{setPlaying(false);const v=e.currentTarget;if(isMovieBoxTitle&&!isDrama&&v.currentTime>0.5&&v.currentTime<v.duration-0.5&&!introPlaying&&!introPending)setIntroPending(true);if(trackingEnabled&&user)void saveProgress(user.id,id,v.currentTime,Number.isFinite(v.duration)?v.duration:null,episodeId);}}
+  /> : <div className="aspect-video w-full bg-black"><iframe key={url} src={url} title={title} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" className="h-full w-full border-0 bg-black" /></div>}
+  {isDirect&&<><div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/90 via-black/35 to-transparent"/><span className="absolute right-3 top-3 rounded-lg border border-violet-400/40 bg-black/65 px-2.5 py-1 text-xs font-black text-violet-300">HD</span>{!introPending&&!introPlaying&&<button type="button" onClick={()=>{const v=videoRef.current;if(v){if(v.paused)void v.play().catch(()=>setPlaybackError(true));else v.pause();}}} aria-label={playing?"Pause":"Lecture"} className="absolute left-1/2 top-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-black/60 text-white shadow-xl backdrop-blur-sm">{playing?<Pause size={30} fill="currentColor"/>:<Play size={30} fill="currentColor"/>}</button>}<div className="absolute inset-x-0 bottom-0 z-10 px-3 pb-3 pt-8 sm:px-5"><input aria-label="Progression de la vidéo" type="range" min={0} max={duration||1} step={0.1} value={Math.min(currentTime,duration||0)} onChange={e=>{const v=videoRef.current;if(v){v.currentTime=Number(e.target.value);setCurrentTime(v.currentTime);}}} className="mb-2 h-1.5 w-full cursor-pointer accent-violet-600"/><div className="flex items-center gap-3 text-xs font-semibold"><span className="tabular-nums">{Math.floor(currentTime/60)}:{String(Math.floor(currentTime%60)).padStart(2,"0")}</span><button type="button" onClick={()=>{const v=videoRef.current;if(v){if(v.paused)void v.play().catch(()=>undefined);else v.pause();}}} aria-label={playing?"Pause":"Lecture"}>{playing?<Pause size={19}/>:<Play size={19} fill="currentColor"/>}</button><span className="mr-auto tabular-nums text-white/75">{Math.floor(duration/60)}:{String(Math.floor(duration%60)).padStart(2,"0")}</span><button type="button" onClick={()=>{const v=videoRef.current;if(v){v.muted=!v.muted;setMuted(v.muted);}}} aria-label={muted?"Activer le son":"Couper le son"}>{muted?<VolumeX size={19}/>:<Volume2 size={19}/>}</button><button type="button" onClick={()=>{const p=playerRef.current;if(!p)return;if(document.fullscreenElement)void document.exitFullscreen();else void p.requestFullscreen();}} aria-label="Plein écran"><Maximize2 size={19}/></button></div></div></>}
+  {isDirect&&playbackError&&<div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/90 p-5 text-center text-white"><p className="text-sm font-semibold">Cette vidéo ne peut pas être lue avec cette source.</p><button type="button" className="rounded-full bg-violet-600 px-4 py-2 text-xs font-bold" onClick={()=>{const video=videoRef.current;if(!video)return;setPlaybackError(false);video.load();void video.play().catch(()=>setPlaybackError(true));}}>Réessayer</button></div>}
+  {isDirect&&user&&allowDownload&&!downloaded&&<div className="mt-3 flex justify-end"><Button type="button" variant="outline" disabled={downloading} onClick={()=>{setDownloading(true);void saveOfflineVideo({userId:user.id,contentId:id,title,sourceUrl:url,posterUrl}).then(()=>{setDownloaded(true);toast.success(t("player.saved"));}).catch(error=>toast.error(error instanceof Error?error.message:t("player.downloadError"))).finally(()=>setDownloading(false));}}><Download size={16}/>{downloading?t("player.saving"):t("player.download")}</Button></div>}
+  {isDirect&&isMovieBoxTitle&&<div className="genos-movie-watermark" aria-label="Movie by GENOS"><span className="genos-movie-watermark-g">G</span><span className="genos-movie-watermark-label">MOVIE BY GENOS</span></div>}
+  {isDirect&&videoAdVisible&&<div className="mt-3"><AAdsPlacement placement="video" /></div>}
+  {isDirect&&introPending&&!introPlaying&&<button type="button" className="genos-intro-start" onClick={beginPlayback} aria-label="Lancer la vidéo"><span className="genos-intro-start-icon">▶</span><span>Lire</span></button>}
+  {isDirect&&introPlaying&&<div className="genos-intro-overlay genos-intro-overlay--cinematic" role="status" aria-label="Introduction GENOS">
    <span className="genos-intro-light-trail" aria-hidden="true" />
    <span className="genos-intro-cinematic-logo">GENOS</span>
   </div>}

@@ -297,10 +297,13 @@ function MovieBoxPost({ item, liked, saved, hasProfile, profileId }: { item: Con
     <article className="reference-feed-card movie-box-post-card" data-moviebox-content={item.id}>
       <ContentLink item={item} className="reference-feed-post-link">
         <div className="reference-feed-media">
-          {item.posterUrl || item.imageUrl ? (
+          {item.playbackUrl ? (
+            <div className="relative h-full w-full">
+              <video src={item.playbackUrl} poster={item.posterUrl || item.imageUrl || undefined} preload="metadata" muted playsInline className="h-full w-full object-cover" />
+              <span className="pointer-events-none absolute inset-0 grid place-items-center bg-black/10"><span className="grid h-11 w-11 place-items-center rounded-full border border-white/70 bg-black/60 text-white shadow-lg"><Play size={20} fill="currentColor" /></span></span>
+            </div>
+          ) : item.posterUrl || item.imageUrl ? (
             <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" />
-          ) : item.playbackUrl ? (
-            <video src={item.playbackUrl} poster={item.posterUrl ?? item.imageUrl ?? undefined} preload="metadata" muted playsInline />
           ) : (
             <div className="reference-media-placeholder" aria-hidden="true" />
           )}
