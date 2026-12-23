@@ -268,6 +268,7 @@ export function Player({url,id,title="Vidéo GENOS",posterUrl=null,episodeId=nul
     onLoadedMetadata={e=>{setDuration(Number.isFinite(e.currentTarget.duration)?e.currentTarget.duration:0);if(resume>0&&resume<e.currentTarget.duration)e.currentTarget.currentTime=resume;}}
     onError={()=>setPlaybackError(true)}
     onPlay={e=>{
+      setPlaying(true);
       const video=e.currentTarget;
       if(isMovieBoxTitle&&!isDrama&&introPending&&!introPlaying){
         video.pause();setIntroPlaying(true);playVroom();
@@ -279,6 +280,7 @@ export function Player({url,id,title="Vidéo GENOS",posterUrl=null,episodeId=nul
     onSeeked={e=>{const video=e.currentTarget;if(isMovieBoxTitle&&!isDrama&&video.currentTime<=0.5&&!introPlaying&&!introPending){video.pause();setIntroPending(true);}}}
     onTimeUpdate={e=>{
       const v=e.currentTarget;
+      setCurrentTime(v.currentTime);
       if(v.currentTime>=60)setVideoAdVisible(true);
       if(trackingEnabled&&isMovieBoxTitle&&Number.isFinite(v.duration)&&v.duration>0){
         if(v.currentTime+0.75<lastRecommendationProgress.current){
@@ -300,6 +302,7 @@ export function Player({url,id,title="Vidéo GENOS",posterUrl=null,episodeId=nul
       }
     }}
     onEnded={e=>{
+      setPlaying(false);
       if(trackingEnabled&&isMovieBoxTitle&&!recommendationCompletionSent.current){recommendationCompletionSent.current=true;void recordRecommendationEvent(id,"moviebox","watch_complete",e.currentTarget.duration,1).catch(()=>undefined);}
       if(isMovieBoxTitle&&!isDrama){e.currentTarget.currentTime=0;setIntroPending(true);}
     }}
