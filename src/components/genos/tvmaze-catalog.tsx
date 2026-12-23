@@ -263,6 +263,14 @@ const categoryTitles: Record<TvmazeCategory, { fr: string; en: string }> = {
   anime: { fr: "Animés et animation", en: "Anime and animation" },
   drama: { fr: "Drames", en: "Drama" },
   documentary: { fr: "Documentaires", en: "Documentaries" },
+  action: { fr: "Action", en: "Action" }, adventure: { fr: "Aventure", en: "Adventure" },
+  comedy: { fr: "Comédie", en: "Comedy" }, crime: { fr: "Policier", en: "Crime" },
+  family: { fr: "Famille", en: "Family" }, fantasy: { fr: "Fantastique", en: "Fantasy" },
+  history: { fr: "Histoire", en: "History" }, horror: { fr: "Horreur", en: "Horror" },
+  music: { fr: "Musique", en: "Music" }, mystery: { fr: "Mystère", en: "Mystery" },
+  romance: { fr: "Romance", en: "Romance" }, "science-fiction": { fr: "Science-fiction", en: "Science fiction" },
+  sports: { fr: "Sport", en: "Sports" }, thriller: { fr: "Thriller", en: "Thriller" },
+  war: { fr: "Guerre", en: "War" }, western: { fr: "Western", en: "Western" },
 };
 
 /** Loads matching TVmaze titles in batches instead of showing only the first discovery page. */
