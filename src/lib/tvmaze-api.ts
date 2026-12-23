@@ -72,3 +72,23 @@ export const tvmazeShowQuery = (id: number) => queryOptions({
 export function tvmazePlainText(summary: string | null | undefined): string {
   return (summary ?? "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
 }
+
+
+export async function getTvmazeDiscoveryShows(signal?: AbortSignal): Promise<TvmazeShow[]> {
+  const pages = await Promise.all([0, 1].map((page) =>
+    tvmazeFetch<TvmazeShow[]>(`/shows?page=${page}`, signal).catch(() => []),
+  ));
+  const unique = new Map<number, TvmazeShow>();
+  for (const show of pages.flat()) {
+    if (show?.id && show.name && (show.image?.original || show.image?.medium)) unique.set(show.id, show);
+  }
+  return [...unique.values()];
+}
+
+export const tvmazeDiscoveryQuery = () => queryOptions({
+  queryKey: ["tvmaze-discovery-shelves"],
+  queryFn: ({ signal }) => getTvmazeDiscoveryShows(signal),
+  staleTime: 6 * 60 * 60 * 1000,
+  gcTime: 24 * 60 * 60 * 1000,
+  retry: 1,
+});
