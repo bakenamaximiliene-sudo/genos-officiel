@@ -291,22 +291,31 @@ function MovieBox() {
   );
 }
 
+function MovieBoxFeedPoster({ item, language }: { item: ContentItem; language: "fr" | "en" }) {
+  const [failed, setFailed] = useState(false);
+  const poster = item.posterUrl || item.imageUrl;
+  if (poster && !failed) {
+    return <img src={poster} alt={item.title} loading="lazy" decoding="async" onError={() => setFailed(true)} className="h-full w-full object-cover" />;
+  }
+  return (
+    <div className="reference-media-placeholder relative flex h-full w-full flex-col items-center justify-end overflow-hidden bg-gradient-to-br from-[#31145e] via-[#17102b] to-[#08070d] p-4 text-center" role="img" aria-label={item.title}>
+      <div className="pointer-events-none absolute inset-0 opacity-40" style={{ background: "radial-gradient(ellipse at 50% 20%, rgba(139,92,246,.8), transparent 58%)" }} />
+      <Film className="relative mb-3 h-9 w-9 text-violet-300/80" />
+      <strong className="relative line-clamp-3 text-base font-black leading-tight text-white">{item.title}</strong>
+      <span className="relative mt-2 text-[9px] font-semibold uppercase tracking-[.2em] text-violet-200/80">GENOS MOVIE BOX</span>
+      {item.creatorName && <span className="relative mt-1 line-clamp-1 text-[10px] text-white/60">{item.creatorName}</span>}
+    </div>
+  );
+}
+
 function MovieBoxPost({ item, liked, saved, hasProfile, profileId }: { item: ContentItem; liked: boolean; saved: boolean; hasProfile: boolean; profileId: number | null }) {
   const { language } = useLanguage();
   return (
     <article className="reference-feed-card movie-box-post-card" data-moviebox-content={item.id}>
       <ContentLink item={item} className="reference-feed-post-link">
         <div className="reference-feed-media">
-          {item.playbackUrl ? (
-            <div className="relative h-full w-full">
-              <video src={item.playbackUrl} poster={item.posterUrl || item.imageUrl || undefined} preload="metadata" muted playsInline className="h-full w-full object-cover" />
-              <span className="pointer-events-none absolute inset-0 grid place-items-center bg-black/10"><span className="grid h-11 w-11 place-items-center rounded-full border border-white/70 bg-black/60 text-white shadow-lg"><Play size={20} fill="currentColor" /></span></span>
-            </div>
-          ) : item.posterUrl || item.imageUrl ? (
-            <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" />
-          ) : (
-            <div className="reference-media-placeholder" aria-hidden="true" />
-          )}
+          <MovieBoxFeedPoster item={item} language={language} />
+          {item.playbackUrl && <span className="pointer-events-none absolute inset-0 grid place-items-center bg-black/10"><span className="grid h-11 w-11 place-items-center rounded-full border border-white/70 bg-black/60 text-white shadow-lg"><Play size={20} fill="currentColor" /></span></span>}
           <span className="movie-box-type-badge">{translateContentType(item.contentType, language)}</span>
         </div>
         <div className="reference-feed-copy">
