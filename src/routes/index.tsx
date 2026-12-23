@@ -325,7 +325,7 @@ function ContentFeed({
                     <span className="inline-flex items-center gap-1.5"><MessageCircle size={14} />{formatCount(item.commentsCount, language)} {language === "fr" ? "commentaires" : "comments"}</span>
                   </div>
                 </article>
-                {index === 4 && !searching && <div className="reference-feed-discovery"><TvmazeHomeFeedInsert language={language} /></div>}
+                {index === 4 && !searching && <TvmazeHomeFeedInsert language={language} />}
                 {shorts.length > 0 && (index + 1) % 10 === 0 && (
                   <ShortsSelection items={selectShorts(shorts, Math.floor((index + 1) / 10) - 1)} />
                 )}
