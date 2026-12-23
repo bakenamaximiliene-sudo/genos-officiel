@@ -24,18 +24,16 @@ function EpisodeProviderSearch({ showName, episode, language, onPlay }: {
   language: "fr" | "en";
   onPlay: (video: ProviderVideo) => void;
 }) {
-  const [requested, setRequested] = useState(false);
   const query = [showName, `S${String(episode.season).padStart(2, "0")}E${String(episode.number ?? "").padStart(2, "0")}`, episode.name].filter(Boolean).join(" ");
   const search = useQuery({
     queryKey: ["tvmaze-multi-provider-search", episode.id, query],
     queryFn: ({ signal }) => searchAllVideoProviders(query, signal),
-    enabled: requested,
+    enabled: true,
     staleTime: 30 * 60 * 1000,
     retry: 1,
   });
   return <div className="mt-2">
-    {!requested ? <button type="button" onClick={() => setRequested(true)} className="inline-flex items-center gap-1 rounded-lg border border-violet-400/30 px-2.5 py-1.5 text-[10px] font-semibold text-violet-200 hover:bg-violet-500/10"><Search size={12}/>{language === "fr" ? "Chercher chez tous les fournisseurs" : "Search all providers"}</button>
-    : search.isLoading ? <p className="text-[10px] text-zinc-400">{language === "fr" ? "Recherche multi-catalogues en cours…" : "Searching video providers…"}</p>
+    {search.isLoading ? <p className="text-[10px] text-zinc-400">{language === "fr" ? "Recherche automatique des vidéos…" : "Automatically searching for videos…"}</p>
     : search.isError ? <button type="button" onClick={() => void search.refetch()} className="text-[10px] text-amber-300 underline">{language === "fr" ? "Recherche impossible · Réessayer" : "Search failed · Retry"}</button>
     : search.data?.videos.length ? <div className="space-y-2 rounded-lg border border-white/10 bg-black/20 p-2">
       <p className="text-[10px] text-zinc-400">{language === "fr" ? `${search.data.videos.length} résultat(s) · vérifiez le titre et les droits avant lecture` : `${search.data.videos.length} results · verify title and rights before playback`}</p>
@@ -79,8 +77,6 @@ function TvmazeDetails({ show, onClose, language }: { show: TvmazeShow; onClose:
           {summary && <p className="mt-5 text-sm leading-6 text-zinc-300">{summary}</p>}
           <div className="mt-4 flex flex-wrap gap-2">{(data.genres ?? []).map((genre) => <span key={genre} className="rounded-full bg-violet-500/15 px-3 py-1 text-xs text-violet-200">{genre}</span>)}</div>
           <div className="mt-5 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">{[[language === "fr" ? "Statut" : "Status", data.status], [language === "fr" ? "Première diffusion" : "Premier aired", data.premiered], [language === "fr" ? "Note" : "Rating", data.rating?.average]].map(([label, value]) => <div key={String(label)} className="rounded-xl bg-white/5 p-3"><span className="block text-xs text-zinc-500">{label}</span>{value ?? "—"}</div>)}</div>
-          {playingUrl && <div className="mt-5 overflow-hidden rounded-xl border border-violet-500/30 bg-black"><Player key={playingUrl} url={playingUrl} id={0} title={data.name} posterUrl={data.image?.original ?? data.image?.medium ?? null} contentType="film" trackingEnabled={false} allowDownload={false}/><button type="button" onClick={() => setPlayingUrl(null)} className="w-full px-3 py-2 text-left text-xs text-violet-200">{language === "fr" ? "Fermer le lecteur" : "Close player"}</button></div>}
-          {playingSource && <div className="mt-5 overflow-hidden rounded-xl border border-violet-500/30 bg-black"><Player key={playingSource.playbackUrl} url={playingSource.playbackUrl} id={0} title={playingSource.title} posterUrl={playingSource.thumbnailUrl} contentType="film" playbackMode={playingSource.playbackMode} trackingEnabled={false} allowDownload={false}/><div className="flex flex-wrap items-center justify-between gap-2 p-3 text-[10px] text-zinc-400"><span>{playingSource.provider} · {playingSource.license} · {playingSource.attribution}</span><a href={playingSource.sourceUrl} target="_blank" rel="noreferrer" className="text-violet-300 underline">{language === "fr" ? "Voir la source et les conditions" : "View source and terms"}</a><button type="button" onClick={() => setPlayingSource(null)} className="text-violet-200">{language === "fr" ? "Fermer" : "Close"}</button></div></div>}
           <h4 className="mt-6 font-semibold">{language === "fr" ? "Saisons" : "Seasons"} ({seasons.length})</h4>
           <div className="mt-2 flex flex-wrap gap-2">{seasons.map((season) => <span key={season.id} className="rounded-lg border border-white/10 px-3 py-2 text-xs">{language === "fr" ? "Saison" : "Season"} {season.number} · {season.episodeOrder ?? "?"} {language === "fr" ? "épisodes" : "episodes"}</span>)}</div>
           <h4 className="mt-6 font-semibold">{language === "fr" ? "Épisodes référencés" : "Listed episodes"} ({episodes.length}) {playableQuery.data?.episodes?.length ? <span className="text-emerald-300">· {playableQuery.data.episodes.length} {language === "fr" ? "vidéo(s) GENOS disponible(s)" : "GENOS video(s) available"}</span> : null}</h4>
@@ -91,6 +87,13 @@ function TvmazeDetails({ show, onClose, language }: { show: TvmazeShow; onClose:
         </>}
         <div className="mt-6 border-t border-white/10 pt-3 text-right text-[10px] text-zinc-500">{language === "fr" ? "Informations et épisodes : " : "Information and episodes: "}<a href="https://www.tvmaze.com/" target="_blank" rel="noreferrer" className="underline underline-offset-2">TVmaze</a></div>
       </section>
+      {(playingUrl || playingSource) && <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/95 p-3 backdrop-blur-md sm:p-6" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { setPlayingUrl(null); setPlayingSource(null); } }}>
+        <section role="dialog" aria-modal="true" aria-label={playingSource?.title ?? data.name} className="w-full max-w-5xl overflow-hidden rounded-2xl border border-violet-500/30 bg-[#09080e] text-white shadow-2xl">
+          <div className="flex items-center justify-between gap-3 border-b border-white/10 p-3"><div className="min-w-0"><h3 className="truncate text-sm font-bold">{playingSource?.title ?? data.name}</h3><p className="text-[10px] text-zinc-400">{playingSource?.provider ?? "GENOS"}</p></div><button type="button" onClick={() => { setPlayingUrl(null); setPlayingSource(null); }} className="rounded-lg border border-white/15 px-3 py-2 text-xs text-violet-200">{language === "fr" ? "Fermer" : "Close"}</button></div>
+          {playingSource ? <Player key={playingSource.playbackUrl} url={playingSource.playbackUrl} id={0} title={playingSource.title} posterUrl={playingSource.thumbnailUrl} contentType="film" playbackMode={playingSource.playbackMode} trackingEnabled={false} allowDownload={false}/> : <Player key={playingUrl!} url={playingUrl!} id={0} title={data.name} posterUrl={data.image?.original ?? data.image?.medium ?? null} contentType="film" trackingEnabled={false} allowDownload={false}/>}
+          {playingSource && <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 p-3 text-[10px] text-zinc-400"><span>{playingSource.license} · {playingSource.attribution}</span><a href={playingSource.sourceUrl} target="_blank" rel="noreferrer" className="text-violet-300 underline">{language === "fr" ? "Source et conditions" : "Source and terms"}</a></div>}
+        </section>
+      </div>}
     </div>
   );
 }
