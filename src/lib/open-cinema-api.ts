@@ -59,7 +59,7 @@ export async function searchCommonsVideos(search = "", signal?: AbortSignal): Pr
     if (!info?.url || !info.mime?.startsWith("video/")) return [];
     const metadata = info.extmetadata ?? {};
     const license = plainMetadata(metadata.LicenseShortName?.value);
-    if (!license) return [];
+    if (!license || !/(CC\s?BY|CC0|Creative Commons|Public domain|GNU Free Documentation|Free Art License|Art Libre)/i.test(license)) return [];
     return [{
       pageId: page.pageid,
       title: page.title.replace(/^File:/, "").replace(/\.[^.]+$/, "").replace(/_/g, " "),
