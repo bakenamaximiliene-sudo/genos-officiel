@@ -133,16 +133,17 @@ function Header({ reference = false }: { reference?: boolean }) {
     <header className="topbar sticky top-0 z-40">
       <div className="shell flex h-full items-center justify-between">
         <Logo />
+        <nav className="hidden min-w-0 items-center gap-1 xl:flex" aria-label={t("common.navigation")}>{nav.map(({ label, href, icon: Icon }) => <Link key={href} to={href} aria-current={current === href ? "page" : undefined} className={`inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition ${current === href ? "bg-violet-500/15 text-violet-200" : "text-zinc-300 hover:bg-white/[.06] hover:text-white"}`}><Icon size={16} /><span>{t(label)}</span></Link>)}</nav>
         <div className="flex items-center gap-2">
           <SignedIn><NotificationBell /></SignedIn>
           <Link to="/search" className="grid h-10 w-10 place-items-center rounded-full text-zinc-400 transition hover:bg-white/[.06] hover:text-white" aria-label={t("header.search")}><Search size={19} /></Link>
           <SignedOut><Link to="/sign-in" className="hidden rounded-full border border-white/10 px-4 py-2 text-[12px] font-semibold text-zinc-200 transition hover:border-violet-400/40 hover:text-white sm:inline-flex">{t("header.signIn")}</Link></SignedOut>
           <SignedIn><button onClick={() => void doSignOut()} className="hidden items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-[12px] font-medium text-zinc-300 hover:text-white sm:flex"><LogOut size={14} /> {t("header.signOut")}</button></SignedIn>
-          <button className="grid h-9 w-9 place-items-center rounded-full text-zinc-400 md:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? t("header.closeMenu") : t("header.openMenu")} aria-expanded={menuOpen}>{menuOpen ? <X size={18} /> : <Menu size={18} />}</button>
+          <button className="grid h-9 w-9 place-items-center rounded-full text-zinc-400 xl:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? t("header.closeMenu") : t("header.openMenu")} aria-expanded={menuOpen}>{menuOpen ? <X size={18} /> : <Menu size={18} />}</button>
         </div>
       </div>
       {menuOpen && (
-        <div className="absolute inset-x-0 top-full border-b border-white/10 bg-[#0d0d14] p-4 md:hidden">
+        <div className="absolute inset-x-0 top-full border-b border-white/10 bg-[#0d0d14] p-4 xl:hidden">
           <nav className="mx-auto flex max-w-4xl flex-wrap gap-2">
             {nav.map(({ label, href, icon: Icon }) => (
               <Link key={href} to={href} onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-zinc-300 hover:bg-white/[.05]"><Icon size={16} />{t(label)}</Link>
