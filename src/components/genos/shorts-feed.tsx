@@ -164,16 +164,11 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
   useEffect(() => {
     if (!active) return;
     void recordRecommendationEvent(item.id, "shorts", "impression").catch(() => undefined);
-    let cancelled = false;
-    const timer = window.setTimeout(() => {
-      void recordContentView(item.id).then((count) => {
-        if (!cancelled && count !== null) syncViewCount(queryClient, item.id, count);
-      });
-    }, 500);
-    return () => { cancelled = true; window.clearTimeout(timer); };
+    return undefined;
   }, [active, item.id, queryClient]);
   const videoRef = useRef<HTMLVideoElement>(null);
   const lastProgressRef = useRef(0);
+  const viewCountSentRef = useRef(false);
   const completionSentRef = useRef(false);
 
   useEffect(() => {
@@ -280,6 +275,12 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
             const video = event.currentTarget;
             const current = video.currentTime;
             const duration = video.duration;
+            if (current >= 3 && !viewCountSentRef.current) {
+              viewCountSentRef.current = true;
+              void recordContentView(item.id).then((count) => {
+                if (count !== null) syncViewCount(queryClient, item.id, count);
+              });
+            }
             if (current + 0.75 < lastProgressRef.current) {
               completionSentRef.current = false;
               void recordRecommendationEvent(item.id, "shorts", "replay").catch(() => undefined);
