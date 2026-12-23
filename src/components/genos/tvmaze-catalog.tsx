@@ -95,6 +95,58 @@ export function TvmazeSearchResults({ query, creations, language = "fr" }: { que
 }
 
 
+
+/** Five TVmaze discoveries inserted directly into the home feed, with progressive loading. */
+export function TvmazeHomeFeedInsert({ language = "fr" }: { language?: "fr" | "en" }) {
+  const [selected, setSelected] = useState<TvmazeShow | null>(null);
+  const [visibleCount, setVisibleCount] = useState(5);
+  const results = useInfiniteQuery({
+    queryKey: ["tvmaze-home-feed-discovery"],
+    initialPageParam: 0,
+    queryFn: ({ pageParam, signal }) => getTvmazeCategoryBatch("all", pageParam, signal),
+    getNextPageParam: (lastPage) => lastPage.nextPage ?? undefined,
+    staleTime: 30 * 60 * 1000,
+    gcTime: 24 * 60 * 60 * 1000,
+    retry: 1,
+  });
+  const shows = results.data?.pages.flatMap((page) => page.shows) ?? [];
+  const visible = shows.slice(0, visibleCount);
+  const french = language === "fr";
+
+  async function showMore() {
+    if (visibleCount < shows.length) {
+      setVisibleCount((count) => count + 5);
+      return;
+    }
+    if (results.hasNextPage) {
+      const next = await results.fetchNextPage();
+      if (next.data) setVisibleCount((count) => count + 5);
+    }
+  }
+
+  if (results.isLoading) return <section className="reference-section"><div className="reference-section-heading"><h2><Tv />{french ? "À découvrir · TVmaze" : "Discover · TVmaze"}</h2></div><div className="flex gap-3 overflow-hidden">{Array.from({ length: 5 }, (_, i) => <div key={i} className="h-52 w-32 shrink-0 animate-pulse rounded-xl bg-white/5" />)}</div></section>;
+  if (results.isError || !visible.length) return null;
+
+  return (
+    <section className="reference-section rounded-2xl border border-violet-500/20 bg-gradient-to-br from-[#171124] to-[#0d0b12] p-3 sm:p-4" aria-label={french ? "Découvertes TVmaze dans le fil" : "TVmaze discoveries in feed"}>
+      <div className="reference-section-heading">
+        <div><h2><Tv />{french ? "À découvrir" : "Discover"} <span className="text-[10px] font-semibold uppercase tracking-wider text-violet-300">TVmaze</span></h2><p>{french ? "Séries, animés, drames et documentaires" : "Series, anime, drama and documentaries"}</p></div>
+      </div>
+      <div className="flex gap-3 overflow-x-auto pb-2">
+        {visible.map((show) => (
+          <button key={show.id} type="button" onClick={() => setSelected(show)} className="group w-[138px] shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[#111018] text-left transition hover:border-violet-400/60 sm:w-[152px]">
+            <div className="aspect-[2/3] overflow-hidden bg-white/5"><CatalogPoster src={show.image?.original || show.image?.medium} alt={show.name}/></div>
+            <div className="p-2.5"><span className="text-[9px] font-semibold uppercase tracking-wider text-violet-300">{french ? "Catalogue TVmaze" : "TVmaze catalogue"}</span><h3 className="mt-1 line-clamp-2 text-xs font-semibold text-white">{show.name}</h3><p className="mt-1 line-clamp-2 text-[10px] text-zinc-400">{[show.premiered?.slice(0,4), ...(show.genres ?? []).slice(0,2)].filter(Boolean).join(" · ")}</p></div>
+          </button>
+        ))}
+      </div>
+      {(visibleCount < shows.length || results.hasNextPage) && <button type="button" className="reference-load-more mt-3 w-full" onClick={() => void showMore()} disabled={results.isFetchingNextPage}>{results.isFetchingNextPage ? (french ? "Chargement…" : "Loading…") : (french ? "Afficher 5 autres programmes" : "Load 5 more shows")}</button>}
+      <p className="mt-2 text-[10px] text-zinc-500">{french ? "Fiches, affiches, descriptions, saisons et épisodes référencés par TVmaze. Les vidéos ne sont pas hébergées par TVmaze." : "Show information, posters, descriptions, seasons and episodes referenced by TVmaze. Videos are not hosted by TVmaze."}</p>
+      {selected && <TvmazeDetails show={selected} onClose={() => setSelected(null)} language={language}/>}
+    </section>
+  );
+}
+
 function CatalogPoster({ src, alt }: { src?: string | null; alt: string }) {
   const [failed, setFailed] = useState(false);
   if (!src || failed) return <div className="grid h-full w-full place-items-center bg-gradient-to-br from-[#211438] to-[#09080e] text-violet-300"><Tv size={28}/></div>;
