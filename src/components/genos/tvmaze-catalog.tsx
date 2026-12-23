@@ -1,10 +1,11 @@
 import { useState } from "react";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, Flame, Search, Star, Tv } from "lucide-react";
 import { ContentLink } from "@/components/genos/content-tools";
 import { supabase } from "@/integrations/supabase/client";
 import type { ContentItem } from "@/lib/social-api";
-import { tvmazeSearchQuery, tvmazeShowQuery, tvmazeDiscoveryQuery, tvmazePlainText, type TvmazeShow } from "@/lib/tvmaze-api";
+import { tvmazeSearchQuery, tvmazeShowQuery, tvmazeDiscoveryQuery, getTvmazeCategoryBatch, tvmazePlainText, type TvmazeShow, type TvmazeCategory } from "@/lib/tvmaze-api";
 
 type ListedEpisode = {
   id: number;
@@ -178,3 +179,81 @@ export function TvmazeUnifiedShelves({ language = "fr", trendingStudioItems = []
   );
 }
 
+
+
+const categoryTitles: Record<TvmazeCategory, { fr: string; en: string }> = {
+  all: { fr: "Catalogue TVmaze", en: "TVmaze catalogue" },
+  film: { fr: "Films", en: "Films" },
+  series: { fr: "Séries", en: "Series" },
+  anime: { fr: "Animés et animation", en: "Anime and animation" },
+  drama: { fr: "Drames", en: "Drama" },
+  documentary: { fr: "Documentaires", en: "Documentaries" },
+};
+
+/** Loads matching TVmaze titles in batches instead of showing only the first discovery page. */
+export function TvmazeCategoryResults({ category, language = "fr" }: {
+  category: TvmazeCategory;
+  language?: "fr" | "en";
+}) {
+  const [selected, setSelected] = useState<TvmazeShow | null>(null);
+  const isFrench = language === "fr";
+  const results = useInfiniteQuery({
+    queryKey: ["tvmaze-category-results", category],
+    initialPageParam: 0,
+    queryFn: ({ pageParam, signal }) => getTvmazeCategoryBatch(category, pageParam, signal),
+    getNextPageParam: (lastPage) => lastPage.nextPage ?? undefined,
+    staleTime: 30 * 60 * 1000,
+    gcTime: 24 * 60 * 60 * 1000,
+    retry: 1,
+  });
+  const shows = results.data?.pages.flatMap((page) => page.shows) ?? [];
+  const title = categoryTitles[category][isFrench ? "fr" : "en"];
+
+  return (
+    <section className="reference-section" aria-label={title}>
+      <div className="reference-section-heading">
+        <h2><Tv />{title}</h2>
+        <span className="text-[10px] text-zinc-500">{shows.length} {isFrench ? "résultats chargés" : "results loaded"} · TVmaze</span>
+      </div>
+      {category === "film" ? (
+        <p className="rounded-xl border border-white/10 bg-white/[.03] p-4 text-sm text-zinc-400">
+          {isFrench
+            ? "TVmaze référence principalement des séries et des programmes TV, pas un catalogue de films. Les films créés dans GENOS Studio restent affichés dans Movie Box."
+            : "TVmaze primarily indexes TV shows and series, not a movie catalogue. Films created in GENOS Studio remain available in Movie Box."}
+        </p>
+      ) : results.isLoading ? (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+          {Array.from({ length: 12 }, (_, index) => <div key={index} className="aspect-[2/3] animate-pulse rounded-xl bg-white/5" />)}
+        </div>
+      ) : results.isError ? (
+        <p className="text-sm text-zinc-400">
+          {isFrench ? "Impossible de charger cette catégorie pour le moment." : "This category is temporarily unavailable."}{" "}
+          <button type="button" onClick={() => void results.refetch()} className="text-violet-300 underline">{isFrench ? "Réessayer" : "Retry"}</button>
+        </p>
+      ) : shows.length ? (
+        <>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6">
+            {shows.map((show) => (
+              <button key={show.id} type="button" onClick={() => setSelected(show)} className="group min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#111018] text-left transition hover:border-violet-400/50">
+                <div className="aspect-[2/3] overflow-hidden bg-white/5"><CatalogPoster src={show.image?.original || show.image?.medium} alt={show.name} /></div>
+                <div className="p-3">
+                  <h3 className="line-clamp-2 text-sm font-semibold text-white">{show.name}</h3>
+                  <p className="mt-1 text-xs text-zinc-400">{[show.premiered?.slice(0, 4), show.type].filter(Boolean).join(" · ")}</p>
+                  <p className="mt-1 line-clamp-2 text-xs text-zinc-500">{show.genres?.join(" · ")}</p>
+                </div>
+              </button>
+            ))}
+          </div>
+          {results.hasNextPage && (
+            <button type="button" className="reference-load-more mt-5" onClick={() => void results.fetchNextPage()} disabled={results.isFetchingNextPage}>
+              {results.isFetchingNextPage ? (isFrench ? "Recherche d'autres résultats…" : "Finding more results…") : (isFrench ? "Afficher plus de résultats" : "Load more results")}
+            </button>
+          )}
+        </>
+      ) : (
+        <p className="py-4 text-sm text-zinc-400">{isFrench ? "Aucun programme trouvé dans cette catégorie." : "No shows found in this category."}</p>
+      )}
+      {selected && <TvmazeDetails show={selected} onClose={() => setSelected(null)} language={language} />}
+    </section>
+  );
+}
