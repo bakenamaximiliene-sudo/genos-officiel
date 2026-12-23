@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, ExternalLink, Play, Search, Tv } from "lucide-react";
+import { CalendarDays, ExternalLink, Flame, Play, Search, Star, Tv } from "lucide-react";
 import { ContentLink } from "@/components/genos/content-tools";
 import { supabase } from "@/integrations/supabase/client";
 import type { ContentItem } from "@/lib/social-api";
 import { searchAllVideoProviders, type ProviderVideo } from "@/lib/video-provider-search";
-import { tvmazeSearchQuery, tvmazeShowQuery, tvmazePlainText, type TvmazeShow } from "@/lib/tvmaze-api";
+import { tvmazeSearchQuery, tvmazeShowQuery, tvmazeDiscoveryQuery, tvmazePlainText, type TvmazeShow } from "@/lib/tvmaze-api";
 
 type ListedEpisode = {
   id: number;
@@ -128,5 +128,56 @@ export function TvmazeSearchResults({ query, creations, language = "fr" }: { que
       {external.length > 0 && <p className="mt-3 text-[10px] text-zinc-500"><CalendarDays size={12} className="mr-1 inline"/>{isFrench ? "TVmaze fournit les fiches, saisons et épisodes. GENOS recherche ensuite les vidéos auprès de fournisseurs autorisés ; les résultats vidéo sont séparés des métadonnées." : "TVmaze provides show metadata, seasons and episodes. GENOS then searches authorized video providers; video results are separate from metadata."}</p>}
       {selected && <TvmazeDetails show={selected} onClose={() => setSelected(null)} language={language}/>}
     </section>
+  );
+}
+
+
+function TvmazeDiscoveryCard({ show, onSelect }: { show: TvmazeShow; onSelect: (show: TvmazeShow) => void }) {
+  return (
+    <button type="button" onClick={() => onSelect(show)} className="group min-w-[132px] max-w-[160px] flex-1 overflow-hidden rounded-xl border border-white/10 bg-[#111018] text-left transition hover:border-violet-400/50">
+      <div className="aspect-[2/3] overflow-hidden bg-white/5">
+        {show.image?.original || show.image?.medium
+          ? <img src={show.image.original || show.image.medium || ""} alt={show.name} loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.04]" />
+          : <div className="grid h-full place-items-center text-zinc-600"><Tv size={28}/></div>}
+      </div>
+      <div className="p-2.5">
+        <h3 className="line-clamp-2 text-xs font-semibold text-white">{show.name}</h3>
+        <p className="mt-1 text-[10px] text-zinc-400">{[show.premiered?.slice(0, 4), show.type].filter(Boolean).join(" · ")}</p>
+        {show.rating?.average != null && <p className="mt-1 inline-flex items-center gap-1 text-[10px] text-amber-300"><Star size={10} fill="currentColor"/>{show.rating.average.toFixed(1)}/10</p>}
+      </div>
+    </button>
+  );
+}
+
+export function TvmazeDiscoveryShelves({ language = "fr" }: { language?: "fr" | "en" }) {
+  const [selected, setSelected] = useState<TvmazeShow | null>(null);
+  const discovery = useQuery(tvmazeDiscoveryQuery());
+  const shows = discovery.data ?? [];
+  const rated = shows.filter((show) => show.rating?.average != null);
+  const popular = [...rated].sort((a, b) => (b.rating.average ?? 0) - (a.rating.average ?? 0)).slice(0, 12);
+  const trending = [...shows]
+    .filter((show) => show.premiered && new Date(show.premiered).getTime() >= Date.now() - 3 * 365 * 24 * 60 * 60 * 1000)
+    .sort((a, b) => (b.rating?.average ?? 0) - (a.rating?.average ?? 0))
+    .slice(0, 12);
+  const shelves = [
+    { key: "trending", title: language === "fr" ? "Films et séries tendance" : "Trending films and series", icon: Flame, items: trending },
+    { key: "popular", title: language === "fr" ? "Films et séries populaires" : "Popular films and series", icon: Star, items: popular },
+  ];
+  return (
+    <>
+      {shelves.map((shelf) => {
+        const Icon = shelf.icon;
+        return (
+          <section key={shelf.key} className="reference-section movie-box-shelf">
+            <div className="reference-section-heading"><h2><Icon />{shelf.title}</h2><span className="text-[10px] text-zinc-500">TVmaze</span></div>
+            {discovery.isLoading ? <div className="flex gap-3 overflow-hidden"><div className="h-56 w-36 animate-pulse rounded-xl bg-white/5"/><div className="h-56 w-36 animate-pulse rounded-xl bg-white/5"/><div className="h-56 w-36 animate-pulse rounded-xl bg-white/5"/></div>
+            : discovery.isError ? <p className="text-xs text-zinc-500">{language === "fr" ? "Catalogue temporairement indisponible." : "Catalogue temporarily unavailable."} <button type="button" onClick={() => void discovery.refetch()} className="text-violet-300 underline">{language === "fr" ? "Réessayer" : "Retry"}</button></p>
+            : shelf.items.length ? <div className="flex gap-3 overflow-x-auto pb-3">{shelf.items.map((show) => <TvmazeDiscoveryCard key={show.id} show={show} onSelect={setSelected}/>)}</div>
+            : <p className="text-xs text-zinc-500">{language === "fr" ? "Aucun titre disponible pour le moment." : "No titles available yet."}</p>}
+          </section>
+        );
+      })}
+      {selected && <TvmazeDetails show={selected} onClose={() => setSelected(null)} language={language}/>}
+    </>
   );
 }
