@@ -5,7 +5,7 @@ import { ArrowRight, Bookmark, ChevronLeft, ChevronRight, Clapperboard, Eye, Fil
 import { ContentSearchBar } from "@/components/genos/content-search";
 import { AnimeVoteBanner } from "@/components/genos/anime-vote-banner";
 import { TvmazeSearchResults } from "@/components/genos/tvmaze-catalog";
-import { TvmazeDiscoveryShelves } from "@/components/genos/tvmaze-catalog";
+import { TvmazeUnifiedShelves } from "@/components/genos/tvmaze-catalog";
 import { AAdsPlacement, useAdPlacementSettings } from "@/components/genos/aads-ad";
 import { SponsoredAd } from "@/components/genos/sponsored-ad";
 import { CommentsDialog, ContentLink } from "@/components/genos/content-tools";
@@ -117,13 +117,6 @@ function MovieBox() {
     queryFn: () => fetchMovieBoxHighlights({ ...selected.filter, query: searchQuery || null }),
     staleTime: 5 * 60 * 1000,
   });
-  const dramaShowQuery = useQuery({
-    queryKey: ["personalized-contents", "moviebox-drama-shelf", searchQuery, viewer],
-    queryFn: () => searchQuery
-      ? fetchStudioContents({ type: "drama", query: searchQuery, limit: 12 })
-      : fetchPersonalizedContents({ surface: "moviebox", type: "drama", limit: 12 }),
-    staleTime: 5 * 60 * 1000,
-  });
   const trendingItems = (featureQuery.data ?? [])
     .filter((highlight) => highlight.source === "trending")
     .map((highlight) => highlight.item)
@@ -161,11 +154,6 @@ function MovieBox() {
     return true;
   });
   const shelfPopularItems = popularItems.filter((item) => {
-    if (item.id === featuredId || displayedShelfIds.has(item.id)) return false;
-    displayedShelfIds.add(item.id);
-    return true;
-  });
-  const shelfDramaItems = (dramaShowQuery.data ?? []).filter((item) => {
     if (item.id === featuredId || displayedShelfIds.has(item.id)) return false;
     displayedShelfIds.add(item.id);
     return true;
@@ -245,11 +233,9 @@ function MovieBox() {
         </div>
 
         
-        <MovieBoxShelf kind="trending" title={language === "fr" ? "Tendances" : "Trending"} items={shelfTrendingItems} loading={featureQuery.isLoading} error={featureQuery.isError} retry={() => void featureQuery.refetch()} />
+        <TvmazeUnifiedShelves language={language} trendingStudioItems={shelfTrendingItems} popularStudioItems={shelfPopularItems} />
         <AAdsPlacement placement="moviebox" />
         <SponsoredAd />
-        <MovieBoxShelf kind="popular" title={language === "fr" ? "Populaires" : "Popular"} items={shelfPopularItems} loading={featureQuery.isLoading} error={featureQuery.isError} retry={() => void featureQuery.refetch()} />
-        <TvmazeDiscoveryShelves language={language} />
 
         <section id="movie-box-publications" className="reference-section">
           <div className="reference-section-heading reference-feed-heading">
@@ -269,15 +255,9 @@ function MovieBox() {
                       hasProfile={Boolean(profile.data)} profileId={profile.data?.id ?? null}
                     />
                     {(index + 1) % movieAdFrequency === 0 && index < items.length - 1 && <AAdsPlacement placement="moviebox" />}
-                    {index === 4 && (
-                      <MovieBoxShelf kind="drama" title="Drama Show !" items={shelfDramaItems} loading={dramaShowQuery.isLoading} error={dramaShowQuery.isError} retry={() => void dramaShowQuery.refetch()} />
-                    )}
                   </Fragment>
                 ))}
               </div>
-              {!catalog.hasNextPage && items.length > 0 && feedItems.length < 5 && (
-                <MovieBoxShelf kind="drama" title="Drama Show !" items={dramaShowQuery.data ?? []} loading={dramaShowQuery.isLoading} error={dramaShowQuery.isError} retry={() => void dramaShowQuery.refetch()} />
-              )}
               {catalog.hasNextPage && (
                 <button
                   type="button"
