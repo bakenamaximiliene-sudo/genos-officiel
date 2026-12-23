@@ -149,6 +149,62 @@ function TvmazeDiscoveryCard({ show, onSelect }: { show: TvmazeShow; onSelect: (
   );
 }
 
+
+/**
+ * Les deux seules rubriques éditoriales du catalogue mélangent les créations GENOS
+ * et les fiches externes TVmaze. Les vidéos restent recherchées auprès des fournisseurs
+ * autorisés depuis la fiche de chaque épisode.
+ */
+export function TvmazeUnifiedShelves({ language = "fr", trendingStudioItems = [], popularStudioItems = [] }: {
+  language?: "fr" | "en";
+  trendingStudioItems?: ContentItem[];
+  popularStudioItems?: ContentItem[];
+}) {
+  const [selected, setSelected] = useState<TvmazeShow | null>(null);
+  const discovery = useQuery(tvmazeDiscoveryQuery());
+  const shows = discovery.data ?? [];
+  const withPosters = shows.filter((show) => show.image?.original || show.image?.medium);
+  const rated = withPosters.filter((show) => show.rating?.average != null);
+  const popular = [...rated].sort((a, b) => (b.rating.average ?? 0) - (a.rating.average ?? 0)).slice(0, 12);
+  const trending = [...withPosters]
+    .filter((show) => show.premiered && new Date(show.premiered).getTime() >= Date.now() - 3 * 365 * 24 * 60 * 60 * 1000)
+    .sort((a, b) => (b.rating?.average ?? 0) - (a.rating?.average ?? 0))
+    .slice(0, 12);
+  const shelves = [
+    { key: "trending", title: language === "fr" ? "Tendances" : "Trending", icon: Flame, external: trending, studio: trendingStudioItems },
+    { key: "popular", title: language === "fr" ? "Populaires" : "Popular", icon: Star, external: popular, studio: popularStudioItems },
+  ];
+  return (
+    <>
+      {shelves.map((shelf) => {
+        const Icon = shelf.icon;
+        const entries = [
+          ...shelf.studio.map((item) => ({ kind: "studio" as const, id: String(item.id), item })),
+          ...shelf.external.map((show) => ({ kind: "tvmaze" as const, id: String(show.id), item: show })),
+        ];
+        return (
+          <section key={shelf.key} className={`reference-section movie-box-shelf movie-box-shelf--${shelf.key}`}>
+            <div className="reference-section-heading"><h2><Icon />{shelf.title}</h2><span className="text-[10px] text-zinc-500">{language === "fr" ? "GENOS Studio · TVmaze · fournisseurs vidéo" : "GENOS Studio · TVmaze · video providers"}</span></div>
+            {discovery.isLoading ? <div className="flex gap-3 overflow-hidden"><div className="h-56 w-36 animate-pulse rounded-xl bg-white/5"/><div className="h-56 w-36 animate-pulse rounded-xl bg-white/5"/><div className="h-56 w-36 animate-pulse rounded-xl bg-white/5"/></div>
+            : discovery.isError ? <p className="text-xs text-zinc-500">{language === "fr" ? "Le catalogue externe est temporairement indisponible." : "External catalogue temporarily unavailable."} <button type="button" onClick={() => void discovery.refetch()} className="text-violet-300 underline">{language === "fr" ? "Réessayer" : "Retry"}</button></p>
+            : entries.length ? <div className="flex gap-3 overflow-x-auto pb-3">
+              {entries.map((entry) => entry.kind === "studio" ? (
+                <ContentLink key={`studio-${entry.id}`} item={entry.item} className="group min-w-[132px] max-w-[160px] flex-1 overflow-hidden rounded-xl border border-white/10 bg-[#111018] text-left transition hover:border-violet-400/50">
+                  <div className="aspect-[2/3] overflow-hidden bg-white/5">{entry.item.posterUrl || entry.item.imageUrl ? <img src={entry.item.posterUrl || entry.item.imageUrl || ""} alt={entry.item.title} loading="lazy" className="h-full w-full object-cover"/> : <div className="grid h-full place-items-center text-zinc-600"><Tv size={28}/></div>}</div>
+                  <div className="p-2.5"><span className="text-[9px] font-semibold uppercase tracking-wider text-violet-300">{language === "fr" ? "Création GENOS" : "GENOS creation"}</span><h3 className="mt-1 line-clamp-2 text-xs font-semibold text-white">{entry.item.title}</h3><p className="mt-1 line-clamp-2 text-[10px] text-zinc-400">{entry.item.creatorName}</p></div>
+                </ContentLink>
+              ) : (
+                <TvmazeDiscoveryCard key={`tvmaze-${entry.id}`} show={entry.item} onSelect={setSelected}/>
+              ))}
+            </div> : <p className="text-xs text-zinc-500">{language === "fr" ? "Aucun contenu disponible pour le moment." : "No content available yet."}</p>}
+          </section>
+        );
+      })}
+      {selected && <TvmazeDetails show={selected} onClose={() => setSelected(null)} language={language}/>}
+    </>
+  );
+}
+
 export function TvmazeDiscoveryShelves({ language = "fr" }: { language?: "fr" | "en" }) {
   const [selected, setSelected] = useState<TvmazeShow | null>(null);
   const discovery = useQuery(tvmazeDiscoveryQuery());
