@@ -282,7 +282,7 @@ export function Player({url,id,title="Vidéo GENOS",posterUrl=null,episodeId=nul
     onTimeUpdate={e=>{
       const v=e.currentTarget;
       setCurrentTime(v.currentTime);
-      if(id>0&&v.currentTime>=3&&!viewCountSentRef.current){viewCountSentRef.current=true;void recordContentView(id).then(count=>{if(count!==null)syncViewCount(queryClient,id,count);});}
+      if(id>0&&v.currentTime>=3&&!viewCountSentRef.current){viewCountSentRef.current=true;void recordContentView(id).then(count=>{if(count!==null)syncViewCount(queryClient,id,count);else viewCountSentRef.current=false;});}
       if(v.currentTime>=60)setVideoAdVisible(true);
       if(trackingEnabled&&id>0&&Number.isFinite(v.duration)&&v.duration>0){
         if(v.currentTime+0.75<lastRecommendationProgress.current){
