@@ -12,7 +12,6 @@ type IfnFilm = {
   country: string;
   synopsis: string;
   license: string;
-  commonsSearch?: string;
 };
 
 const IFN_FILMS: IfnFilm[] = [
@@ -25,7 +24,6 @@ const IFN_FILMS: IfnFilm[] = [
     country: "Inde",
     synopsis: "Une observation de la vie du jird du désert du Thar, au Rajasthan.",
     license: "CC BY-SA 4.0",
-    commonsSearch: "Beyond the Dunes Indian desert jird",
   },
   {
     slug: "tears-of-steel",
@@ -36,17 +34,6 @@ const IFN_FILMS: IfnFilm[] = [
     country: "Pays-Bas",
     synopsis: "Un court-métrage de science-fiction en prises de vues réelles et effets visuels Blender.",
     license: "CC BY 3.0",
-    commonsSearch: "Tears of Steel Blender",
-  },
-  {
-    slug: "breakfast-at-the-bodega",
-    title: "Breakfast at the Bodega",
-    year: "2022",
-    genre: "Comédie / Drama",
-    duration: "14 min",
-    country: "États-Unis",
-    synopsis: "Un jeune homme rêve de devenir pâtissier malgré les attentes de sa famille.",
-    license: "CC BY 3.0 · source Vimeo",
   },
   {
     slug: "while-were-still-here",
