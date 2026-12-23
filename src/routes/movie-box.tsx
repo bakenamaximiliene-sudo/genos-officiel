@@ -6,6 +6,7 @@ import { ContentSearchBar } from "@/components/genos/content-search";
 import { AnimeVoteBanner } from "@/components/genos/anime-vote-banner";
 import { TvmazeSearchResults, TvmazeCategoryResults } from "@/components/genos/tvmaze-catalog";
 import { TvmazeUnifiedShelves } from "@/components/genos/tvmaze-catalog";
+import { AniListTrendingShelf } from "@/components/genos/anilist-catalog";
 import { AAdsPlacement, useAdPlacementSettings } from "@/components/genos/aads-ad";
 import { SponsoredAd } from "@/components/genos/sponsored-ad";
 import { CommentsDialog, ContentLink } from "@/components/genos/content-tools";
@@ -234,6 +235,7 @@ function MovieBox() {
 
         
         <TvmazeUnifiedShelves language={language} trendingStudioItems={shelfTrendingItems} popularStudioItems={shelfPopularItems} />
+        <AniListTrendingShelf language={language} />
         {category !== "all" && !searchQuery && <TvmazeCategoryResults category={category} language={language} />}
         <AAdsPlacement placement="moviebox" />
         <SponsoredAd />
