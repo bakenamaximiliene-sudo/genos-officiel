@@ -291,55 +291,6 @@ function MovieBox() {
   );
 }
 
-function MovieBoxShelf({ kind, title, items, loading, error, retry }: {
-  kind: "trending" | "popular" | "drama";
-  title: string;
-  items: ContentItem[];
-  loading: boolean;
-  error: boolean;
-  retry: () => void;
-}) {
-  const { language } = useLanguage();
-  const playableItems = items;
-  const Icon = kind === "trending" ? Flame : kind === "popular" ? Star : Clapperboard;
-  return (
-    <section className={`reference-section movie-box-shelf movie-box-shelf--${kind}`}>
-      <div className="reference-section-heading">
-        <h2><Icon />{title}</h2>
-        <a href="#movie-box-publications" className="movie-box-shelf-more">{language === "fr" ? "Tout voir" : "View all"}<ArrowRight size={14} /></a>
-      </div>
-      {loading ? <Skeletons count={4} /> : error ? <QueryError retry={retry} /> : playableItems.length ? (
-        <div className="reference-rail movie-box-shelf-rail">
-          {playableItems.map((item, index) => <MovieBoxShelfCard key={item.id} item={item} kind={kind} rank={index + 1} />)}
-        </div>
-      ) : <div className="reference-empty">{language === "fr" ? "Aucun contenu disponible pour le moment." : "No content available yet."}</div>}
-    </section>
-  );
-}
-
-function MovieBoxShelfCard({ item, kind, rank }: { item: ContentItem; kind: "trending" | "popular" | "drama"; rank: number }) {
-  const { language } = useLanguage();
-  useEffect(() => {
-    void recordRecommendationEvent(item.id, "moviebox", "impression").catch(() => undefined);
-  }, [item.id]);
-  return (
-    <ContentLink item={item} className={`reference-card reference-card--portrait movie-box-shelf-card movie-box-shelf-card--${kind}`}>
-      <div className="reference-card-media movie-box-shelf-media">
-        {item.posterUrl || item.imageUrl ? (
-          <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" />
-        ) : item.playbackUrl ? (
-          <video src={item.playbackUrl} poster={item.posterUrl ?? item.imageUrl ?? undefined} preload="metadata" muted playsInline />
-        ) : <div className="reference-media-placeholder" aria-hidden="true" />}
-        {kind === "trending" && <span className="movie-box-trend-rank">{rank}</span>}
-        {kind === "popular" && <span className="movie-box-popular-mark" aria-label={language === "fr" ? "Populaire" : "Popular"}><Star size={12} fill="currentColor" /></span>}
-        {kind === "drama" && <div className="movie-box-drama-caption"><h3>{item.title}</h3></div>}
-      </div>
-      {kind !== "drama" && <h3>{item.title}</h3>}
-      <p>{kind === "trending" ? translateContentType(item.contentType, language) : item.creatorName}</p>
-    </ContentLink>
-  );
-}
-
 function MovieBoxPost({ item, liked, saved, hasProfile, profileId }: { item: ContentItem; liked: boolean; saved: boolean; hasProfile: boolean; profileId: number | null }) {
   const { language } = useLanguage();
   return (
