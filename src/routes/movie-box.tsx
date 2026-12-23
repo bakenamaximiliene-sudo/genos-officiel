@@ -4,7 +4,7 @@ import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-quer
 import { ArrowRight, Bookmark, ChevronLeft, ChevronRight, Clapperboard, Eye, Film, Flame, Heart, Layers, MessageCircle, MoreHorizontal, Play, Rocket, Sparkles, Star, ThumbsUp, Tv } from "lucide-react";
 import { ContentSearchBar } from "@/components/genos/content-search";
 import { AnimeVoteBanner } from "@/components/genos/anime-vote-banner";
-import { TvmazeSearchResults } from "@/components/genos/tvmaze-catalog";
+import { TvmazeSearchResults, TvmazeCategoryResults } from "@/components/genos/tvmaze-catalog";
 import { TvmazeUnifiedShelves } from "@/components/genos/tvmaze-catalog";
 import { AAdsPlacement, useAdPlacementSettings } from "@/components/genos/aads-ad";
 import { SponsoredAd } from "@/components/genos/sponsored-ad";
@@ -234,6 +234,7 @@ function MovieBox() {
 
         
         <TvmazeUnifiedShelves language={language} trendingStudioItems={shelfTrendingItems} popularStudioItems={shelfPopularItems} />
+        {category !== "all" && !searchQuery && <TvmazeCategoryResults category={category} language={language} />}
         <AAdsPlacement placement="moviebox" />
         <SponsoredAd />
 
