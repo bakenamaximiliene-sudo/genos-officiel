@@ -85,7 +85,7 @@ export async function getTvmazeDiscoveryShows(signal?: AbortSignal): Promise<Tvm
   return [...unique.values()];
 }
 
-export type TvmazeCategory = "all" | "film" | "series" | "anime" | "drama" | "documentary";
+export type TvmazeCategory = "all" | "film" | "series" | "anime" | "drama" | "documentary" | "action" | "adventure" | "comedy" | "crime" | "family" | "fantasy" | "history" | "horror" | "music" | "mystery" | "romance" | "science-fiction" | "sports" | "thriller" | "war" | "western";
 
 export async function getTvmazeCategoryBatch(
   category: TvmazeCategory,
@@ -98,6 +98,10 @@ export async function getTvmazeCategoryBatch(
     anime: "Animation",
     drama: "Drama",
     documentary: "Documentary",
+    action: "Action", adventure: "Adventure", comedy: "Comedy", crime: "Crime",
+    family: "Family", fantasy: "Fantasy", history: "History", horror: "Horror",
+    music: "Music", mystery: "Mystery", romance: "Romance", "science-fiction": "Science-Fiction",
+    sports: "Sports", thriller: "Thriller", war: "War", western: "Western",
   };
   const pageSize = 24;
   const maxPage = 20;
