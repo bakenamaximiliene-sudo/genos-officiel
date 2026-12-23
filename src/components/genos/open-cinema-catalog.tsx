@@ -152,8 +152,6 @@ export function OpenCinemaCatalog() {
         <div className="reference-section-heading"><h2><Clapperboard />Films indépendants · IFN</h2><a href="https://www.theindiefilmnetwork.com/watch" target="_blank" rel="noreferrer" className="movie-box-shelf-more">Catalogue IFN <ExternalLink size={13} /></a></div>
         <p className="mb-3 text-xs leading-5 text-zinc-500">Les films IFN sous licence Creative Commons peuvent être lus dans GENOS lorsqu’un fichier source libre est disponible sur Commons. Les titres sous licence IFN uniquement restent consultables chez IFN : leur licence n’autorise pas leur copie ni leur rediffusion dans GENOS.</p>
         <div className="flex gap-3 overflow-x-auto pb-3">{IFN_FILMS.map((film) => <IfnFilmCard key={film.slug} film={film} onPlay={setActiveIfn} />)}</div>
-        {searchingIfn && <p className="mt-2 text-xs text-zinc-400">Recherche de la copie libre du film…</p>}
-        {notice && <p role="status" className="mt-2 rounded-lg border border-amber-400/20 bg-amber-400/5 p-3 text-xs text-amber-100">{notice}</p>}
       </section>
 
       {activeCommons && (
