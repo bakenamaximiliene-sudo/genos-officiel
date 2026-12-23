@@ -5,7 +5,7 @@ import { ArrowRight, Bookmark, ChevronLeft, ChevronRight, Clapperboard, Eye, Fil
 import { ContentSearchBar } from "@/components/genos/content-search";
 import { AnimeVoteBanner } from "@/components/genos/anime-vote-banner";
 import { TvmazeSearchResults } from "@/components/genos/tvmaze-catalog";
-import { OpenCinemaCatalog } from "@/components/genos/open-cinema-catalog";
+import { TvmazeDiscoveryShelves } from "@/components/genos/tvmaze-catalog";
 import { AAdsPlacement, useAdPlacementSettings } from "@/components/genos/aads-ad";
 import { SponsoredAd } from "@/components/genos/sponsored-ad";
 import { CommentsDialog, ContentLink } from "@/components/genos/content-tools";
@@ -249,7 +249,7 @@ function MovieBox() {
         <AAdsPlacement placement="moviebox" />
         <SponsoredAd />
         <MovieBoxShelf kind="popular" title={language === "fr" ? "Populaires" : "Popular"} items={shelfPopularItems} loading={featureQuery.isLoading} error={featureQuery.isError} retry={() => void featureQuery.refetch()} />
-        <OpenCinemaCatalog />
+        <TvmazeDiscoveryShelves language={language} />
 
         <section id="movie-box-publications" className="reference-section">
           <div className="reference-section-heading reference-feed-heading">
