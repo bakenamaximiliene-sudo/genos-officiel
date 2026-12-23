@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Clapperboard, Play, Search, Tv } from "lucide-react";
+import { Clapperboard, Play, Tv } from "lucide-react";
 import { Shell, seo } from "@/components/genos/ui";
 import { TvmazeCategoryResults, TvmazeSearchResults } from "@/components/genos/tvmaze-catalog";
 import { ContentSearchBar } from "@/components/genos/content-search";
