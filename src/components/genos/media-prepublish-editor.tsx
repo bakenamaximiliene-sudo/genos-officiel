@@ -45,6 +45,10 @@ export function MediaPrepublishEditor({ file, onApply, onCancel }: { file: File;
     if (audioRef.current) audioRef.current.volume = musicVolume;
   }, [musicVolume, selected]);
 
+  useEffect(() => () => {
+    if (audioContextRef.current && audioContextRef.current.state !== "closed") void audioContextRef.current.close();
+  }, []);
+
   const canExport = typeof MediaRecorder !== "undefined" && typeof HTMLCanvasElement !== "undefined" && Boolean(file.type.startsWith("video/"));
   const trimDuration = useMemo(() => Math.max(0, end - start), [end, start]);
 
@@ -98,18 +102,21 @@ export function MediaPrepublishEditor({ file, onApply, onCancel }: { file: File;
       if (!context) throw new Error("Canvas vidéo indisponible.");
       const canvasStream = canvas.captureStream(30);
       const tracks = [...canvasStream.getVideoTracks()];
-      audioContext = new AudioContext();
+      audioContext = audioContextRef.current ?? new AudioContext();
+      audioContextRef.current = audioContext;
+      if (audioContext.state === "suspended") await audioContext.resume();
       const mix = audioContext.createMediaStreamDestination();
       const originalStream = (video as HTMLVideoElement & { captureStream?: () => MediaStream }).captureStream?.();
       if (originalStream?.getAudioTracks().length) {
-        const originalSource = audioContext.createMediaStreamSource(new MediaStream(originalStream.getAudioTracks()));
-        const originalGain = audioContext.createGain(); originalGain.gain.value = volume;
+        originalSource = audioContext.createMediaStreamSource(new MediaStream(originalStream.getAudioTracks()));
+        originalGain = audioContext.createGain(); originalGain.gain.value = volume;
         originalSource.connect(originalGain).connect(mix);
       }
       if (selected?.previewUrl && audioRef.current) {
-        const musicSource = audioContext.createMediaElementSource(audioRef.current);
-        const musicGain = audioContext.createGain(); musicGain.gain.value = musicVolume;
-        musicSource.connect(musicGain).connect(mix);
+        musicSourceRef.current ??= audioContext.createMediaElementSource(audioRef.current);
+        musicGain = audioContext.createGain(); musicGain.gain.value = musicVolume;
+        musicSourceRef.current.disconnect();
+        musicSourceRef.current.connect(musicGain).connect(mix);
         audioRef.current.currentTime = 0;
       }
       tracks.push(...mix.stream.getAudioTracks());
