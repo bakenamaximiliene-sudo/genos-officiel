@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import type { FormEvent } from 'react';
 import { createFileRoute } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
@@ -12,7 +13,7 @@ import { Shell, seo } from '@/components/genos/ui';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
 import { getAdminAccess, adminOverview, adminAction } from '@/lib/admin.functions';
-import { createAdminDashboardPassword, unlockAdminDashboard, lockAdminDashboard } from '@/lib/admin-dashboard-security.functions';
+import { createAdminDashboardPassword, unlockAdminDashboard, lockAdminDashboard, changeAdminDashboardPassword } from '@/lib/admin-dashboard-security.functions';
 import { AdminAnimeVoteSettings } from '@/components/genos/admin-anime-vote';
 import { AdminAdPlacementManager } from '@/components/genos/admin-ad-placement-manager';
 import { AdminContentBot } from '@/components/genos/admin-content-bot';
@@ -57,6 +58,7 @@ function Admin() {
   const createPasswordFn = useServerFn(createAdminDashboardPassword);
   const unlockFn = useServerFn(unlockAdminDashboard);
   const lockFn = useServerFn(lockAdminDashboard);
+  const changePasswordFn = useServerFn(changeAdminDashboardPassword);
   const client = useQueryClient();
   const [tab, setTab] = useState<AdminTab>('home');
   const [search, setSearch] = useState('');
@@ -66,12 +68,15 @@ function Admin() {
   const [password, setPassword] = useState('');
   const [passwordConfirmation, setPasswordConfirmation] = useState('');
   const [passwordBusy, setPasswordBusy] = useState(false);
+  const [currentAdminPassword, setCurrentAdminPassword] = useState('');
+  const [newAdminPassword, setNewAdminPassword] = useState('');
+  const [confirmAdminPassword, setConfirmAdminPassword] = useState('');
   useEffect(() => { setAdminToken(window.sessionStorage.getItem('genos-admin-dashboard-token')); setTokenReady(true); }, []);
 
   const access = useQuery({ queryKey: ['admin-access', user?.id, adminToken], enabled: !!user && tokenReady, queryFn: () => accessFn({ data: { adminToken: adminToken ?? undefined } }), retry: false });
   const q = useQuery({ queryKey: ['admin-overview', user?.id, adminToken], enabled: access.data?.unlocked === true, queryFn: () => fetch({ data: { adminToken: adminToken! } }), retry: false });
 
-  const submitPassword = async (event: React.FormEvent<HTMLFormElement>) => {
+  const submitPassword = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setPasswordBusy(true);
     try {
@@ -226,7 +231,7 @@ function Admin() {
           {tab === 'appeals' && <section className="space-y-4"><div><h1 className="text-2xl font-extrabold">Recours des comptes suspendus</h1><p className="mt-1 text-sm text-slate-400">Examinez les informations transmises. Les frais de 0,70 € restent en attente tant qu’un prestataire de paiement n’est pas configuré.</p></div><div className="space-y-3">{(q.data?.appeals ?? []).map((appeal:any) => <article key={appeal.id} className="rounded-2xl border border-white/10 bg-[#11101b] p-4"><div className="flex flex-wrap items-start justify-between gap-2"><div><h2 className="font-bold">{appeal.full_name} · {appeal.age} ans</h2><p className="mt-1 text-xs text-slate-400">Compte : {appeal.user_id} · {new Date(appeal.created_at).toLocaleString('fr-FR')}</p></div><span className={`rounded-full px-3 py-1 text-xs ${appeal.status === 'pending' ? 'bg-amber-500/10 text-amber-300' : appeal.status === 'approved' ? 'bg-emerald-500/10 text-emerald-300' : 'bg-red-500/10 text-red-300'}`}>{appeal.status === 'pending' ? 'À examiner' : appeal.status === 'approved' ? 'Accepté' : 'Refusé'}</span></div><div className="mt-3 rounded-xl bg-white/[.04] p-3"><p className="text-xs font-semibold uppercase text-violet-300">Motif de l’appel</p><p className="mt-1 whitespace-pre-wrap text-sm">{appeal.appeal_reason}</p>{appeal.additional_details && <><p className="mt-3 text-xs font-semibold uppercase text-violet-300">Informations complémentaires</p><p className="mt-1 whitespace-pre-wrap text-sm">{appeal.additional_details}</p></>}</div><div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400"><span>Frais : {Number(appeal.fee_amount).toFixed(2)} €</span><span>Paiement : {appeal.payment_status === 'pending_configuration' ? 'Non configuré — aucun débit' : appeal.payment_status}</span></div>{appeal.status === 'pending' && <div className="mt-4 flex flex-wrap gap-2"><Button disabled={busy} onClick={() => {if(window.confirm('Accepter ce recours et réactiver le compte ?'))void run({action:'reviewAccountAppeal',appealId:appeal.id,decision:'approved'});}}>Accepter et réactiver</Button><Button variant="destructive" disabled={busy} onClick={() => {const response=window.prompt('Motif du refus (facultatif) :') ?? '';if(window.confirm('Confirmer le refus de ce recours ?'))void run({action:'reviewAccountAppeal',appealId:appeal.id,decision:'rejected',response});}}>Refuser</Button></div>}</article>)}{!q.data?.appeals?.length && <p className="rounded-xl border border-white/10 p-8 text-center text-sm text-slate-400">Aucun recours reçu.</p>}</div></section>}
           {tab === 'ads' && <AdminAdPlacementManager adminToken={adminToken ?? ''} />}
           {tab === 'contentBot' && <AdminContentBot adminToken={adminToken ?? ''} />}
-          {tab === 'settings' && <section className="space-y-3"><h1 className="text-2xl font-extrabold">Paramètres</h1><div className="rounded-2xl border border-white/10 bg-[#11101b] p-4"><p className="font-semibold">Sécurité administrateur</p><p className="mt-1 text-sm text-slate-400">L’accès à cette page reste contrôlé côté serveur. Les comptes non autorisés ne peuvent pas consulter les outils d’administration.</p></div><div className="rounded-2xl border border-white/10 bg-[#11101b] p-4"><p className="font-semibold">Actualisation des données</p><p className="mt-1 text-sm text-slate-400">Les données affichées proviennent des services GENOS actuellement connectés.</p><Button className="mt-3" variant="outline" disabled={q.isFetching} onClick={() => void q.refetch()}><RefreshCw size={15} />Actualiser</Button></div></section>}
+          {tab === 'settings' && <section className="space-y-3"><h1 className="text-2xl font-extrabold">Paramètres</h1><form onSubmit={async (event) => { event.preventDefault(); if (!adminToken) return; setPasswordBusy(true); try { const result = await changePasswordFn({ data: { token: adminToken, currentPassword: currentAdminPassword, newPassword: newAdminPassword, confirmation: confirmAdminPassword } }); window.sessionStorage.setItem('genos-admin-dashboard-token', result.token); setAdminToken(result.token); setCurrentAdminPassword(''); setNewAdminPassword(''); setConfirmAdminPassword(''); toast.success('Mot de passe administrateur modifié.'); } catch (error) { toast.error(error instanceof Error ? error.message : 'Modification impossible.'); } finally { setPasswordBusy(false); } }} className="space-y-3 rounded-2xl border border-violet-500/25 bg-[#11101b] p-4"><p className="font-semibold">Modifier le mot de passe administrateur</p><p className="text-sm text-slate-400">Le nouveau mot de passe doit contenir au moins 12 caractères. Les autres sessions administrateur seront déconnectées.</p><input type="password" autoComplete="current-password" required placeholder="Mot de passe actuel" value={currentAdminPassword} onChange={e=>setCurrentAdminPassword(e.target.value)} className="genos-input"/><input type="password" autoComplete="new-password" required minLength={12} maxLength={128} placeholder="Nouveau mot de passe (12 caractères minimum)" value={newAdminPassword} onChange={e=>setNewAdminPassword(e.target.value)} className="genos-input"/><input type="password" autoComplete="new-password" required minLength={12} maxLength={128} placeholder="Confirmer le nouveau mot de passe" value={confirmAdminPassword} onChange={e=>setConfirmAdminPassword(e.target.value)} className="genos-input"/><Button type="submit" disabled={passwordBusy || newAdminPassword !== confirmAdminPassword}>{passwordBusy ? 'Enregistrement…' : 'Modifier le mot de passe'}</Button></form><div className="rounded-2xl border border-white/10 bg-[#11101b] p-4"><p className="font-semibold">Actualisation des données</p><p className="mt-1 text-sm text-slate-400">Les données affichées proviennent des services GENOS actuellement connectés.</p><Button className="mt-3" variant="outline" disabled={q.isFetching} onClick={() => void q.refetch()}><RefreshCw size={15} />Actualiser</Button></div></section>}
 
           {tab === 'votes' && <section className="space-y-4"><div><h1 className="text-2xl font-extrabold">Vote Anime du Mois</h1><p className="mt-1 text-sm text-slate-400">Configurez le duel mensuel, les deux affiches et le calendrier de vote. Cette rubrique est maintenant directement accessible depuis la navigation administrateur.</p></div><AdminAnimeVoteSettings /></section>}
 
