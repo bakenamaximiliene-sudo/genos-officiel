@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Megaphone, Plus, ExternalLink, Clock, Eye, LoaderCircle } from "lucide-react";
+import { Megaphone, Plus, ExternalLink, Clock, LoaderCircle } from "lucide-react";
 import { PageHeading, QueryError, Shell, seo } from "@/components/genos/ui";
 import { useAuth } from "@/hooks/use-auth";
 import { myProfileQuery } from "@/lib/genos-api";
