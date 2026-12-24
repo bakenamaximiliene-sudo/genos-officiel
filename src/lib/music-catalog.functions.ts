@@ -20,7 +20,7 @@ type MusicResult = {
 
 const allowedLicense = (url: string | null | undefined) => {
   if (!url) return false;
-  return /creativecommons\.org\/(licenses\/by\/4\.0|publicdomain\/zero\/1\.0)/i.test(url);
+  return /creativecommons\.org\/(licenses\/by\/(2\.0|3\.0|4\.0)|publicdomain\/zero\/1\.0)/i.test(url);
 };
 
 export const searchMusicCatalog = createServerFn({ method: "GET" })
