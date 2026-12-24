@@ -9,6 +9,17 @@ on:
       - "vite.config.*"
       - "tsconfig*.json"
       - ".github/workflows/genos-build.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "supabase/functions/**"
+      - "supabase/migrations/**"
+      - "package.json"
+      - "bun.lock"
+      - "vite.config.*"
+      - "tsconfig*.json"
+      - ".github/workflows/genos-build.yml"
   workflow_dispatch:
 permissions:
   contents: read
