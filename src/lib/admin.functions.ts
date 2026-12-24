@@ -3,8 +3,8 @@ import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { getAdminDashboardStatus, requireAdminDashboard } from '@/lib/admin-dashboard-security.functions';
 
-export const getAdminAccess=createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
- return await getAdminDashboardStatus(context);
+export const getAdminAccess=createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).inputValidator((d:unknown)=>z.object({adminToken:z.string().min(32).max(128).optional()}).parse(d)).handler(async({data,context})=>{
+ return await getAdminDashboardStatus(context,data.adminToken);
 });
 export const adminOverview=createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).inputValidator((d:unknown)=>z.object({adminToken:z.string().min(32).max(128)}).parse(d)).handler(async({data,context})=>{
  await requireAdminDashboard(context,data.adminToken);
