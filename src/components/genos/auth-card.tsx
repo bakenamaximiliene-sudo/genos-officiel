@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { LoaderCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -32,6 +32,24 @@ export function EmailAuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const isAdminLogin = mode === "sign-in" && email.trim().toLowerCase() === GENOS_ADMIN_EMAIL;
   const [age, setAge] = useState("");
   const [country, setCountry] = useState("");
+  const [detectedCountry, setDetectedCountry] = useState<{ name: string; code: string } | null>(null);
+  const [countryDetection, setCountryDetection] = useState<"loading" | "done" | "unavailable">("loading");
+
+  useEffect(() => {
+    if (mode !== "sign-up") return;
+    let active = true;
+    void supabase.functions.invoke("genos-ip-country").then(({ data, error }) => {
+      if (!active) return;
+      if (!error && typeof data?.country === "string" && typeof data?.country_code === "string") {
+        setDetectedCountry({ name: data.country, code: data.country_code });
+        setCountry((current) => current.trim() ? current : data.country);
+        setCountryDetection("done");
+      } else {
+        setCountryDetection("unavailable");
+      }
+    }).catch(() => { if (active) setCountryDetection("unavailable"); });
+    return () => { active = false; };
+  }, [mode]);
   const [gender, setGender] = useState<"male" | "female" | "">("");
   const [adConsent, setAdConsent] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
@@ -135,7 +153,7 @@ export function EmailAuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         ) : step === 1 ? (
           <div className="space-y-3"><h2 className="text-sm font-semibold text-white">{stepTitles[1]}</h2><p className="text-xs text-zinc-400">{stepDescriptions[1]}</p><label className="block"><span className="mb-2 block text-xs font-medium text-zinc-300">Votre âge</span><input type="number" required min={13} max={120} value={age} onChange={(e) => setAge(e.target.value)} className="genos-input" placeholder="Ex. 24" inputMode="numeric" /></label></div>
         ) : step === 2 ? (
-          <div className="space-y-3"><h2 className="text-sm font-semibold text-white">{stepTitles[2]}</h2><p className="text-xs text-zinc-400">{stepDescriptions[2]}</p><label className="block"><span className="mb-2 block text-xs font-medium text-zinc-300">Pays</span><input required minLength={2} maxLength={80} value={country} onChange={(e) => setCountry(e.target.value)} className="genos-input" placeholder="Ex. Cameroun" autoComplete="country-name" /></label></div>
+          <div className="space-y-3"><h2 className="text-sm font-semibold text-white">{stepTitles[2]}</h2><p className="text-xs text-zinc-400">{stepDescriptions[2]}</p><label className="block"><span className="mb-2 block text-xs font-medium text-zinc-300">Pays</span><input required minLength={2} maxLength={80} value={country} onChange={(e) => setCountry(e.target.value)} className="genos-input" placeholder="Ex. Cameroun" autoComplete="country-name" />{countryDetection === "loading" && <span className="mt-2 block text-[11px] text-zinc-500">Détection automatique du pays…</span>}{countryDetection === "done" && detectedCountry && <span className="mt-2 block text-[11px] text-emerald-300">Pays détecté par adresse IP : {detectedCountry.name} ({detectedCountry.code}). Vous pouvez corriger ce champ si nécessaire.</span>}{countryDetection === "unavailable" && <span className="mt-2 block text-[11px] text-amber-300">Détection IP indisponible. Saisissez votre pays manuellement.</span>}</label></div>
         ) : (
           <div className="space-y-3"><h2 className="text-sm font-semibold text-white">{stepTitles[3]}</h2><p className="text-xs text-zinc-400">{stepDescriptions[3]}</p><div className="grid grid-cols-2 gap-3"><button type="button" onClick={() => setGender("male")} aria-pressed={gender === "male"} className={`rounded-xl border px-4 py-4 text-sm font-medium transition ${gender === "male" ? "border-violet-400 bg-violet-500/15 text-white" : "border-white/10 bg-white/[.03] text-zinc-300"}`}>Homme</button><button type="button" onClick={() => setGender("female")} aria-pressed={gender === "female"} className={`rounded-xl border px-4 py-4 text-sm font-medium transition ${gender === "female" ? "border-violet-400 bg-violet-500/15 text-white" : "border-white/10 bg-white/[.03] text-zinc-300"}`}>Femme</button></div><label className="mt-4 flex items-start gap-2 rounded-xl border border-white/10 p-3 text-xs leading-5 text-zinc-300"><input type="checkbox" required checked={acceptedTerms} onChange={e => setAcceptedTerms(e.target.checked)} className="mt-1 accent-violet-500" /><span>J’accepte les <Link to="/conditions" target="_blank" className="text-violet-300 underline">Conditions d’utilisation</Link> et la <Link to="/confidentialite" target="_blank" className="text-violet-300 underline">Politique de confidentialité</Link> de GENOS.</span></label><label className="mt-3 flex items-start gap-2 rounded-xl border border-white/10 p-3 text-xs leading-5 text-zinc-300"><input type="checkbox" checked={adConsent} onChange={e => setAdConsent(e.target.checked)} className="mt-1 accent-violet-500" /><span>J’accepte que mon âge, mon pays et mon genre servent à personnaliser les publicités. Sans cet accord, je peux quand même créer mon compte et recevrai des publicités non personnalisées.</span></label></div>
         )}
