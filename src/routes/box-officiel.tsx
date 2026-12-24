@@ -3,7 +3,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Clapperboard, Play, Tv } from "lucide-react";
 import { Shell, seo } from "@/components/genos/ui";
-import { AAdsPlacement } from "@/components/genos/aads-ad";
 import { TvmazeCategoryResults, TvmazeSearchResults, TvmazeHomeFeedInsert } from "@/components/genos/tvmaze-catalog";
 import { AniListTrendingShelf } from "@/components/genos/anilist-catalog";
 import { ContentSearchBar } from "@/components/genos/content-search";
@@ -87,7 +86,6 @@ function OfficialBox() {
           <Tv className="absolute -bottom-8 -right-5 h-48 w-48 text-white/[.04]" />
         </header>
 
-        <AAdsPlacement placement="feed" />
 
         <section className="mb-8 space-y-4" aria-label={isFrench ? "Fil de découverte Box officiel" : "Official Box discovery feed"}>
           <div>
@@ -127,7 +125,7 @@ function OfficialBox() {
 
         {catalog.isLoading ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{Array.from({length:8},(_,i)=><div key={i} className="aspect-[2/3] animate-pulse rounded-2xl bg-white/5"/>)}</div>
           : catalog.isError ? <div role="alert" className="rounded-2xl border border-red-500/20 bg-red-500/5 p-5 text-sm text-red-200">Le catalogue Box officiel n’a pas pu charger. Réessayez dans un instant.<button type="button" onClick={() => void catalog.refetch()} className="ml-3 underline">Réessayer</button></div>
-          : contents.length ? <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          : contents.length ? <div className="grid grid-cols-2 gap-4">
             {contents.map(content => {
               const contentEpisodes = episodes.filter(episode => episode.content_id === content.id);
               const seasons = Array.from(new Set(contentEpisodes.map(episode => episode.season_number ?? 1))).sort((a,b)=>a-b);
