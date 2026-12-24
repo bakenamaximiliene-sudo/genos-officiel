@@ -42,7 +42,7 @@ export async function fetchShortsContents(a: ListArgs = {}): Promise<ContentItem
     .order("published_at", { ascending: false, nullsFirst: false })
     .order("created_at", { ascending: false });
   const [shortsResult, officialShortResult] = await Promise.all([
-    base.eq("content_type", "short").range(offset, offset + limit - 1),
+    base.eq("content_type", "short").range(0, offset + limit - 1),
     officialIds.length
       ? supabase.from("published_contents").select(select)
           .in("creator_profile_id", officialIds).neq("content_type", "post")
