@@ -20,7 +20,15 @@ create index if not exists admin_dashboard_sessions_user_expiry_idx
   on public.admin_dashboard_sessions(user_id, expires_at);
 alter table public.admin_dashboard_credentials enable row level security;
 alter table public.admin_dashboard_sessions enable row level security;
-revoke all on table public.admin_dashboard_credentials from anon, authenticated;
+revoke all on table public.admin_dashboard_credentials from public, anon, authenticated;
 revoke all on table public.admin_dashboard_sessions from anon, authenticated;
 grant all on table public.admin_dashboard_credentials to service_role;
 grant all on table public.admin_dashboard_sessions to service_role;
+drop policy if exists admin_dashboard_credentials_deny_client_access on public.admin_dashboard_credentials;
+create policy admin_dashboard_credentials_deny_client_access
+  on public.admin_dashboard_credentials for all to anon, authenticated
+  using (false) with check (false);
+drop policy if exists admin_dashboard_sessions_deny_client_access on public.admin_dashboard_sessions;
+create policy admin_dashboard_sessions_deny_client_access
+  on public.admin_dashboard_sessions for all to anon, authenticated
+  using (false) with check (false);
