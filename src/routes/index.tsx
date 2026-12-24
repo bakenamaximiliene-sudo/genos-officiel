@@ -297,7 +297,7 @@ function ContentFeed({
                 <article className="reference-feed-card" data-genos-feed-content={item.id}>
                   <ContentLink item={item} className="reference-feed-post-link">
                     <div className="reference-feed-media">
-                      {item.playbackUrl ? <video src={item.playbackUrl} poster={item.posterUrl ?? item.imageUrl ?? undefined} preload="metadata" muted playsInline loop data-genos-autoplay-short={autoPlayShortIds.has(item.id) ? "true" : undefined} /> : item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" onClick={(event) => { event.preventDefault(); event.stopPropagation(); setSelectedPhoto({ url: item.posterUrl || item.imageUrl || "", title: item.title }); }} /> : <div className="reference-media-placeholder" aria-hidden="true" />}
+                      {item.playbackUrl ? <PersonalizedFeedVideo item={item} autoPlay={autoPlayShortIds.has(item.id)} /> : item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" onClick={(event) => { event.preventDefault(); event.stopPropagation(); setSelectedPhoto({ url: item.posterUrl || item.imageUrl || "", title: item.title }); }} /> : <div className="reference-media-placeholder" aria-hidden="true" />}
                       {(item.contentType === "short" || item.playbackUrl) && <span className="reference-feed-media-type">{item.contentType === "short" ? "Short" : "Vidéo"}</span>}
                     </div>
                     <div className="reference-feed-copy">
@@ -341,6 +341,51 @@ function ContentFeed({
         </>
       ) : <div className="reference-empty">{searching ? t("common.noResults") : t("home.noFeed")}</div>}
     </section>
+  );
+}
+
+function PersonalizedFeedVideo({ item, autoPlay }: { item: ContentItem; autoPlay: boolean }) {
+  const lastProgressRef = useRef(0);
+  const lastTimeRef = useRef(0);
+  const completionSentRef = useRef(false);
+
+  return (
+    <video
+      src={item.playbackUrl ?? undefined}
+      poster={item.posterUrl ?? item.imageUrl ?? undefined}
+      preload="metadata"
+      muted
+      playsInline
+      loop
+      data-genos-autoplay-short={autoPlay ? "true" : undefined}
+      onPlay={() => {
+        completionSentRef.current = false;
+        void recordRecommendationEvent(item.id, "home", "watch_start").catch(() => undefined);
+      }}
+      onTimeUpdate={(event) => {
+        const video = event.currentTarget;
+        const current = video.currentTime;
+        const duration = video.duration;
+        if (current + 0.75 < lastTimeRef.current) {
+          completionSentRef.current = false;
+          void recordRecommendationEvent(item.id, "home", "replay").catch(() => undefined);
+        }
+        if (duration > 0 && current >= duration * 0.9 && !completionSentRef.current) {
+          completionSentRef.current = true;
+          void recordRecommendationEvent(item.id, "home", "watch_complete", current, Math.min(1, current / duration)).catch(() => undefined);
+        } else if (duration > 0 && current - lastProgressRef.current >= 8) {
+          lastProgressRef.current = current;
+          void recordRecommendationEvent(item.id, "home", "watch_progress", current, Math.min(1, current / duration)).catch(() => undefined);
+        }
+        lastTimeRef.current = current;
+      }}
+      onPause={(event) => {
+        const video = event.currentTarget;
+        if (video.currentTime > 1 && Number.isFinite(video.duration) && video.duration > 0 && video.currentTime / video.duration < 0.9) {
+          void recordRecommendationEvent(item.id, "home", "skip", video.currentTime, Math.min(1, video.currentTime / video.duration)).catch(() => undefined);
+        }
+      }}
+    />
   );
 }
 
