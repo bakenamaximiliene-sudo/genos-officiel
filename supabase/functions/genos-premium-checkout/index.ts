@@ -59,7 +59,9 @@ Deno.serve(async(req)=>{
  const admin=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
  const {data:auth,error:authErr}=await admin.auth.getUser(jwt);if(authErr||!auth.user)return json({error:"Session invalide"},401);
  let body:any;try{body=await req.json()}catch{return json({error:"Requête invalide"},400)}
- const planKey=String(body.plan??"") as keyof typeof plans;
+ const requestedPlan=String(body.plan??"");
+ const planAliases:Record<string,keyof typeof plans>={"africa-14d":"premium_africa_14d","weekly":"premium_weekly","monthly":"premium_monthly"};
+ const planKey=(planAliases[requestedPlan]??requestedPlan) as keyof typeof plans;
  const plan=plans[planKey];if(!plan)return json({error:"Formule Premium inconnue"},400);
  const ipCountry=await detectIpCountry(req);
  if(!ipCountry)return json({error:"Impossible de détecter votre pays depuis votre adresse IP. Réessayez sans proxy ou VPN."},503);
