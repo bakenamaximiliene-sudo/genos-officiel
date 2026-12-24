@@ -12,7 +12,7 @@ import {
 import { Shell, seo } from "@/components/genos/ui";
 import { ShortsFeed } from "@/components/genos/shorts-feed";
 import { useAuth } from "@/hooks/use-auth";
-import { fetchContents, fetchPersonalizedContents } from "@/lib/social-api";
+import { fetchShortsContents, fetchPersonalizedContents } from "@/lib/social-api";
 import { useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/shorts")({
@@ -51,9 +51,7 @@ function Shorts() {
       } catch (recommendationError) {
         // Keep Shorts available if the recommendation RPC is temporarily unavailable.
         console.warn("GENOS Shorts: personalized feed unavailable; using the standard published feed.", recommendationError);
-        return fetchContents({
-          type: "short",
-          sort: "new",
+        return fetchShortsContents({
           limit: 20,
           offset: pageParam,
         });
