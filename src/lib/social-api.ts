@@ -46,7 +46,7 @@ export async function fetchShortsContents(a: ListArgs = {}): Promise<ContentItem
     officialIds.length
       ? supabase.from("published_contents").select(select)
           .in("creator_profile_id", officialIds).neq("content_type", "post")
-          .not("playback_url", "is", null).lte("duration_seconds", 300)
+          .not("playback_url", "is", null).lte("duration_seconds", 420)
           .eq("status", "published").eq("rights_confirmed", true)
           .order("published_at", { ascending: false, nullsFirst: false })
           .order("created_at", { ascending: false }).range(0, offset + limit - 1)
@@ -82,7 +82,7 @@ async function excludeOfficialFeedItems(items: ContentItem[]): Promise<ContentIt
   if (!officialIds.length) return items;
   const { data, error } = await supabase.from("published_contents").select("id")
     .in("id", items.map((item) => item.id)).in("creator_profile_id", officialIds)
-    .gt("duration_seconds", 300);
+    .gt("duration_seconds", 420);
   if (error) throw error;
   const longOfficialIds = new Set((data ?? []).map((row) => row.id));
   return items.filter((item) => !longOfficialIds.has(item.id));
@@ -229,7 +229,7 @@ export async function fetchStudioContents(a: ListArgs): Promise<ContentItem[]> {
       .order("created_at", { ascending: false });
     if (officialOnly) {
       if (!officialIds.length) return null;
-      request = request.in("creator_profile_id", officialIds).not("playback_url", "is", null).neq("content_type", "post").gt("duration_seconds", 300);
+      request = request.in("creator_profile_id", officialIds).not("playback_url", "is", null).neq("content_type", "post").gt("duration_seconds", 420);
     } else {
       request = request.not("project_id", "is", null);
     }
@@ -307,7 +307,7 @@ export async function fetchMovieBoxHighlights(a: ListArgs): Promise<MovieBoxHigh
   if (error) throw error;
   const official = new Set(officialIds);
   const movieBoxIds = new Set((data ?? []).filter((row) =>
-    row.project_id !== null || (official.has(row.creator_profile_id) && row.playback_url && row.content_type !== "post" && (row.duration_seconds ?? 0) > 300),
+    row.project_id !== null || (official.has(row.creator_profile_id) && row.playback_url && row.content_type !== "post" && (row.duration_seconds ?? 0) > 420),
   ).map((row) => row.id));
   const seen = new Set<number>();
   const highlights: MovieBoxHighlight[] = [];
