@@ -12,7 +12,6 @@ import { contentDetailQuery } from "@/lib/social-api";
 import { myProfileQuery } from "@/lib/genos-api";
 import { Player, ContentActions, ResponsiveComments, ContentLink } from "@/components/genos/content-tools";
 import { TextWithLinks } from "@/components/genos/text-with-links";
-import { GenosSponsoredCreative } from "@/components/genos/genos-sponsored-creative";
 import { CreatorFollowButton } from "@/components/genos/social-tools";
 import { translateText, useLanguage } from "@/lib/language";
 
@@ -133,7 +132,6 @@ function Content() {
                 <div className="movie-watch-no-video">Vidéo non disponible pour le moment</div>
               )}
             </section>
-            <GenosSponsoredCreative afterVideoMinute />
 
             <div className="movie-watch-content">
               <div className="movie-watch-title-row">
