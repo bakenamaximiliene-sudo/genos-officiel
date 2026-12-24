@@ -173,8 +173,6 @@ export interface FileRoutesByFullPath {
   '/forgot-password': typeof ForgotPasswordRoute
   '/movie-box': typeof MovieBoxRoute
   '/box-officiel': typeof BoxOfficielRoute
-  '/box-officiel': typeof BoxOfficielRoute
-  '/box-officiel': typeof BoxOfficielRoute
   '/onboarding': typeof OnboardingRoute
   '/profile': typeof ProfileRoute
   '/premium': typeof PremiumRoute
@@ -200,6 +198,7 @@ export interface FileRoutesByTo {
   '/api/webhooks/payments/$provider': typeof ApiWebhooksPaymentsProviderRoute
   '/boost/$contentId': typeof BoostContentIdRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/box-officiel': typeof BoxOfficielRoute
   '/movie-box': typeof MovieBoxRoute
   '/onboarding': typeof OnboardingRoute
   '/profile': typeof ProfileRoute
@@ -226,6 +225,7 @@ export interface FileRoutesById {
   '/api/webhooks/payments/$provider': typeof ApiWebhooksPaymentsProviderRoute
   '/boost/$contentId': typeof BoostContentIdRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/box-officiel': typeof BoxOfficielRoute
   '/movie-box': typeof MovieBoxRoute
   '/onboarding': typeof OnboardingRoute
   '/profile': typeof ProfileRoute
@@ -256,8 +256,6 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/movie-box'
     | '/box-officiel'
-    | '/box-officiel'
-    | '/box-officiel'
     | '/onboarding'
     | '/profile'
     | '/premium'
@@ -280,6 +278,7 @@ export interface FileRouteTypes {
     | '/@{$username}'
     | '/admin'
     | '/forgot-password'
+    | '/box-officiel'
     | '/movie-box'
     | '/onboarding'
     | '/profile'
@@ -301,6 +300,7 @@ export interface FileRouteTypes {
     | '/@{$username}'
     | '/admin'
     | '/forgot-password'
+    | '/box-officiel'
     | '/movie-box'
     | '/onboarding'
     | '/profile'
