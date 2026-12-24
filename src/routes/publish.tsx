@@ -100,7 +100,7 @@ function Publish() {
           ? "short"
           : "video";
       const creditedDescription = audioCredits.length
-        ? `${description.trim()}\\n\\nCrédits audio : ${audioCredits.join(" ; ")}`
+        ? `${description.trim()}\n\nCrédits audio : ${audioCredits.join(" ; ")}`
         : description;
       const fields = publicationFields(
         title,
