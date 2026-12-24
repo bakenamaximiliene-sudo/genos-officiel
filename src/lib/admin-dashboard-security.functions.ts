@@ -58,10 +58,14 @@ async function readCredentials(userId: string) {
   if (error) throw new Error('Sécurité administrateur indisponible.');
   return data;
 }
-export async function getAdminDashboardStatus(context: AdminContext) {
+export async function getAdminDashboardStatus(context: AdminContext, token?: string) {
   if (!isOfficialGenosAccount(context.claims)) return { isAdmin: false, setupRequired: false, unlocked: false };
   const credentials = await readCredentials(context.userId);
-  return { isAdmin: true, setupRequired: !credentials, unlocked: false };
+  let unlocked = false;
+  if (credentials && token) {
+    try { await requireAdminDashboard(context, token); unlocked = true; } catch { unlocked = false; }
+  }
+  return { isAdmin: true, setupRequired: !credentials, unlocked };
 }
 export async function requireAdminDashboard(context: AdminContext, token: string | undefined) {
   if (!isOfficialGenosAccount(context.claims) || !token || token.length < 32 || token.length > 128) {
