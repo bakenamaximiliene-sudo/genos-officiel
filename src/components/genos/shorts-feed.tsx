@@ -15,8 +15,6 @@ import {
 import { toast } from "sonner";
 import { Avatar } from "@/components/genos/ui";
 import { Comments, CommentsDialog } from "@/components/genos/content-tools";
-import { ShortsAd } from "@/components/genos/shorts-ad";
-import { useAdPlacementSettings } from "@/components/genos/aads-ad";
 import { AnimeVoteShort } from "@/components/genos/anime-vote-short";
 import {
   CreatorFollowButton,
@@ -46,8 +44,6 @@ type ShortsFeedProps = {
 
 export function ShortsFeed({ items, initialItemId, hasMore = false, loadingMore = false, onLoadMore }: ShortsFeedProps) {
   const { t } = useLanguage();
-  const adSettings = useAdPlacementSettings("shorts");
-  const adFrequency = Math.max(1, adSettings.data?.frequency ?? 5);
   const feedRef = useRef<HTMLDivElement>(null);
   const initialScrollDoneRef = useRef(false);
   const [activeId, setActiveId] = useState<number | null>(
@@ -55,14 +51,10 @@ export function ShortsFeed({ items, initialItemId, hasMore = false, loadingMore 
   );
   const slides: Array<
     | { type: "short"; item: ContentItem }
-    | { type: "ad"; position: number }
     | { type: "anime-vote" }
   > = [{ type: "anime-vote" }];
   items.forEach((item, index) => {
     slides.push({ type: "short", item });
-    if ((index + 1) % adFrequency === 0) {
-      slides.push({ type: "ad", position: (index + 1) / 5 });
-    }
   });
 
   useEffect(() => {
@@ -141,9 +133,7 @@ export function ShortsFeed({ items, initialItemId, hasMore = false, loadingMore 
       aria-label={t("shorts.feedLabel")}
     >
       {slides.map((slide) =>
-        slide.type === "ad" ? (
-          <ShortsAd key={`aads-shorts-${slide.position}`} />
-        ) : slide.type === "anime-vote" ? (
+        slide.type === "anime-vote" ? (
           <AnimeVoteShort key="monthly-anime-vote-short" />
         ) : (
           <ShortReel
