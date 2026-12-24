@@ -55,10 +55,10 @@ export function AdminAdPlacementManager() {
           <label className="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" checked={row.enabled} onChange={e=>patch(row.placement_key,{enabled:e.target.checked})}/> Emplacement actif</label>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block text-xs text-slate-400">Réseau publicitaire<select className="genos-input mt-1" value={row.network} onChange={e=>patch(row.placement_key,{network:e.target.value as Placement["network"]})}><option value="off">Désactivé</option><option value="monetag">Monetag</option><option value="aads">HilltopAds</option></select></label>
+          <label className="block text-xs text-slate-400">Réseau publicitaire<select className="genos-input mt-1" value={row.network} onChange={e=>patch(row.placement_key,{network:e.target.value as Placement["network"]})}><option value="off">Désactivé</option><option value="aads">HilltopAds</option></select></label>
           {(row.placement_key==="feed"||row.placement_key==="shorts"||row.placement_key==="moviebox")&&<label className="block text-xs text-slate-400">Intervalle entre annonces (publications)<input className="genos-input mt-1" type="number" min="1" max="100" value={row.frequency} onChange={e=>patch(row.placement_key,{frequency:Math.max(1,Math.min(100,Number(e.target.value)||1))})}/></label>}
           {row.network==="aads"&&<p className="sm:col-span-2 rounded-xl border border-violet-300/20 bg-violet-500/5 p-3 text-xs leading-5 text-violet-100">Le script éditeur HilltopAds fourni est utilisé automatiquement sur cet emplacement. L’identifiant A-Ads historique n’est plus utilisé pour l’affichage.</p>}
-          {row.network==="monetag"&&<>
+          {false&&row.network==="monetag"&&<>
             <label className="block text-xs text-slate-400">Zone ID Monetag<input className="genos-input mt-1" value={row.monetag_zone_id} onChange={e=>patch(row.placement_key,{monetag_zone_id:e.target.value})} placeholder="Identifiant de zone"/></label>
             <label className="block text-xs text-slate-400 sm:col-span-2">URL du script d’annonce Monetag<input className="genos-input mt-1" type="url" value={row.monetag_script_url} onChange={e=>patch(row.placement_key,{monetag_script_url:e.target.value})} placeholder="URL exacte fournie par Monetag"/></label>
           </>}
