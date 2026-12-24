@@ -77,8 +77,11 @@ export const searchMusicCatalog = createServerFn({ method: "GET" })
         titleResponse.json() as Promise<{ results?: JamendoTrack[] }>,
         artistResponse.json() as Promise<{ results?: JamendoTrack[] }>,
       ]);
-      const tracks = [...new Map([...(titlePayload.results ?? []), ...(artistPayload.results ?? [])].map((track) => [track.id, track])).values()]
-        .filter((track) => allowedLicense(track.license_ccurl));
+      const mergedTracks = new Map<string, JamendoTrack>();
+      for (const track of [...(titlePayload.results ?? []), ...(artistPayload.results ?? [])]) {
+        mergedTracks.set(track.id, track);
+      }
+      const tracks = [...mergedTracks.values()].filter((track) => allowedLicense(track.license_ccurl));
       return {
         configured: true,
         notice: "Seuls les titres sous CC BY 4.0 ou CC0 sont proposés ici. Vérifiez la licence et les conditions Jamendo avant toute publication.",
