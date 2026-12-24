@@ -76,7 +76,10 @@ export function MediaPrepublishEditor({ file, onApply, onCancel }: { file: File;
     if (!video || !canExport) { setError("L’export vidéo n’est pas pris en charge par ce navigateur. Vous pouvez continuer sans modification exportée."); return; }
     if (trimDuration <= 0.25) { setError("La durée de découpage est invalide."); return; }
     setExporting(true); setProgress(0); setError("");
-    let audioContext: AudioContext | null = null;\n    let originalSource: MediaStreamAudioSourceNode | null = null;\n    let originalGain: GainNode | null = null;\n    let musicGain: GainNode | null = null;
+    let audioContext: AudioContext | null = null;
+    let originalSource: MediaStreamAudioSourceNode | null = null;
+    let originalGain: GainNode | null = null;
+    let musicGain: GainNode | null = null;
     let recorder: MediaRecorder | null = null;
     let animation = 0;
     let stopTimer: ReturnType<typeof setTimeout> | null = null;
@@ -168,7 +171,7 @@ export function MediaPrepublishEditor({ file, onApply, onCancel }: { file: File;
   return <section className="fixed inset-0 z-[120] flex h-[100dvh] flex-col overflow-y-auto bg-[#09090f] text-white">
     <header className="sticky top-0 z-20 flex items-center justify-between border-b border-white/10 bg-[#09090f]/95 px-3 py-3 backdrop-blur sm:px-6">
       <div className="flex items-center gap-2"><Button type="button" variant="ghost" size="icon" onClick={onCancel} aria-label="Retour"><ChevronLeft/></Button><div><p className="font-semibold">Modifier avant publication</p><p className="text-xs text-zinc-400">GENOS · Éditeur vidéo</p></div></div>
-      <Button type="button" onClick={() => void exportEdited()} disabled={exporting || !canExport} className="bg-violet-600 hover:bg-violet-500">{exporting ? <><LoaderCircle className="animate-spin"/> {progress}%</> : <><Check/> Appliquer</>}</Button>
+      <div className="flex items-center gap-2"><Button type="button" variant="ghost" onClick={() => onApply(file, selected ? [selected.attribution + (selected.licenseUrl ? ` — ${selected.licenseUrl}` : "")] : [])} disabled={exporting}>Continuer sans export</Button><Button type="button" onClick={() => void exportEdited()} disabled={exporting || !canExport} className="bg-violet-600 hover:bg-violet-500">{exporting ? <><LoaderCircle className="animate-spin"/> {progress}%</> : <><Check/> Appliquer</>}</Button></div>
     </header>
     <div className="mx-auto grid w-full max-w-6xl flex-1 gap-4 p-3 sm:p-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(300px,.8fr)]">
       <div className="space-y-3">
