@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import { Shell, seo } from '@/components/genos/ui';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
+import { supabase } from '@/integrations/supabase/client';
 import { getAdminAccess, adminOverview, adminAction } from '@/lib/admin.functions';
 import { createAdminDashboardPassword, unlockAdminDashboard, lockAdminDashboard, changeAdminDashboardPassword } from '@/lib/admin-dashboard-security.functions';
 import { AdminAnimeVoteSettings } from '@/components/genos/admin-anime-vote';
@@ -72,8 +73,9 @@ function Admin() {
   const [newAdminPassword, setNewAdminPassword] = useState('');
   const [confirmAdminPassword, setConfirmAdminPassword] = useState('');
   useEffect(() => { setAdminToken(window.sessionStorage.getItem('genos-admin-dashboard-token')); setTokenReady(true); }, []);
+  useEffect(() => { const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') { window.sessionStorage.removeItem('genos-admin-dashboard-token'); setAdminToken(null); } }); return () => subscription.unsubscribe(); }, []);
 
-  const access = useQuery({ queryKey: ['admin-access', user?.id, adminToken], enabled: !!user && tokenReady, queryFn: () => accessFn({ data: { adminToken: adminToken ?? undefined } }), retry: false });
+  const access = useQuery({ queryKey: ['admin-access', user?.id, adminToken], enabled: !!user && tokenReady, queryFn: () => accessFn({ data: { adminToken: adminToken ?? undefined } }), retry: false, refetchInterval: 60_000 });
   const q = useQuery({ queryKey: ['admin-overview', user?.id, adminToken], enabled: access.data?.unlocked === true, queryFn: () => fetch({ data: { adminToken: adminToken! } }), retry: false });
 
   const submitPassword = async (event: FormEvent<HTMLFormElement>) => {
