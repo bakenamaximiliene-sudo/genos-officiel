@@ -21,6 +21,12 @@ async function database() {
 function toHex(bytes: Uint8Array) {
   return Array.from(bytes, (value) => value.toString(16).padStart(2, '0')).join('');
 }
+function constantTimeEqual(left: string, right: string) {
+  if (left.length !== right.length) return false;
+  let mismatch = 0;
+  for (let index = 0; index < left.length; index++) mismatch |= left.charCodeAt(index) ^ right.charCodeAt(index);
+  return mismatch === 0;
+}
 function fromHex(value: string) {
   return new Uint8Array(value.match(/.{1,2}/g)?.map((part) => Number.parseInt(part, 16)) ?? []);
 }
@@ -84,7 +90,7 @@ async function checkPassword(userId: string, password: string) {
     throw new Error('Trop de tentatives. Réessayez dans 15 minutes.');
   }
   const candidate = await derivePassword(password, credentials.password_salt);
-  if (candidate !== credentials.password_hash) {
+  if (!constantTimeEqual(candidate, credentials.password_hash)) {
     const attempts = Number(credentials.failed_attempts ?? 0) + 1;
     const db = await database();
     await db.from('admin_dashboard_credentials').update({
