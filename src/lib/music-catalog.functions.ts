@@ -30,7 +30,7 @@ export const searchMusicCatalog = createServerFn({ method: "GET" })
     if (data.provider === "musicbrainz") {
       const response = await fetch(
         `https://musicbrainz.org/ws/2/recording/?query=${encodeURIComponent(query)}&fmt=json&limit=15`,
-        { headers: { "User-Agent": "GENOS/1.0 (music discovery; https://genos-officiel.lovable.app)" } },
+        { headers: { "User-Agent": "GENOS/1.0 (music discovery)" } },
       );
       if (!response.ok) throw new Error("Recherche MusicBrainz indisponible.");
       const payload = await response.json() as { recordings?: Array<{ id: string; title: string; length?: number; "artist-credit"?: Array<{ name?: string; artist?: { name?: string } }> }> };
@@ -54,20 +54,31 @@ export const searchMusicCatalog = createServerFn({ method: "GET" })
     if (data.provider === "jamendo") {
       const clientId = process.env.JAMENDO_CLIENT_ID;
       if (!clientId) return { results: [], configured: false, notice: "JAMENDO_CLIENT_ID doit être ajouté aux variables d’environnement du serveur. Aucun secret n’est exposé au navigateur." };
-      const url = new URL("https://api.jamendo.com/v3.0/tracks/");
-      url.search = new URLSearchParams({
+      const baseParams = {
         client_id: clientId,
         format: "json",
         limit: "25",
-        namesearch: query,
         audioformat: "mp31",
         include: "licenses",
         imagesize: "300",
-      }).toString();
-      const response = await fetch(url);
-      if (!response.ok) throw new Error("Catalogue Jamendo indisponible.");
-      const payload = await response.json() as { results?: Array<{ id: string; name: string; artist_name: string; duration?: number; audio?: string; image?: string; license_ccurl?: string; audiodownload_allowed?: boolean }> };
-      const tracks = (payload.results ?? []).filter((track) => allowedLicense(track.license_ccurl));
+      };
+      const makeUrl = (field: "namesearch" | "artist_name") => {
+        const url = new URL("https://api.jamendo.com/v3.0/tracks/");
+        url.search = new URLSearchParams({ ...baseParams, [field]: query }).toString();
+        return url;
+      };
+      const [titleResponse, artistResponse] = await Promise.all([
+        fetch(makeUrl("namesearch")),
+        fetch(makeUrl("artist_name")),
+      ]);
+      if (!titleResponse.ok || !artistResponse.ok) throw new Error("Catalogue Jamendo indisponible.");
+      type JamendoTrack = { id: string; name: string; artist_name: string; duration?: number; audio?: string; image?: string; license_ccurl?: string; audiodownload_allowed?: boolean };
+      const [titlePayload, artistPayload] = await Promise.all([
+        titleResponse.json() as Promise<{ results?: JamendoTrack[] }>,
+        artistResponse.json() as Promise<{ results?: JamendoTrack[] }>,
+      ]);
+      const tracks = [...new Map([...(titlePayload.results ?? []), ...(artistPayload.results ?? [])].map((track) => [track.id, track])).values()]
+        .filter((track) => allowedLicense(track.license_ccurl));
       return {
         configured: true,
         notice: "Seuls les titres sous CC BY 4.0 ou CC0 sont proposés ici. Vérifiez la licence et les conditions Jamendo avant toute publication.",
