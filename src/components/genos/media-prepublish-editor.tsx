@@ -22,6 +22,8 @@ export function MediaPrepublishEditor({ file, onApply, onCancel }: { file: File;
   const [end, setEnd] = useState(0);
   const [volume, setVolume] = useState(1);
   const [musicVolume, setMusicVolume] = useState(0.65);
+  const [musicOffset, setMusicOffset] = useState(0);
+  const [musicDuration, setMusicDuration] = useState(0);
   const [overlay, setOverlay] = useState("");
   const [tab, setTab] = useState<"music" | "effects">("music");
   const [provider, setProvider] = useState<CatalogProvider>("jamendo");
@@ -119,7 +121,7 @@ export function MediaPrepublishEditor({ file, onApply, onCancel }: { file: File;
         musicGain = audioContext.createGain(); musicGain.gain.value = musicVolume;
         musicSourceRef.current.disconnect();
         musicSourceRef.current.connect(musicGain).connect(mix);
-        audioRef.current.currentTime = 0;
+        audioRef.current.currentTime = musicOffset;
       }
       tracks.push(...mix.stream.getAudioTracks());
       const stream = new MediaStream(tracks);
@@ -152,7 +154,7 @@ export function MediaPrepublishEditor({ file, onApply, onCancel }: { file: File;
         else if (recorder?.state === "recording") recorder.stop();
       };
       recorder.start(250);
-      if (selected?.previewUrl && audioRef.current) { audioRef.current.currentTime = 0; await audioRef.current.play().catch(() => undefined); }
+      if (selected?.previewUrl && audioRef.current) { audioRef.current.currentTime = musicOffset; await audioRef.current.play().catch(() => undefined); }
       await video.play();
       animation = requestAnimationFrame(draw);
       stopTimer = setTimeout(() => { if (recorder?.state === "recording") recorder.stop(); }, (trimDuration + 5) * 1000);
@@ -217,8 +219,8 @@ export function MediaPrepublishEditor({ file, onApply, onCancel }: { file: File;
           {!loading&&!results.length&&<p className="py-8 text-center text-xs text-zinc-500">Recherchez une musique ou un effet sonore.</p>}
         </div>
         {selected&&<div className="rounded-xl border border-violet-400/20 bg-violet-500/10 p-3"><p className="text-sm font-semibold">{selected.title}</p><p className="text-xs text-zinc-300">{selected.attribution}</p>{selected.licenseUrl&&<a href={selected.licenseUrl} target="_blank" rel="noreferrer" className="mt-1 inline-block text-xs text-violet-200 underline">Consulter la licence</a>}<label className="mt-3 block text-xs text-zinc-400">Volume de la piste<input type="range" min={0} max={1} step={0.05} value={musicVolume} onChange={e=>setMusicVolume(Number(e.target.value))} className="mt-2 w-full accent-violet-500"/></label></div>}
-        <audio ref={audioRef} crossOrigin="anonymous" controls className="w-full" onEnded={()=>setPlaying(false)}/>
-        <p className="text-[11px] leading-5 text-zinc-500">Les passages les plus utilisés seront classés uniquement lorsque GENOS disposera de statistiques réelles d’utilisation. MusicBrainz ne fournit pas de fichier audio. Les extraits Jamendo/Freesound restent soumis à leur licence.</p>
+        <div className="space-y-2"><audio ref={audioRef} crossOrigin="anonymous" controls className="w-full" onLoadedMetadata={e=>setMusicDuration(Number.isFinite(e.currentTarget.duration)?e.currentTarget.duration:0)} onSeeked={e=>setMusicOffset(e.currentTarget.currentTime)} onEnded={()=>setPlaying(false)}/>{selected?.previewUrl&&<label className="block text-xs text-zinc-400">Début de l’extrait : {formatTime(musicOffset)}<input type="range" min={0} max={Math.max(0,musicDuration)} step={0.1} value={Math.min(musicOffset,musicDuration)} onChange={e=>{const value=Number(e.target.value);setMusicOffset(value);if(audioRef.current)audioRef.current.currentTime=value;}} className="mt-2 w-full accent-violet-500"/></label>}</div>
+        <p className="text-[11px] leading-5 text-zinc-500">Les passages les plus utilisés seront classés uniquement lorsque GENOS disposera de statistiques réelles d’utilisation. MusicBrainz ne fournit pas de fichier audio. Jamendo fournit ici des pré-écoutes, pas nécessairement le morceau complet. Choisissez le début de l’extrait avec le curseur audio. Les extraits Jamendo/Freesound restent soumis à leur licence.</p>
       </aside>
     </div>
     {exporting&&<div className="border-t border-white/10 px-4 py-3 text-xs text-violet-200">Export de la vidéo en cours — {progress}%</div>}
