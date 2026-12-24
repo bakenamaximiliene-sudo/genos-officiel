@@ -12,7 +12,7 @@ import {
 import { Shell, seo } from "@/components/genos/ui";
 import { ShortsFeed } from "@/components/genos/shorts-feed";
 import { useAuth } from "@/hooks/use-auth";
-import { fetchPersonalizedContents } from "@/lib/social-api";
+import { fetchContents, fetchPersonalizedContents } from "@/lib/social-api";
 import { useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/shorts")({
@@ -40,12 +40,27 @@ function Shorts() {
   const shorts = useInfiniteQuery({
     queryKey: ["personalized-contents", "shorts", user?.id ?? null],
     initialPageParam: 0,
-    queryFn: ({ pageParam }) => fetchPersonalizedContents({
-      surface: "shorts",
-      type: "short",
-      limit: 20,
-      offset: pageParam,
-    }),
+    queryFn: async ({ pageParam }) => {
+      try {
+        return await fetchPersonalizedContents({
+          surface: "shorts",
+          type: "short",
+          limit: 20,
+          offset: pageParam,
+        });
+      } catch (recommendationError) {
+        // Keep Shorts available if the recommendation RPC is temporarily unavailable.
+        console.warn("GENOS Shorts: personalized feed unavailable; using the standard published feed.", recommendationError);
+        return fetchContents({
+          type: "short",
+          sort: "new",
+          limit: 20,
+          offset: pageParam,
+        });
+      }
+    },
+    retry: 2,
+    refetchOnWindowFocus: true,
     getNextPageParam: (lastPage, pages) => lastPage.length === 20 ? pages.length * 20 : undefined,
   });
   const items = shorts.data?.pages.flat() ?? [];
