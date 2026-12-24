@@ -100,9 +100,13 @@ export function ShortsFeed({ items, initialItemId, hasMore = false, loadingMore 
 
   useEffect(() => {
     const feed = feedRef.current;
-    if (!feed) return;
+    // Some older Android WebViews do not expose IntersectionObserver.
+    // The feed must still render and remain scrollable without autoplay detection.
+    if (!feed || typeof IntersectionObserver === "undefined") return;
 
-    const observer = new IntersectionObserver(
+    let observer: IntersectionObserver;
+    try {
+      observer = new IntersectionObserver(
       (entries) => {
         const visible = entries
           .filter((entry) => entry.isIntersecting)
@@ -117,8 +121,12 @@ export function ShortsFeed({ items, initialItemId, hasMore = false, loadingMore 
           if (Number.isFinite(id)) setActiveId(id);
         }
       },
-      { root: feed, threshold: [0.55, 0.75, 0.95] },
-    );
+        { root: feed, threshold: [0.55, 0.75, 0.95] },
+      );
+    } catch (error) {
+      console.warn("GENOS Shorts: autoplay observer unavailable; manual playback remains enabled.", error);
+      return;
+    }
 
     feed
       .querySelectorAll("[data-short-reel], [data-short-ad], [data-anime-vote]")
