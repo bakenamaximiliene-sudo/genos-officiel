@@ -32,6 +32,45 @@ export type ListArgs = {
   types?: string[];
 };
 
+export async function fetchShortsContents(a: ListArgs = {}): Promise<ContentItem[]> {
+  const offset = Math.max(0, a.offset ?? 0);
+  const limit = Math.min(50, Math.max(1, a.limit ?? 20));
+  const { data, error } = await supabase
+    .from("published_contents")
+    .select("id, slug, title, synopsis, content_type, genre, poster_path, image_url, playback_url, body, published_at, views_count, creator_profile_id, creator:profiles!published_contents_creator_profile_id_fkey(id, username, display_name, avatar_url, is_verified), likes:likes!likes_content_id_fkey(id), comments:comments!comments_content_id_fkey(id)")
+    .eq("content_type", "short")
+    .eq("status", "published")
+    .eq("rights_confirmed", true)
+    .order("published_at", { ascending: false, nullsFirst: false })
+    .order("created_at", { ascending: false })
+    .range(offset, offset + limit - 1);
+  if (error) throw error;
+
+  return (data ?? []).flatMap((row: any) => row.creator ? [{
+    id: row.id,
+    slug: row.slug ?? String(row.id),
+    title: row.title,
+    synopsis: row.synopsis ?? "",
+    contentType: row.content_type,
+    genre: row.genre,
+    posterUrl: row.poster_path,
+    imageUrl: row.image_url,
+    playbackUrl: row.playback_url,
+    body: row.body,
+    publishedAt: row.published_at,
+    creatorId: row.creator_profile_id,
+    creatorUsername: row.creator.username,
+    creatorName: row.creator.display_name || row.creator.username,
+    creatorAvatar: row.creator.avatar_url,
+    creatorVerified: row.creator.is_verified,
+    likesCount: row.likes?.length ?? 0,
+    commentsCount: row.comments?.length ?? 0,
+    viewsCount: row.views_count ?? 0,
+    episodesCount: 0,
+    likedByMe: false,
+  }] : []);
+}
+
 export async function fetchContents(a: ListArgs): Promise<ContentItem[]> {
   const args: {
     p_type?: string;
