@@ -160,14 +160,18 @@ export function MediaPrepublishEditor({ file, onApply, onCancel }: { file: File;
       cancelAnimationFrame(animation);
       if (stopTimer) clearTimeout(stopTimer);
       video.pause(); if (audioRef.current) audioRef.current.pause();
-      originalSource?.disconnect(); originalGain?.disconnect(); musicGain?.disconnect();\n      if (musicSourceRef.current) { musicSourceRef.current.disconnect(); musicSourceRef.current.connect(audioContext.destination); }
+      originalSource?.disconnect(); originalGain?.disconnect(); musicGain?.disconnect();
+      if (musicSourceRef.current) { musicSourceRef.current.disconnect(); musicSourceRef.current.connect(audioContext.destination); }
       const output = new File([blob], file.name.replace(/\\.[^.]+$/, "") + "-genos-edit.webm", { type: blob.type });
       setProgress(100);
       onApply(output, selected ? [selected.attribution + (selected.licenseUrl ? ` — ${selected.licenseUrl}` : "")] : []);
     } catch (cause) {
       if (recorder?.state === "recording") recorder.stop();
       if (audioRef.current) audioRef.current.pause();
-      originalSource?.disconnect(); originalGain?.disconnect(); musicGain?.disconnect();\n      if (musicSourceRef.current && audioContext && audioContext.state !== "closed") {\n        musicSourceRef.current.disconnect();\n        musicSourceRef.current.connect(audioContext.destination);\n      }
+      originalSource?.disconnect(); originalGain?.disconnect(); musicGain?.disconnect();
+      if (musicSourceRef.current && audioContext && audioContext.state !== "closed") {\n        musicSourceRef.current.disconnect();
+        musicSourceRef.current.connect(audioContext.destination);
+      }
       setError(cause instanceof Error ? cause.message : "Export impossible.");
     } finally {
       cancelAnimationFrame(animation);
