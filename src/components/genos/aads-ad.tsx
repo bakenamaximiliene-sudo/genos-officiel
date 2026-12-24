@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import "./aads-ad.css";
@@ -47,26 +48,45 @@ export function useAdPlacementSettings(placement: AdPlacementKind) {
   });
 }
 
+/**
+ * HilltopAds publisher script. The existing database placement key ("aads")
+ * is retained for backward compatibility with already-saved placement settings.
+ */
 export function AAdsPlacement({ placement }: { placement: AdPlacementKind }) {
   const query = useAdPlacementSettings(placement);
   const config = query.data ?? DEFAULTS[placement];
+  const slotRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const slot = slotRef.current;
+    if (!slot || !config.enabled || config.network !== "aads") return;
+
+    // Execute the publisher-provided loader inside this placement, not in the
+    // page head, so each GENOS page owns and cleans up its own ad slot.
+    const loader = document.createElement("script");
+    loader.textContent = `(function(snr){
+var d = document,
+    s = d.createElement('script'),
+    l = d.currentScript || d.scripts[d.scripts.length - 1];
+s.settings = snr || {};
+s.src = "//fluffy-food.com/b.XhVJsTdtGglV0/YPWScd/oe/m/9uuFZCUnlZk/PhTWc/3fNozAI/3cO/T/MPtkNJzHcm3_Mrjtcw5oNYwF";
+s.async = true;
+s.referrerPolicy = 'no-referrer-when-downgrade';
+l.parentNode.insertBefore(s, l);
+})({})`;
+    slot.appendChild(loader);
+
+    return () => {
+      slot.replaceChildren();
+    };
+  }, [config.enabled, config.network, placement]);
+
   if (!config.enabled || config.network !== "aads") return null;
 
-  const unitId = /^[0-9]{4,20}$/.test(config.aads_unit_id)
-    ? config.aads_unit_id
-    : DEFAULTS[placement].aads_unit_id;
-
   return (
-    <aside className={`genos-aads genos-aads--${placement}`} aria-label="Publicité A-ADS">
+    <aside className={`genos-aads genos-aads--${placement}`} aria-label="Publicité">
       <span className="genos-aads__label">PUBLICITÉ</span>
-      <iframe
-        data-aa={unitId}
-        src={`https://acceptable.a-ads.com/${unitId}/?size=Adaptive`}
-        title={`Publicité A-ADS · ${placement}`}
-        className="genos-aads__iframe"
-        loading="eager"
-        referrerPolicy="no-referrer-when-downgrade"
-      />
+      <div ref={slotRef} className="genos-aads__slot" data-ad-provider="hilltopads" />
     </aside>
   );
 }

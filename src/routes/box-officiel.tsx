@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Clapperboard, Play, Tv } from "lucide-react";
 import { Shell, seo } from "@/components/genos/ui";
+import { AAdsPlacement } from "@/components/genos/aads-ad";
 import { TvmazeCategoryResults, TvmazeSearchResults } from "@/components/genos/tvmaze-catalog";
 import { AniListTrendingShelf } from "@/components/genos/anilist-catalog";
 import { ContentSearchBar } from "@/components/genos/content-search";
@@ -85,6 +86,8 @@ function OfficialBox() {
           </div>
           <Tv className="absolute -bottom-8 -right-5 h-48 w-48 text-white/[.04]" />
         </header>
+
+        <AAdsPlacement placement="feed" />
 
         <section className="mb-8 space-y-4">
           <div>
