@@ -23,18 +23,13 @@
   line-height: 1.2;
 }
 
-.genos-aads__iframe {
+.genos-aads__slot {
   display: block;
-  flex: 0 0 auto;
   width: min(100%, 400px);
-  max-width: 400px;
-  height: 250px;
-  min-height: 250px;
+  min-width: 0;
+  min-height: 100px;
   margin: 0 auto;
-  overflow: hidden;
-  border: 0;
-  padding: 0;
-  background: #100d16;
+  overflow: visible;
 }
 
 .genos-aads--feed {
