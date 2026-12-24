@@ -14,6 +14,8 @@ const formatTime = (value: number) => {
 export function MediaPrepublishEditor({ file, onApply, onCancel }: { file: File; onApply: (file: File, credits: string[]) => void; onCancel: () => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const musicSourceRef = useRef<MediaElementAudioSourceNode | null>(null);
   const [sourceUrl, setSourceUrl] = useState("");
   const [duration, setDuration] = useState(0);
   const [start, setStart] = useState(0);
@@ -74,7 +76,7 @@ export function MediaPrepublishEditor({ file, onApply, onCancel }: { file: File;
     if (!video || !canExport) { setError("L’export vidéo n’est pas pris en charge par ce navigateur. Vous pouvez continuer sans modification exportée."); return; }
     if (trimDuration <= 0.25) { setError("La durée de découpage est invalide."); return; }
     setExporting(true); setProgress(0); setError("");
-    let audioContext: AudioContext | null = null;
+    let audioContext: AudioContext | null = null;\n    let originalSource: MediaStreamAudioSourceNode | null = null;\n    let originalGain: GainNode | null = null;\n    let musicGain: GainNode | null = null;
     let recorder: MediaRecorder | null = null;
     let animation = 0;
     let stopTimer: ReturnType<typeof setTimeout> | null = null;
@@ -146,14 +148,14 @@ export function MediaPrepublishEditor({ file, onApply, onCancel }: { file: File;
       cancelAnimationFrame(animation);
       if (stopTimer) clearTimeout(stopTimer);
       video.pause(); if (audioRef.current) audioRef.current.pause();
-      await audioContext.close();
+      originalSource?.disconnect(); originalGain?.disconnect(); musicGain?.disconnect();\n      if (musicSourceRef.current) { musicSourceRef.current.disconnect(); musicSourceRef.current.connect(audioContext.destination); }
       const output = new File([blob], file.name.replace(/\\.[^.]+$/, "") + "-genos-edit.webm", { type: blob.type });
       setProgress(100);
       onApply(output, selected ? [selected.attribution + (selected.licenseUrl ? ` — ${selected.licenseUrl}` : "")] : []);
     } catch (cause) {
       if (recorder?.state === "recording") recorder.stop();
       if (audioRef.current) audioRef.current.pause();
-      if (audioContext && audioContext.state !== "closed") await audioContext.close().catch(() => undefined);
+      originalSource?.disconnect(); originalGain?.disconnect(); musicGain?.disconnect();\n      if (musicSourceRef.current && audioContext && audioContext.state !== "closed") {\n        musicSourceRef.current.disconnect();\n        musicSourceRef.current.connect(audioContext.destination);\n      }
       setError(cause instanceof Error ? cause.message : "Export impossible.");
     } finally {
       cancelAnimationFrame(animation);
@@ -171,7 +173,7 @@ export function MediaPrepublishEditor({ file, onApply, onCancel }: { file: File;
     <div className="mx-auto grid w-full max-w-6xl flex-1 gap-4 p-3 sm:p-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(300px,.8fr)]">
       <div className="space-y-3">
         <div className="relative mx-auto flex max-h-[58vh] aspect-video items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-black">
-          {sourceUrl && <video ref={videoRef} src={sourceUrl} playsInline preload="metadata" onLoadedMetadata={(event) => { const d = event.currentTarget.duration || 0; setDuration(d); setEnd(d); }} onTimeUpdate={(event) => { if (event.currentTarget.currentTime >= end && !event.currentTarget.paused) { event.currentTarget.pause(); setPlaying(false); } }} className="max-h-[58vh] w-full object-contain" />}
+          {sourceUrl && <video ref={videoRef} src={sourceUrl} playsInline preload="metadata" onLoadedMetadata={(event) => { const d = event.currentTarget.duration || 0; setDuration(d); setEnd(d); }} onTimeUpdate={(event) => { if (end > start && event.currentTarget.currentTime >= end && !event.currentTarget.paused) { event.currentTarget.pause(); setPlaying(false); } }} className="max-h-[58vh] w-full object-contain" />}
           {overlay && <div className="pointer-events-none absolute inset-x-4 bottom-8 text-center text-2xl font-black text-white [text-shadow:0_2px_8px_#000]">{overlay}</div>}
           <button type="button" onClick={togglePreview} className="absolute bottom-3 right-3 rounded-full bg-black/70 p-3" aria-label={playing ? "Pause" : "Lecture"}>{playing ? <Pause/> : <Play/>}</button>
         </div>
@@ -194,7 +196,7 @@ export function MediaPrepublishEditor({ file, onApply, onCancel }: { file: File;
             {track.imageUrl?<img src={track.imageUrl} alt="" className="h-11 w-11 rounded-lg object-cover"/>:<div className="grid h-11 w-11 place-items-center rounded-lg bg-white/5"><Music2 size={18}/></div>}
             <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{track.title}</p><p className="truncate text-xs text-zinc-400">{track.artist} · {track.source}</p></div>
             {track.previewUrl&&<button type="button" onClick={()=>{setSelected(track);if(audioRef.current){audioRef.current.src=track.previewUrl!;audioRef.current.play().catch(()=>undefined);}}} className="rounded-full bg-white/10 p-2" aria-label="Écouter l’extrait"><Play size={15}/></button>}
-            <button type="button" onClick={()=>{setSelected(track);if(audioRef.current){audioRef.current.pause();audioRef.current.src=track.previewUrl??"";}}} className="rounded-lg px-2 py-1 text-xs text-violet-200">{selected?.id===track.id?"Choisi":"Choisir"}</button>
+            <button type="button" disabled={!track.previewUrl} onClick={()=>{setSelected(track);if(audioRef.current){audioRef.current.pause();audioRef.current.src=track.previewUrl??"";}}} className="rounded-lg px-2 py-1 text-xs text-violet-200 disabled:cursor-not-allowed disabled:opacity-40">{!track.previewUrl?"Métadonnées":selected?.id===track.id?"Choisi":"Choisir"}</button>
           </div>)}
           {!loading&&!results.length&&<p className="py-8 text-center text-xs text-zinc-500">Recherchez une musique ou un effet sonore.</p>}
         </div>
