@@ -104,7 +104,7 @@ async function checkPassword(userId: string, password: string) {
 }
 const passwordInput = z.string().min(12, 'Le mot de passe doit contenir au moins 12 caractères.').max(128);
 export const createAdminDashboardPassword = createServerFn({ method: 'POST' })
-  .middleware([ (await import('@/integrations/supabase/auth-middleware')).requireSupabaseAuth ])
+  .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => z.object({ password: passwordInput, confirmation: passwordInput }).refine((v) => v.password === v.confirmation, 'Les mots de passe ne correspondent pas.').parse(data))
   .handler(async ({ data, context }) => {
     if (!isOfficialGenosAccount(context.claims)) throw new Error('Compte administrateur non autorisé.');
@@ -120,7 +120,7 @@ export const createAdminDashboardPassword = createServerFn({ method: 'POST' })
     return { token: await issueSession(context.userId) };
   });
 export const unlockAdminDashboard = createServerFn({ method: 'POST' })
-  .middleware([ (await import('@/integrations/supabase/auth-middleware')).requireSupabaseAuth ])
+  .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => z.object({ password: z.string().min(1).max(128) }).parse(data))
   .handler(async ({ data, context }) => {
     if (!isOfficialGenosAccount(context.claims)) throw new Error('Compte administrateur non autorisé.');
@@ -130,7 +130,7 @@ export const unlockAdminDashboard = createServerFn({ method: 'POST' })
     return { token: await issueSession(context.userId) };
   });
 export const lockAdminDashboard = createServerFn({ method: 'POST' })
-  .middleware([ (await import('@/integrations/supabase/auth-middleware')).requireSupabaseAuth ])
+  .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => z.object({ token: z.string().min(32).max(128) }).parse(data))
   .handler(async ({ data, context }) => {
     const db = await database();
