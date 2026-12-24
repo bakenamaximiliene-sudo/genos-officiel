@@ -35,39 +35,38 @@ export type ListArgs = {
 export async function fetchShortsContents(a: ListArgs = {}): Promise<ContentItem[]> {
   const offset = Math.max(0, a.offset ?? 0);
   const limit = Math.min(50, Math.max(1, a.limit ?? 20));
-  const { data, error } = await supabase
-    .from("published_contents")
-    .select("id, slug, title, synopsis, content_type, genre, poster_path, image_url, playback_url, body, published_at, views_count, creator_profile_id, creator:profiles!published_contents_creator_profile_id_fkey(id, username, display_name, avatar_url, is_verified), likes:likes!likes_content_id_fkey(id), comments:comments!comments_content_id_fkey(id)")
-    .eq("content_type", "short")
-    .eq("status", "published")
-    .eq("rights_confirmed", true)
+  const officialIds = await getOfficialProfileIds();
+  const select = "id, slug, title, synopsis, content_type, genre, poster_path, image_url, playback_url, body, published_at, views_count, creator_profile_id, creator:profiles!published_contents_creator_profile_id_fkey(id, username, display_name, avatar_url, is_verified), likes:likes!likes_content_id_fkey(id), comments:comments!comments_content_id_fkey(id)";
+  const base = supabase.from("published_contents").select(select)
+    .eq("status", "published").eq("rights_confirmed", true)
     .order("published_at", { ascending: false, nullsFirst: false })
-    .order("created_at", { ascending: false })
-    .range(offset, offset + limit - 1);
-  if (error) throw error;
-
-  return (data ?? []).flatMap((row: any) => row.creator ? [{
-    id: row.id,
-    slug: row.slug ?? String(row.id),
-    title: row.title,
-    synopsis: row.synopsis ?? "",
-    contentType: row.content_type,
-    genre: row.genre,
-    posterUrl: row.poster_path,
-    imageUrl: row.image_url,
-    playbackUrl: row.playback_url,
-    body: row.body,
-    publishedAt: row.published_at,
-    creatorId: row.creator_profile_id,
-    creatorUsername: row.creator.username,
-    creatorName: row.creator.display_name || row.creator.username,
-    creatorAvatar: row.creator.avatar_url,
-    creatorVerified: row.creator.is_verified,
-    likesCount: row.likes?.length ?? 0,
-    commentsCount: row.comments?.length ?? 0,
-    viewsCount: row.views_count ?? 0,
-    episodesCount: 0,
-    likedByMe: false,
+    .order("created_at", { ascending: false });
+  const [shortsResult, officialShortResult] = await Promise.all([
+    base.eq("content_type", "short").range(offset, offset + limit - 1),
+    officialIds.length
+      ? supabase.from("published_contents").select(select)
+          .in("creator_profile_id", officialIds).neq("content_type", "post")
+          .not("playback_url", "is", null).lte("duration_seconds", 300)
+          .eq("status", "published").eq("rights_confirmed", true)
+          .order("published_at", { ascending: false, nullsFirst: false })
+          .order("created_at", { ascending: false }).range(0, offset + limit - 1)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+  if (shortsResult.error) throw shortsResult.error;
+  if (officialShortResult.error) throw officialShortResult.error;
+  const rows = new Map<number, any>();
+  for (const row of [...(shortsResult.data ?? []), ...(officialShortResult.data ?? [])]) rows.set(row.id, row);
+  return [...rows.values()].sort((x, y) =>
+    new Date(y.published_at ?? 0).getTime() - new Date(x.published_at ?? 0).getTime(),
+  ).slice(offset, offset + limit).flatMap((row: any) => row.creator ? [{
+    id: row.id, slug: row.slug ?? String(row.id), title: row.title, synopsis: row.synopsis ?? "",
+    contentType: row.content_type, genre: row.genre, posterUrl: row.poster_path, imageUrl: row.image_url,
+    playbackUrl: row.playback_url, body: row.body, publishedAt: row.published_at,
+    creatorId: row.creator_profile_id, creatorUsername: row.creator.username,
+    creatorName: row.creator.display_name || row.creator.username, creatorAvatar: row.creator.avatar_url,
+    creatorVerified: row.creator.is_verified, likesCount: row.likes?.length ?? 0,
+    commentsCount: row.comments?.length ?? 0, viewsCount: row.views_count ?? 0,
+    episodesCount: 0, likedByMe: false,
   }] : []);
 }
 
@@ -81,8 +80,12 @@ async function excludeOfficialFeedItems(items: ContentItem[]): Promise<ContentIt
   if (!items.length) return items;
   const officialIds = await getOfficialProfileIds();
   if (!officialIds.length) return items;
-  const official = new Set(officialIds);
-  return items.filter((item) => !official.has(item.creatorId));
+  const { data, error } = await supabase.from("published_contents").select("id")
+    .in("id", items.map((item) => item.id)).in("creator_profile_id", officialIds)
+    .gt("duration_seconds", 300);
+  if (error) throw error;
+  const longOfficialIds = new Set((data ?? []).map((row) => row.id));
+  return items.filter((item) => !longOfficialIds.has(item.id));
 }
 
 export async function fetchContents(a: ListArgs): Promise<ContentItem[]> {
@@ -226,7 +229,7 @@ export async function fetchStudioContents(a: ListArgs): Promise<ContentItem[]> {
       .order("created_at", { ascending: false });
     if (officialOnly) {
       if (!officialIds.length) return null;
-      request = request.in("creator_profile_id", officialIds).not("playback_url", "is", null).neq("content_type", "post");
+      request = request.in("creator_profile_id", officialIds).not("playback_url", "is", null).neq("content_type", "post").gt("duration_seconds", 300);
     } else {
       request = request.not("project_id", "is", null);
     }
@@ -297,14 +300,14 @@ export async function fetchMovieBoxHighlights(a: ListArgs): Promise<MovieBoxHigh
   const officialIds = await getOfficialProfileIds();
   const { data, error } = await supabase
     .from("published_contents")
-    .select("id, creator_profile_id, project_id, playback_url, content_type")
+    .select("id, creator_profile_id, project_id, playback_url, content_type, duration_seconds")
     .in("id", candidateIds)
     .eq("status", "published")
     .eq("rights_confirmed", true);
   if (error) throw error;
   const official = new Set(officialIds);
   const movieBoxIds = new Set((data ?? []).filter((row) =>
-    row.project_id !== null || (official.has(row.creator_profile_id) && row.playback_url && row.content_type !== "post"),
+    row.project_id !== null || (official.has(row.creator_profile_id) && row.playback_url && row.content_type !== "post" && (row.duration_seconds ?? 0) > 300),
   ).map((row) => row.id));
   const seen = new Set<number>();
   const highlights: MovieBoxHighlight[] = [];
