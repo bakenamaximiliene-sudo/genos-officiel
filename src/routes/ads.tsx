@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Megaphone, Plus, ExternalLink, Clock, Eye, LoaderCircle } from "lucide-react";
@@ -29,12 +29,26 @@ function AdsDashboard() {
   const { user, loading } = useAuth();
   const client = useQueryClient();
   const profile = useQuery(myProfileQuery(user?.id ?? null));
+  const ipCountry = useQuery({
+    queryKey: ["genos-ip-country"],
+    enabled: Boolean(user),
+    staleTime: 0,
+    queryFn: async () => {
+      const { data, error } = await supabase.functions.invoke("genos-ip-country");
+      if (error || !data?.country_code) throw new Error("Pays IP indisponible");
+      return data as { country: string; country_code: string };
+    },
+  });
+  const africanCodes = new Set(["DZ","AO","BJ","BW","BF","BI","CV","CM","CF","TD","KM","CG","CD","CI","DJ","EG","GQ","ER","SZ","ET","GA","GM","GH","GN","GW","KE","LS","LR","LY","MG","MW","ML","MR","MU","MA","MZ","NA","NE","NG","RW","ST","SN","SC","SL","SO","ZA","SS","SD","TZ","TG","TN","UG","ZM","ZW"]);
+  const region = ipCountry.data && africanCodes.has(ipCountry.data.country_code) ? "africa" : "international";
+  useEffect(() => {
+    if (ipCountry.data?.country_code) setBudget(region === "africa" ? "10000" : "20");
+  }, [ipCountry.data?.country_code, region]);
   const [showForm, setShowForm] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [destination, setDestination] = useState("");
   const [cta, setCta] = useState(CTA_OPTIONS[0]);
-  const [region, setRegion] = useState<"africa" | "international">("africa");
   const [budget, setBudget] = useState("10000");
   const [ageMin, setAgeMin] = useState("18");
   const [ageMax, setAgeMax] = useState("35");
@@ -98,6 +112,7 @@ function AdsDashboard() {
   async function createCampaign(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!user) { toast.error(tr("Connectez-vous pour créer une publicité.")); return; }
+    if (!ipCountry.data?.country_code) { toast.error(tr("GENOS ne peut pas détecter votre pays par adresse IP. Réessayez.")); return; }
     if (!selectedCreation && !/^https?:\/\//i.test(destination.trim())) { toast.error(tr("Ajoutez une URL complète ou sélectionnez une création Movie Box.")); return; }
     if (!numericBudget || numericBudget < price) { toast.error(`Le budget minimum est de ${price.toLocaleString("fr-FR")} ${currency}.`); return; }
     const min = ageMin ? Number(ageMin) : null;
@@ -131,10 +146,9 @@ function AdsDashboard() {
           <div className="reference-empty"><p>Connectez-vous pour gérer vos campagnes publicitaires.</p><Link to="/sign-in" className="reference-cta mt-4 inline-flex px-5 py-2.5 text-xs font-bold">Se connecter</Link></div>
         ) : (
           <>
-            <div className="mb-7 grid gap-3 sm:grid-cols-3">
-              <div className="soft-card rounded-2xl p-4"><Megaphone className="mb-3 text-violet-300" /><p className="text-xs text-zinc-400">Prix Afrique</p><strong className="text-xl text-white">1 000 FCFA</strong><p className="text-[10px] text-zinc-500">pour 1 000 impressions</p></div>
-              <div className="soft-card rounded-2xl p-4"><Eye className="mb-3 text-violet-300" /><p className="text-xs text-zinc-400">Prix international</p><strong className="text-xl text-white">2 $</strong><p className="text-[10px] text-zinc-500">pour 1 000 impressions</p></div>
-              <div className="soft-card rounded-2xl p-4"><Clock className="mb-3 text-violet-300" /><p className="text-xs text-zinc-400">État du paiement</p><strong className="text-sm text-violet-200">ViaziPay</strong><p className="text-[10px] text-zinc-500">La campagne démarre après confirmation du paiement.</p></div>
+            <div className="mb-7 grid gap-3 sm:grid-cols-2">
+              <div className="soft-card rounded-2xl p-4"><Megaphone className="mb-3 text-violet-300" /><p className="text-xs text-zinc-400">Tarif détecté automatiquement</p><strong className="text-xl text-white">{ipCountry.isLoading ? "Détection…" : ipCountry.data ? (region === "africa" ? "1 000 FCFA" : "2 $") : "Indisponible"}</strong><p className="text-[10px] text-zinc-500">{ipCountry.data ? ipCountry.data.country + " · pour 1 000 impressions" : "Le tarif sera calculé depuis votre adresse IP au paiement."}</p></div>
+              <div className="soft-card rounded-2xl p-4"><Clock className="mb-3 text-violet-300" /><p className="text-xs text-zinc-400">État du paiement</p><strong className="text-sm text-violet-200">ViaziPay</strong><p className="text-[10px] text-zinc-500">La campagne démarre après confirmation du paiement. Le tarif est recalculé au paiement selon l'IP actuelle.</p></div>
             </div>
             {personalization.data && <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 p-4"><div><p className="text-xs font-semibold text-white">Personnalisation publicitaire activée</p><p className="mt-1 text-[10px] text-zinc-400">Vous pouvez retirer votre accord à tout moment.</p></div><button type="button" disabled={privacyBusy} onClick={() => void disablePersonalization()} className="rounded-full border border-white/15 px-3 py-2 text-[10px] text-zinc-300 disabled:opacity-50">{privacyBusy ? "Mise à jour…" : "Désactiver"}</button></div>}
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold text-white">Mes campagnes</h2><button type="button" onClick={() => setShowForm(!showForm)} className="purple-button inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold"><Plus size={15} />Créer une publicité</button></div>
@@ -143,7 +157,7 @@ function AdsDashboard() {
                 <div><h3 className="text-base font-semibold text-white">Nouvelle campagne</h3><p className="mt-1 text-xs text-zinc-400">Le prix affiché correspond à 1 000 impressions, pas à un abonnement.</p></div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <label className="block"><span className="mb-2 block text-xs text-zinc-300">Nom de la campagne</span><input required maxLength={100} value={name} onChange={e => setName(e.target.value)} className="genos-input" placeholder="Ex. Lancement de mon produit" /></label>
-                  <label className="block"><span className="mb-2 block text-xs text-zinc-300">Zone du public ciblé (tarif appliqué)</span><select value={region} onChange={e => { const value = e.target.value as "africa" | "international"; setRegion(value); setBudget(value === "africa" ? "10000" : "20"); }} className="genos-input"><option value="africa">Afrique — 1 000 FCFA / 1 000 vues</option><option value="international">International — 2 $ / 1 000 vues</option></select></label>
+                  <div className="rounded-xl border border-white/10 bg-black/20 p-3 text-xs text-zinc-300"><span className="block text-zinc-500">Zone tarifaire déterminée par votre adresse IP</span><strong className="mt-1 block text-white">{ipCountry.data?.country ?? "Détection en cours…"}</strong><span className="mt-1 block text-zinc-500">{ipCountry.data ? (region === "africa" ? "1 000 FCFA / 1 000 impressions" : "2 $ / 1 000 impressions") : "Le formulaire sera disponible après détection."}</span></div>
                 </div>
                 <label className="block"><span className="mb-2 block text-xs text-zinc-300">Création Movie Box à promouvoir (facultatif)</span><select value={selectedContentId} onChange={e => { setSelectedContentId(e.target.value); if (e.target.value) setCta("Regarder"); }} className="genos-input"><option value="">Publicité classique — lien externe</option>{(myCreations.data ?? []).map(item => <option key={item.id} value={item.id}>{item.title} · {item.content_type}</option>)}</select><span className="mt-2 block text-[10px] text-zinc-500">{myCreations.isLoading ? tr("Chargement de vos créations…") : myCreations.data?.length ? tr("La publicité ouvrira directement cette création Movie Box.") : tr("Aucune création Movie Box publiée et éligible pour le moment.")}</span></label>
                 <label className="block"><span className="mb-2 block text-xs text-zinc-300">Description de la publicité</span><textarea maxLength={500} rows={3} value={description} onChange={e => setDescription(e.target.value)} className="genos-input" placeholder={tr("Présentez brièvement votre offre ou votre service.")} /></label>
