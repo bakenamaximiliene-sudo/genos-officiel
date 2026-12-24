@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Clapperboard, Play, Tv } from "lucide-react";
 import { Shell, seo } from "@/components/genos/ui";
 import { AAdsPlacement } from "@/components/genos/aads-ad";
-import { TvmazeCategoryResults, TvmazeSearchResults } from "@/components/genos/tvmaze-catalog";
+import { TvmazeCategoryResults, TvmazeSearchResults, TvmazeHomeFeedInsert } from "@/components/genos/tvmaze-catalog";
 import { AniListTrendingShelf } from "@/components/genos/anilist-catalog";
 import { ContentSearchBar } from "@/components/genos/content-search";
 import { useLanguage } from "@/lib/language";
@@ -88,6 +88,16 @@ function OfficialBox() {
         </header>
 
         <AAdsPlacement placement="feed" />
+
+        <section className="mb-8 space-y-4" aria-label={isFrench ? "Fil de découverte Box officiel" : "Official Box discovery feed"}>
+          <div>
+            <h2 className="text-xl font-black">{isFrench ? "Fil officiel · À découvrir" : "Official feed · Discover"}</h2>
+            <p className="mt-1 text-xs leading-5 text-slate-400">{isFrench ? "Un fil de découvertes TVmaze, avec affiches, résumés et fiches détaillées. Les animés tendance d’AniList sont présentés juste après." : "A TVmaze discovery feed with posters, summaries and detailed listings. AniList trending anime follows below."}</p>
+          </div>
+          <div className="space-y-4">
+            <TvmazeHomeFeedInsert language={language} />
+          </div>
+        </section>
 
         <section className="mb-8 space-y-4">
           <div>
