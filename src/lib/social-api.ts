@@ -35,40 +35,57 @@ export type ListArgs = {
 export async function fetchShortsContents(a: ListArgs = {}): Promise<ContentItem[]> {
   const offset = Math.max(0, a.offset ?? 0);
   const limit = Math.min(50, Math.max(1, a.limit ?? 20));
-  const { data, error } = await supabase
-    .from("published_contents")
-    .select("id, slug, title, synopsis, content_type, genre, poster_path, image_url, playback_url, body, published_at, views_count, creator_profile_id, creator:profiles!published_contents_creator_profile_id_fkey(id, username, display_name, avatar_url, is_verified), likes:likes!likes_content_id_fkey(id), comments:comments!comments_content_id_fkey(id)")
-    .eq("content_type", "short")
-    .eq("status", "published")
-    .eq("rights_confirmed", true)
+  const officialIds = await getOfficialProfileIds();
+  const select = "id, slug, title, synopsis, content_type, genre, poster_path, image_url, playback_url, body, published_at, views_count, creator_profile_id, creator:profiles!published_contents_creator_profile_id_fkey(id, username, display_name, avatar_url, is_verified), likes:likes!likes_content_id_fkey(id), comments:comments!comments_content_id_fkey(id)";
+  const base = supabase.from("published_contents").select(select)
+    .eq("status", "published").eq("rights_confirmed", true)
     .order("published_at", { ascending: false, nullsFirst: false })
-    .order("created_at", { ascending: false })
-    .range(offset, offset + limit - 1);
-  if (error) throw error;
-
-  return (data ?? []).flatMap((row: any) => row.creator ? [{
-    id: row.id,
-    slug: row.slug ?? String(row.id),
-    title: row.title,
-    synopsis: row.synopsis ?? "",
-    contentType: row.content_type,
-    genre: row.genre,
-    posterUrl: row.poster_path,
-    imageUrl: row.image_url,
-    playbackUrl: row.playback_url,
-    body: row.body,
-    publishedAt: row.published_at,
-    creatorId: row.creator_profile_id,
-    creatorUsername: row.creator.username,
-    creatorName: row.creator.display_name || row.creator.username,
-    creatorAvatar: row.creator.avatar_url,
-    creatorVerified: row.creator.is_verified,
-    likesCount: row.likes?.length ?? 0,
-    commentsCount: row.comments?.length ?? 0,
-    viewsCount: row.views_count ?? 0,
-    episodesCount: 0,
-    likedByMe: false,
+    .order("created_at", { ascending: false });
+  const [shortsResult, officialShortResult] = await Promise.all([
+    base.eq("content_type", "short").range(0, offset + limit - 1),
+    officialIds.length
+      ? supabase.from("published_contents").select(select)
+          .in("creator_profile_id", officialIds).neq("content_type", "post")
+          .not("playback_url", "is", null).lte("duration_seconds", 420)
+          .eq("status", "published").eq("rights_confirmed", true)
+          .order("published_at", { ascending: false, nullsFirst: false })
+          .order("created_at", { ascending: false }).range(0, offset + limit - 1)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+  if (shortsResult.error) throw shortsResult.error;
+  if (officialShortResult.error) throw officialShortResult.error;
+  const rows = new Map<number, any>();
+  for (const row of [...(shortsResult.data ?? []), ...(officialShortResult.data ?? [])]) rows.set(row.id, row);
+  return [...rows.values()].sort((x, y) =>
+    new Date(y.published_at ?? 0).getTime() - new Date(x.published_at ?? 0).getTime(),
+  ).slice(offset, offset + limit).flatMap((row: any) => row.creator ? [{
+    id: row.id, slug: row.slug ?? String(row.id), title: row.title, synopsis: row.synopsis ?? "",
+    contentType: row.content_type, genre: row.genre, posterUrl: row.poster_path, imageUrl: row.image_url,
+    playbackUrl: row.playback_url, body: row.body, publishedAt: row.published_at,
+    creatorId: row.creator_profile_id, creatorUsername: row.creator.username,
+    creatorName: row.creator.display_name || row.creator.username, creatorAvatar: row.creator.avatar_url,
+    creatorVerified: row.creator.is_verified, likesCount: row.likes?.length ?? 0,
+    commentsCount: row.comments?.length ?? 0, viewsCount: row.views_count ?? 0,
+    episodesCount: 0, likedByMe: false,
   }] : []);
+}
+
+async function getOfficialProfileIds(): Promise<number[]> {
+  const { data, error } = await supabase.from("profiles").select("id").eq("is_official", true).eq("status", "active");
+  if (error) throw error;
+  return (data ?? []).map((profile) => profile.id);
+}
+
+async function excludeOfficialFeedItems(items: ContentItem[]): Promise<ContentItem[]> {
+  if (!items.length) return items;
+  const officialIds = await getOfficialProfileIds();
+  if (!officialIds.length) return items;
+  const { data, error } = await supabase.from("published_contents").select("id")
+    .in("id", items.map((item) => item.id)).in("creator_profile_id", officialIds)
+    .gt("duration_seconds", 420);
+  if (error) throw error;
+  const longOfficialIds = new Set((data ?? []).map((row) => row.id));
+  return items.filter((item) => !longOfficialIds.has(item.id));
 }
 
 export async function fetchContents(a: ListArgs): Promise<ContentItem[]> {
@@ -129,7 +146,8 @@ export async function fetchPersonalizedContents(args: {
         }
       }
     }
-    return merged.slice(0, limit);
+    const result = merged.slice(0, limit);
+    return args.surface === "home" || args.surface === "shorts" ? excludeOfficialFeedItems(result) : result;
   }
   const { data, error } = await supabase.rpc("get_personalized_contents", {
     p_surface: args.surface,
@@ -138,7 +156,8 @@ export async function fetchPersonalizedContents(args: {
     p_offset: offset,
   });
   if (error) throw error;
-  return (data as unknown as ContentItem[] | null) ?? [];
+  const result = (data as unknown as ContentItem[] | null) ?? [];
+  return args.surface === "home" || args.surface === "shorts" ? excludeOfficialFeedItems(result) : result;
 }
 
 export async function recordRecommendationEvent(
@@ -182,6 +201,10 @@ type StudioContentRecord = {
   } | null;
 };
 
+export async function fetchHomeFeedSearchContents(args: ListArgs): Promise<ContentItem[]> {
+  return excludeOfficialFeedItems(await fetchContents(args));
+}
+
 export async function fetchHomeFeedContents(args: { type?: string | null; limit?: number; offset?: number }): Promise<ContentItem[]> {
   // Movie Box organic creations belong exclusively to Movie Box.
   // The home feed only loads social-feed content; paid/boosted placements
@@ -195,29 +218,42 @@ export async function fetchHomeFeedContents(args: { type?: string | null; limit?
 }
 
 export async function fetchStudioContents(a: ListArgs): Promise<ContentItem[]> {
-  let request = supabase
-    .from("published_contents")
-    .select(
-      "id, slug, title, synopsis, content_type, genre, poster_path, image_url, playback_url, body, published_at, views_count, likes:likes!likes_content_id_fkey(id), comments:comments!comments_content_id_fkey(id), creator_profile_id, creator:profiles!published_contents_creator_profile_id_fkey(username, display_name, avatar_url, is_verified)",
-    )
-    .not("project_id", "is", null)
-    .eq("status", "published")
-    .eq("rights_confirmed", true)
-    .order("published_at", { ascending: false, nullsFirst: false })
-    .order("created_at", { ascending: false });
-
-  if (a.type) request = request.eq("content_type", a.type);
-  else if (a.types?.length) request = request.in("content_type", a.types);
-  if (a.genre) request = request.ilike("genre", `%${a.genre.trim()}%`);
-  const search = a.query?.trim().replace(/[%_,]/g, " ");
-  if (search) request = request.ilike("title", `%${search}%`);
-
+  const officialIds = await getOfficialProfileIds();
   const offset = Math.max(0, a.offset ?? 0);
   const limit = Math.min(100, Math.max(1, a.limit ?? 24));
-  const { data, error } = await request.range(offset, offset + limit - 1);
-  if (error) throw error;
-
-  return ((data ?? []) as unknown as StudioContentRecord[]).map((row) => ({
+  const select = "id, slug, title, synopsis, content_type, genre, poster_path, image_url, playback_url, body, published_at, views_count, likes:likes!likes_content_id_fkey(id), comments:comments!comments_content_id_fkey(id), creator_profile_id, creator:profiles!published_contents_creator_profile_id_fkey(username, display_name, avatar_url, is_verified)";
+  const buildQuery = (officialOnly: boolean) => {
+    let request = supabase.from("published_contents").select(select)
+      .eq("status", "published").eq("rights_confirmed", true)
+      .order("published_at", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false });
+    if (officialOnly) {
+      if (!officialIds.length) return null;
+      request = request.in("creator_profile_id", officialIds).not("playback_url", "is", null).neq("content_type", "post").gt("duration_seconds", 420);
+    } else {
+      request = request.not("project_id", "is", null);
+    }
+    if (a.type) request = request.eq("content_type", a.type);
+    else if (a.types?.length) request = request.in("content_type", a.types);
+    if (a.genre) request = request.ilike("genre", `%${a.genre.trim()}%`);
+    const search = a.query?.trim().replace(/[%_,]/g, " ");
+    if (search) request = request.ilike("title", `%${search}%`);
+    return request.range(0, offset + limit - 1);
+  };
+  const studioQuery = buildQuery(false);
+  const officialQuery = buildQuery(true);
+  const [studioResult, officialResult] = await Promise.all([
+    studioQuery,
+    officialQuery ?? Promise.resolve({ data: [], error: null }),
+  ]);
+  if (studioResult.error) throw studioResult.error;
+  if (officialResult.error) throw officialResult.error;
+  const rows = new Map<number, StudioContentRecord>();
+  for (const row of [...(studioResult.data ?? []), ...(officialResult.data ?? [])] as unknown as StudioContentRecord[]) rows.set(row.id, row);
+  const ordered = [...rows.values()].sort((left, right) =>
+    new Date(right.published_at ?? 0).getTime() - new Date(left.published_at ?? 0).getTime(),
+  ).slice(offset, offset + limit);
+  return ordered.map((row) => ({
     id: row.id,
     slug: row.slug ?? String(row.id),
     title: row.title,
@@ -261,15 +297,18 @@ export async function fetchMovieBoxHighlights(a: ListArgs): Promise<MovieBoxHigh
   const candidateIds = [...new Set([...trending, ...popular].map((item) => item.id))];
   if (!candidateIds.length) return [];
 
+  const officialIds = await getOfficialProfileIds();
   const { data, error } = await supabase
     .from("published_contents")
-    .select("id")
+    .select("id, creator_profile_id, project_id, playback_url, content_type, duration_seconds")
     .in("id", candidateIds)
-    .not("project_id", "is", null)
     .eq("status", "published")
     .eq("rights_confirmed", true);
   if (error) throw error;
-  const movieBoxIds = new Set((data ?? []).map((row) => row.id));
+  const official = new Set(officialIds);
+  const movieBoxIds = new Set((data ?? []).filter((row) =>
+    row.project_id !== null || (official.has(row.creator_profile_id) && row.playback_url && row.content_type !== "post" && (row.duration_seconds ?? 0) > 420),
+  ).map((row) => row.id));
   const seen = new Set<number>();
   const highlights: MovieBoxHighlight[] = [];
   const filteredTrending = trending.filter((item) => movieBoxIds.has(item.id));
@@ -326,7 +365,8 @@ export const homeFeedQuery = (profileId: number | null, viewer: string | null) =
           p_offset: 0,
         });
         if (error) throw error;
-        const items = ((data as unknown as ContentItem[] | null) ?? []).map((item) => ({
+        const feedItems = await excludeOfficialFeedItems((data as unknown as ContentItem[] | null) ?? []);
+        const items = feedItems.map((item) => ({
           id: item.id,
           title: item.title,
           contentType: item.contentType,
@@ -364,8 +404,9 @@ export const homeFeedQuery = (profileId: number | null, viewer: string | null) =
         .limit(9);
       if (error) throw error;
 
+      const officialIds = new Set(await getOfficialProfileIds());
       const items = (data ?? []).flatMap((item) =>
-        item.creator
+        item.creator && !officialIds.has(item.creator_profile_id)
           ? [{
               id: item.id,
               title: item.title,
