@@ -80,3 +80,64 @@
 .genos-movie-watermark-label{animation:genos-watermark-text 18s ease-in-out infinite}
 @keyframes genos-watermark-text{0%,5%,100%{max-width:0;margin-left:0;opacity:0}8%,15%{max-width:150px;margin-left:8px;opacity:.9}}
 @media(prefers-reduced-motion:reduce){.genos-intro-overlay--cinematic,.genos-intro-light-trail,.genos-intro-cinematic-logo,.genos-movie-watermark-g,.genos-movie-watermark-label{animation:none!important}.genos-intro-cinematic-logo{opacity:1}.genos-movie-watermark-label{max-width:0}}
+
+
+/* Movie Box reference player layout */
+.movie-watch-page{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.movie-watch-header{height:68px;position:sticky;top:0;z-index:30;gap:14px;background:rgba(5,5,11,.96);backdrop-filter:blur(16px)}
+.movie-watch-brand{flex-direction:row;gap:9px;font-size:25px;letter-spacing:-1px}
+.movie-watch-brand small{margin:0;font-size:20px;letter-spacing:-.7px}
+.movie-watch-player-section{background:#050509}
+.movie-watch-player-frame{max-width:none;width:100%}
+.movie-watch-player-frame .genos-player-wrap{aspect-ratio:16/9;max-height: min(58vw, 560px)}
+.movie-watch-player-frame .genos-player-wrap video{max-height:none;object-fit:contain}
+.movie-watch-content{width:min(100% - 36px, 1120px)}
+.movie-watch-title-row{padding-top:20px}
+.movie-watch-title-row h1{font-size:clamp(22px,4vw,30px)}
+.movie-watch-eyebrow{display:none}
+.movie-watch-stats{margin-top:8px}
+.movie-watch-creator{margin-top:12px;padding:10px 0}
+.movie-watch-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.movie-watch-actions button{min-width:0;height:46px;padding-inline:10px;font-size:12px}
+.movie-watch-actions .movie-watch-resume{grid-column:span 1}
+.movie-watch-episodes{margin-top:26px}
+.movie-watch-season-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.movie-watch-season-tabs::-webkit-scrollbar{display:none}
+.movie-watch-season-tabs button{flex:0 0 auto;min-height:42px;padding:9px 18px;border:1px solid rgba(255,255,255,.06);border-radius:999px;background:#171620;color:#c9c4d3;font-size:13px;font-weight:800;white-space:nowrap}
+.movie-watch-season-tabs button[data-active=true]{border-color:#8b2bff;background:linear-gradient(110deg,#6f20d8,#3d167e);color:#fff;box-shadow:0 4px 16px rgba(124,58,237,.2)}
+.movie-watch-episode-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.movie-watch-episode-card-wrap{min-width:0;position:relative}
+.movie-watch-episode-card{display:block;width:100%;overflow:hidden;padding:0;border:1px solid rgba(255,255,255,.08);border-radius:14px;background:#11111b;color:#fff;text-align:left;transition:border-color .18s,transform .18s}
+.movie-watch-episode-card[data-active=true]{border:2px solid #922cff;box-shadow:0 0 0 1px rgba(146,44,255,.16)}
+.movie-watch-episode-thumb{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;background:linear-gradient(135deg,#32145b,#0c0b13)}
+.movie-watch-episode-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.movie-watch-episode-thumb-fallback{display:grid;width:100%;height:100%;place-items:center;color:#c4a2ff;font-weight:950;letter-spacing:.2em}
+.movie-watch-episode-thumb-play{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.12);color:#fff;text-shadow:0 2px 10px #000}
+.movie-watch-episode-thumb-play svg{width:43px;height:43px;padding:11px;border-radius:50%;background:rgba(0,0,0,.58)}
+.movie-watch-episode-card-copy{display:flex;flex-direction:column;gap:5px;padding:10px 11px}
+.movie-watch-episode-card-copy strong{display:-webkit-box;overflow:hidden;-webkit-line-clamp:1;-webkit-box-orient:vertical;font-size:12px;line-height:1.35}
+.movie-watch-episode-card-copy small{color:#b8b2c3;font-size:11px}
+.movie-watch-episode-boost{display:inline-flex;align-items:center;gap:4px;margin:5px 0 0 7px;color:#c4a2ff;font-size:10px;font-weight:800}
+.movie-watch-recommendation-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:640px){
+ .movie-watch-header{height:60px;padding:0 12px;gap:10px}
+ .movie-watch-brand{font-size:22px}
+ .movie-watch-brand small{font-size:17px}
+ .movie-watch-player-frame .genos-player-wrap{aspect-ratio:16/9;max-height:none}
+ .movie-watch-content{width:calc(100% - 28px)}
+ .movie-watch-title-row{padding-top:15px}
+ .movie-watch-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .movie-watch-actions button{height:44px}
+ .movie-watch-episode-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .movie-watch-episode-card{border-radius:11px}
+ .movie-watch-episode-card-copy{padding:8px 7px}
+ .movie-watch-episode-card-copy strong{font-size:10px}
+ .movie-watch-episode-card-copy small{font-size:10px}
+ .movie-watch-episode-thumb-play svg{width:34px;height:34px;padding:9px}
+ .movie-watch-recommendation-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:360px){
+ .movie-watch-episode-list{gap:6px}
+ .movie-watch-episode-card-copy{padding:7px 5px}
+ .movie-watch-episode-card-copy strong{font-size:9px}
+}

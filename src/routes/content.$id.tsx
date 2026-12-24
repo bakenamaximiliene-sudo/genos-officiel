@@ -28,14 +28,19 @@ function Content() {
   const query = useQuery(contentDetailQuery(Number(id), user?.id ?? null));
   const profile = useQuery(myProfileQuery(user?.id ?? null));
   const [episode, setEpisode] = useState<number | null>(null);
+  const [season, setSeason] = useState(1);
   const [descriptionExpanded, setDescriptionExpanded] = useState(false);
   const data = query.data;
   const content = data?.content;
   const isRegularVideo = (content?.content_type ?? "").toLowerCase() === "video";
-  const activeEpisode = data?.episodes.find((item) => item.id === (episode ?? data.history?.episode_id)) ?? data?.episodes[0];
+  const episodeRows = (data?.episodes ?? []) as unknown as Array<{ id: number; number: number; title: string | null; playback_url: string | null; season_number?: number | null; thumbnail_url?: string | null; image_url?: string | null; duration_minutes?: number | null }>;
+  const seasonNumbers = [...new Set(episodeRows.map((item) => Math.max(1, Number(item.season_number) || 1)))].sort((a, b) => a - b);
+  const activeSeason = seasonNumbers.includes(season) ? season : seasonNumbers[0] ?? 1;
+  const seasonEpisodes = episodeRows.filter((item) => Math.max(1, Number(item.season_number) || 1) === activeSeason);
+  const activeEpisode = seasonEpisodes.find((item) => item.id === (episode ?? data?.history?.episode_id)) ?? seasonEpisodes[0] ?? episodeRows[0];
   const playbackUrl = activeEpisode?.playback_url ?? content?.playback_url;
-  const currentEpisodeIndex = data?.episodes.findIndex((item) => item.id === activeEpisode?.id) ?? -1;
-  const nextEpisode = currentEpisodeIndex >= 0 ? data?.episodes[currentEpisodeIndex + 1] : undefined;
+  const currentEpisodeIndex = episodeRows.findIndex((item) => item.id === activeEpisode?.id);
+  const nextEpisode = currentEpisodeIndex >= 0 ? episodeRows[currentEpisodeIndex + 1] : undefined;
   const isOwner = Boolean(profile.data?.id && content?.creator_profile_id && Number(profile.data.id) === Number(content.creator_profile_id));
   const recommendations = useQuery({ queryKey: ["moviebox-watch-recommendations", content?.id ?? null, user?.id ?? null], queryFn: () => fetchPersonalizedContents({ surface: isRegularVideo ? "home" : "moviebox", limit: 12, offset: 0 }), enabled: Boolean(content?.id), staleTime: 5 * 60 * 1000 });
   const recommendedItems = (recommendations.data ?? []).filter((item) => item.id !== content?.id).slice(0, 10);
@@ -189,20 +194,34 @@ function Content() {
                     <div><ListVideo size={20} /><h2>Épisodes</h2></div>
                     <span>{data.episodes.length} épisodes</span>
                   </div>
+                  {seasonNumbers.length > 0 && (
+                    <div className="movie-watch-season-tabs" role="tablist" aria-label="Saisons">
+                      {seasonNumbers.map((seasonNumber) => (
+                        <button key={seasonNumber} type="button" role="tab" aria-selected={activeSeason === seasonNumber} data-active={activeSeason === seasonNumber} onClick={() => { setSeason(seasonNumber); setEpisode(null); }}>
+                          Saison {seasonNumber}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   <div className="movie-watch-episode-list">
-                    {data.episodes.map((item) => (
-                      <div key={item.id} className="flex items-center gap-2">
+                    {seasonEpisodes.map((item) => (
+                      <div key={item.id} className="movie-watch-episode-card-wrap">
                         <button
                           type="button"
-                          className="movie-watch-episode min-w-0 flex-1"
+                          className="movie-watch-episode-card"
                           data-active={activeEpisode?.id === item.id}
                           onClick={() => setEpisode(item.id)}
                         >
-                          <span className="movie-watch-episode-play"><Play size={15} fill="currentColor" /></span>
-                          <span><strong>Épisode {item.number}</strong><small>{item.title || `Épisode ${item.number}`}</small></span>
-                          {activeEpisode?.id === item.id && <span className="movie-watch-now">En lecture</span>}
+                          <span className="movie-watch-episode-thumb">
+                            {(item.thumbnail_url || item.image_url || content.image_url || content.poster_path) ? <img src={item.thumbnail_url || item.image_url || content.image_url || content.poster_path || ""} alt="" loading="lazy" decoding="async" /> : <span className="movie-watch-episode-thumb-fallback">GENOS</span>}
+                            <span className="movie-watch-episode-thumb-play"><Play size={20} fill="currentColor" /></span>
+                          </span>
+                          <span className="movie-watch-episode-card-copy">
+                            <strong>{item.number}. {item.title || `Épisode ${item.number}`}</strong>
+                            <small>{item.duration_minutes ? `${item.duration_minutes} min` : "Épisode GENOS"}</small>
+                          </span>
                         </button>
-                        {profile.data?.id === content.creator_profile_id && <a href={`/boost/${content.id}?episodeId=${item.id}`} className="shrink-0 inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-violet-300/30 bg-violet-500/10 px-3 py-2 text-[11px] font-bold text-violet-100 hover:bg-violet-500/20"><Rocket size={12} />Boost</a>}
+                        {profile.data?.id === content.creator_profile_id && <a href={`/boost/${content.id}?episodeId=${item.id}`} className="movie-watch-episode-boost"><Rocket size={12} />Boost</a>}
                       </div>
                     ))}
                   </div>
