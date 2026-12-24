@@ -132,3 +132,29 @@ export const lockAdminDashboard = createServerFn({ method: 'POST' })
       .eq('token_hash', await digest(data.token)).eq('user_id', context.userId).is('revoked_at', null);
     return { ok: true };
   });
+
+export const changeAdminDashboardPassword = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => z.object({
+    token: z.string().min(32).max(128),
+    currentPassword: z.string().min(1).max(128),
+    newPassword: passwordInput,
+    confirmation: passwordInput,
+  }).refine((v) => v.newPassword === v.confirmation, 'Les nouveaux mots de passe ne correspondent pas.').parse(data))
+  .handler(async ({ data, context }) => {
+    await requireAdminDashboard(context, data.token);
+    await checkPassword(context.userId, data.currentPassword);
+    const salt = randomHex(16);
+    const db = await database();
+    const { error } = await db.from('admin_dashboard_credentials').update({
+      password_salt: salt,
+      password_hash: await derivePassword(data.newPassword, salt),
+      failed_attempts: 0,
+      locked_until: null,
+      updated_at: new Date().toISOString(),
+    }).eq('user_id', context.userId);
+    if (error) throw new Error('Modification du mot de passe impossible.');
+    await db.from('admin_dashboard_sessions').update({ revoked_at: new Date().toISOString() })
+      .eq('user_id', context.userId).is('revoked_at', null);
+    return { token: await issueSession(context.userId) };
+  });
