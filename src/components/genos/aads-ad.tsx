@@ -12,9 +12,9 @@ type PlacementConfig = {
   frequency: number;
 };
 const DEFAULTS: Record<AdPlacementKind, PlacementConfig> = {
-  home: { placement_key: "home", network: "aads", enabled: true, aads_unit_id: "2464558", frequency: 6 },
-  feed: { placement_key: "feed", network: "aads", enabled: true, aads_unit_id: "2464558", frequency: 6 },
-  shorts: { placement_key: "shorts", network: "aads", enabled: true, aads_unit_id: "2464558", frequency: 6 },
+  home: { placement_key: "home", network: "off", enabled: false, aads_unit_id: "2464558", frequency: 6 },
+  feed: { placement_key: "feed", network: "off", enabled: false, aads_unit_id: "2464558", frequency: 6 },
+  shorts: { placement_key: "shorts", network: "off", enabled: false, aads_unit_id: "2464558", frequency: 6 },
   moviebox: { placement_key: "moviebox", network: "aads", enabled: true, aads_unit_id: "2464558", frequency: 6 },
   video: { placement_key: "video", network: "off", enabled: false, aads_unit_id: "2464558", frequency: 6 },
 };
