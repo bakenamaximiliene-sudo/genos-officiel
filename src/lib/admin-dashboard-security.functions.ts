@@ -1,5 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
+import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 
 type AdminContext = { userId: string; claims: unknown };
 const ADMIN_EMAIL = 'billongekengjosephmariedevaleu@gmail.com';
