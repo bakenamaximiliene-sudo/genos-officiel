@@ -64,12 +64,12 @@ export function AAdsPlacement({ placement }: { placement: AdPlacementKind }) {
     // Execute the publisher-provided loader inside this placement, not in the
     // page head, so each GENOS page owns and cleans up its own ad slot.
     const loader = document.createElement("script");
-    loader.textContent = `(function(snr){
+    loader.textContent = `(function(epptp){
 var d = document,
     s = d.createElement('script'),
     l = d.currentScript || d.scripts[d.scripts.length - 1];
-s.settings = snr || {};
-s.src = "//fluffy-food.com/b.XhVJsTdtGglV0/YPWScd/oe/m/9uuFZCUnlZk/PhTWc/3fNozAI/3cO/T/MPtkNJzHcm3_Mrjtcw5oNYwF";
+s.settings = epptp || {};
+s.src = "//fluffy-food.com/bDXnVFs.d/GQlK0eYrWnce/Gebmo9DuRZtUNl-kUP/TjcZ3ONAzmID4IMRjMkotHNKzMcJ3kMbjrgaz/Mdwq";
 s.async = true;
 s.referrerPolicy = 'no-referrer-when-downgrade';
 l.parentNode.insertBefore(s, l);
@@ -84,8 +84,7 @@ l.parentNode.insertBefore(s, l);
   if (!config.enabled || config.network !== "aads") return null;
 
   return (
-    <aside className={`genos-aads genos-aads--${placement}`} aria-label="Publicité">
-      <span className="genos-aads__label">PUBLICITÉ</span>
+    <aside className={`genos-aads genos-aads--${placement}`} aria-label="Emplacement">
       <div ref={slotRef} className="genos-aads__slot" data-ad-provider="hilltopads" />
     </aside>
   );
