@@ -172,7 +172,8 @@ export function MediaPrepublishEditor({ file, onApply, onCancel }: { file: File;
       if (recorder?.state === "recording") recorder.stop();
       if (audioRef.current) audioRef.current.pause();
       originalSource?.disconnect(); originalGain?.disconnect(); musicGain?.disconnect();
-      if (musicSourceRef.current && audioContext && audioContext.state !== "closed") {\n        musicSourceRef.current.disconnect();
+      if (musicSourceRef.current && audioContext && audioContext.state !== "closed") {
+        musicSourceRef.current.disconnect();
         musicSourceRef.current.connect(audioContext.destination);
       }
       setError(cause instanceof Error ? cause.message : "Export impossible.");
