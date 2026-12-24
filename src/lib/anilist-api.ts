@@ -72,7 +72,7 @@ export const anilistTrendingQuery = () => queryOptions({
 
 export function anilistPlainText(description: string | null | undefined): string {
   return (description ?? "")
-    .replace(/<br\\s*\\/?\s*>/gi, " ")
+    .replace(/<br\s*\/?\s*>/gi, " ")
     .replace(/<[^>]*>/g, " ")
     .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")
@@ -80,6 +80,6 @@ export function anilistPlainText(description: string | null | undefined): string
     .replace(/&#39;/g, "'")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
-    .replace(/\\s+/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
 }
