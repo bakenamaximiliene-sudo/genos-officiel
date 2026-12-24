@@ -373,7 +373,7 @@ function PersonalizedFeedVideo({ item, autoPlay }: { item: ContentItem; autoPlay
         if (duration > 0 && current >= duration * 0.9 && !completionSentRef.current) {
           completionSentRef.current = true;
           void recordRecommendationEvent(item.id, "home", "watch_complete", current, Math.min(1, current / duration)).catch(() => undefined);
-        } else if (duration > 0 && current - lastProgressRef.current >= 8) {
+        } else if (duration > 0 && current - lastProgressRef.current >= 3) {
           lastProgressRef.current = current;
           void recordRecommendationEvent(item.id, "home", "watch_progress", current, Math.min(1, current / duration)).catch(() => undefined);
         }

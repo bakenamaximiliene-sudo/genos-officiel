@@ -289,7 +289,7 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
             if (duration > 0 && current >= duration * 0.9 && !completionSentRef.current) {
               completionSentRef.current = true;
               void recordRecommendationEvent(item.id, "shorts", "watch_complete", current, Math.min(1, current / duration)).catch(() => undefined);
-            } else if (current - lastProgressRef.current >= 8 && duration > 0) {
+            } else if (current - lastProgressRef.current >= 3 && duration > 0) {
               void recordRecommendationEvent(item.id, "shorts", "watch_progress", current, Math.min(1, current / duration)).catch(() => undefined);
             }
             lastProgressRef.current = current;
