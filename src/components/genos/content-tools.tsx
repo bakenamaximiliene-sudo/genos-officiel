@@ -200,11 +200,11 @@ function formatCommentTime(value:string) {
 }
 export function Player({url,id,title="Vidéo GENOS",posterUrl=null,episodeId=null,resume=0,contentType,trackingEnabled=true,allowDownload=true,playbackMode="direct"}:{url:string;id:number;title?:string;posterUrl?:string|null;episodeId?:number|null;resume?:number;contentType?:string;trackingEnabled?:boolean;allowDownload?:boolean;playbackMode?:"direct"|"embed"}) {
  const {user}=useAuth();const {t}=useLanguage();const last=useRef(0);const lastRecommendationProgress=useRef(0);const recommendationCompletionSent=useRef(false);const videoRef=useRef<HTMLVideoElement>(null);const playerRef=useRef<HTMLDivElement>(null);const timerRef=useRef<number|null>(null);const viewCountSentRef=useRef(false);const queryClient=useQueryClient();const [playing,setPlaying]=useState(false);const [muted,setMuted]=useState(false);const [currentTime,setCurrentTime]=useState(0);const [duration,setDuration]=useState(0);
- const [introPending,setIntroPending]=useState(playbackMode==="direct"&&["film","drama","manga","anime","cartoon"].includes((contentType??"").toLowerCase())&&(contentType??"").toLowerCase()!=="drama");const [introPlaying,setIntroPlaying]=useState(false);const [videoAdStage,setVideoAdStage]=useState<"pre"|"mid"|"post"|null>(playbackMode==="direct"?"pre":null);const midRollShown=useRef(false);const [downloading,setDownloading]=useState(false);const [downloaded,setDownloaded]=useState(false);const [playbackError,setPlaybackError]=useState(false);
+ const [introPending,setIntroPending]=useState(playbackMode==="direct"&&["film","drama","manga","anime","cartoon"].includes((contentType??"").toLowerCase())&&(contentType??"").toLowerCase()!=="drama");const [introPlaying,setIntroPlaying]=useState(false);const [videoAdStage,setVideoAdStage]=useState<"pre"|"mid"|"post"|null>(null);const midRollShown=useRef(false);const [downloading,setDownloading]=useState(false);const [downloaded,setDownloaded]=useState(false);const [playbackError,setPlaybackError]=useState(false);
  const normalizedType=(contentType??"").toLowerCase();
  const isMovieBoxTitle=["film","drama","manga","anime","cartoon"].includes(normalizedType);
  const isDrama=normalizedType==="drama";const isDirect=playbackMode==="direct";const recommendationSurface=isMovieBoxTitle?"moviebox":"home";
- useEffect(()=>{setIntroPending(isDirect&&isMovieBoxTitle&&!isDrama);setPlaybackError(false);viewCountSentRef.current=false;midRollShown.current=false;setVideoAdStage(isDirect?"pre":null);},[isDirect,isMovieBoxTitle,isDrama,url,episodeId,id]);
+ useEffect(()=>{setIntroPending(isDirect&&isMovieBoxTitle&&!isDrama);setPlaybackError(false);viewCountSentRef.current=false;midRollShown.current=false;setVideoAdStage(null);},[isDirect,isMovieBoxTitle,isDrama,url,episodeId,id]);
  useEffect(()=>{let active=true;setDownloaded(false);if(!user||!allowDownload)return;void listOfflineVideos(user.id).then(items=>{if(active)setDownloaded(items.some(item=>item.contentId===id));}).catch(()=>undefined);return()=>{active=false;};},[user?.id,id,allowDownload]);
  useEffect(()=>()=>{if(timerRef.current!==null)window.clearTimeout(timerRef.current);},[]);
  function playVroom(){
@@ -292,7 +292,6 @@ export function Player({url,id,title="Vidéo GENOS",posterUrl=null,episodeId=nul
       const v=e.currentTarget;
       setCurrentTime(v.currentTime);
       if(trackingEnabled&&id>0&&v.currentTime>=3&&!viewCountSentRef.current){viewCountSentRef.current=true;void recordContentView(id).then(count=>{if(count!==null)syncViewCount(queryClient,id,count);else viewCountSentRef.current=false;});}
-      if(v.currentTime>=60&&!midRollShown.current&&videoAdStage===null){midRollShown.current=true;v.pause();setVideoAdStage("mid");}
       if(trackingEnabled&&id>0&&Number.isFinite(v.duration)&&v.duration>0){
         if(v.currentTime+0.75<lastRecommendationProgress.current){
           recommendationCompletionSent.current=false;
@@ -316,7 +315,6 @@ export function Player({url,id,title="Vidéo GENOS",posterUrl=null,episodeId=nul
       setPlaying(false);
       if(trackingEnabled&&id>0&&!recommendationCompletionSent.current){recommendationCompletionSent.current=true;void recordRecommendationEvent(id,recommendationSurface,"watch_complete",e.currentTarget.duration,1).catch(()=>undefined);}
       if(isMovieBoxTitle&&!isDrama){e.currentTarget.currentTime=0;setIntroPending(true);}
-      setVideoAdStage("post");
     }}
     onPause={e=>{setPlaying(false);const v=e.currentTarget;if(isMovieBoxTitle&&!isDrama&&v.currentTime>0.5&&v.currentTime<v.duration-0.5&&!introPlaying&&!introPending)setIntroPending(true);if(trackingEnabled&&user)void saveProgress(user.id,id,v.currentTime,Number.isFinite(v.duration)?v.duration:null,episodeId);}}
   /> : <div className="aspect-video w-full bg-black"><iframe key={url} src={url} title={title} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" className="h-full w-full border-0 bg-black" /></div>}
