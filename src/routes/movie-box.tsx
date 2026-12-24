@@ -4,8 +4,6 @@ import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-quer
 import { ArrowRight, Bookmark, ChevronLeft, ChevronRight, Clapperboard, Eye, Film, Flame, Heart, Layers, MessageCircle, MoreHorizontal, Play, Rocket, Sparkles, Star, ThumbsUp, Tv } from "lucide-react";
 import { ContentSearchBar } from "@/components/genos/content-search";
 import { AnimeVoteBanner } from "@/components/genos/anime-vote-banner";
-import { AAdsPlacement, useAdPlacementSettings } from "@/components/genos/aads-ad";
-import { SponsoredAd } from "@/components/genos/sponsored-ad";
 import { CommentsDialog, ContentLink } from "@/components/genos/content-tools";
 import { SafetyTools } from "@/components/genos/social-tools";
 import { Avatar, QueryError, Shell, Skeletons, Verified, seo } from "@/components/genos/ui";
@@ -32,8 +30,6 @@ const categories = [
 function MovieBox() {
   const { t, language } = useLanguage();
   const { user } = useAuth();
-  const movieAdSettings = useAdPlacementSettings("moviebox");
-  const movieAdFrequency = Math.max(1, movieAdSettings.data?.frequency ?? 6);
   const viewer = user?.id ?? null;
   const [category, setCategory] = useState<(typeof categories)[number]["id"]>("all");
   const [searchText, setSearchText] = useState("");
@@ -209,8 +205,6 @@ function MovieBox() {
         </div>
 
         
-        <AAdsPlacement placement="moviebox" />
-        <SponsoredAd />
 
         <section id="movie-box-publications" className="reference-section">
           <div className="reference-section-heading reference-feed-heading">
@@ -229,7 +223,6 @@ function MovieBox() {
                       saved={favorites.data?.includes(item.id) ?? false}
                       hasProfile={Boolean(profile.data)} profileId={profile.data?.id ?? null}
                     />
-                    {(index + 1) % movieAdFrequency === 0 && index < items.length - 1 && <AAdsPlacement placement="moviebox" />}
                   </Fragment>
                 ))}
               </div>
