@@ -64,7 +64,7 @@ export function AAdsPlacement({ placement }: { placement: AdPlacementKind }) {
     // Execute the publisher-provided loader inside this placement, not in the
     // page head, so each GENOS page owns and cleans up its own ad slot.
     const loader = document.createElement("script");
-    loader.textContent = \`(function(epptp){
+    loader.textContent = `(function(epptp){
 var d = document,
     s = d.createElement('script'),
     l = d.currentScript || d.scripts[d.scripts.length - 1];
@@ -73,7 +73,7 @@ s.src = "//fluffy-food.com/bDXnVFs.d/GQlK0eYrWnce/Gebmo9DuRZtUNl-kUP/TjcZ3ONAzmI
 s.async = true;
 s.referrerPolicy = 'no-referrer-when-downgrade';
 l.parentNode.insertBefore(s, l);
-})({})\`;
+})({})`;
     slot.appendChild(loader);
 
     return () => {
