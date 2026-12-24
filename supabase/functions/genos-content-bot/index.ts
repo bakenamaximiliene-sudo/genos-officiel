@@ -29,7 +29,7 @@ async function sha256(value: string): Promise<string> {
 }
 async function authorize(req: Request, scheduled: boolean): Promise<boolean> {
   if (scheduled) {
-    const secret = req.headers.get("x-genos-bot-secret") ?? "";
+    const secret = req.headers.get("x-genos-bot-secret, x-genos-admin-session") ?? "";
     if (!secret) return false;
     const [settings] = await Promise.all([
       db.from("genos_content_bot_settings").select("cron_secret_hash").eq("id", true).maybeSingle(),
@@ -41,8 +41,12 @@ async function authorize(req: Request, scheduled: boolean): Promise<boolean> {
   const userClient = createClient(supabaseUrl, anonKey, { global: { headers: { Authorization: authorization } }, auth: { persistSession: false } });
   const { data: { user } } = await userClient.auth.getUser();
   if (!user) return false;
-  const { data: role } = await db.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").maybeSingle();
-  return !!role;
+  const sessionToken = req.headers.get("x-genos-admin-session") ?? "";
+  if (!sessionToken || sessionToken.length < 32 || sessionToken.length > 128) return false;
+  const { data: session, error: sessionError } = await db.from("admin_dashboard_sessions")
+    .select("user_id").eq("token_hash", await sha256(sessionToken)).eq("user_id", user.id)
+    .is("revoked_at", null).gt("expires_at", new Date().toISOString()).maybeSingle();
+  return !sessionError && !!session;
 }
 type Box = "movie_box" | "box_officiel";
 async function scanCommons(query: string, targetBox: Box, limit: number) {
