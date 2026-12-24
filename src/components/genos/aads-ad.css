@@ -5,22 +5,8 @@
   min-width: 0;
   flex-direction: column;
   align-items: center;
-  gap: 0.4rem;
+  justify-content: center;
   overflow: visible;
-  color: #fff;
-}
-
-.genos-aads__label {
-  align-self: center;
-  border: 1px solid rgb(196 181 253 / 48%);
-  border-radius: 999px;
-  padding: 0.2rem 0.5rem;
-  background: #24143d;
-  color: #fff;
-  font-size: 0.6rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  line-height: 1.2;
 }
 
 .genos-aads__slot {
@@ -36,49 +22,36 @@
   width: 100%;
   min-height: 250px;
   grid-column: 1 / -1;
-  justify-content: center;
   margin-block: 1rem;
 }
 
 .genos-aads--shorts {
   width: min(100%, 400px);
   min-height: 250px;
-  justify-content: center;
 }
 
 .genos-aads--home {
   width: 100%;
   min-height: 250px;
-  justify-content: center;
   margin-block: 2rem;
-  color: var(--foreground);
-}
-
-.genos-aads--home .genos-aads__label {
-  border-color: var(--border);
-  background: var(--secondary);
-  color: var(--secondary-foreground);
-  letter-spacing: 0;
-}
-
-@media (max-height: 620px) and (max-width: 480px) {
-  .genos-aads--shorts,
-  .genos-aads--shorts .genos-aads__iframe {
-    min-height: 220px;
-    height: 220px;
-  }
 }
 
 .genos-aads--moviebox {
   width: 100%;
   min-height: 250px;
   grid-column: 1 / -1;
-  justify-content: center;
   margin-block: 1rem;
 }
 
 .genos-aads--video {
   width: 100%;
-  justify-content: center;
   margin-block: 0.75rem;
+}
+
+@media (max-height: 620px) and (max-width: 480px) {
+  .genos-aads--shorts,
+  .genos-aads--shorts .genos-aads__slot {
+    min-height: 220px;
+    height: 220px;
+  }
 }
