@@ -144,6 +144,17 @@ function Publish() {
 
   return (
     <Shell>
+      {editorOpen && file?.type.startsWith("video/") && (
+        <MediaPrepublishEditor
+          file={file}
+          onCancel={() => setEditorOpen(false)}
+          onApply={(editedFile, credits) => {
+            setFile(editedFile);
+            setAudioCredits(credits);
+            setEditorOpen(false);
+          }}
+        />
+      )}
       <section className="shell py-12">
         <PageHeading
           eyebrow={tr("Votre espace")}
@@ -183,6 +194,12 @@ function Publish() {
                   className="max-h-96 w-full rounded-xl object-contain"
                 />
               ))}
+
+            {file?.type.startsWith("video/") && (
+              <Button type="button" variant="outline" onClick={() => setEditorOpen(true)} className="w-full">
+                <SlidersHorizontal /> Modifier la vidéo et ajouter un son
+              </Button>
+            )}
 
             <label className="block">
               Titre
