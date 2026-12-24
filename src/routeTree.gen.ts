@@ -18,6 +18,7 @@ import { Route as ApiWebhooksPaymentsProviderRouteImport } from './routes/api.we
 import { Route as BoostContentIdRouteImport } from './routes/boost.$contentId'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as MovieBoxRouteImport } from './routes/movie-box'
+import { Route as BoxOfficielRouteImport } from './routes/box-officiel'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as PremiumRouteImport } from './routes/premium'
@@ -78,6 +79,11 @@ const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
 const MovieBoxRoute = MovieBoxRouteImport.update({
   id: '/movie-box',
   path: '/movie-box',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BoxOfficielRoute = BoxOfficielRouteImport.update({
+  id: '/box-officiel',
+  path: '/box-officiel',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OnboardingRoute = OnboardingRouteImport.update({
@@ -166,6 +172,9 @@ export interface FileRoutesByFullPath {
   '/boost/$contentId': typeof BoostContentIdRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/movie-box': typeof MovieBoxRoute
+  '/box-officiel': typeof BoxOfficielRoute
+  '/box-officiel': typeof BoxOfficielRoute
+  '/box-officiel': typeof BoxOfficielRoute
   '/onboarding': typeof OnboardingRoute
   '/profile': typeof ProfileRoute
   '/premium': typeof PremiumRoute
@@ -246,6 +255,9 @@ export interface FileRouteTypes {
     | '/boost/$contentId'
     | '/forgot-password'
     | '/movie-box'
+    | '/box-officiel'
+    | '/box-officiel'
+    | '/box-officiel'
     | '/onboarding'
     | '/profile'
     | '/premium'
@@ -316,6 +328,7 @@ export interface RootRouteChildren {
   BoostContentIdRoute: typeof BoostContentIdRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   MovieBoxRoute: typeof MovieBoxRoute
+  BoxOfficielRoute: typeof BoxOfficielRoute
   OnboardingRoute: typeof OnboardingRoute
   ProfileRoute: typeof ProfileRoute
   PremiumRoute: typeof PremiumRoute
@@ -387,6 +400,13 @@ declare module '@tanstack/react-router' {
       path: '/forgot-password'
       fullPath: '/forgot-password'
       preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/box-officiel': {
+      id: '/box-officiel'
+      path: '/box-officiel'
+      fullPath: '/box-officiel'
+      preLoaderRoute: typeof BoxOfficielRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/movie-box': {
@@ -514,6 +534,7 @@ const rootRouteChildren: RootRouteChildren = {
   BoostContentIdRoute: BoostContentIdRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   MovieBoxRoute: MovieBoxRoute,
+  BoxOfficielRoute: BoxOfficielRoute,
   OnboardingRoute: OnboardingRoute,
   ProfileRoute: ProfileRoute,
   PremiumRoute: PremiumRoute,
