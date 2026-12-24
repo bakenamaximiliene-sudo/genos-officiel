@@ -1,8 +1,9 @@
 import { FileButton } from "@/components/genos/file-button";
+import { MediaPrepublishEditor } from "@/components/genos/media-prepublish-editor";
 import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Upload, LoaderCircle } from "lucide-react";
+import { Upload, LoaderCircle, SlidersHorizontal } from "lucide-react";
 import { Shell, PageHeading, seo } from "@/components/genos/ui";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
@@ -36,6 +37,8 @@ function Publish() {
   const [description, setDescription] = useState("");
   const [short, setShort] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [audioCredits, setAudioCredits] = useState<string[]>([]);
   const [error, setError] = useState("");
   const isLongVideo = Boolean(file?.type.startsWith("video/") && !short);
 
@@ -96,9 +99,12 @@ function Publish() {
         : short
           ? "short"
           : "video";
+      const creditedDescription = audioCredits.length
+        ? `${description.trim()}\\n\\nCrédits audio : ${audioCredits.join(" ; ")}`
+        : description;
       const fields = publicationFields(
         title,
-        description,
+        creditedDescription,
         type,
         url,
         posterUrl,
@@ -159,7 +165,7 @@ function Publish() {
                 <Upload />
                 Photo ou vidéo
               </span>
-              <FileButton required variant="default" label={tr("Ajouter une photo ou une vidéo")} accept="image/*,video/*" onFile={(f) => { setFile(f); setBannerFile(null); setShort(false); }} />
+              <FileButton required variant="default" label={tr("Ajouter une photo ou une vidéo")} accept="image/*,video/*" onFile={(f) => { setFile(f); setBannerFile(null); setShort(false); setAudioCredits([]); setEditorOpen(Boolean(f?.type.startsWith("video/"))); }} />
             </label>
 
             {preview &&
