@@ -21,7 +21,7 @@ create index if not exists admin_dashboard_sessions_user_expiry_idx
 alter table public.admin_dashboard_credentials enable row level security;
 alter table public.admin_dashboard_sessions enable row level security;
 revoke all on table public.admin_dashboard_credentials from public, anon, authenticated;
-revoke all on table public.admin_dashboard_sessions from anon, authenticated;
+revoke all on table public.admin_dashboard_sessions from public, anon, authenticated;
 grant all on table public.admin_dashboard_credentials to service_role;
 grant all on table public.admin_dashboard_sessions to service_role;
 drop policy if exists admin_dashboard_credentials_deny_client_access on public.admin_dashboard_credentials;
