@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-genos-bot-secret",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-genos-bot-secret, x-genos-admin-session",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Content-Type": "application/json",
 };
@@ -29,7 +29,7 @@ async function sha256(value: string): Promise<string> {
 }
 async function authorize(req: Request, scheduled: boolean): Promise<boolean> {
   if (scheduled) {
-    const secret = req.headers.get("x-genos-bot-secret, x-genos-admin-session") ?? "";
+    const secret = req.headers.get("x-genos-bot-secret") ?? "";
     if (!secret) return false;
     const [settings] = await Promise.all([
       db.from("genos_content_bot_settings").select("cron_secret_hash").eq("id", true).maybeSingle(),
