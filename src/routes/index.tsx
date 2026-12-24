@@ -9,9 +9,6 @@ import { favoritesQuery, fetchContents, fetchPersonalizedContents, fetchHomeFeed
 import { CreatorFollowButton, SafetyTools } from "@/components/genos/social-tools";
 import { CommentsDialog, ContentLink } from "@/components/genos/content-tools";
 import { ContentSearchBar } from "@/components/genos/content-search";
-import { AAdsPlacement, useAdPlacementSettings } from "@/components/genos/aads-ad";
-import { SponsoredAd } from "@/components/genos/sponsored-ad";
-import { SponsoredMovieBoxShelf } from "@/components/genos/sponsored-movie-box";
 import { TvmazeHomeFeedInsert } from "@/components/genos/tvmaze-catalog";
 import { AnimeVoteBanner } from "@/components/genos/anime-vote-banner";
 import { translateContentType, useLanguage } from "@/lib/language";
@@ -110,8 +107,6 @@ function Home() {
           {categories.map((item) => <button key={item.id} type="button" role="tab" aria-selected={category === item.id} data-active={category === item.id} className="reference-tab" onClick={() => setCategory(item.id)}>{t(item.key)}</button>)}
         </nav>
 
-        <SponsoredMovieBoxShelf />
-        <AAdsPlacement placement="home" />
 
         {showShorts && <ContentShelf title={t("home.shorts")} items={shorts.data ?? []} loading={shorts.isLoading} error={shorts.isError} retry={() => void shorts.refetch()} kind="short" href="/shorts" />}
 
@@ -242,8 +237,6 @@ function ContentFeed({
   const { language, t } = useLanguage();
   const favorites = useQuery(favoritesQuery(user?.id ?? null));
   const queryClient = useQueryClient();
-  const adSettings = useAdPlacementSettings("feed");
-  const adFrequency = Math.max(1, adSettings.data?.frequency ?? 6);
   const [hiddenIds, setHiddenIds] = useState<number[]>([]);
   const [selectedPhoto, setSelectedPhoto] = useState<{ url: string; title: string } | null>(null);
   const visibleItems = items.filter((item) => !hiddenIds.includes(item.id));
@@ -332,7 +325,6 @@ function ContentFeed({
                 {discoverCreators && (index === 2 || (visibleItems.length < 3 && index === visibleItems.length - 1)) && (
                   <div className="reference-feed-discovery">{discoverCreators}</div>
                 )}
-                {(index + 1) % adFrequency === 0 && index < visibleItems.length - 1 && <SponsoredAd />}
               </Fragment>
             ))}
           </div>
