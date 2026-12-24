@@ -12,14 +12,14 @@ type Stats = {
 };
 const initialForm = { title: "", synopsis: "", media_url: "", source_url: "", poster_url: "", show_title: "", show_synopsis: "", license_name: "Licence de distribution écrite IFN", rights_evidence: "", attribution: "The Indie Film Network", target_box: "movie_box", genre: "Film indépendant", tvmaze_show_id: "", season_number: "", episode_number: "", duration_seconds: "" };
 
-export function AdminContentBot() {
+export function AdminContentBot({ adminToken }: { adminToken: string }) {
   const [stats, setStats] = useState<Stats | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [form, setForm] = useState(initialForm);
 
   const invoke = async (body: Record<string, unknown>) => {
-    const { data, error } = await supabase.functions.invoke("genos-content-bot", { body });
+    const { data, error } = await supabase.functions.invoke("genos-content-bot", { body, headers: { "x-genos-admin-session": adminToken } });
     if (error) throw error;
     if (data?.error) throw new Error(data.error);
     return data;

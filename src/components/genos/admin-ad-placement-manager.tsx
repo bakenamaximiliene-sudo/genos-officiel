@@ -25,7 +25,7 @@ const defaults: Placement[] = [
 const labels: Record<Placement["placement_key"],string> = {
   home:"Accueil",feed:"Fil d’actualité",shorts:"Shorts",moviebox:"Movie Box",video:"Pendant une vidéo",
 };
-export function AdminAdPlacementManager() {
+export function AdminAdPlacementManager({ adminToken }: { adminToken: string }) {
   const fetchSettings=useServerFn(getAdPlacementSettings);
   const saveSettings=useServerFn(saveAdPlacementSettings);
   const client=useQueryClient();
@@ -39,7 +39,7 @@ export function AdminAdPlacementManager() {
   async function save(){
     setSaving(true);
     try{
-      await saveSettings({data:rows});
+      await saveSettings({data:{rows,adminToken}});
       await client.invalidateQueries({queryKey:["genos-ad-placement-settings"]});
       await client.invalidateQueries({queryKey:["admin-ad-placement-settings"]});
       toast.success("Répartition publicitaire enregistrée.");

@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { CalendarDays, Trophy, WandSparkles } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { saveAdminAnimeVote } from "@/lib/admin.functions";
 import { searchJikanAnime, jikanPoster, jikanSummary } from "@/lib/jikan-api";
 
 function localInputDate(date: Date) {
@@ -13,7 +14,8 @@ function monthStart(value: string) {
 }
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export function AdminAnimeVoteSettings() {
+export function AdminAnimeVoteSettings({ adminToken }: { adminToken: string }) {
+  const saveVoteFn = useServerFn(saveAdminAnimeVote);
   const nextMonth = new Date();
   nextMonth.setDate(1);
   nextMonth.setMonth(nextMonth.getMonth() + 1);
@@ -48,7 +50,8 @@ export function AdminAnimeVoteSettings() {
       const resolvedLeftTagline = leftTagline.trim() || jikanSummary(leftAnime) || "";
       const resolvedRightTagline = rightTagline.trim() || jikanSummary(rightAnime) || "";
 
-      const { error } = await (supabase as any).rpc("admin_set_monthly_anime_vote", {
+      await saveVoteFn({ data: {
+        adminToken,
         p_month_key: month,
         p_left_name: leftName.trim(),
         p_left_image_url: resolvedLeftImage,
@@ -59,8 +62,7 @@ export function AdminAnimeVoteSettings() {
         p_starts_at: new Date(start).toISOString(),
         p_ends_at: new Date(end).toISOString(),
         p_results_at: new Date(results).toISOString(),
-      });
-      if (error) throw error;
+      } });
       setLeftImage(resolvedLeftImage);
       setRightImage(resolvedRightImage);
       setLeftTagline(resolvedLeftTagline);

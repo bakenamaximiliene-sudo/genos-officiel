@@ -1,27 +1,13 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { getAdminDashboardStatus, requireAdminDashboard } from '@/lib/admin-dashboard-security.functions';
 
-function isOfficialGenosAccount(claims: unknown) {
- if (!claims || typeof claims !== 'object') return false;
- const identity = claims as { email?: unknown; email_verified?: unknown };
- return typeof identity.email === 'string'
-  && identity.email.toLowerCase() === 'billongekengjosephmariedevaleu@gmail.com'
-  && identity.email_verified === true;
-}
-
-async function hasAdminAccess(context: { userId: string; claims: unknown }) {
- // Dashboard access is tied exclusively to the authenticated GENOS Official account.
- // The user's normal Supabase account password authenticates the session; no shared
- // dashboard password or client-side email check is used as an authorization control.
- return isOfficialGenosAccount(context.claims);
-}
-
-export const getAdminAccess=createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
- return {isAdmin: await hasAdminAccess(context)};
+export const getAdminAccess=createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).inputValidator((d:unknown)=>z.object({adminToken:z.string().min(32).max(128).optional()}).parse(d)).handler(async({data,context})=>{
+ return await getAdminDashboardStatus(context,data.adminToken);
 });
-export const adminOverview=createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
- if (!(await hasAdminAccess(context))) throw new Error('Accès administrateur refusé.');
+export const adminOverview=createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).inputValidator((d:unknown)=>z.object({adminToken:z.string().min(32).max(128)}).parse(d)).handler(async({data,context})=>{
+ await requireAdminDashboard(context,data.adminToken);
  const {supabaseAdmin:db}=await import('@/integrations/supabase/client.server');
  const [profiles,contents,reports,jobs,ai,restoreRequests,appeals]=await Promise.all([
  db.from('profiles').select('id,username,display_name,status,is_verified,is_official,suspension_reason').order('created_at',{ascending:false}).limit(100),
@@ -43,8 +29,8 @@ export const adminAction=createServerFn({method:'POST'}).middleware([requireSupa
  z.object({action:z.literal('contentStatus'),id:z.number().int(),value:z.enum(['published','rejected'])}),
  z.object({action:z.literal('resumeAI')}),
  z.object({action:z.literal('restoreProjectRequest'),requestId:z.string().uuid(),decision:z.enum(['approved','rejected'])}),
- z.object({action:z.literal('reviewAccountAppeal'),appealId:z.string().uuid(),decision:z.enum(['approved','rejected']),response:z.string().trim().max(1000).optional()})]).parse(d)).handler(async({data,context})=>{
- if (!(await hasAdminAccess(context))) throw new Error('Accès administrateur refusé.');
+ z.object({action:z.literal('reviewAccountAppeal'),appealId:z.string().uuid(),decision:z.enum(['approved','rejected']),response:z.string().trim().max(1000).optional()})]).and(z.object({adminToken:z.string().min(32).max(128)})).parse(d)).handler(async({data,context})=>{
+ await requireAdminDashboard(context,data.adminToken);
  const {supabaseAdmin:db}=await import('@/integrations/supabase/client.server');
  if(data.action==='reviewAccountAppeal'){
  const {data:appeal,error:appealError}=await db.from('account_appeals').select('id,user_id,status').eq('id',data.appealId).maybeSingle();
@@ -90,11 +76,27 @@ export const getAdPlacementSettings=createServerFn({method:'GET'}).handler(async
  return data??[];
 });
 
-export const saveAdPlacementSettings=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((d:unknown)=>adPlacementSchema.parse(d)).handler(async({data,context})=>{
- if (!(await hasAdminAccess(context))) throw new Error('Accès administrateur refusé.');
+export const saveAdPlacementSettings=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((d:unknown)=>z.object({rows:adPlacementSchema,adminToken:z.string().min(32).max(128)}).parse(d)).handler(async({data,context})=>{
+ await requireAdminDashboard(context,data.adminToken);
  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
  const db=supabaseAdmin as any;
- const {error:saveError}=await db.from('ad_placement_settings').upsert(data.map(item=>({...item,updated_at:new Date().toISOString()})),{onConflict:'placement_key'});
+ const {error:saveError}=await db.from('ad_placement_settings').upsert(data.rows.map(item=>({...item,updated_at:new Date().toISOString()})),{onConflict:'placement_key'});
  if(saveError)throw new Error('Enregistrement des emplacements publicitaires impossible.');
  return {ok:true};
+});
+
+export const saveAdminAnimeVote=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((d:unknown)=>z.object({
+ adminToken:z.string().min(32).max(128),
+ p_month_key:z.string().regex(/^\d{4}-\d{2}-01$/),
+ p_left_name:z.string().min(1).max(200),p_left_image_url:z.string().max(2000),p_left_tagline:z.string().max(2000),
+ p_right_name:z.string().min(1).max(200),p_right_image_url:z.string().max(2000),p_right_tagline:z.string().max(2000),
+ p_starts_at:z.string().datetime(),p_ends_at:z.string().datetime(),p_results_at:z.string().datetime(),
+}).parse(d)).handler(async({data,context})=>{
+ await requireAdminDashboard(context,data.adminToken);
+ const {adminToken,...params}=data;
+ const {data:result,error}=await (context.supabase as any).rpc('admin_set_monthly_anime_vote',{
+  ...params,p_admin_session_token:adminToken,
+ });
+ if(error)throw new Error(error.message||'Impossible d’enregistrer le duel.');
+ return {ok:true,id:result};
 });
