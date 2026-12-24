@@ -165,7 +165,7 @@ export function MediaPrepublishEditor({ file, onApply, onCancel }: { file: File;
       originalSource?.disconnect(); originalGain?.disconnect(); musicGain?.disconnect();
       if (musicSourceRef.current) { musicSourceRef.current.disconnect(); musicSourceRef.current.connect(audioContext.destination); }
       const extension = blob.type.includes("mp4") ? "mp4" : "webm";
-      const output = new File([blob], file.name.replace(/\\.[^.]+$/, "") + `-genos-edit.${extension}`, { type: blob.type });
+      const output = new File([blob], file.name.replace(/\.[^.]+$/, "") + `-genos-edit.${extension}`, { type: blob.type });
       setProgress(100);
       onApply(output, selected ? [selected.attribution + (selected.licenseUrl ? ` — ${selected.licenseUrl}` : "")] : []);
     } catch (cause) {
