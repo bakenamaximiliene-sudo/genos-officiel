@@ -87,7 +87,7 @@ export const saveAdPlacementSettings=createServerFn({method:'POST'}).middleware(
 
 export const saveAdminAnimeVote=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((d:unknown)=>z.object({
  adminToken:z.string().min(32).max(128),
- p_month_key:z.string().regex(/^\\d{4}-\\d{2}-01$/),
+ p_month_key:z.string().regex(/^\d{4}-\d{2}-01$/),
  p_left_name:z.string().min(1).max(200),p_left_image_url:z.string().max(2000),p_left_tagline:z.string().max(2000),
  p_right_name:z.string().min(1).max(200),p_right_image_url:z.string().max(2000),p_right_tagline:z.string().max(2000),
  p_starts_at:z.string().datetime(),p_ends_at:z.string().datetime(),p_results_at:z.string().datetime(),
