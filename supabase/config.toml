@@ -1,1 +1,4 @@
-project_id = "gpuztmpozxmdvzpmbijq"
+project_id = "slajonfkgihscfdvwqyy"
+
+[functions.genos-ip-country]
+verify_jwt = false
