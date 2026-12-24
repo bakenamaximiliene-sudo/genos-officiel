@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AudioLines, Check, ChevronLeft, LoaderCircle, Music2, Pause, Play, Search, Scissors, Type, Volume2, VolumeX, X } from "lucide-react";
+import { AudioLines, Check, ChevronLeft, LoaderCircle, Music2, Pause, Play, Search, Scissors, Type, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { searchMusicCatalog } from "@/lib/music-catalog.functions";
 
@@ -89,12 +89,14 @@ export function MediaPrepublishEditor({ file, onApply, onCancel }: { file: File;
     let stopTimer: ReturnType<typeof setTimeout> | null = null;
     try {
       video.pause();
-      video.currentTime = start;
-      await new Promise<void>((resolve, reject) => {
-        const done = () => { video.removeEventListener("seeked", done); resolve(); };
-        video.addEventListener("seeked", done, { once: true });
-        video.addEventListener("error", () => reject(new Error("Impossible de préparer la vidéo.")), { once: true });
-      });
+      if (Math.abs(video.currentTime - start) > 0.05) {
+        await new Promise<void>((resolve, reject) => {
+          const done = () => { video.removeEventListener("seeked", done); resolve(); };
+          video.addEventListener("seeked", done, { once: true });
+          video.addEventListener("error", () => reject(new Error("Impossible de préparer la vidéo.")), { once: true });
+          video.currentTime = start;
+        });
+      }
       const canvas = document.createElement("canvas");
       canvas.width = video.videoWidth || 1280;
       canvas.height = video.videoHeight || 720;
