@@ -198,6 +198,10 @@ type StudioContentRecord = {
   } | null;
 };
 
+export async function fetchHomeFeedSearchContents(args: ListArgs): Promise<ContentItem[]> {
+  return excludeOfficialFeedItems(await fetchContents(args));
+}
+
 export async function fetchHomeFeedContents(args: { type?: string | null; limit?: number; offset?: number }): Promise<ContentItem[]> {
   // Movie Box organic creations belong exclusively to Movie Box.
   // The home feed only loads social-feed content; paid/boosted placements
