@@ -1,17 +1,14 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, Bookmark, ChevronLeft, ChevronRight, Clapperboard, Eye, Film, Flame, Heart, Layers, MessageCircle, MoreHorizontal, Play, Rocket, Sparkles, Star, ThumbsUp, Tv } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Clapperboard, Film, Flame, Layers, Play, Sparkles, Star, Tv } from "lucide-react";
 import { ContentSearchBar } from "@/components/genos/content-search";
 import { AnimeVoteBanner } from "@/components/genos/anime-vote-banner";
-import { CommentsDialog, ContentLink } from "@/components/genos/content-tools";
-import { SafetyTools } from "@/components/genos/social-tools";
+import { ContentLink } from "@/components/genos/content-tools";
 import { Avatar, QueryError, Shell, Skeletons, Verified, seo } from "@/components/genos/ui";
 import { useAuth } from "@/hooks/use-auth";
-import { myProfileQuery } from "@/lib/genos-api";
 import { translateContentType, useLanguage } from "@/lib/language";
-import { toast } from "sonner";
-import { favoritesQuery, fetchMovieBoxHighlights, fetchPersonalizedContents, fetchStudioContents, recordRecommendationEvent, likedContentIdsQuery, toggleFavorite, toggleLike, type ListArgs, type ContentItem, type MovieBoxHighlight } from "@/lib/social-api";
+import { fetchMovieBoxHighlights, fetchPersonalizedContents, fetchStudioContents, recordRecommendationEvent, type ListArgs, type ContentItem, type MovieBoxHighlight } from "@/lib/social-api";
 
 export const Route = createFileRoute("/movie-box")({
   head: () => seo("Movie Box — GENOS", "Films, séries et créations publiées avec GENOS Studio."),
@@ -103,9 +100,6 @@ function MovieBox() {
     nodes.forEach((node) => observer.observe(node));
     return () => observer.disconnect();
   }, [items]);
-  const profile = useQuery(myProfileQuery(viewer));
-  const favorites = useQuery(favoritesQuery(viewer));
-  const likedContentIds = useQuery(likedContentIdsQuery(profile.data?.id ?? null, items.map((item) => item.id), viewer));
   const featureQuery = useQuery({
     queryKey: ["movie-box-highlights", category, searchQuery, viewer],
     queryFn: () => fetchMovieBoxHighlights({ ...selected.filter, query: searchQuery || null }),
@@ -210,19 +204,14 @@ function MovieBox() {
           <div className="reference-section-heading reference-feed-heading">
             <div><h2><Clapperboard />{searchQuery ? t("search.contentLabel") : t("movie.latest")}</h2></div>
           </div>
-          {searchQuery ? <>{catalog.isLoading ? <Skeletons count={4} /> : catalog.isError ? <QueryError retry={() => void catalog.refetch()} /> : <div className="movie-box-feed">{feedItems.map((item) => <MovieBoxPost key={item.id} item={item} liked={likedContentIds.data?.includes(item.id) ?? false} saved={favorites.data?.includes(item.id) ?? false} hasProfile={Boolean(profile.data)} profileId={profile.data?.id ?? null} />)}</div>}</> : catalog.isLoading ? <Skeletons count={4} /> : catalog.isError ? (
+          {searchQuery ? <>{catalog.isLoading ? <Skeletons count={4} /> : catalog.isError ? <QueryError retry={() => void catalog.refetch()} /> : <div className="movie-box-feed">{feedItems.map((item) => <MovieBoxPost key={item.id} item={item} />)}</div>}</> : catalog.isLoading ? <Skeletons count={4} /> : catalog.isError ? (
             <QueryError retry={() => void catalog.refetch()} />
           ) : items.length ? (
             <>
               <div className="movie-box-feed">
                 {feedItems.map((item, index) => (
                   <Fragment key={item.id}>
-                    <MovieBoxPost
-                      item={item}
-                      liked={likedContentIds.data?.includes(item.id) ?? false}
-                      saved={favorites.data?.includes(item.id) ?? false}
-                      hasProfile={Boolean(profile.data)} profileId={profile.data?.id ?? null}
-                    />
+                    <MovieBoxPost item={item} />
                   </Fragment>
                 ))}
               </div>
@@ -276,7 +265,7 @@ function MovieBoxFeedPoster({ item, language }: { item: ContentItem; language: "
   );
 }
 
-function MovieBoxPost({ item, liked, saved, hasProfile, profileId }: { item: ContentItem; liked: boolean; saved: boolean; hasProfile: boolean; profileId: number | null }) {
+function MovieBoxPost({ item }: { item: ContentItem }) {
   const { language } = useLanguage();
   return (
     <article className="reference-feed-card movie-box-post-card overflow-hidden" data-moviebox-content={item.id}>
@@ -290,98 +279,6 @@ function MovieBoxPost({ item, liked, saved, hasProfile, profileId }: { item: Con
       </ContentLink>
     </article>
   );
-}
-
-function MovieBoxPostActions({ item, likedInitially, savedInitially, hasProfile }: { item: ContentItem; likedInitially: boolean; savedInitially: boolean; hasProfile: boolean }) {
-  const { user } = useAuth();
-  const { language, t } = useLanguage();
-  const queryClient = useQueryClient();
-  const [liked, setLiked] = useState(likedInitially);
-  const [saved, setSaved] = useState(savedInitially);
-  const [commentsOpen, setCommentsOpen] = useState(false);
-
-  useEffect(() => setLiked(likedInitially), [item.id, likedInitially]);
-  useEffect(() => setSaved(savedInitially), [item.id, savedInitially]);
-
-  async function onToggleLike() {
-    if (!user || !hasProfile) return;
-    const next = !liked;
-    setLiked(next);
-    try {
-      await toggleLike(item.id, liked);
-      if (next) await recordRecommendationEvent(item.id, "moviebox", "like").catch(() => undefined);
-      await queryClient.invalidateQueries({ queryKey: ["personalized-contents"] });
-      await queryClient.invalidateQueries({ queryKey: ["liked-content-ids"] });
-      await queryClient.invalidateQueries({ queryKey: ["movie-box-highlights"] });
-    } catch (error) {
-      setLiked(!next);
-      toast.error(error instanceof Error ? error.message : (language === "fr" ? "Action impossible." : "Action failed."));
-    }
-  }
-
-  async function onToggleSaved() {
-    if (!user || !hasProfile) return;
-    const next = !saved;
-    setSaved(next);
-    try {
-      await toggleFavorite(user.id, item.id, saved);
-      if (!saved) await recordRecommendationEvent(item.id, "moviebox", "favorite").catch(() => undefined);
-      await queryClient.invalidateQueries({ queryKey: ["personalized-contents"] });
-      await queryClient.invalidateQueries({ queryKey: ["favorites", user.id] });
-    } catch (error) {
-      setSaved(!next);
-      toast.error(error instanceof Error ? error.message : (language === "fr" ? "Enregistrement impossible." : "Could not save."));
-    }
-  }
-
-  const likeLabel = liked ? (language === "fr" ? "Retirer le J’aime" : "Remove like") : (language === "fr" ? "J’aime" : "Like");
-  const commentLabel = language === "fr" ? "Commentaires" : "Comments";
-  const saveLabel = saved ? (language === "fr" ? "Retirer des favoris" : "Remove from saved") : (language === "fr" ? "Enregistrer" : "Save");
-  const moreLabel = language === "fr" ? "Plus d’options" : "More options";
-  const accountPath = user ? "/profile" : "/sign-in";
-  const accountLabel = user ? (language === "fr" ? "Créer un profil GENOS" : "Create a GENOS profile") : t("header.signIn");
-
-  return (
-    <>
-      <div className="reference-feed-actions" aria-label={language === "fr" ? "Actions de la publication" : "Post actions"}>
-        {user && hasProfile ? (
-          <button type="button" className="reference-feed-action" onClick={() => void onToggleLike()} aria-label={likeLabel} title={likeLabel} aria-pressed={liked}>
-            <ThumbsUp size={20} fill={liked ? "currentColor" : "none"} />
-          </button>
-        ) : (
-          <Link to={accountPath} className="reference-feed-action" aria-label={accountLabel} title={accountLabel}><ThumbsUp size={20} /></Link>
-        )}
-        <button type="button" className="reference-feed-action" onClick={() => setCommentsOpen(true)} aria-label={commentLabel} title={commentLabel}>
-          <MessageCircle size={20} />
-        </button>
-        {user && hasProfile ? (
-          <button type="button" className="reference-feed-action" onClick={() => void onToggleSaved()} aria-label={saveLabel} title={saveLabel} aria-pressed={saved}>
-            <Bookmark size={20} fill={saved ? "currentColor" : "none"} />
-          </button>
-        ) : (
-          <Link to={accountPath} className="reference-feed-action" aria-label={accountLabel} title={accountLabel}><Bookmark size={20} /></Link>
-        )}
-        <details className="reference-feed-more">
-          <summary className="reference-feed-action" aria-label={moreLabel} title={moreLabel}><MoreHorizontal size={22} /></summary>
-          <div className="reference-feed-more-menu">
-            {user && hasProfile ? <SafetyTools contentId={item.id} /> : <Link to={accountPath}>{accountLabel}</Link>}
-          </div>
-        </details>
-      </div>
-      <CommentsDialog id={item.id} title={item.title} open={commentsOpen} onOpenChange={setCommentsOpen} />
-    </>
-  );
-}
-
-function formatCompact(value: number, language: "fr" | "en") {
-  return new Intl.NumberFormat(language === "fr" ? "fr-FR" : "en-US", { notation: "compact", maximumFractionDigits: 1 }).format(value);
-}
-
-function formatMovieBoxMeta(item: ContentItem, language: "fr" | "en") {
-  const count = new Intl.NumberFormat(language === "fr" ? "fr-FR" : "en-US", { notation: "compact", maximumFractionDigits: 1 }).format(item.viewsCount);
-  const views = language === "fr" ? "vues" : "views";
-  const time = formatMovieBoxRelativeTime(item.publishedAt, language);
-  return `${count} ${views}${time ? ` · ${time}` : ""}`;
 }
 
 function formatMovieBoxRelativeTime(value: string | null, language: "fr" | "en") {
