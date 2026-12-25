@@ -125,26 +125,32 @@ function OfficialBox() {
 
         {catalog.isLoading ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{Array.from({length:8},(_,i)=><div key={i} className="aspect-[2/3] animate-pulse rounded-2xl bg-white/5"/>)}</div>
           : catalog.isError ? <div role="alert" className="rounded-2xl border border-red-500/20 bg-red-500/5 p-5 text-sm text-red-200">Le catalogue Box officiel n’a pas pu charger. Réessayez dans un instant.<button type="button" onClick={() => void catalog.refetch()} className="ml-3 underline">Réessayer</button></div>
-          : contents.length ? <div className="grid grid-cols-2 gap-4">
+          : contents.length ? <div className="movie-box-feed">
             {contents.map(content => {
               const contentEpisodes = episodes.filter(episode => episode.content_id === content.id);
               const seasons = Array.from(new Set(contentEpisodes.map(episode => episode.season_number ?? 1))).sort((a,b)=>a-b);
-              return <article key={content.id} className="overflow-hidden rounded-2xl border border-white/10 bg-[#11101b]">
-                <div className="relative aspect-[2/3] bg-white/5">
-                  {content.poster_path || content.image_url ? <img src={content.poster_path || content.image_url || ""} alt="" loading="lazy" className="h-full w-full object-cover"/> : <div className="flex h-full items-center justify-center text-slate-600"><Tv size={36}/></div>}
-                  <span className="absolute bottom-2 left-2 rounded-full bg-black/75 px-2.5 py-1 text-[10px] font-semibold text-violet-200">{content.genre || "Programme"}</span>
-                </div>
-                <div className="space-y-3 p-3">
-                  <div><h2 className="line-clamp-2 text-sm font-bold">{content.title}</h2><p className="mt-1 line-clamp-3 text-xs leading-5 text-slate-400">{content.synopsis || "Description non disponible."}</p></div>
-                  {content.playback_url && <button type="button" onClick={() => setPlaying({url:content.playback_url!,title:content.title})} className="flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-3 py-2 text-xs font-bold"><Play size={14}/>Regarder</button>}
-                  {contentEpisodes.length > 0 && <div className="space-y-3">
-                    <p className="text-xs font-semibold text-violet-200">{seasons.length} saison(s) · {contentEpisodes.length} épisode(s)</p>
+              return <article key={content.id} className="reference-feed-card movie-box-post-card overflow-hidden">
+                <button type="button" onClick={() => content.playback_url && setPlaying({url:content.playback_url,title:content.title})} className="reference-feed-post-link block w-full text-left">
+                  <div className="reference-feed-media relative aspect-[2/3] w-full overflow-hidden bg-black">
+                    {content.poster_path || content.image_url ? <img src={content.poster_path || content.image_url || ""} alt={content.title} loading="lazy" decoding="async" className="h-full w-full object-contain"/> : <div className="grid h-full w-full place-items-center bg-gradient-to-br from-[#31145e] via-[#17102b] to-[#08070d] text-violet-300/80"><Tv size={40}/></div>}
+                    <span className="absolute bottom-2 left-2 rounded-full bg-black/80 px-2.5 py-1 text-[10px] font-semibold text-violet-200">{content.genre || "Programme"}</span>
+                    {content.playback_url && <span className="absolute inset-0 grid place-items-center"><span className="grid h-12 w-12 place-items-center rounded-full bg-black/70 text-white"><Play size={20} fill="currentColor"/></span></span>}
+                  </div>
+                  <div className="reference-feed-copy px-2 py-2">
+                    <h2 className="line-clamp-2 text-sm font-semibold leading-snug">{content.title}</h2>
+                    <p className="mt-1 line-clamp-2 text-[11px] leading-4 text-slate-400">{content.synopsis || "Description non disponible."}</p>
+                    {contentEpisodes.length > 0 && <p className="mt-2 text-[10px] font-semibold text-violet-300">{seasons.length} saison(s) · {contentEpisodes.length} épisode(s)</p>}
+                  </div>
+                </button>
+                {contentEpisodes.length > 0 && <details className="border-t border-white/10 px-2 py-2">
+                  <summary className="cursor-pointer text-[11px] font-semibold text-violet-200">Voir les saisons et épisodes</summary>
+                  <div className="mt-3 space-y-3">
                     {seasons.map(season => <div key={season} className="space-y-1.5">
                       <p className="text-[11px] font-bold text-slate-300">Saison {season}</p>
                       {contentEpisodes.filter(episode => (episode.season_number ?? 1) === season).map(episode => <button key={episode.id} type="button" onClick={() => setPlaying({url:episode.playback_url,title:`${content.title} · S${season}E${episode.number} · ${episode.title}`})} className="flex w-full items-center justify-between gap-2 rounded-lg bg-white/5 px-2.5 py-2 text-left text-[11px] hover:bg-violet-500/15"><span className="min-w-0 truncate">E{episode.number} · {episode.title}</span><Play size={12} className="shrink-0 text-violet-300"/></button>)}
                     </div>)}
-                  </div>}
-                </div>
+                  </div>
+                </details>}
               </article>;
             })}
           </div>
