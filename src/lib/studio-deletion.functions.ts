@@ -1,16 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { isOfficialGenosAccount } from "@/lib/admin-dashboard-security.functions";
 
 async function adminDb() {
   return (await import("@/integrations/supabase/client.server")).supabaseAdmin as any;
 }
 
-function isOfficialAdmin(claims: unknown) {
-  if (!claims || typeof claims !== "object") return false;
-  const c = claims as { email?: unknown; email_verified?: unknown };
-  return typeof c.email === "string" && c.email.toLowerCase() === "billongekengjosephmariedevaleu@gmail.com" && c.email_verified === true;
-}
 
 export const deleteStudioProject = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -70,7 +66,7 @@ export const reviewStudioProjectRestore = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ requestId: z.string().uuid(), decision: z.enum(["approved", "rejected"]), note: z.string().max(1000).optional() }).parse(d))
   .handler(async ({ data, context }) => {
-    if (!isOfficialAdmin(context.claims)) throw new Error("Accès administrateur refusé.");
+    if (!(await isOfficialGenosAccount({ userId: context.userId, claims: context.claims }))) throw new Error("Accès administrateur refusé.");
     const db = await adminDb();
     const { data: request, error } = await db.from("studio_project_restore_requests").select("id,project_id,status").eq("id", data.requestId).maybeSingle();
     if (error || !request || request.status !== "pending") throw new Error("Demande introuvable ou déjà traitée.");
