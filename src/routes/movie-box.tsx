@@ -1,13 +1,13 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { ArrowRight, ChevronLeft, ChevronRight, Clapperboard, Film, Flame, Layers, Play, Sparkles, Star, Tv } from "lucide-react";
 import { ContentSearchBar } from "@/components/genos/content-search";
 import { AnimeVoteBanner } from "@/components/genos/anime-vote-banner";
 import { ContentLink } from "@/components/genos/content-tools";
-import { Avatar, QueryError, Shell, Skeletons, Verified, seo } from "@/components/genos/ui";
+import { QueryError, Shell, Skeletons, seo } from "@/components/genos/ui";
 import { useAuth } from "@/hooks/use-auth";
-import { translateContentType, useLanguage } from "@/lib/language";
+import { useLanguage } from "@/lib/language";
 import { fetchMovieBoxHighlights, fetchPersonalizedContents, fetchStudioContents, recordRecommendationEvent, type ListArgs, type ContentItem, type MovieBoxHighlight } from "@/lib/social-api";
 
 export const Route = createFileRoute("/movie-box")({
@@ -279,19 +279,5 @@ function MovieBoxPost({ item }: { item: ContentItem }) {
       </ContentLink>
     </article>
   );
-}
-
-function formatMovieBoxRelativeTime(value: string | null, language: "fr" | "en") {
-  if (!value) return "";
-  const timestamp = new Date(value).getTime();
-  if (!Number.isFinite(timestamp)) return "";
-  const seconds = Math.max(1, Math.round((Date.now() - timestamp) / 1000));
-  const units: [number, Intl.RelativeTimeFormatUnit][] = [[60, "second"], [60, "minute"], [24, "hour"], [7, "day"], [4.345, "week"], [12, "month"], [Number.POSITIVE_INFINITY, "year"]];
-  let amount = seconds;
-  for (const [limit, unit] of units) {
-    if (amount < limit || unit === "year") return new Intl.RelativeTimeFormat(language === "fr" ? "fr-FR" : "en-US", { numeric: "auto" }).format(-Math.round(amount), unit);
-    amount /= limit;
-  }
-  return "";
 }
 
