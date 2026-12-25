@@ -123,7 +123,7 @@ function OfficialBox() {
           <video key={playing.url} src={playing.url} controls autoPlay playsInline className="max-h-[65vh] w-full bg-black"/>
         </section>}
 
-        {catalog.isLoading ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{Array.from({length:8},(_,i)=><div key={i} className="aspect-[2/3] animate-pulse rounded-2xl bg-white/5"/>)}</div>
+        {catalog.isLoading ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{Array.from({length:8},(_,i)=><div key={i} className="aspect-[5/8] animate-pulse rounded-2xl bg-white/5"/>)}</div>
           : catalog.isError ? <div role="alert" className="rounded-2xl border border-red-500/20 bg-red-500/5 p-5 text-sm text-red-200">Le catalogue Box officiel n’a pas pu charger. Réessayez dans un instant.<button type="button" onClick={() => void catalog.refetch()} className="ml-3 underline">Réessayer</button></div>
           : contents.length ? <div className="movie-box-feed">
             {contents.map(content => {
@@ -131,7 +131,7 @@ function OfficialBox() {
               const seasons = Array.from(new Set(contentEpisodes.map(episode => episode.season_number ?? 1))).sort((a,b)=>a-b);
               return <article key={content.id} className="reference-feed-card movie-box-post-card overflow-hidden">
                 <button type="button" onClick={() => content.playback_url && setPlaying({url:content.playback_url,title:content.title})} className="reference-feed-post-link block w-full text-left">
-                  <div className="reference-feed-media relative aspect-[2/3] w-full overflow-hidden bg-black">
+                  <div className="reference-feed-media relative aspect-[5/8] w-full overflow-hidden bg-black">
                     {content.poster_path || content.image_url ? <img src={content.poster_path || content.image_url || ""} alt={content.title} loading="lazy" decoding="async" className="h-full w-full object-contain"/> : <div className="grid h-full w-full place-items-center bg-gradient-to-br from-[#31145e] via-[#17102b] to-[#08070d] text-violet-300/80"><Tv size={40}/></div>}
                     <span className="absolute bottom-2 left-2 rounded-full bg-black/80 px-2.5 py-1 text-[10px] font-semibold text-violet-200">{content.genre || "Programme"}</span>
                     {content.playback_url && <span className="absolute inset-0 grid place-items-center"><span className="grid h-12 w-12 place-items-center rounded-full bg-black/70 text-white"><Play size={20} fill="currentColor"/></span></span>}
