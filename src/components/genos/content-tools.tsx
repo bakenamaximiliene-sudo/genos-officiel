@@ -60,7 +60,7 @@ export function CommentsDialog({id,title,open,onOpenChange}:{id:number;title:str
   <Dialog open={open} onOpenChange={onOpenChange}>
    <DialogContent className="genos-comments-sheet">
     <DialogTitle className="sr-only">Commentaires · {title}</DialogTitle>
-    <Comments id={id} mode="sheet" enabled={open} />
+    <Comments id={id} mode="sheet" />
    </DialogContent>
   </Dialog>
  );
@@ -74,7 +74,7 @@ export function ResponsiveComments({id}:{id:number;title:string}) {
  );
 }
 
-export function Comments({id,mode='embedded',enabled=true}:{id:number;mode?:'embedded'|'sheet'|'compact';enabled?:boolean}) {
+export function Comments({id,mode='embedded'}:{id:number;mode?:'embedded'|'sheet'|'compact'}) {
  const isSheet=mode==='sheet';
  const isCompact=mode==='compact';
  // The persistent Shorts composer is only an input bar. Do not fetch the full
