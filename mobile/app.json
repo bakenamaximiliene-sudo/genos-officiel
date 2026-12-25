@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "GENOS",
+    "slug": "genos-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "backgroundColor": "#09070F"
+    },
+    "scheme": "genos",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.genos.officiel",
+      "versionCode": 1
+    },
+    "plugins": [
+      "expo-secure-store"
+    ]
+  }
+}
