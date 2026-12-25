@@ -1,14 +1,15 @@
 import { useEffect, useState, useRef, type FormEvent, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Heart, Bookmark, Play, Pause, Volume2, VolumeX, Maximize2, Send } from 'lucide-react';
+import { Heart, Bookmark, Play, Pause, Volume2, VolumeX, Maximize2, Send, Trash2, MessageCircle, BadgeCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
 import { myProfileQuery, recordContentView } from '@/lib/genos-api';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import { contentsQuery, addComment, toggleLike, toggleFavorite, saveProgress, favoritesQuery, historyQuery, recordRecommendationEvent, type ContentItem } from '@/lib/social-api';
+import { contentsQuery, addComment, commentsQuery, deleteComment, toggleLike, toggleFavorite, saveProgress, favoritesQuery, historyQuery, recordRecommendationEvent, type ContentItem } from '@/lib/social-api';
 import { ShareButton, SafetyTools } from './social-tools';
+import { Avatar } from '@/components/genos/ui';
 import { syncViewCount } from '@/lib/view-counts';
 import './shorts-feed.css';
 import './movie-box-intro.css';
@@ -60,10 +61,71 @@ export function CommentsDialog({id,title,open,onOpenChange}:{id:number;title:str
   <Dialog open={open} onOpenChange={onOpenChange}>
    <DialogContent className="genos-comments-sheet">
     <DialogTitle className="sr-only">Commentaires · {title}</DialogTitle>
-    <Comments id={id} mode="sheet" />
+    <div className="genos-comments-layout">
+     <CommentsList id={id} enabled={open} />
+     <Comments id={id} mode="sheet" />
+    </div>
    </DialogContent>
   </Dialog>
  );
+}
+
+function CommentsList({id,enabled}:{id:number;enabled:boolean}) {
+ const {user}=useAuth();
+ const mine=useQuery(myProfileQuery(user?.id??null));
+ const client=useQueryClient();
+ const query=useQuery(commentsQuery(id,enabled));
+ const [deleting,setDeleting]=useState<number|null>(null);
+ async function removeComment(commentId:number) {
+  setDeleting(commentId);
+  try {
+   await deleteComment(commentId);
+   await client.invalidateQueries({queryKey:["comments",id]});
+   toast.success("Commentaire supprimé.");
+  } catch(error) {
+   toast.error(error instanceof Error?error.message:"Suppression impossible.");
+  } finally {
+   setDeleting(null);
+  }
+ }
+ const comments=query.data??[];
+ return (
+  <section className="genos-comments-list" aria-label="Liste des commentaires">
+   <header className="genos-comments-list__header">
+    <div><MessageCircle size={19}/><h2>Commentaires</h2></div>
+    <span>{comments.length}</span>
+   </header>
+   {query.isPending ? <p className="genos-comments-list__state">Chargement des commentaires…</p>
+    : query.isError ? <p className="genos-comments-list__state" role="alert">Impossible de charger les commentaires. Réessayez.</p>
+    : comments.length===0 ? <div className="genos-comments-list__empty"><MessageCircle size={30}/><strong>Aucun commentaire pour le moment</strong><span>Soyez le premier à réagir à cette vidéo.</span></div>
+    : <div className="genos-comments-list__items">
+      {comments.map(comment=>(
+       <article className="genos-comment" key={comment.id}>
+        <Avatar name={comment.author?.display_name??comment.author?.username??"Utilisateur"} url={comment.author?.avatar_url??null}/>
+        <div className="genos-comment__content">
+         <div className="genos-comment__meta">
+          <Link to="/@{$username}" params={{username:comment.author?.username??""}}>{comment.author?.display_name??comment.author?.username??"Utilisateur"}</Link>
+          {comment.author?.is_verified&&<BadgeCheck size={14} className="genos-comment__verified" aria-label="Compte vérifié"/>}
+          <time dateTime={comment.created_at}>{formatCommentTime(comment.created_at)}</time>
+         </div>
+         <p>{comment.body}</p>
+        </div>
+        {user&&mine.data?.id===comment.profile_id&&<button type="button" className="genos-comment__delete" disabled={deleting===comment.id} onClick={()=>void removeComment(comment.id)} aria-label="Supprimer mon commentaire"><Trash2 size={16}/></button>}
+       </article>
+      ))}
+     </div>}
+  </section>
+ );
+}
+
+function formatCommentTime(value:string) {
+ const date=new Date(value);
+ if(Number.isNaN(date.getTime()))return "";
+ const elapsed=Math.max(0,Date.now()-date.getTime());
+ if(elapsed<60_000)return "à l’instant";
+ if(elapsed<3_600_000)return `il y a ${Math.floor(elapsed/60_000)} min`;
+ if(elapsed<86_400_000)return `il y a ${Math.floor(elapsed/3_600_000)} h`;
+ return new Intl.DateTimeFormat("fr-FR",{day:"numeric",month:"short"}).format(date);
 }
 
 export function ResponsiveComments({id}:{id:number;title:string}) {
