@@ -155,6 +155,7 @@ export const changeAdminDashboardPassword = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => z.object({
     token: z.string().min(32).max(128),
+    rememberMe: z.boolean().optional().default(false),
     currentPassword: z.string().min(1).max(128),
     newPassword: passwordInput,
     confirmation: passwordInput,
@@ -174,5 +175,5 @@ export const changeAdminDashboardPassword = createServerFn({ method: 'POST' })
     if (error) throw new Error('Modification du mot de passe impossible.');
     await db.from('admin_dashboard_sessions').update({ revoked_at: new Date().toISOString() })
       .eq('user_id', context.userId).is('revoked_at', null);
-    return { token: await issueSession(context.userId) };
+    return { token: await issueSession(context.userId, data.rememberMe) };
   });
