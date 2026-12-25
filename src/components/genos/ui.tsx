@@ -58,7 +58,7 @@ function Header({ reference = false }: { reference?: boolean }) {
   const { language, setLanguage, t } = useLanguage();
   const mine = useQuery(myProfileQuery(user?.id ?? null));
   const adminAccessFn = useServerFn(getAdminAccess);
-  const adminAccess = useQuery({ queryKey: ["admin-access", user?.id], enabled: reference && Boolean(user), queryFn: () => adminAccessFn(), retry: false });
+  const adminAccess = useQuery({ queryKey: ["admin-access", user?.id], enabled: reference && Boolean(user), queryFn: () => adminAccessFn({ data: {} }), retry: false });
   const [menuOpen, setMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
