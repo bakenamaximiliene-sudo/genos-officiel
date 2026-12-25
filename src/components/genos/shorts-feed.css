@@ -1411,3 +1411,9 @@
   .shorts-reel__comment-strip { padding-inline: 1rem; }
   .shorts-reel__caption { bottom: 5.2rem; }
 }
+
+
+/* GENOS: le bandeau de rédaction reste visible dans les Shorts, sans afficher la liste des commentaires. */
+.comments-panel--compact > .comments-panel__header,
+.comments-panel--compact > .comments-panel__list { display: none !important; }
+.comments-panel--compact { gap: 0; }
