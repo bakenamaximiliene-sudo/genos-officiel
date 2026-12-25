@@ -76,14 +76,16 @@ export function ResponsiveComments({id}:{id:number;title:string}) {
 }
 
 export function Comments({id,mode='embedded',enabled=true}:{id:number;mode?:'embedded'|'sheet'|'compact';enabled?:boolean}) {
- const q=useQuery(commentsQuery(id,enabled));
+ const isSheet=mode==='sheet';
+ const isCompact=mode==='compact';
+ // The persistent Shorts composer is only an input bar. Do not fetch the full
+ // comment history for every reel mounted in the feed; load it in the sheet.
+ const q=useQuery(commentsQuery(id,enabled && !isCompact));
  const {user}=useAuth();
  const mine=useQuery(myProfileQuery(user?.id??null));
  const client=useQueryClient();
  const [body,setBody]=useState('');
  const [busy,setBusy]=useState(false);
- const isSheet=mode==='sheet';
- const isCompact=mode==='compact';
  function addQuickReaction(emoji:string) { setBody((value)=>`${value}${emoji}`); }
 
  async function submitComment(event:FormEvent<HTMLFormElement>) {
