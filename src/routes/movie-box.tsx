@@ -263,7 +263,7 @@ function MovieBoxFeedPoster({ item, language }: { item: ContentItem; language: "
   const [failed, setFailed] = useState(false);
   const poster = item.posterUrl || item.imageUrl;
   if (poster && !failed) {
-    return <img src={poster} alt={item.title} loading="lazy" decoding="async" onError={() => setFailed(true)} className="h-full w-full object-cover" />;
+    return <img src={poster} alt={item.title} loading="lazy" decoding="async" onError={() => setFailed(true)} className="h-full w-full object-contain" />;
   }
   return (
     <div className="reference-media-placeholder relative flex h-full w-full flex-col items-center justify-end overflow-hidden bg-gradient-to-br from-[#31145e] via-[#17102b] to-[#08070d] p-4 text-center" role="img" aria-label={item.title}>
@@ -279,33 +279,15 @@ function MovieBoxFeedPoster({ item, language }: { item: ContentItem; language: "
 function MovieBoxPost({ item, liked, saved, hasProfile, profileId }: { item: ContentItem; liked: boolean; saved: boolean; hasProfile: boolean; profileId: number | null }) {
   const { language } = useLanguage();
   return (
-    <article className="reference-feed-card movie-box-post-card" data-moviebox-content={item.id}>
-      <ContentLink item={item} className="reference-feed-post-link">
-        <div className="reference-feed-media">
+    <article className="reference-feed-card movie-box-post-card overflow-hidden" data-moviebox-content={item.id}>
+      <ContentLink item={item} className="reference-feed-post-link block">
+        <div className="reference-feed-media relative aspect-[2/3] w-full overflow-hidden bg-black">
           <MovieBoxFeedPoster item={item} language={language} />
-          {item.playbackUrl && <span className="pointer-events-none absolute inset-0 grid place-items-center bg-black/10"><span className="grid h-11 w-11 place-items-center rounded-full border border-white/70 bg-black/60 text-white shadow-lg"><Play size={20} fill="currentColor" /></span></span>}
-          <span className="movie-box-type-badge">{translateContentType(item.contentType, language)}</span>
         </div>
-        <div className="reference-feed-copy">
-          <h3>{item.title}</h3>
-          {item.synopsis && <p className="reference-feed-synopsis">{item.synopsis}</p>}
+        <div className="reference-feed-copy px-2 py-2">
+          <h3 className="line-clamp-2 text-sm font-semibold leading-snug">{item.title}</h3>
         </div>
       </ContentLink>
-      <div className="reference-feed-meta">
-        <Link to="/@{$username}" params={{ username: item.creatorUsername }} className="reference-feed-creator">
-          <span className="reference-feed-avatar"><Avatar name={item.creatorName} url={item.creatorAvatar} /></span>
-          <span className="reference-feed-creator-copy">
-            <strong>{item.creatorName}{item.creatorVerified && <Verified />}</strong>
-            <span>{formatMovieBoxMeta(item, language)}</span>
-          </span>
-        </Link>
-        <MovieBoxPostActions item={item} likedInitially={liked} savedInitially={saved} hasProfile={hasProfile} />\n        {profileId !== null && Number(profileId) === Number(item.creatorId) && <a href={`/boost/${item.id}`} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-violet-300/35 bg-violet-500/15 px-4 py-2 text-xs font-bold text-violet-100 shadow-sm shadow-violet-950/30 hover:bg-violet-500/25"><Rocket size={14} />GENOS Boost</a>}
-      </div>
-      <div className="flex flex-wrap items-center gap-4 px-3 pb-3 text-xs text-muted-foreground" aria-live="polite" aria-label={language === "fr" ? "Statistiques de la publication" : "Post statistics"}>
-        <span className="inline-flex items-center gap-1.5"><Eye size={14} />{formatCompact(item.viewsCount, language)} {language === "fr" ? "vues" : "views"}</span>
-        <span className="inline-flex items-center gap-1.5"><Heart size={14} />{formatCompact(item.likesCount, language)} {language === "fr" ? "J’aime" : "likes"}</span>
-        <span className="inline-flex items-center gap-1.5"><MessageCircle size={14} />{formatCompact(item.commentsCount, language)} {language === "fr" ? "commentaires" : "comments"}</span>
-      </div>
     </article>
   );
 }
