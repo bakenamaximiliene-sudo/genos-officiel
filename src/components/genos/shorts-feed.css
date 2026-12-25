@@ -1417,3 +1417,8 @@
 .comments-panel--compact > .comments-panel__header,
 .comments-panel--compact > .comments-panel__list { display: none !important; }
 .comments-panel--compact { gap: 0; }
+
+/* Sur les pages vidéo aussi, conserver uniquement la zone de rédaction sous le lecteur. */
+.comments-panel--embedded > .comments-panel__header,
+.comments-panel--embedded > .comments-panel__list { display: none !important; }
+.comments-panel--embedded { gap: 0; }
