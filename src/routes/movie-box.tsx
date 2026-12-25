@@ -209,7 +209,7 @@ function MovieBox() {
           ) : items.length ? (
             <>
               <div className="movie-box-feed">
-                {feedItems.map((item, index) => (
+                {feedItems.map((item) => (
                   <Fragment key={item.id}>
                     <MovieBoxPost item={item} />
                   </Fragment>
@@ -248,30 +248,25 @@ function MovieBox() {
   );
 }
 
-function MovieBoxFeedPoster({ item, language }: { item: ContentItem; language: "fr" | "en" }) {
+function MovieBoxFeedPoster({ item }: { item: ContentItem }) {
   const [failed, setFailed] = useState(false);
   const poster = item.posterUrl || item.imageUrl;
   if (poster && !failed) {
     return <img src={poster} alt={item.title} loading="lazy" decoding="async" onError={() => setFailed(true)} className="h-full w-full object-contain" />;
   }
   return (
-    <div className="reference-media-placeholder relative flex h-full w-full flex-col items-center justify-end overflow-hidden bg-gradient-to-br from-[#31145e] via-[#17102b] to-[#08070d] p-4 text-center" role="img" aria-label={item.title}>
-      <div className="pointer-events-none absolute inset-0 opacity-40" style={{ background: "radial-gradient(ellipse at 50% 20%, rgba(139,92,246,.8), transparent 58%)" }} />
-      <Film className="relative mb-3 h-9 w-9 text-violet-300/80" />
-      <strong className="relative line-clamp-3 text-base font-black leading-tight text-white">{item.title}</strong>
-      <span className="relative mt-2 text-[9px] font-semibold uppercase tracking-[.2em] text-violet-200/80">GENOS MOVIE BOX</span>
-      {item.creatorName && <span className="relative mt-1 line-clamp-1 text-[10px] text-white/60">{item.creatorName}</span>}
+    <div className="reference-media-placeholder grid h-full w-full place-items-center overflow-hidden bg-gradient-to-br from-[#31145e] via-[#17102b] to-[#08070d]" role="img" aria-label={item.title}>
+      <Film className="h-10 w-10 text-violet-300/80" />
     </div>
   );
 }
 
 function MovieBoxPost({ item }: { item: ContentItem }) {
-  const { language } = useLanguage();
   return (
     <article className="reference-feed-card movie-box-post-card overflow-hidden" data-moviebox-content={item.id}>
       <ContentLink item={item} className="reference-feed-post-link block">
         <div className="reference-feed-media relative aspect-[2/3] w-full overflow-hidden bg-black">
-          <MovieBoxFeedPoster item={item} language={language} />
+          <MovieBoxFeedPoster item={item} />
         </div>
         <div className="reference-feed-copy px-2 py-2">
           <h3 className="line-clamp-2 text-sm font-semibold leading-snug">{item.title}</h3>
