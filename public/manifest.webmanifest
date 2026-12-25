@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "GENOS — Tout commence ici",
+  "short_name": "GENOS",
+  "description": "Crée, découvre et partage des histoires sur GENOS.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#09080f",
+  "theme_color": "#09080f",
+  "icons": [
+    { "src": "/favicon.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/favicon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

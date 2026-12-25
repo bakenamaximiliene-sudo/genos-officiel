@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09080f">
+  <title>GENOS — Mode hors ligne</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 20%,#28104b,#09080f 65%);color:#fff;font-family:system-ui,sans-serif;text-align:center}
+    main{width:min(100%,420px)}img{width:72px;height:72px;object-fit:contain;margin-bottom:20px}h1{font-size:30px;letter-spacing:.16em;margin:0 0 12px}p{color:#c7bfd2;line-height:1.65;font-size:14px}.status{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #5b3a7b;border-radius:999px;color:#e9d5ff;font-size:12px;margin:12px 0 22px}.dot{width:8px;height:8px;border-radius:50%;background:#f59e0b}button{border:0;border-radius:999px;padding:13px 22px;background:#8b5cf6;color:#fff;font-weight:700;font-size:14px}
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/logo.svg" alt="GENOS">
+    <h1>GENOS</h1>
+    <div class="status"><span class="dot"></span> Mode hors ligne</div>
+    <p>Votre connexion Internet est indisponible. Les pages qui n’ont pas encore été enregistrées ne peuvent pas être chargées.</p>
+    <p>Les paiements, votes, publications et générations IA reprendront lorsque la connexion sera rétablie.</p>
+    <button type="button" onclick="location.reload()">Réessayer</button>
+  </main>
+</body>
+</html>
