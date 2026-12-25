@@ -136,7 +136,9 @@ export async function fetchPersonalizedContents(args: {
       }
     }
     const result = merged.slice(0, limit);
-    return args.surface === "home" || args.surface === "shorts" ? excludeOfficialFeedItems(result) : result;
+    return args.surface === "shorts"
+      ? includeDurationShorts(result, { limit, offset })
+      : args.surface === "home" ? excludeOfficialFeedItems(result) : result;
   }
   const { data, error } = await supabase.rpc("get_personalized_contents", {
     p_surface: args.surface,
@@ -146,7 +148,16 @@ export async function fetchPersonalizedContents(args: {
   });
   if (error) throw error;
   const result = (data as unknown as ContentItem[] | null) ?? [];
-  return args.surface === "home" || args.surface === "shorts" ? excludeOfficialFeedItems(result) : result;
+  return args.surface === "shorts"
+    ? includeDurationShorts(result, { limit, offset })
+    : args.surface === "home" ? excludeOfficialFeedItems(result) : result;
+}
+
+async function includeDurationShorts(items: ContentItem[], args: { limit: number; offset: number }): Promise<ContentItem[]> {
+  const durationShorts = await fetchShortsContents({ limit: Math.min(50, args.limit + args.offset), offset: 0 });
+  const merged = new Map<number, ContentItem>();
+  for (const item of [...items, ...durationShorts]) merged.set(item.id, item);
+  return [...merged.values()].slice(args.offset, args.offset + args.limit);
 }
 
 export async function recordRecommendationEvent(
