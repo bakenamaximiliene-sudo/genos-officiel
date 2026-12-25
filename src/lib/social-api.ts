@@ -70,7 +70,7 @@ async function excludeOfficialFeedItems(items: ContentItem[]): Promise<ContentIt
   if (error) throw error;
   const excludedIds = new Set((data ?? []).filter((row) => {
     const isVideo = Boolean(row.playback_url) && row.content_type !== "post";
-    const isShortByDuration = isVideo && row.duration_seconds != null && row.duration_seconds < 420;
+    const isShortByDuration = row.content_type === "short" || (isVideo && row.duration_seconds != null && row.duration_seconds < 420);
     const isLongOfficialVideo = isVideo && officialIds.includes(row.creator_profile_id) && (row.duration_seconds ?? 0) >= 420;
     return isShortByDuration || isLongOfficialVideo;
   }).map((row) => row.id));
