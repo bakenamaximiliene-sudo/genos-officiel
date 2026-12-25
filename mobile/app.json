@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "GENOS",
+    "slug": "genos-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "scheme": "genos",
+    "android": {
+      "package": "com.genos.officiel",
+      "versionCode": 1
+    },
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-widgets",
+        {
+          "enableAndroid": true,
+          "widgets": [
+            {
+              "name": "GenosHomeWidget",
+              "displayName": "GENOS",
+              "description": "Le duel animé ou les tendances GENOS de la semaine",
+              "android": {
+                "targetCellWidth": 4,
+                "targetCellHeight": 2,
+                "resizeMode": "horizontal"
+              }
+            }
+          ]
+        }
+      ]
+    ]
+  }
+}
