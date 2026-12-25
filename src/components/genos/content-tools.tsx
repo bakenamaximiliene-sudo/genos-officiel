@@ -1,14 +1,13 @@
 import { useEffect, useState, useRef, type FormEvent, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Heart, Bookmark, MessageCircle, Play, Pause, Volume2, VolumeX, Maximize2, Trash2, Send, BadgeCheck } from 'lucide-react';
+import { Heart, Bookmark, Play, Pause, Volume2, VolumeX, Maximize2, Send } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
-import { Avatar } from '@/components/genos/ui';
 import { myProfileQuery, recordContentView } from '@/lib/genos-api';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import { contentsQuery, commentsQuery, addComment, deleteComment, toggleLike, toggleFavorite, saveProgress, favoritesQuery, historyQuery, recordRecommendationEvent, type ContentItem } from '@/lib/social-api';
+import { contentsQuery, addComment, toggleLike, toggleFavorite, saveProgress, favoritesQuery, historyQuery, recordRecommendationEvent, type ContentItem } from '@/lib/social-api';
 import { ShareButton, SafetyTools } from './social-tools';
 import { syncViewCount } from '@/lib/view-counts';
 import './shorts-feed.css';
@@ -80,7 +79,6 @@ export function Comments({id,mode='embedded',enabled=true}:{id:number;mode?:'emb
  const isCompact=mode==='compact';
  // The persistent Shorts composer is only an input bar. Do not fetch the full
  // comment history for every reel mounted in the feed; load it in the sheet.
- const q=useQuery(commentsQuery(id,enabled && !isCompact));
  const {user}=useAuth();
  const mine=useQuery(myProfileQuery(user?.id??null));
  const client=useQueryClient();
@@ -97,7 +95,6 @@ export function Comments({id,mode='embedded',enabled=true}:{id:number;mode?:'emb
    await addComment(id,message);
    await recordRecommendationEvent(id,"home","comment").catch(()=>undefined);
    setBody('');
-   await client.invalidateQueries({queryKey:['comments',id]});
    await client.invalidateQueries({queryKey:["personalized-contents"]});
   } catch(error) {
    toast.error(error instanceof Error?error.message:'Commentaire non envoyé.');
@@ -108,48 +105,6 @@ export function Comments({id,mode='embedded',enabled=true}:{id:number;mode?:'emb
 
  return (
   <section className={`comments-panel ${isSheet?'comments-panel--sheet':isCompact?'comments-panel--compact':'comments-panel--embedded'}`}>
-   <header className="comments-panel__header">
-    {isSheet&&<span className="comments-panel__handle" aria-hidden="true" />}
-    {isSheet&&<MessageCircle className="comments-panel__title-icon" size={22} />}
-    <h2>Commentaires</h2>
-    <span className="comments-panel__count">({q.data?.length??0})</span>
-   </header>
-   <div className="comments-panel__list">
-    {q.isLoading&&<p className="comments-panel__status" role="status">Chargement des commentaires…</p>}
-    {q.isError&&<p className="comments-panel__status" role="alert">Commentaires indisponibles.</p>}
-    {q.data?.length===0&&!q.isLoading&&!q.isError&&<p className="comments-panel__empty">Aucun commentaire pour le moment.</p>}
-    {q.data?.map(comment=>(
-     <article key={comment.id} className="comments-panel__row">
-      <Avatar
-       name={comment.author?.display_name??comment.author?.username??'Compte GENOS'}
-       url={comment.author?.avatar_url ?? null}
-       size="md"
-      />
-      <div className="comments-panel__body">
-       <div className="comments-panel__meta">
-        <Link to="/@{$username}" params={{username:comment.author?.username??''}}>
-         {comment.author?.display_name??`@${comment.author?.username??'compte'}`}
-        </Link>
-        {comment.author?.is_verified&&<BadgeCheck className="comments-panel__verified" size={15} aria-label="Créateur vérifié" />}
-        <time dateTime={comment.created_at}>· {formatCommentTime(comment.created_at)}</time>
-       </div>
-       <p className="comments-panel__bubble"><TextWithLinks text={comment.body} /></p>
-       <button type="button" className="comments-panel__reply" onClick={()=>setBody((value)=>value.startsWith("@"+(comment.author?.username??"")+" ")?value:"@"+(comment.author?.username??"compte")+" "+value)}>Répondre</button>
-      </div>
-      {mine.data?.id===comment.profile_id&&(
-       <button
-        type="button"
-        className="comments-panel__delete"
-        title="Supprimer mon commentaire"
-        aria-label="Supprimer mon commentaire"
-        onClick={()=>void deleteComment(comment.id).then(()=>client.invalidateQueries({queryKey:['comments',id]})).catch(()=>toast.error('Vous ne pouvez supprimer que vos commentaires.'))}
-       >
-        <Trash2 size={16} />
-       </button>
-      )}
-     </article>
-    ))}
-   </div>
    <footer className="comments-panel__footer">
     {user ? (
      <>
@@ -183,22 +138,7 @@ export function Comments({id,mode='embedded',enabled=true}:{id:number;mode?:'emb
  );
 }
 
-function formatCommentTime(value:string) {
- const timestamp=new Date(value).getTime();
- if(!Number.isFinite(timestamp))return '';
- const seconds=Math.max(1,Math.round((Date.now()-timestamp)/1000));
- const units:[number,Intl.RelativeTimeFormatUnit][]=[
-  [60,'second'],[60,'minute'],[24,'hour'],[7,'day'],[4.345,'week'],[12,'month'],[Number.POSITIVE_INFINITY,'year'],
- ];
- let amount=seconds;
- for(const [limit,unit] of units){
-  if(amount<limit||unit==='year'){
-   return new Intl.RelativeTimeFormat('fr',{numeric:'auto'}).format(-Math.round(amount),unit);
-  }
-  amount/=limit;
- }
- return '';
-}
+
 export function Player({url,id,title="Vidéo GENOS",posterUrl=null,episodeId=null,resume=0,contentType,trackingEnabled=true,allowDownload=true,playbackMode="direct"}:{url:string;id:number;title?:string;posterUrl?:string|null;episodeId?:number|null;resume?:number;contentType?:string;trackingEnabled?:boolean;allowDownload?:boolean;playbackMode?:"direct"|"embed"}) {
  const {user}=useAuth();const {t}=useLanguage();const last=useRef(0);const lastRecommendationProgress=useRef(0);const recommendationCompletionSent=useRef(false);const videoRef=useRef<HTMLVideoElement>(null);const playerRef=useRef<HTMLDivElement>(null);const timerRef=useRef<number|null>(null);const viewCountSentRef=useRef(false);const queryClient=useQueryClient();const [playing,setPlaying]=useState(false);const [muted,setMuted]=useState(false);const [currentTime,setCurrentTime]=useState(0);const [duration,setDuration]=useState(0);const [controlsVisible,setControlsVisible]=useState(true);
  const [introPending,setIntroPending]=useState(playbackMode==="direct"&&["film","drama","manga","anime","cartoon"].includes((contentType??"").toLowerCase())&&(contentType??"").toLowerCase()!=="drama");const [introPlaying,setIntroPlaying]=useState(false);const [videoAdStage,setVideoAdStage]=useState<"pre"|"mid"|"post"|null>(null);const midRollShown=useRef(false);const [playbackError,setPlaybackError]=useState(false);
