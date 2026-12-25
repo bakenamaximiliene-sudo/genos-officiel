@@ -20,7 +20,7 @@ const categories = [
   { id: "film", key: "movie.films", icon: Film, filter: { type: "film" } as ListArgs },
   { id: "series", key: "movie.series", icon: Tv, filter: { type: "drama" } as ListArgs },
   { id: "anime", key: "movie.anime", icon: Sparkles, filter: { types: ["anime", "cartoon"] } as ListArgs },
-  { id: "drama", key: "movie.dramas", icon: Clapperboard, filter: { type: "drama" } as ListArgs },
+  { id: "drama", key: "movie.dramas", icon: Clapperboard, filter: { genre: "drama" } as ListArgs },
   { id: "documentary", key: "movie.documentaries", icon: Layers, filter: { genre: "document" } as ListArgs },
 ] as const;
 
@@ -75,6 +75,9 @@ function MovieBox() {
       return [...recommended, ...studioCreations].filter((item) => {
         if (seen.has(item.id)) return false;
         seen.add(item.id);
+        // The recommendation endpoint supports content types but not genre filters.
+        // Apply the selected genre to both sources so categories never leak unrelated posts.
+        if (selected.filter.genre && !item.genre?.toLocaleLowerCase().includes(selected.filter.genre.toLocaleLowerCase())) return false;
         return true;
       });
     },
