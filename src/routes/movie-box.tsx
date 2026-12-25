@@ -1,17 +1,14 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, Bookmark, ChevronLeft, ChevronRight, Clapperboard, Eye, Film, Flame, Heart, Layers, MessageCircle, MoreHorizontal, Play, Rocket, Sparkles, Star, ThumbsUp, Tv } from "lucide-react";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { ArrowRight, ChevronLeft, ChevronRight, Clapperboard, Film, Flame, Layers, Play, Sparkles, Star, Tv } from "lucide-react";
 import { ContentSearchBar } from "@/components/genos/content-search";
 import { AnimeVoteBanner } from "@/components/genos/anime-vote-banner";
-import { CommentsDialog, ContentLink } from "@/components/genos/content-tools";
-import { SafetyTools } from "@/components/genos/social-tools";
-import { Avatar, QueryError, Shell, Skeletons, Verified, seo } from "@/components/genos/ui";
+import { ContentLink } from "@/components/genos/content-tools";
+import { QueryError, Shell, Skeletons, seo } from "@/components/genos/ui";
 import { useAuth } from "@/hooks/use-auth";
-import { myProfileQuery } from "@/lib/genos-api";
-import { translateContentType, useLanguage } from "@/lib/language";
-import { toast } from "sonner";
-import { favoritesQuery, fetchMovieBoxHighlights, fetchPersonalizedContents, fetchStudioContents, recordRecommendationEvent, likedContentIdsQuery, toggleFavorite, toggleLike, type ListArgs, type ContentItem, type MovieBoxHighlight } from "@/lib/social-api";
+import { useLanguage } from "@/lib/language";
+import { fetchMovieBoxHighlights, fetchPersonalizedContents, fetchStudioContents, recordRecommendationEvent, type ListArgs, type ContentItem, type MovieBoxHighlight } from "@/lib/social-api";
 
 export const Route = createFileRoute("/movie-box")({
   head: () => seo("Movie Box — GENOS", "Films, séries et créations publiées avec GENOS Studio."),
@@ -103,9 +100,6 @@ function MovieBox() {
     nodes.forEach((node) => observer.observe(node));
     return () => observer.disconnect();
   }, [items]);
-  const profile = useQuery(myProfileQuery(viewer));
-  const favorites = useQuery(favoritesQuery(viewer));
-  const likedContentIds = useQuery(likedContentIdsQuery(profile.data?.id ?? null, items.map((item) => item.id), viewer));
   const featureQuery = useQuery({
     queryKey: ["movie-box-highlights", category, searchQuery, viewer],
     queryFn: () => fetchMovieBoxHighlights({ ...selected.filter, query: searchQuery || null }),
@@ -210,19 +204,14 @@ function MovieBox() {
           <div className="reference-section-heading reference-feed-heading">
             <div><h2><Clapperboard />{searchQuery ? t("search.contentLabel") : t("movie.latest")}</h2></div>
           </div>
-          {searchQuery ? <>{catalog.isLoading ? <Skeletons count={4} /> : catalog.isError ? <QueryError retry={() => void catalog.refetch()} /> : <div className="movie-box-feed">{feedItems.map((item) => <MovieBoxPost key={item.id} item={item} liked={likedContentIds.data?.includes(item.id) ?? false} saved={favorites.data?.includes(item.id) ?? false} hasProfile={Boolean(profile.data)} profileId={profile.data?.id ?? null} />)}</div>}</> : catalog.isLoading ? <Skeletons count={4} /> : catalog.isError ? (
+          {searchQuery ? <>{catalog.isLoading ? <Skeletons count={4} /> : catalog.isError ? <QueryError retry={() => void catalog.refetch()} /> : <div className="movie-box-feed">{feedItems.map((item) => <MovieBoxPost key={item.id} item={item} />)}</div>}</> : catalog.isLoading ? <Skeletons count={4} /> : catalog.isError ? (
             <QueryError retry={() => void catalog.refetch()} />
           ) : items.length ? (
             <>
               <div className="movie-box-feed">
-                {feedItems.map((item, index) => (
+                {feedItems.map((item) => (
                   <Fragment key={item.id}>
-                    <MovieBoxPost
-                      item={item}
-                      liked={likedContentIds.data?.includes(item.id) ?? false}
-                      saved={favorites.data?.includes(item.id) ?? false}
-                      hasProfile={Boolean(profile.data)} profileId={profile.data?.id ?? null}
-                    />
+                    <MovieBoxPost item={item} />
                   </Fragment>
                 ))}
               </div>
@@ -259,160 +248,31 @@ function MovieBox() {
   );
 }
 
-function MovieBoxFeedPoster({ item, language }: { item: ContentItem; language: "fr" | "en" }) {
+function MovieBoxFeedPoster({ item }: { item: ContentItem }) {
   const [failed, setFailed] = useState(false);
   const poster = item.posterUrl || item.imageUrl;
   if (poster && !failed) {
-    return <img src={poster} alt={item.title} loading="lazy" decoding="async" onError={() => setFailed(true)} className="h-full w-full object-cover" />;
+    return <img src={poster} alt={item.title} loading="lazy" decoding="async" onError={() => setFailed(true)} className="h-full w-full object-contain" />;
   }
   return (
-    <div className="reference-media-placeholder relative flex h-full w-full flex-col items-center justify-end overflow-hidden bg-gradient-to-br from-[#31145e] via-[#17102b] to-[#08070d] p-4 text-center" role="img" aria-label={item.title}>
-      <div className="pointer-events-none absolute inset-0 opacity-40" style={{ background: "radial-gradient(ellipse at 50% 20%, rgba(139,92,246,.8), transparent 58%)" }} />
-      <Film className="relative mb-3 h-9 w-9 text-violet-300/80" />
-      <strong className="relative line-clamp-3 text-base font-black leading-tight text-white">{item.title}</strong>
-      <span className="relative mt-2 text-[9px] font-semibold uppercase tracking-[.2em] text-violet-200/80">GENOS MOVIE BOX</span>
-      {item.creatorName && <span className="relative mt-1 line-clamp-1 text-[10px] text-white/60">{item.creatorName}</span>}
+    <div className="reference-media-placeholder grid h-full w-full place-items-center overflow-hidden bg-gradient-to-br from-[#31145e] via-[#17102b] to-[#08070d]" role="img" aria-label={item.title}>
+      <Film className="h-10 w-10 text-violet-300/80" />
     </div>
   );
 }
 
-function MovieBoxPost({ item, liked, saved, hasProfile, profileId }: { item: ContentItem; liked: boolean; saved: boolean; hasProfile: boolean; profileId: number | null }) {
-  const { language } = useLanguage();
+function MovieBoxPost({ item }: { item: ContentItem }) {
   return (
-    <article className="reference-feed-card movie-box-post-card" data-moviebox-content={item.id}>
-      <ContentLink item={item} className="reference-feed-post-link">
-        <div className="reference-feed-media">
-          <MovieBoxFeedPoster item={item} language={language} />
-          {item.playbackUrl && <span className="pointer-events-none absolute inset-0 grid place-items-center bg-black/10"><span className="grid h-11 w-11 place-items-center rounded-full border border-white/70 bg-black/60 text-white shadow-lg"><Play size={20} fill="currentColor" /></span></span>}
-          <span className="movie-box-type-badge">{translateContentType(item.contentType, language)}</span>
+    <article className="reference-feed-card movie-box-post-card overflow-hidden" data-moviebox-content={item.id}>
+      <ContentLink item={item} className="reference-feed-post-link block">
+        <div className="reference-feed-media relative aspect-[2/3] w-full overflow-hidden bg-black">
+          <MovieBoxFeedPoster item={item} />
         </div>
-        <div className="reference-feed-copy">
-          <h3>{item.title}</h3>
-          {item.synopsis && <p className="reference-feed-synopsis">{item.synopsis}</p>}
+        <div className="reference-feed-copy px-2 py-2">
+          <h3 className="line-clamp-2 text-sm font-semibold leading-snug">{item.title}</h3>
         </div>
       </ContentLink>
-      <div className="reference-feed-meta">
-        <Link to="/@{$username}" params={{ username: item.creatorUsername }} className="reference-feed-creator">
-          <span className="reference-feed-avatar"><Avatar name={item.creatorName} url={item.creatorAvatar} /></span>
-          <span className="reference-feed-creator-copy">
-            <strong>{item.creatorName}{item.creatorVerified && <Verified />}</strong>
-            <span>{formatMovieBoxMeta(item, language)}</span>
-          </span>
-        </Link>
-        <MovieBoxPostActions item={item} likedInitially={liked} savedInitially={saved} hasProfile={hasProfile} />\n        {profileId !== null && Number(profileId) === Number(item.creatorId) && <a href={`/boost/${item.id}`} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-violet-300/35 bg-violet-500/15 px-4 py-2 text-xs font-bold text-violet-100 shadow-sm shadow-violet-950/30 hover:bg-violet-500/25"><Rocket size={14} />GENOS Boost</a>}
-      </div>
-      <div className="flex flex-wrap items-center gap-4 px-3 pb-3 text-xs text-muted-foreground" aria-live="polite" aria-label={language === "fr" ? "Statistiques de la publication" : "Post statistics"}>
-        <span className="inline-flex items-center gap-1.5"><Eye size={14} />{formatCompact(item.viewsCount, language)} {language === "fr" ? "vues" : "views"}</span>
-        <span className="inline-flex items-center gap-1.5"><Heart size={14} />{formatCompact(item.likesCount, language)} {language === "fr" ? "J’aime" : "likes"}</span>
-        <span className="inline-flex items-center gap-1.5"><MessageCircle size={14} />{formatCompact(item.commentsCount, language)} {language === "fr" ? "commentaires" : "comments"}</span>
-      </div>
     </article>
   );
-}
-
-function MovieBoxPostActions({ item, likedInitially, savedInitially, hasProfile }: { item: ContentItem; likedInitially: boolean; savedInitially: boolean; hasProfile: boolean }) {
-  const { user } = useAuth();
-  const { language, t } = useLanguage();
-  const queryClient = useQueryClient();
-  const [liked, setLiked] = useState(likedInitially);
-  const [saved, setSaved] = useState(savedInitially);
-  const [commentsOpen, setCommentsOpen] = useState(false);
-
-  useEffect(() => setLiked(likedInitially), [item.id, likedInitially]);
-  useEffect(() => setSaved(savedInitially), [item.id, savedInitially]);
-
-  async function onToggleLike() {
-    if (!user || !hasProfile) return;
-    const next = !liked;
-    setLiked(next);
-    try {
-      await toggleLike(item.id, liked);
-      if (next) await recordRecommendationEvent(item.id, "moviebox", "like").catch(() => undefined);
-      await queryClient.invalidateQueries({ queryKey: ["personalized-contents"] });
-      await queryClient.invalidateQueries({ queryKey: ["liked-content-ids"] });
-      await queryClient.invalidateQueries({ queryKey: ["movie-box-highlights"] });
-    } catch (error) {
-      setLiked(!next);
-      toast.error(error instanceof Error ? error.message : (language === "fr" ? "Action impossible." : "Action failed."));
-    }
-  }
-
-  async function onToggleSaved() {
-    if (!user || !hasProfile) return;
-    const next = !saved;
-    setSaved(next);
-    try {
-      await toggleFavorite(user.id, item.id, saved);
-      if (!saved) await recordRecommendationEvent(item.id, "moviebox", "favorite").catch(() => undefined);
-      await queryClient.invalidateQueries({ queryKey: ["personalized-contents"] });
-      await queryClient.invalidateQueries({ queryKey: ["favorites", user.id] });
-    } catch (error) {
-      setSaved(!next);
-      toast.error(error instanceof Error ? error.message : (language === "fr" ? "Enregistrement impossible." : "Could not save."));
-    }
-  }
-
-  const likeLabel = liked ? (language === "fr" ? "Retirer le J’aime" : "Remove like") : (language === "fr" ? "J’aime" : "Like");
-  const commentLabel = language === "fr" ? "Commentaires" : "Comments";
-  const saveLabel = saved ? (language === "fr" ? "Retirer des favoris" : "Remove from saved") : (language === "fr" ? "Enregistrer" : "Save");
-  const moreLabel = language === "fr" ? "Plus d’options" : "More options";
-  const accountPath = user ? "/profile" : "/sign-in";
-  const accountLabel = user ? (language === "fr" ? "Créer un profil GENOS" : "Create a GENOS profile") : t("header.signIn");
-
-  return (
-    <>
-      <div className="reference-feed-actions" aria-label={language === "fr" ? "Actions de la publication" : "Post actions"}>
-        {user && hasProfile ? (
-          <button type="button" className="reference-feed-action" onClick={() => void onToggleLike()} aria-label={likeLabel} title={likeLabel} aria-pressed={liked}>
-            <ThumbsUp size={20} fill={liked ? "currentColor" : "none"} />
-          </button>
-        ) : (
-          <Link to={accountPath} className="reference-feed-action" aria-label={accountLabel} title={accountLabel}><ThumbsUp size={20} /></Link>
-        )}
-        <button type="button" className="reference-feed-action" onClick={() => setCommentsOpen(true)} aria-label={commentLabel} title={commentLabel}>
-          <MessageCircle size={20} />
-        </button>
-        {user && hasProfile ? (
-          <button type="button" className="reference-feed-action" onClick={() => void onToggleSaved()} aria-label={saveLabel} title={saveLabel} aria-pressed={saved}>
-            <Bookmark size={20} fill={saved ? "currentColor" : "none"} />
-          </button>
-        ) : (
-          <Link to={accountPath} className="reference-feed-action" aria-label={accountLabel} title={accountLabel}><Bookmark size={20} /></Link>
-        )}
-        <details className="reference-feed-more">
-          <summary className="reference-feed-action" aria-label={moreLabel} title={moreLabel}><MoreHorizontal size={22} /></summary>
-          <div className="reference-feed-more-menu">
-            {user && hasProfile ? <SafetyTools contentId={item.id} /> : <Link to={accountPath}>{accountLabel}</Link>}
-          </div>
-        </details>
-      </div>
-      <CommentsDialog id={item.id} title={item.title} open={commentsOpen} onOpenChange={setCommentsOpen} />
-    </>
-  );
-}
-
-function formatCompact(value: number, language: "fr" | "en") {
-  return new Intl.NumberFormat(language === "fr" ? "fr-FR" : "en-US", { notation: "compact", maximumFractionDigits: 1 }).format(value);
-}
-
-function formatMovieBoxMeta(item: ContentItem, language: "fr" | "en") {
-  const count = new Intl.NumberFormat(language === "fr" ? "fr-FR" : "en-US", { notation: "compact", maximumFractionDigits: 1 }).format(item.viewsCount);
-  const views = language === "fr" ? "vues" : "views";
-  const time = formatMovieBoxRelativeTime(item.publishedAt, language);
-  return `${count} ${views}${time ? ` · ${time}` : ""}`;
-}
-
-function formatMovieBoxRelativeTime(value: string | null, language: "fr" | "en") {
-  if (!value) return "";
-  const timestamp = new Date(value).getTime();
-  if (!Number.isFinite(timestamp)) return "";
-  const seconds = Math.max(1, Math.round((Date.now() - timestamp) / 1000));
-  const units: [number, Intl.RelativeTimeFormatUnit][] = [[60, "second"], [60, "minute"], [24, "hour"], [7, "day"], [4.345, "week"], [12, "month"], [Number.POSITIVE_INFINITY, "year"]];
-  let amount = seconds;
-  for (const [limit, unit] of units) {
-    if (amount < limit || unit === "year") return new Intl.RelativeTimeFormat(language === "fr" ? "fr-FR" : "en-US", { numeric: "auto" }).format(-Math.round(amount), unit);
-    amount /= limit;
-  }
-  return "";
 }
 
