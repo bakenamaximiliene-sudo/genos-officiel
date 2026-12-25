@@ -6,13 +6,25 @@ type AdminContext = { userId: string; claims: unknown };
 const ADMIN_EMAIL = 'billongekengjosephmariedevaleu@gmail.com';
 const PBKDF2_ITERATIONS = 310_000;
 const SESSION_HOURS = 8;
+const REMEMBER_SESSION_DAYS = 30;
 
-export function isOfficialGenosAccount(claims: unknown) {
-  if (!claims || typeof claims !== 'object') return false;
-  const identity = claims as { email?: unknown; email_verified?: unknown };
-  return typeof identity.email === 'string'
-    && identity.email.toLowerCase() === ADMIN_EMAIL
-    && identity.email_verified === true;
+export async function isOfficialGenosAccount(context: AdminContext) {
+  const db = await database();
+  const [authResult, roleResult, profileResult] = await Promise.all([
+    db.auth.admin.getUserById(context.userId),
+    db.from('user_roles').select('role').eq('user_id', context.userId).eq('role', 'admin').maybeSingle(),
+    db.from('profiles').select('username,is_official').eq('user_id', context.userId).maybeSingle(),
+  ]);
+  const account = authResult.data?.user;
+  return !authResult.error
+    && !roleResult.error
+    && !profileResult.error
+    && typeof account?.email === 'string'
+    && account.email.toLowerCase() === ADMIN_EMAIL
+    && Boolean(account.email_confirmed_at)
+    && roleResult.data?.role === 'admin'
+    && profileResult.data?.username === 'genos'
+    && profileResult.data?.is_official === true;
 }
 async function database() {
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
@@ -44,13 +56,13 @@ function randomHex(size: number) {
   crypto.getRandomValues(bytes);
   return toHex(bytes);
 }
-async function issueSession(userId: string) {
+async function issueSession(userId: string, rememberMe = false) {
   const db = await database();
   const token = randomHex(32);
   const { error } = await db.from('admin_dashboard_sessions').insert({
     token_hash: await digest(token),
     user_id: userId,
-    expires_at: new Date(Date.now() + SESSION_HOURS * 60 * 60 * 1000).toISOString(),
+    expires_at: new Date(Date.now() + (rememberMe ? REMEMBER_SESSION_DAYS * 24 * 60 * 60 * 1000 : SESSION_HOURS * 60 * 60 * 1000)).toISOString(),
   });
   if (error) throw new Error('Impossible d’ouvrir la session administrateur.');
   await db.from('admin_dashboard_sessions').delete().lt('expires_at', new Date().toISOString());
@@ -65,7 +77,7 @@ async function readCredentials(userId: string) {
   return data;
 }
 export async function getAdminDashboardStatus(context: AdminContext, token?: string) {
-  if (!isOfficialGenosAccount(context.claims)) return { isAdmin: false, setupRequired: false, unlocked: false };
+  if (!(await isOfficialGenosAccount(context))) return { isAdmin: false, setupRequired: false, unlocked: false };
   const credentials = await readCredentials(context.userId);
   let unlocked = false;
   if (credentials && token) {
@@ -74,7 +86,7 @@ export async function getAdminDashboardStatus(context: AdminContext, token?: str
   return { isAdmin: true, setupRequired: !credentials, unlocked };
 }
 export async function requireAdminDashboard(context: AdminContext, token: string | undefined) {
-  if (!isOfficialGenosAccount(context.claims) || !token || token.length < 32 || token.length > 128) {
+  if (!(await isOfficialGenosAccount(context)) || !token || token.length < 32 || token.length > 128) {
     throw new Error('Déverrouillez le tableau de bord administrateur.');
   }
   const db = await database();
@@ -105,9 +117,9 @@ async function checkPassword(userId: string, password: string) {
 const passwordInput = z.string().min(12, 'Le mot de passe doit contenir au moins 12 caractères.').max(128);
 export const createAdminDashboardPassword = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: unknown) => z.object({ password: passwordInput, confirmation: passwordInput }).refine((v) => v.password === v.confirmation, 'Les mots de passe ne correspondent pas.').parse(data))
+  .inputValidator((data: unknown) => z.object({ password: passwordInput, confirmation: passwordInput, rememberMe: z.boolean().optional().default(false) }).refine((v) => v.password === v.confirmation, 'Les mots de passe ne correspondent pas.').parse(data))
   .handler(async ({ data, context }) => {
-    if (!isOfficialGenosAccount(context.claims)) throw new Error('Compte administrateur non autorisé.');
+    if (!(await isOfficialGenosAccount(context))) throw new Error('Compte administrateur non autorisé.');
     const existing = await readCredentials(context.userId);
     if (existing) throw new Error('Le mot de passe administrateur existe déjà. Déverrouillez le tableau de bord.');
     const salt = randomHex(16);
@@ -117,17 +129,17 @@ export const createAdminDashboardPassword = createServerFn({ method: 'POST' })
       password_hash: await derivePassword(data.password, salt),
     });
     if (error) throw new Error('Création impossible. Actualisez puis réessayez.');
-    return { token: await issueSession(context.userId) };
+    return { token: await issueSession(context.userId, data.rememberMe) };
   });
 export const unlockAdminDashboard = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: unknown) => z.object({ password: z.string().min(1).max(128) }).parse(data))
+  .inputValidator((data: unknown) => z.object({ password: z.string().min(1).max(128), rememberMe: z.boolean().optional().default(false) }).parse(data))
   .handler(async ({ data, context }) => {
-    if (!isOfficialGenosAccount(context.claims)) throw new Error('Compte administrateur non autorisé.');
+    if (!(await isOfficialGenosAccount(context))) throw new Error('Compte administrateur non autorisé.');
     await checkPassword(context.userId, data.password);
     const db = await database();
     await db.from('admin_dashboard_credentials').update({ failed_attempts: 0, locked_until: null, updated_at: new Date().toISOString() }).eq('user_id', context.userId);
-    return { token: await issueSession(context.userId) };
+    return { token: await issueSession(context.userId, data.rememberMe) };
   });
 export const lockAdminDashboard = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
