@@ -268,7 +268,7 @@ function MovieBoxPost({ item }: { item: ContentItem }) {
   return (
     <article className="reference-feed-card movie-box-post-card overflow-hidden" data-moviebox-content={item.id}>
       <ContentLink item={item} className="reference-feed-post-link block">
-        <div className="reference-feed-media relative aspect-[2/3] w-full overflow-hidden bg-black">
+        <div className="reference-feed-media relative aspect-[5/8] w-full overflow-hidden bg-black">
           <MovieBoxFeedPoster item={item} />
         </div>
         <div className="reference-feed-copy px-2 py-2">
