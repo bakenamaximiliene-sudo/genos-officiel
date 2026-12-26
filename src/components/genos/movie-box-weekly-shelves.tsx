@@ -14,7 +14,7 @@ const weeklyCategories: Array<{ key: string; label: string; filter: ListArgs }> 
 function getCurrentWeeklyCategory() {
   const now = new Date();
   const weekOfMonth = Math.min(5, Math.ceil(now.getDate() / 7));
-  return { ...weeklyCategories[weekOfMonth - 1], weekOfMonth };
+  return weeklyCategories[weekOfMonth - 1];
 }
 
 function ShelfCards({ items, emptyLabel }: { items: ContentItem[]; emptyLabel: string }) {
@@ -47,9 +47,6 @@ export function MovieBoxWeeklyShelves({ language = "fr" }: { language?: "fr" | "
   });
   const trending = (weekly.data ?? []).filter((entry) => entry.source === "trending").map((entry) => entry.item);
   const popular = (weekly.data ?? []).filter((entry) => entry.source === "popular").map((entry) => entry.item);
-  const categoryLabel = french ? active.label : ({
-    anime: "Anime", films: "Films", series: "Series", dramas: "Drama", documentaires: "Documentaries",
-  }[active.key] || active.label);
 
   const sections = [
     { key: "trending", title: french ? "Tendance" : "Trending", icon: Flame, items: trending },
@@ -62,16 +59,13 @@ export function MovieBoxWeeklyShelves({ language = "fr" }: { language?: "fr" | "
         const Icon = section.icon;
         return (
           <section key={section.key} className={`reference-section movie-box-shelf movie-box-shelf--${section.key}`}>
-            <div className="reference-section-heading flex-wrap">
+            <div className="reference-section-heading">
               <h2><Icon />{section.title}</h2>
-              <span className="rounded-full border border-violet-400/20 bg-violet-500/10 px-2.5 py-1 text-[10px] font-semibold text-violet-200">
-                {categoryLabel} · {french ? `Semaine ${active.weekOfMonth}` : `Week ${active.weekOfMonth}`}
-              </span>
             </div>
             {weekly.isLoading
               ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{Array.from({ length: 6 }, (_, index) => <div key={index} className="aspect-[5/8] animate-pulse rounded-xl bg-white/5" />)}</div>
               : weekly.isError
-                ? <p className="text-xs text-zinc-500">{french ? "Sélection hebdomadaire indisponible." : "Weekly selection unavailable."} <button type="button" onClick={() => void weekly.refetch()} className="text-violet-300 underline">{french ? "Réessayer" : "Retry"}</button></p>
+                ? <p className="text-xs text-zinc-500">{french ? "Contenu indisponible." : "Content unavailable."} <button type="button" onClick={() => void weekly.refetch()} className="text-violet-300 underline">{french ? "Réessayer" : "Retry"}</button></p>
                 : <ShelfCards items={section.items} emptyLabel={french ? "Pas encore de vidéo dans cette sélection." : "No videos in this selection yet."} />}
           </section>
         );

@@ -47,7 +47,7 @@ function TariffsPage() {
           <Link to="/club" className="mt-5 inline-flex text-xs font-bold text-violet-300">Gérer mon Club →</Link>
         </section>
 
-        <p className="mt-6 flex items-start gap-2 text-xs leading-5 text-zinc-500"><Info size={15} className="mt-0.5 shrink-0" />Prix catalogue affichés en dollars américains. Les prix du Boost et des campagnes publicitaires ne figurent volontairement pas dans cette page et restent consultables dans leurs espaces dédiés. La conversion automatique selon le pays du profil doit encore être raccordée à une grille tarifaire locale validée.</p>
+        <p className="mt-6 flex items-start gap-2 text-xs leading-5 text-zinc-500"><Info size={15} className="mt-0.5 shrink-0" />Prix catalogue affichés en dollars américains. Les tarifs du Boost et des campagnes publicitaires sont consultables dans leurs espaces dédiés.</p>
       </main>
     </Shell>
   );

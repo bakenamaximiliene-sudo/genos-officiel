@@ -113,7 +113,7 @@ function CreatorClub() {
             ) : <div className="rounded-xl border border-white/10 bg-black/20 p-4 text-sm text-zinc-300">Vous pourrez créer votre Club dès que vous aurez atteint 1 000 abonnés.</div>}
             {create.isError && <p role="alert" className="mt-3 text-sm text-red-300">{errorMessage(create.error)}</p>}
             {create.isSuccess && <p className="mt-3 flex items-center gap-2 text-sm text-emerald-300"><CheckCircle2 size={16} />Demande enregistrée. L’activation attend la confirmation du paiement.</p>}
-            <p className="mt-4 text-xs leading-5 text-zinc-500">Vous serez redirigé vers ViaziPay. Le Club ne sera activé qu’après confirmation sécurisée du paiement. Les tarifs affichés ici sont les tarifs de référence en USD ; leur conversion automatique par pays reste à connecter.</p>
+            <p className="mt-4 text-xs leading-5 text-zinc-500">Vous serez redirigé vers ViaziPay. Le Club ne sera activé qu’après confirmation sécurisée du paiement. </p>
           </section>
         )}
       </main>
