@@ -58,7 +58,7 @@ function Content() {
               <section className="min-h-screen bg-[#09080d] text-white">
                 <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-white/10 bg-[#09080d]/95 px-3 backdrop-blur sm:px-6">
                   <Link to="/" aria-label={tr("Retour à l’accueil")} className="grid h-10 w-10 place-items-center rounded-full hover:bg-white/10"><ArrowLeft size={22} /></Link>
-                  <Link to="/" className="text-xl font-black tracking-tight">GEN<span className="text-violet-400">▶</span>S</Link>
+                  <Link to="/" className="text-xl font-black tracking-tight">GEN<span className="text-amber-400">▶</span>S</Link>
                   <span className="text-sm text-zinc-400">Vidéos</span>
                 </header>
                 <div className="mx-auto w-full max-w-5xl px-3 pb-12 pt-3 sm:px-6 sm:pt-6">
@@ -79,15 +79,15 @@ function Content() {
                       </div>
                       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[.04] p-3 sm:p-4">
                         <div className="flex min-w-0 items-center gap-3">
-                          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-700 text-lg font-black">{(content.creator?.display_name ?? "G").slice(0,1).toUpperCase()}</div>
+                          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-amber-500 to-amber-700 text-lg font-black">{(content.creator?.display_name ?? "G").slice(0,1).toUpperCase()}</div>
                           <div className="min-w-0"><p className="truncate font-semibold">{content.creator?.display_name ?? tr("Créateur GENOS")} {content.creator?.is_verified && <Verified />}</p><p className="text-xs text-zinc-400">Chaîne GENOS</p></div>
                         </div>
                         {content.creator_profile_id && <CreatorFollowButton profileId={Number(content.creator_profile_id)} username={content.creator?.username ?? "createur"} />}
                       </div>
                       <div className="mt-4 rounded-2xl bg-white/[.06] p-4">
-                        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-violet-300">Description</p>
+                        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-amber-300">Description</p>
                         <p className={descriptionExpanded ? "whitespace-pre-wrap text-sm leading-6 text-zinc-200" : "line-clamp-3 whitespace-pre-wrap text-sm leading-6 text-zinc-200"}><TextWithLinks text={content.synopsis || content.body || tr("Découvrez cette vidéo sur GENOS.")} /></p>
-                        {(content.synopsis || content.body) && <button type="button" onClick={() => setDescriptionExpanded(v => !v)} className="mt-2 text-sm font-semibold text-violet-300">{descriptionExpanded ? tr("Voir moins") : tr("Voir plus")}</button>}
+                        {(content.synopsis || content.body) && <button type="button" onClick={() => setDescriptionExpanded(v => !v)} className="mt-2 text-sm font-semibold text-amber-300">{descriptionExpanded ? tr("Voir moins") : tr("Voir plus")}</button>}
                       </div>
                       <div className="mt-5"><ContentActions id={content.id} title={content.title} liked={data?.liked ?? false} favorite={data?.favorite ?? false} likes={data?.likes ?? 0} /></div>
                       <div className="mt-6"><ResponsiveComments id={content.id} title={content.title} /></div>
@@ -95,7 +95,7 @@ function Content() {
                     <aside className="space-y-3">
                       <h2 className="font-bold">À regarder ensuite</h2>
                       {recommendedItems.map((item: ContentItem) => <ContentLink key={item.id} item={item} className="flex gap-3 rounded-xl p-2 transition hover:bg-white/[.06]">
-                        <div className="relative aspect-video w-36 shrink-0 overflow-hidden rounded-lg bg-zinc-800">{item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt="" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center text-xs text-violet-300">GENOS</div>}</div>
+                        <div className="relative aspect-video w-36 shrink-0 overflow-hidden rounded-lg bg-zinc-800">{item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt="" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center text-xs text-amber-300">GENOS</div>}</div>
                         <div className="min-w-0"><p className="line-clamp-2 text-sm font-semibold">{item.title}</p><p className="mt-1 truncate text-xs text-zinc-400">{item.creatorName}</p></div>
                       </ContentLink>)}
                       {!recommendations.isLoading && !recommendedItems.length && <p className="text-sm text-zinc-500">Pas encore de recommandation.</p>}
@@ -142,7 +142,7 @@ function Content() {
               <div className="movie-watch-title-row">
                 <div className="min-w-0">
                   <p className="movie-watch-eyebrow">GENOS ORIGINALS · MOVIE BOX</p>
-                  <h1>{content.title}</h1>{isOwner && <a href={`/boost/${content.id}`} className="mt-3 inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-violet-300/35 bg-violet-500/15 px-4 py-2 text-xs font-bold text-violet-100 shadow-sm shadow-violet-950/30 hover:bg-violet-500/25"><Rocket size={15} />Booster la saison</a>}
+                  <h1>{content.title}</h1>{isOwner && <a href={`/boost/${content.id}`} className="mt-3 inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-amber-300/35 bg-amber-500/15 px-4 py-2 text-xs font-bold text-amber-100 shadow-sm shadow-amber-950/30 hover:bg-amber-500/25"><Rocket size={15} />Booster la saison</a>}
                   {activeEpisode && <p className="movie-watch-episode-label">Épisode {activeEpisode.number}{activeEpisode.title ? ` — ${activeEpisode.title}` : ""}</p>}
                 </div>
               </div>
@@ -238,7 +238,7 @@ function Content() {
 
               <section className="movie-watch-recommendations mt-8 border-t border-white/10 pt-6" aria-label="Créations recommandées de Movie Box">
                 <div className="movie-watch-section-heading">
-                  <div className="flex items-center gap-2 text-white"><Sparkles size={20} className="text-violet-300" /><h2 className="text-lg font-bold">À découvrir sur Movie Box</h2></div>
+                  <div className="flex items-center gap-2 text-white"><Sparkles size={20} className="text-amber-300" /><h2 className="text-lg font-bold">À découvrir sur Movie Box</h2></div>
                   <span className="text-xs text-zinc-400">Créations GENOS</span>
                 </div>
                 {recommendations.isLoading ? (
@@ -248,10 +248,10 @@ function Content() {
                 ) : recommendedItems.length ? (
                   <div className="movie-watch-recommendation-grid grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                     {recommendedItems.map((item: ContentItem) => (
-                      <ContentLink key={item.id} item={item} className="movie-watch-recommendation-card min-w-0 overflow-hidden rounded-xl border border-white/10 bg-zinc-900/70 p-2 transition hover:border-violet-400/50">
+                      <ContentLink key={item.id} item={item} className="movie-watch-recommendation-card min-w-0 overflow-hidden rounded-xl border border-white/10 bg-zinc-900/70 p-2 transition hover:border-amber-400/50">
                         <div className="movie-watch-recommendation-poster relative mb-2 aspect-[3/4] overflow-hidden rounded-lg bg-zinc-800">
-                          {item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" className="h-full w-full object-cover" /> : item.playbackUrl ? <video src={item.playbackUrl} poster={item.posterUrl ?? item.imageUrl ?? undefined} preload="metadata" muted playsInline /> : <span className="flex h-full items-center justify-center text-sm font-black tracking-widest text-violet-300">GENOS</span>}
-                          <span className="movie-watch-recommendation-play absolute bottom-2 right-2 flex h-8 w-8 items-center justify-center rounded-full bg-violet-600 text-white shadow-lg"><Play size={15} fill="currentColor" /></span>
+                          {item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" className="h-full w-full object-cover" /> : item.playbackUrl ? <video src={item.playbackUrl} poster={item.posterUrl ?? item.imageUrl ?? undefined} preload="metadata" muted playsInline /> : <span className="flex h-full items-center justify-center text-sm font-black tracking-widest text-amber-300">GENOS</span>}
+                          <span className="movie-watch-recommendation-play absolute bottom-2 right-2 flex h-8 w-8 items-center justify-center rounded-full bg-amber-600 text-white shadow-lg"><Play size={15} fill="currentColor" /></span>
                         </div>
                         <strong className="block truncate text-sm text-white">{item.title}</strong>
                         <small className="mt-1 block truncate text-xs text-zinc-400">{item.creatorName}</small>
