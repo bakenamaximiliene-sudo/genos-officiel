@@ -246,9 +246,9 @@ function MovieBox() {
         {!searchQuery && <TvmazeCategoryResults category="all" language={language} />}
 
         <section className="reference-section">
-          <div className="soft-card flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-violet-300/20 bg-gradient-to-r from-violet-950/80 to-zinc-950 p-5 sm:p-7">
+          <div className="soft-card flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-300/20 bg-gradient-to-r from-amber-950/80 to-zinc-950 p-5 sm:p-7">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-violet-300">GENOS STUDIO</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-amber-300">GENOS STUDIO</p>
               <h2 className="mt-2 text-xl font-bold text-white">{t("movie.createPrompt")}</h2>
               <p className="mt-1 text-sm text-zinc-400">{t("movie.createDescription")}</p>
             </div>
@@ -270,7 +270,7 @@ function MovieBoxFeedPoster({ item }: { item: ContentItem }) {
   }
   return (
     <div className="reference-media-placeholder grid h-full w-full place-items-center overflow-hidden bg-gradient-to-br from-[#31145e] via-[#17102b] to-[#08070d]" role="img" aria-label={item.title}>
-      <Film className="h-10 w-10 text-violet-300/80" />
+      <Film className="h-10 w-10 text-amber-300/80" />
     </div>
   );
 }
