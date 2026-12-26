@@ -53,7 +53,7 @@ export function AniListTrendingShelf({ language = "fr" }: { language?: "fr" | "e
               const title = media.title.english || media.title.romaji || media.title.native || "Anime";
               return <button key={media.id} type="button" onClick={() => setSelected(media)} className="group min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#111018] text-left transition hover:border-violet-400/50">
                 <div className="aspect-[2/3] overflow-hidden bg-white/5"><AnimePoster media={media}/></div>
-                <div className="p-2.5"><h3 className="line-clamp-2 text-xs font-semibold text-white">{title}</h3><p className="mt-1 text-[10px] text-zinc-400">{[media.seasonYear, media.format].filter(Boolean).join(" · ")}</p>{media.averageScore != null && <p className="mt-1 inline-flex items-center gap-1 text-[10px] text-amber-300"><Star size={10} fill="currentColor"/>{(media.averageScore / 10).toFixed(1)}/10</p>}</div>
+                <div className="p-2.5"><h3 className="line-clamp-2 text-xs font-semibold text-white">{title}</h3><p className="mt-1 text-[10px] text-zinc-400">{[media.seasonYear, media.format].filter(Boolean).join(" · ")}</p><p className="mt-1 line-clamp-2 text-[10px] text-zinc-500">{media.genres.slice(0, 3).join(" · ")}</p>{media.averageScore != null && <p className="mt-1 inline-flex items-center gap-1 text-[10px] text-amber-300"><Star size={10} fill="currentColor"/>{(media.averageScore / 10).toFixed(1)}/10</p>}</div>
               </button>;
             })}
           </div>}
