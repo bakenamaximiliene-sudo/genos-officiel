@@ -14,7 +14,7 @@ type OfficialEpisode = {
 };
 type CatalogResponse = { contents: OfficialContent[]; episodes: OfficialEpisode[] };
 
-export function OfficialCatalogSection({ language = "fr" }: { language?: "fr" | "en" }) {
+export function OfficialCatalogSection({ language = "fr", query = "" }: { language?: "fr" | "en"; query?: string }) {
   const french = language === "fr";
   const [playing, setPlaying] = useState<{ url: string; title: string } | null>(null);
   const catalog = useQuery({
@@ -30,17 +30,18 @@ export function OfficialCatalogSection({ language = "fr" }: { language?: "fr" | 
   });
   const contents = catalog.data?.contents ?? [];
   const episodes = catalog.data?.episodes ?? [];
+  const normalizedQuery = query.trim().toLocaleLowerCase();
+  const visibleContents = contents.filter((content) => !normalizedQuery || [content.title, content.synopsis, content.genre].some((value) => value?.toLocaleLowerCase().includes(normalizedQuery)));
 
   return (
-    <section className="reference-section space-y-4" aria-label={french ? "Vidéos officielles GENOS" : "GENOS official videos"}>
-      <div className="reference-section-heading"><h2><Tv />{french ? "Vidéos officielles GENOS" : "GENOS official videos"}</h2><span className="text-[10px] text-zinc-500">GENOS</span></div>
+    <>
       {catalog.isLoading ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{Array.from({ length: 6 }, (_, index) => <div key={index} className="aspect-[5/8] animate-pulse rounded-xl bg-white/5" />)}</div>
+        <>{Array.from({ length: 6 }, (_, index) => <article key={index} className="aspect-[5/8] animate-pulse rounded-xl bg-white/5" />)}</>
       ) : catalog.isError ? (
         <p className="rounded-xl border border-white/10 bg-white/[.03] p-4 text-sm text-zinc-400">{french ? "Les vidéos officielles sont momentanément indisponibles." : "Official videos are temporarily unavailable."}{" "}<button type="button" onClick={() => void catalog.refetch()} className="text-violet-300 underline">{french ? "Réessayer" : "Retry"}</button></p>
-      ) : contents.length ? (
+      ) : visibleContents.length ? (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6">
-          {contents.map((content) => {
+          {visibleContents.map((content) => {
             const relatedEpisodes = episodes.filter((episode) => episode.content_id === content.id);
             const seasons = [...new Set(relatedEpisodes.map((episode) => episode.season_number ?? 1))].sort((a, b) => a - b);
             const poster = content.poster_path || content.image_url;
@@ -58,8 +59,8 @@ export function OfficialCatalogSection({ language = "fr" }: { language?: "fr" | 
             );
           })}
         </div>
-      ) : <p className="rounded-xl border border-white/10 bg-white/[.03] p-5 text-sm text-zinc-400">{french ? "Aucune vidéo officielle publiée pour le moment." : "No official videos have been published yet."}</p>}
+      ) : <div className="col-span-full rounded-xl border border-white/10 bg-white/[.03] p-5 text-sm text-zinc-400">{french ? "Aucune vidéo officielle ne correspond à cette recherche." : "No official videos match this search."}</div>}
       {playing && <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/95 p-3" role="dialog" aria-modal="true" aria-label={playing.title}><div className="w-full max-w-4xl overflow-hidden rounded-2xl border border-violet-400/20 bg-[#111018]"><div className="flex items-center justify-between gap-3 p-3"><h3 className="truncate text-sm font-semibold text-white">{playing.title}</h3><button type="button" onClick={() => setPlaying(null)} className="rounded-lg bg-white/10 px-3 py-1.5 text-xs text-white">{french ? "Fermer" : "Close"}</button></div><video key={playing.url} src={playing.url} controls autoPlay playsInline className="max-h-[75vh] w-full bg-black" /></div></div>}
-    </section>
+    </>
   );
 }

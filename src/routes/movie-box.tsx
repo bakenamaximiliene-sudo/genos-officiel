@@ -138,11 +138,7 @@ function MovieBox() {
         <ContentSearchBar value={searchText} onChange={setSearchText} studioOnly />
         <AnimeVoteBanner placement="movie" />
 
-        {!searchQuery && <>
-          <AniListTrendingShelf language={language} />
-          <OfficialCatalogSection language={language} />
-          <TvmazeCategoryResults category="all" language={language} />
-        </>}
+        {!searchQuery && <AniListTrendingShelf language={language} />}
 
 
         <div
@@ -216,11 +212,12 @@ function MovieBox() {
           <div className="reference-section-heading reference-feed-heading">
             <div><h2><Clapperboard />{searchQuery ? t("search.contentLabel") : t("movie.latest")}</h2></div>
           </div>
-          {searchQuery ? <>{catalog.isLoading ? <Skeletons count={4} /> : catalog.isError ? <QueryError retry={() => void catalog.refetch()} /> : <div className="movie-box-feed">{feedItems.map((item) => <MovieBoxPost key={item.id} item={item} />)}</div>}</> : catalog.isLoading ? <Skeletons count={4} /> : catalog.isError ? (
+          {searchQuery ? <>{catalog.isLoading ? <Skeletons count={4} /> : catalog.isError ? <QueryError retry={() => void catalog.refetch()} /> : <div className="movie-box-feed"><OfficialCatalogSection language={language} query={searchQuery} />{feedItems.map((item) => <MovieBoxPost key={item.id} item={item} />)}</div>}</> : catalog.isLoading ? <Skeletons count={4} /> : catalog.isError ? (
             <QueryError retry={() => void catalog.refetch()} />
           ) : items.length ? (
             <>
               <div className="movie-box-feed">
+                <OfficialCatalogSection language={language} />
                 {feedItems.map((item) => (
                   <Fragment key={item.id}>
                     <MovieBoxPost item={item} />
@@ -242,6 +239,8 @@ function MovieBox() {
             <div className="reference-empty">{searchQuery ? t("common.noResults") : t("movie.empty")}</div>
           )}
         </section>
+
+        {!searchQuery && <TvmazeCategoryResults category="all" language={language} />}
 
         <section className="reference-section">
           <div className="soft-card flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-violet-300/20 bg-gradient-to-r from-violet-950/80 to-zinc-950 p-5 sm:p-7">
