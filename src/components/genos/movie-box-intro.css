@@ -65,7 +65,7 @@
 .genos-player-wrap video{display:block;position:relative;z-index:0}
 .genos-intro-start{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;gap:12px;border:0;background:rgba(0,0,0,.32);color:#fff;font-size:14px;font-weight:800;cursor:pointer}
 .genos-intro-start-icon{display:grid;width:54px;height:54px;place-items:center;padding-left:3px;border:1px solid rgba(202,160,255,.75);border-radius:50%;background:rgba(111,38,190,.72);box-shadow:0 0 34px rgba(153,75,255,.45)}
-.genos-intro-overlay--cinematic{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#906e1d;animation:genos-intro-blackout 1.5s ease-out both;pointer-events:none}
+.genos-intro-overlay--cinematic{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#020105;animation:genos-intro-blackout 1.5s ease-out both;pointer-events:none}
 .genos-intro-light-trail{position:absolute;left:50%;top:50%;width:2px;height:2px;transform:translate(-50%,-50%);border-radius:999px;background:#fff;box-shadow:0 0 7px 2px #fff,0 0 24px 8px #ffca4d;animation:genos-intro-trail 3.4s cubic-bezier(.16,.78,.22,1) both}
 .genos-intro-cinematic-logo{position:relative;z-index:1;color:#fff;font-size:clamp(34px,9vw,82px);font-weight:950;letter-spacing:.16em;text-shadow:0 0 12px rgba(255,255,255,.65),0 0 34px rgba(155,77,255,.85);opacity:0;animation:genos-intro-wordmark 1.5s cubic-bezier(.2,.72,.2,1) both}
 @keyframes genos-intro-blackout{0%,88%{opacity:1}100%{opacity:0}}
