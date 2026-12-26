@@ -114,7 +114,7 @@ function Onboarding() {
         <SignedOut><div className="soft-card max-w-2xl rounded-2xl p-6"><p className="text-sm text-zinc-300">Connectez-vous pour créer ou modifier votre profil GENOS.</p><Link to="/sign-in" className="purple-button mt-4 inline-flex rounded-full px-5 py-2.5 text-xs font-semibold">Se connecter</Link></div></SignedOut>
         <SignedIn>
           <form onSubmit={submit} className="soft-card max-w-2xl rounded-3xl p-6 sm:p-8">
-            <div className="mb-7 flex items-center gap-3 rounded-2xl border border-violet-300/10 bg-violet-400/[.04] p-4"><Sparkles size={17} className="shrink-0 text-violet-300" /><p className="text-xs leading-5 text-zinc-400">Votre profil est public. Choisissez un nom et une présentation que vous souhaitez partager.</p></div>
+            <div className="mb-7 flex items-center gap-3 rounded-2xl border border-amber-300/10 bg-amber-400/[.04] p-4"><Sparkles size={17} className="shrink-0 text-amber-300" /><p className="text-xs leading-5 text-zinc-400">Votre profil est public. Choisissez un nom et une présentation que vous souhaitez partager.</p></div>
             {mine.isLoading && <div className="mb-5 h-10 animate-pulse rounded-xl bg-white/[.04]" />}
             <div className="mb-6 grid gap-5 sm:grid-cols-2">
               <div className="rounded-xl border border-white/10 p-4">
@@ -123,7 +123,7 @@ function Onboarding() {
                 <FileButton className="mt-3" label="Ajouter une photo de profil" accept="image/png,image/jpeg,image/webp" onFile={file => { if(file && validateProfileImage(file)){setNotice(validateProfileImage(file)!);setAvatar(null);return;} selectImage("avatar",file); }} />
                 <p className="mt-2 text-[10px] text-zinc-500">JPG, PNG ou WebP · 5 Mo maximum</p>
                 {avatar && <p className="mt-2 truncate text-xs text-zinc-400">Sélection : {avatar.name}</p>}
-                {mine.data?.avatarUrl && <button type="button" disabled={saving} onClick={() => {setAvatar(null);setAvatarToRemove(!avatarToRemove);}} className="mt-3 text-xs text-violet-300 hover:text-violet-200">{avatarToRemove ? "Annuler le retrait" : "Retirer la photo actuelle"}</button>}
+                {mine.data?.avatarUrl && <button type="button" disabled={saving} onClick={() => {setAvatar(null);setAvatarToRemove(!avatarToRemove);}} className="mt-3 text-xs text-amber-300 hover:text-amber-200">{avatarToRemove ? "Annuler le retrait" : "Retirer la photo actuelle"}</button>}
                 {avatarToRemove && <p className="mt-2 text-[10px] text-amber-200">La photo sera retirée à l’enregistrement.</p>}
               </div>
               <div className="rounded-xl border border-white/10 p-4">
@@ -132,15 +132,15 @@ function Onboarding() {
                 <FileButton className="mt-3" label="Ajouter une bannière" accept="image/png,image/jpeg,image/webp" onFile={file => { if(file && validateProfileImage(file)){setNotice(validateProfileImage(file)!);setBanner(null);return;} selectImage("banner",file); }} />
                 <p className="mt-2 text-[10px] text-zinc-500">JPG, PNG ou WebP · 5 Mo maximum</p>
                 {banner && <p className="mt-2 truncate text-xs text-zinc-400">Sélection : {banner.name}</p>}
-                {mine.data?.bannerUrl && <button type="button" disabled={saving} onClick={() => {setBanner(null);setBannerToRemove(!bannerToRemove);}} className="mt-3 text-xs text-violet-300 hover:text-violet-200">{bannerToRemove ? "Annuler le retrait" : "Retirer la couverture actuelle"}</button>}
+                {mine.data?.bannerUrl && <button type="button" disabled={saving} onClick={() => {setBanner(null);setBannerToRemove(!bannerToRemove);}} className="mt-3 text-xs text-amber-300 hover:text-amber-200">{bannerToRemove ? "Annuler le retrait" : "Retirer la couverture actuelle"}</button>}
                 {bannerToRemove && <p className="mt-2 text-[10px] text-amber-200">La couverture sera retirée à l’enregistrement.</p>}
               </div>
             </div>
             <label className="mb-5 block"><span className="mb-2 block text-xs font-medium text-zinc-300">Nom affiché</span><input required maxLength={60} value={displayName} onChange={(e) => setDisplayName(e.target.value)} className="genos-input" placeholder="Votre nom de créateur" /></label>
-            <label className="mb-5 block"><span className="mb-2 block text-xs font-medium text-zinc-300">Identifiant public</span><div className="flex h-12 items-center rounded-xl border border-white/10 bg-[#0b0b11] px-4 focus-within:border-violet-400/50"><span className="mr-1 text-sm text-zinc-600">@</span><input required minLength={3} maxLength={24} pattern="[A-Za-z0-9_]+" value={username} onChange={(e) => setUsername(e.target.value)} className="w-full bg-transparent text-sm outline-none" placeholder="nom_utilisateur" /></div><span className="mt-2 block text-[10px] text-zinc-600">3–24 caractères, lettres, chiffres et soulignements.</span></label>
-            <label className="mb-5 block"><span className="mb-2 block text-xs font-medium text-zinc-300">Présentation <span className="text-zinc-600">(facultatif)</span></span><textarea maxLength={240} rows={4} value={bio} onChange={(e) => setBio(e.target.value)} className="w-full resize-y rounded-xl border border-white/10 bg-[#0b0b11] px-4 py-3 text-sm leading-6 outline-none focus:border-violet-400/50" placeholder="Quelques mots sur votre univers…" /><span className="mt-2 block text-right text-[10px] text-zinc-600">{bio.length}/240</span></label>
+            <label className="mb-5 block"><span className="mb-2 block text-xs font-medium text-zinc-300">Identifiant public</span><div className="flex h-12 items-center rounded-xl border border-white/10 bg-[#0b0b11] px-4 focus-within:border-amber-400/50"><span className="mr-1 text-sm text-zinc-600">@</span><input required minLength={3} maxLength={24} pattern="[A-Za-z0-9_]+" value={username} onChange={(e) => setUsername(e.target.value)} className="w-full bg-transparent text-sm outline-none" placeholder="nom_utilisateur" /></div><span className="mt-2 block text-[10px] text-zinc-600">3–24 caractères, lettres, chiffres et soulignements.</span></label>
+            <label className="mb-5 block"><span className="mb-2 block text-xs font-medium text-zinc-300">Présentation <span className="text-zinc-600">(facultatif)</span></span><textarea maxLength={240} rows={4} value={bio} onChange={(e) => setBio(e.target.value)} className="w-full resize-y rounded-xl border border-white/10 bg-[#0b0b11] px-4 py-3 text-sm leading-6 outline-none focus:border-amber-400/50" placeholder="Quelques mots sur votre univers…" /><span className="mt-2 block text-right text-[10px] text-zinc-600">{bio.length}/240</span></label>
             {notice && <p className="mb-4 text-xs text-red-300" role="alert">{notice}</p>}
-            {statusText && <p className="mb-3 text-xs text-violet-200" role="status" aria-live="polite">{statusText}</p>}
+            {statusText && <p className="mb-3 text-xs text-amber-200" role="status" aria-live="polite">{statusText}</p>}
             <Button type="submit" disabled={saving || mine.isLoading}>{saving ? <LoaderCircle size={15} className="animate-spin" /> : <Check size={15} />}{saving ? "Enregistrement…" : "Enregistrer le profil"}</Button>
           </form>
           <DemographicsCard />
@@ -196,7 +196,7 @@ function DemographicsCard() {
   return (
     <section className="soft-card mt-6 max-w-2xl rounded-3xl p-6 sm:p-8" aria-labelledby="demographics-heading">
       <div className="mb-5 flex items-center gap-3">
-        <div className="grid h-10 w-10 place-items-center rounded-xl bg-violet-500/15 text-violet-300"><ShieldCheck size={21} /></div>
+        <div className="grid h-10 w-10 place-items-center rounded-xl bg-amber-500/15 text-amber-300"><ShieldCheck size={21} /></div>
         <div><h2 id="demographics-heading" className="font-bold text-white">Informations du compte</h2><p className="text-xs text-zinc-500">Informations privées · saisie unique</p></div>
       </div>
       {info.isPending ? <p className="text-sm text-zinc-400">Chargement des informations…</p> : info.isError ? (
@@ -217,8 +217,8 @@ function DemographicsCard() {
           <p className="text-xs leading-5 text-zinc-400">Complétez ces informations une seule fois. Elles restent privées et ne seront pas affichées sur votre profil public.</p>
           <label className="block"><span className="mb-2 block text-xs font-medium text-zinc-300">Votre âge</span><input type="number" min={13} max={120} required value={age} onChange={e => setAge(e.target.value)} className="genos-input" placeholder="Ex. 24" /></label>
           <label className="block"><span className="mb-2 block text-xs font-medium text-zinc-300">Votre pays</span><input required minLength={2} maxLength={80} value={country} onChange={e => setCountry(e.target.value)} className="genos-input" placeholder="Pays" autoComplete="country-name" /></label>
-          <fieldset><legend className="mb-2 text-xs font-medium text-zinc-300">Votre genre</legend><div className="grid grid-cols-2 gap-3"><button type="button" onClick={() => setGender("male")} aria-pressed={gender === "male"} className={"rounded-xl border px-4 py-3 text-sm font-semibold " + (gender === "male" ? "border-violet-400 bg-violet-500/20 text-white" : "border-white/10 bg-white/[.03] text-zinc-300")}>Homme</button><button type="button" onClick={() => setGender("female")} aria-pressed={gender === "female"} className={"rounded-xl border px-4 py-3 text-sm font-semibold " + (gender === "female" ? "border-violet-400 bg-violet-500/20 text-white" : "border-white/10 bg-white/[.03] text-zinc-300")}>Femme</button></div></fieldset>
-          <label className="flex items-start gap-3 rounded-xl border border-white/10 p-3 text-xs leading-5 text-zinc-300"><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} className="mt-1 accent-violet-500" /><span>J’accepte l’utilisation de ces informations pour personnaliser les publicités. Sans cet accord, les publicités restent non personnalisées.</span></label>
+          <fieldset><legend className="mb-2 text-xs font-medium text-zinc-300">Votre genre</legend><div className="grid grid-cols-2 gap-3"><button type="button" onClick={() => setGender("male")} aria-pressed={gender === "male"} className={"rounded-xl border px-4 py-3 text-sm font-semibold " + (gender === "male" ? "border-amber-400 bg-amber-500/20 text-white" : "border-white/10 bg-white/[.03] text-zinc-300")}>Homme</button><button type="button" onClick={() => setGender("female")} aria-pressed={gender === "female"} className={"rounded-xl border px-4 py-3 text-sm font-semibold " + (gender === "female" ? "border-amber-400 bg-amber-500/20 text-white" : "border-white/10 bg-white/[.03] text-zinc-300")}>Femme</button></div></fieldset>
+          <label className="flex items-start gap-3 rounded-xl border border-white/10 p-3 text-xs leading-5 text-zinc-300"><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} className="mt-1 accent-amber-500" /><span>J’accepte l’utilisation de ces informations pour personnaliser les publicités. Sans cet accord, les publicités restent non personnalisées.</span></label>
           {error && <p role="alert" className="text-xs text-red-300">{error}</p>}
           <Button type="submit" disabled={busy || !gender}>{busy ? <LoaderCircle size={15} className="animate-spin" /> : <Check size={15} />}{busy ? "Enregistrement…" : "Enregistrer mes informations"}</Button>
         </form>
