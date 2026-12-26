@@ -22,7 +22,7 @@ function SearchPage() {
     <Shell>
       <section className="shell py-12 sm:py-16">
         <PageHeading eyebrow="Rencontres créatives" title="Trouvez votre prochain regard." description="Recherchez les profils publics des créateurs GENOS par nom ou nom d’utilisateur." />
-        <label className="relative mb-8 block max-w-2xl"><Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500" /><input type="search" value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Nom ou @identifiant…" className="h-14 w-full rounded-2xl border border-white/10 bg-[#11111B] pl-12 pr-4 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-violet-400/50" aria-label="Rechercher un créateur" /></label>
+        <label className="relative mb-8 block max-w-2xl"><Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500" /><input type="search" value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Nom ou @identifiant…" className="h-14 w-full rounded-2xl border border-white/10 bg-[#11111B] pl-12 pr-4 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-amber-400/50" aria-label="Rechercher un créateur" /></label>
         {!query && <div className="soft-card max-w-2xl rounded-2xl px-5 py-6 text-sm text-zinc-400">Commencez à saisir un nom ou un identifiant pour rechercher les profils publics.</div>}
         {query && results.isLoading && <Skeletons count={4} />}
         {query && results.isError && <QueryError retry={() => void results.refetch()} />}
