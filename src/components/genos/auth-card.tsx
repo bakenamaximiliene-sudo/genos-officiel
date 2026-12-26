@@ -137,7 +137,7 @@ export function EmailAuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
       {mode === "sign-up" && (
         <div className="mb-5">
           <div className="mb-2 flex items-center justify-between text-[11px] text-zinc-400"><span>Étape {step + 1} sur 4</span><span>{Math.round(((step + 1) / 4) * 100)} %</span></div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-violet-400 transition-all" style={{ width: `${((step + 1) / 4) * 100}%` }} /></div>
+          <div className="h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-amber-400 transition-all" style={{ width: `${((step + 1) / 4) * 100}%` }} /></div>
         </div>
       )}
       <form onSubmit={submit} className="space-y-4">
@@ -146,26 +146,26 @@ export function EmailAuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
             <div className="mb-2"><h2 className="text-sm font-semibold text-white">{mode === "sign-up" ? stepTitles[0] : "Bienvenue sur GENOS"}</h2>{mode === "sign-up" && <p className="mt-1 text-xs text-zinc-400">{stepDescriptions[0]}</p>}</div>
             <label className="block"><span className="mb-2 block text-xs font-medium text-zinc-300">E-mail</span><input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="genos-input" autoComplete="email" /></label>
             <label className="block"><span className="mb-2 block text-xs font-medium text-zinc-300">Mot de passe</span><input type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} className="genos-input" autoComplete={mode === "sign-in" ? "current-password" : "new-password"} /></label>
-            {isAdminLogin && <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-violet-400/20 bg-violet-500/[.06] p-3 text-xs text-zinc-200"><input type="checkbox" checked={rememberAdmin} onChange={(e) => setRememberAdmin(e.target.checked)} className="accent-violet-500" /><span><span className="block font-semibold">Se souvenir de moi</span><span className="mt-0.5 block text-zinc-400">Garder ma session administrateur sur cet appareil.</span></span></label>}
+            {isAdminLogin && <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-amber-400/20 bg-amber-500/[.06] p-3 text-xs text-zinc-200"><input type="checkbox" checked={rememberAdmin} onChange={(e) => setRememberAdmin(e.target.checked)} className="accent-amber-500" /><span><span className="block font-semibold">Se souvenir de moi</span><span className="mt-0.5 block text-zinc-400">Garder ma session administrateur sur cet appareil.</span></span></label>}
           </>
         ) : step === 1 ? (
           <div className="space-y-3"><h2 className="text-sm font-semibold text-white">{stepTitles[1]}</h2><p className="text-xs text-zinc-400">{stepDescriptions[1]}</p><label className="block"><span className="mb-2 block text-xs font-medium text-zinc-300">Votre âge</span><input type="number" required min={13} max={120} value={age} onChange={(e) => setAge(e.target.value)} className="genos-input" placeholder="Ex. 24" inputMode="numeric" /></label></div>
         ) : step === 2 ? (
           <div className="space-y-3"><h2 className="text-sm font-semibold text-white">{stepTitles[2]}</h2><p className="text-xs text-zinc-400">{stepDescriptions[2]}</p><label className="block"><span className="mb-2 block text-xs font-medium text-zinc-300">Pays</span><input required minLength={2} maxLength={80} value={country} readOnly className="genos-input cursor-not-allowed opacity-90" placeholder="Pays" autoComplete="country-name" /></label></div>
         ) : (
-          <div className="space-y-3"><h2 className="text-sm font-semibold text-white">{stepTitles[3]}</h2><p className="text-xs text-zinc-400">{stepDescriptions[3]}</p><div className="grid grid-cols-2 gap-3"><button type="button" onClick={() => setGender("male")} aria-pressed={gender === "male"} className={`rounded-xl border px-4 py-4 text-sm font-medium transition ${gender === "male" ? "border-violet-400 bg-violet-500/15 text-white" : "border-white/10 bg-white/[.03] text-zinc-300"}`}>Homme</button><button type="button" onClick={() => setGender("female")} aria-pressed={gender === "female"} className={`rounded-xl border px-4 py-4 text-sm font-medium transition ${gender === "female" ? "border-violet-400 bg-violet-500/15 text-white" : "border-white/10 bg-white/[.03] text-zinc-300"}`}>Femme</button></div><label className="mt-4 flex items-start gap-2 rounded-xl border border-white/10 p-3 text-xs leading-5 text-zinc-300"><input type="checkbox" required checked={acceptedTerms} onChange={e => setAcceptedTerms(e.target.checked)} className="mt-1 accent-violet-500" /><span>J’accepte les <Link to="/conditions" target="_blank" className="text-violet-300 underline">Conditions d’utilisation</Link> et la <Link to="/confidentialite" target="_blank" className="text-violet-300 underline">Politique de confidentialité</Link> de GENOS.</span></label><label className="mt-3 flex items-start gap-2 rounded-xl border border-white/10 p-3 text-xs leading-5 text-zinc-300"><input type="checkbox" checked={adConsent} onChange={e => setAdConsent(e.target.checked)} className="mt-1 accent-violet-500" /><span>J’accepte que mon âge, mon pays et mon genre servent à personnaliser les publicités. Sans cet accord, je peux quand même créer mon compte et recevrai des publicités non personnalisées.</span></label></div>
+          <div className="space-y-3"><h2 className="text-sm font-semibold text-white">{stepTitles[3]}</h2><p className="text-xs text-zinc-400">{stepDescriptions[3]}</p><div className="grid grid-cols-2 gap-3"><button type="button" onClick={() => setGender("male")} aria-pressed={gender === "male"} className={`rounded-xl border px-4 py-4 text-sm font-medium transition ${gender === "male" ? "border-amber-400 bg-amber-500/15 text-white" : "border-white/10 bg-white/[.03] text-zinc-300"}`}>Homme</button><button type="button" onClick={() => setGender("female")} aria-pressed={gender === "female"} className={`rounded-xl border px-4 py-4 text-sm font-medium transition ${gender === "female" ? "border-amber-400 bg-amber-500/15 text-white" : "border-white/10 bg-white/[.03] text-zinc-300"}`}>Femme</button></div><label className="mt-4 flex items-start gap-2 rounded-xl border border-white/10 p-3 text-xs leading-5 text-zinc-300"><input type="checkbox" required checked={acceptedTerms} onChange={e => setAcceptedTerms(e.target.checked)} className="mt-1 accent-amber-500" /><span>J’accepte les <Link to="/conditions" target="_blank" className="text-amber-300 underline">Conditions d’utilisation</Link> et la <Link to="/confidentialite" target="_blank" className="text-amber-300 underline">Politique de confidentialité</Link> de GENOS.</span></label><label className="mt-3 flex items-start gap-2 rounded-xl border border-white/10 p-3 text-xs leading-5 text-zinc-300"><input type="checkbox" checked={adConsent} onChange={e => setAdConsent(e.target.checked)} className="mt-1 accent-amber-500" /><span>J’accepte que mon âge, mon pays et mon genre servent à personnaliser les publicités. Sans cet accord, je peux quand même créer mon compte et recevrai des publicités non personnalisées.</span></label></div>
         )}
-        {msg && <p className={`text-xs ${msg.ok ? "text-violet-200" : "text-red-300"}`} role="status">{msg.text}</p>}
+        {msg && <p className={`text-xs ${msg.ok ? "text-amber-200" : "text-red-300"}`} role="status">{msg.text}</p>}
         {mode === "sign-up" && submitted && (
-        <div className="space-y-2 rounded-xl border border-violet-300/15 bg-violet-400/[.05] p-3">
+        <div className="space-y-2 rounded-xl border border-amber-300/15 bg-amber-400/[.05] p-3">
           <p className="text-xs text-zinc-300">Vous n’avez pas reçu le message de confirmation ? Vérifiez aussi vos courriers indésirables.</p>
           <button type="button" disabled={resending} onClick={async () => {
             setResending(true); setResendMessage("");
             const { error } = await supabase.auth.resend({ type: "signup", email: email.trim(), options: { emailRedirectTo: GENOS_AUTH_REDIRECT } });
             setResendMessage(error ? "Impossible de renvoyer le lien pour le moment. Patientez avant de réessayer." : "Nouveau lien envoyé. Consultez votre boîte e-mail.");
             setResending(false);
-          }} className="text-xs font-semibold text-violet-300 underline disabled:opacity-50">{resending ? "Envoi en cours…" : "Renvoyer l’e-mail de vérification"}</button>
-          {resendMessage && <p className="text-xs text-violet-200" role="status">{resendMessage}</p>}
+          }} className="text-xs font-semibold text-amber-300 underline disabled:opacity-50">{resending ? "Envoi en cours…" : "Renvoyer l’e-mail de vérification"}</button>
+          {resendMessage && <p className="text-xs text-amber-200" role="status">{resendMessage}</p>}
         </div>
       )}
       <div className="flex gap-2">
@@ -176,10 +176,10 @@ export function EmailAuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
       <div className="mt-5 space-y-2 text-center text-xs text-zinc-400">
         {mode === "sign-in" ? (
           <>
-            <p>Pas encore de compte ? <Link to="/sign-up" className="text-violet-300 hover:text-violet-200">Créer un compte</Link></p>
-            <p><Link to="/forgot-password" className="text-violet-300 hover:text-violet-200">Mot de passe oublié ?</Link></p>
+            <p>Pas encore de compte ? <Link to="/sign-up" className="text-amber-300 hover:text-amber-200">Créer un compte</Link></p>
+            <p><Link to="/forgot-password" className="text-amber-300 hover:text-amber-200">Mot de passe oublié ?</Link></p>
           </>
-        ) : <p>Déjà inscrit·e ? <Link to="/sign-in" className="text-violet-300 hover:text-violet-200">Se connecter</Link></p>}
+        ) : <p>Déjà inscrit·e ? <Link to="/sign-in" className="text-amber-300 hover:text-amber-200">Se connecter</Link></p>}
       </div>
     </>
   );
