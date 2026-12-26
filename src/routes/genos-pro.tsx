@@ -63,14 +63,14 @@ function GenosProPage() {
         ) : loading || status.isLoading ? (
           <div className="h-64 animate-pulse rounded-2xl bg-white/[.04]" />
         ) : status.isError ? (
-          <div className="reference-empty" role="alert">Impossible de charger votre éligibilité. <button className="text-violet-300 underline" onClick={() => void status.refetch()}>Réessayer</button></div>
+          <div className="reference-empty" role="alert">Impossible de charger votre éligibilité. <button className="text-amber-300 underline" onClick={() => void status.refetch()}>Réessayer</button></div>
         ) : data ? (
           <>
-            <div className="mb-5 rounded-2xl border border-violet-400/25 bg-gradient-to-br from-violet-950/60 to-[#111018] p-5 sm:p-7">
-              <div className="flex items-center gap-3"><div className="grid h-12 w-12 place-items-center rounded-xl bg-violet-400/15 text-violet-200"><Wallet size={24} /></div><div><h2 className="text-xl font-bold text-white">Votre espace GENOS Pro</h2><p className="text-sm text-zinc-400">Éligibilité, contrôle anti-fraude et activation</p></div></div>
+            <div className="mb-5 rounded-2xl border border-amber-400/25 bg-gradient-to-br from-amber-950/60 to-[#111018] p-5 sm:p-7">
+              <div className="flex items-center gap-3"><div className="grid h-12 w-12 place-items-center rounded-xl bg-amber-400/15 text-amber-200"><Wallet size={24} /></div><div><h2 className="text-xl font-bold text-white">Votre espace GENOS Pro</h2><p className="text-sm text-zinc-400">Éligibilité, contrôle anti-fraude et activation</p></div></div>
               <div className="mt-5 flex flex-wrap items-center gap-2">
                 <span className={`rounded-full px-3 py-1 text-xs font-bold ${active ? "bg-emerald-400/15 text-emerald-300" : pending ? "bg-amber-400/15 text-amber-200" : "bg-white/10 text-zinc-300"}`}>{active ? "GENOS Pro activé" : pending ? "Vérification en cours" : data.status === "suspended" ? "Accès suspendu" : "Non activé"}</span>
-                {data.premiumActive && <span className="rounded-full bg-violet-400/15 px-3 py-1 text-xs text-violet-200">Premium actif</span>}
+                {data.premiumActive && <span className="rounded-full bg-amber-400/15 px-3 py-1 text-xs text-amber-200">Premium actif</span>}
               </div>
               {active ? <p className="mt-4 text-sm text-zinc-300">Votre accès au programme GENOS Pro est activé. Les revenus ne sont comptabilisés que sur les vues et interactions admissibles et les recettes effectivement générées.</p> : pending ? <p className="mt-4 text-sm text-amber-100">Votre compte a été transmis à une vérification anti-fraude manuelle. L'activation sera confirmée après contrôle.</p> : <p className="mt-4 text-sm text-zinc-300">Remplissez les critères ci-dessous pour demander l'activation.</p>}
             </div>
@@ -100,7 +100,7 @@ function GenosProPage() {
             {!active && !pending && (
               <div className="mt-6">
                 {data.reasons?.length > 0 && <div className="mb-4 rounded-xl border border-white/10 bg-white/[.025] p-4"><h3 className="font-semibold text-white">Critères restant à remplir</h3><ul className="mt-2 space-y-2 text-sm text-zinc-400">{data.reasons.map((reason) => <li key={reason}>• {reason}</li>)}</ul></div>}
-                <button type="button" disabled={activate.isPending || !data.eligible || data.status === "suspended"} onClick={() => activate.mutate()} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto">
+                <button type="button" disabled={activate.isPending || !data.eligible || data.status === "suspended"} onClick={() => activate.mutate()} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-amber-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-amber-500 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto">
                   <Wallet size={17} />{activate.isPending ? "Vérification…" : "Activer GENOS Pro"}
                 </button>
                 {activate.isError && <p className="mt-3 text-sm text-red-300">L'activation n'a pas abouti. Réessayez plus tard.</p>}
