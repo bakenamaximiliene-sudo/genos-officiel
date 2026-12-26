@@ -17,47 +17,47 @@ export const Route = createFileRoute("/premium")({
 const plans = [
   {
     id: "africa-14d",
-    name: tr("Premium Afrique"),
+    name: "Premium Afrique",
     price: "3 $",
-    period: tr("pour 14 jours"),
-    description: tr("L'offre pensée pour les créateurs en Afrique."),
+    period: "pour 14 jours",
+    description: "L'offre pensée pour les créateurs en Afrique.",
     featured: true,
     benefits: [
-      tr("Jusqu'à 5 épisodes IA par semaine"),
-      tr("Jusqu'à 10 épisodes sur 14 jours"),
-      tr("Badge noir « Créateur vérifié » pendant l'abonnement"),
-      tr("Accès au programme de monétisation, sous réserve des critères"),
+      "Jusqu'à 5 épisodes IA par semaine",
+      "Jusqu'à 10 épisodes sur 14 jours",
+      "Badge noir « Créateur vérifié » pendant l'abonnement",
+      "Accès au programme de monétisation, sous réserve des critères",
     ],
   },
   {
     id: "weekly",
-    name: tr("Premium Hebdomadaire"),
+    name: "Premium Hebdomadaire",
     price: "10 $",
-    period: tr("par semaine"),
-    description: tr("Pour accélérer vos créations au quotidien."),
+    period: "par semaine",
+    description: "Pour accélérer vos créations au quotidien.",
     featured: false,
     benefits: [
-      tr("Jusqu'à 30 épisodes créés par jour"),
-      tr("Accès aux outils de création Premium"),
-      tr("Conservation de vos contenus après expiration"),
-      tr("Accès au programme de monétisation, sous réserve des critères"),
+      "Jusqu'à 30 épisodes créés par jour",
+      "Accès aux outils de création Premium",
+      "Conservation de vos contenus après expiration",
+      "Accès au programme de monétisation, sous réserve des critères",
     ],
   },
   {
     id: "monthly",
-    name: tr("Premium Mensuel"),
+    name: "Premium Mensuel",
     price: "15 $",
-    period: tr("par mois"),
-    description: tr("L'expérience complète pour développer votre univers."),
+    period: "par mois",
+    description: "L'expérience complète pour développer votre univers.",
     featured: false,
     benefits: [
-      tr("Création en fair use"),
-      tr("Dessins animés jusqu'à 1 h 25"),
-      tr("Dramas, chapitres manga illimités et saisons complètes"),
-      tr("Continuité des personnages entre les épisodes"),
-      tr("Streaming sans publicité et contenus exclusifs"),
-      tr("Téléchargement jusqu'à 20 saisons"),
-      tr("Conservation de vos contenus après expiration"),
+      "Création en fair use",
+      "Dessins animés jusqu'à 1 h 25",
+      "Dramas, chapitres manga illimités et saisons complètes",
+      "Continuité des personnages entre les épisodes",
+      "Streaming sans publicité et contenus exclusifs",
+      "Téléchargement jusqu'à 20 saisons",
+      "Conservation de vos contenus après expiration",
     ],
   },
 ];
@@ -119,16 +119,16 @@ function PremiumPage() {
               <article key={plan.id} className={`relative flex flex-col rounded-2xl border p-5 sm:p-6 ${plan.featured ? "border-violet-400/60 bg-gradient-to-b from-violet-500/15 to-[#11111a] shadow-[0_0_35px_rgba(139,92,246,.10)]" : "border-white/10 bg-[#111118]"}`}>
                 {plan.featured && <span className="absolute -top-3 left-5 rounded-full bg-violet-500 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white">Offre Afrique</span>}
                 <div className="mt-2">
-                  <h3 className="text-lg font-bold text-white">{plan.name}</h3>
-                  <p className="mt-1 min-h-10 text-xs leading-5 text-zinc-400">{plan.description}</p>
+                  <h3 className="text-lg font-bold text-white">{tr(plan.name)}</h3>
+                  <p className="mt-1 min-h-10 text-xs leading-5 text-zinc-400">{tr(plan.description)}</p>
                   <div className="mt-5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
                     <span className="text-4xl font-extrabold tracking-tight text-white">{plan.price}</span>
-                    <span className="text-xs text-zinc-400">{plan.period}</span>
+                    <span className="text-xs text-zinc-400">{tr(plan.period)}</span>
                   </div>
                 </div>
                 <div className="my-5 h-px bg-white/10" />
                 <ul className="flex-1 space-y-3">
-                  {plan.benefits.map((benefit) => <li key={benefit} className="flex items-start gap-2.5 text-sm leading-5 text-zinc-300"><Check size={16} className="mt-0.5 shrink-0 text-violet-300" />{benefit}</li>)}
+                  {plan.benefits.map((benefit) => <li key={benefit} className="flex items-start gap-2.5 text-sm leading-5 text-zinc-300"><Check size={16} className="mt-0.5 shrink-0 text-violet-300" />{tr(benefit)}</li>)}
                 </ul>
                 {officialTestAccess ? <div className="mt-7 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-violet-400/30 bg-violet-500/10 px-4 text-sm font-semibold text-violet-100"><Check size={16} />Accès test gratuit activé</div> : <button type="button" disabled={buying !== null || !user || loading} onClick={() => void buyPremium(plan.id)} className="mt-7 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">{buying === plan.id ? tr("Préparation du paiement…") : tr("Payer avec ViaziPay")}</button>}
               </article>
