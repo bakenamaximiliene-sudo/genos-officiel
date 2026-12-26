@@ -64,8 +64,8 @@
 .reference-feed-more-menu { position: absolute; z-index: 20; right: 0; bottom: calc(100% + 6px); display: grid; min-width: 150px; border: 1px solid var(--border); border-radius: 12px; padding: 8px; background: var(--card); box-shadow: 0 12px 32px rgb(0 0 0 / 25%); }
 .reference-feed-more-menu a { padding: 9px 10px; color: var(--foreground); font-size: 13px; text-decoration: none; }
 .reference-feed-more-menu a:hover { background: color-mix(in oklab, var(--accent) 12%, transparent); }
-.reference-media-placeholder { width: 100%; height: 100%; background: radial-gradient(ellipse at 68% 24%, rgb(236 187 72 / 42%), transparent 22%), radial-gradient(ellipse at 35% 64%, rgb(237 183 58 / 56%), transparent 42%), linear-gradient(155deg, #756338, #756338 74%); }
-.reference-media-placeholder { width: 100%; height: 100%; background: radial-gradient(ellipse at 68% 24%, rgb(236 187 72 / 42%), transparent 22%), radial-gradient(ellipse at 35% 64%, rgb(237 183 58 / 56%), transparent 42%), linear-gradient(155deg, #756338, #756338 74%); }
+.reference-media-placeholder { width: 100%; height: 100%; background: radial-gradient(ellipse at 68% 24%, rgb(236 187 72 / 42%), transparent 22%), radial-gradient(ellipse at 35% 64%, rgb(237 183 58 / 56%), transparent 42%), linear-gradient(155deg, #11100b, #11100b 74%); }
+.reference-media-placeholder { width: 100%; height: 100%; background: radial-gradient(ellipse at 68% 24%, rgb(236 187 72 / 42%), transparent 22%), radial-gradient(ellipse at 35% 64%, rgb(237 183 58 / 56%), transparent 42%), linear-gradient(155deg, #11100b, #11100b 74%); }
 .reference-feed-short-selection { min-width: 0; border: 1px solid var(--border); border-radius: 18px; padding: clamp(12px, 2vw, 20px); background: color-mix(in oklab, var(--card) 92%, var(--primary)); }
 .reference-feed-short-selection .reference-rail { grid-auto-columns: calc((100% - 12px) / 2); }
 .reference-load-more { display: block; min-height: 44px; margin: 18px auto 0; padding: 0 22px; border: 1px solid var(--border); border-radius: 999px; background: var(--secondary); color: var(--foreground); font-size: 13px; font-weight: 650; }
@@ -379,7 +379,7 @@
 /* Movie Box polish: preserve existing poster dimensions and make artwork clearer. */
 .movie-box-shelf-card {
   border-color: color-mix(in oklab, var(--border) 72%, var(--accent));
-  background: #756338;
+  background: #11100b;
   box-shadow: 0 5px 18px rgb(0 0 0 / 18%);
   transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
 }
@@ -392,7 +392,7 @@
 .movie-box-shelf-card .movie-box-shelf-media {
   position: relative;
   aspect-ratio: 3 / 4;
-  background: #756338;
+  background: #11100b;
 }
 .movie-box-shelf-media > img,
 .movie-box-shelf-media > video {
@@ -447,7 +447,7 @@
 .studio-ai-shortcuts { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
 .studio-ai-shortcuts span { display:flex; align-items:center; gap:6px; border:1px solid var(--border); border-radius:999px; padding:6px 9px; color:var(--muted-foreground); font-size:11px; }
 .studio-preview-status { flex:none; border:1px solid var(--border); border-radius:999px; padding:5px 9px; color:var(--muted-foreground); font-size:11px; }
-.studio-preview-stage { display:grid; min-height:clamp(220px,32vw,570px); max-height:68vh; place-items:center; overflow:hidden; border:1px solid rgb(250 217 139 / 16%); border-radius:14px; background:radial-gradient(ellipse at 50% 35%,#756338,#756338 72%); }
+.studio-preview-stage { display:grid; min-height:clamp(220px,32vw,570px); max-height:68vh; place-items:center; overflow:hidden; border:1px solid rgb(250 217 139 / 16%); border-radius:14px; background:radial-gradient(ellipse at 50% 35%,#11100b,#11100b 72%); }
 .studio-preview-video,.studio-preview-cover { display:block; width:100%; height:100%; max-height:68vh; object-fit:contain; }
 .studio-preview-empty { display:grid; justify-items:center; gap:10px; padding:30px 20px; color:#fcdc92; text-align:center; }
 .studio-preview-empty strong { color:var(--foreground); font-size:14px; }
@@ -457,7 +457,7 @@
 .studio-timeline-rail { display:flex; min-width:0; gap:10px; overflow-x:auto; overscroll-behavior-inline:contain; padding:3px 2px 9px; scrollbar-width:thin; }
 .studio-timeline-clip { display:grid; grid-template-columns:76px minmax(110px,1fr); width:clamp(190px,19vw,260px); min-width:190px; min-height:72px; flex:none; align-items:center; gap:10px; border:1px solid var(--border); border-radius:12px; padding:8px; background:var(--background); color:var(--foreground); text-align:left; cursor:pointer; }
 .studio-timeline-clip:hover,.studio-timeline-clip:focus-visible { border-color:var(--primary); background:color-mix(in oklab,var(--primary) 8%,var(--background)); }
-.studio-timeline-thumb { display:grid; width:76px; height:54px; place-items:center; overflow:hidden; border-radius:8px; background:#756338; color:#fcdc92; }
+.studio-timeline-thumb { display:grid; width:76px; height:54px; place-items:center; overflow:hidden; border-radius:8px; background:#11100b; color:#fcdc92; }
 .studio-timeline-thumb img { width:100%; height:100%; object-fit:cover; }
 .studio-timeline-copy { display:grid; min-width:0; gap:5px; }
 .studio-timeline-copy strong { overflow:hidden; font-size:12px; text-overflow:ellipsis; white-space:nowrap; }
