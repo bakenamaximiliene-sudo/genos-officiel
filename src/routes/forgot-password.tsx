@@ -26,14 +26,14 @@ function Forgot() {
   }
   return (
     <AuthFrame title="Mot de passe oublié" subtitle="Nous vous enverrons un lien pour en choisir un nouveau.">
-      {sent ? <p className="text-sm text-violet-200">Si un compte existe pour cette adresse, un e-mail vient d’être envoyé.</p> : (
+      {sent ? <p className="text-sm text-amber-200">Si un compte existe pour cette adresse, un e-mail vient d’être envoyé.</p> : (
         <form onSubmit={submit} className="space-y-4">
           <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="genos-input" placeholder="vous@exemple.com" />
           {error && <p className="text-xs text-red-300" role="alert">{error}</p>}
           <button disabled={busy} className="purple-button h-11 w-full rounded-xl text-sm font-semibold disabled:opacity-60">{busy ? "Envoi…" : "Envoyer le lien"}</button>
         </form>
       )}
-      <p className="mt-5 text-center text-xs"><Link to="/sign-in" className="text-violet-300">Retour à la connexion</Link></p>
+      <p className="mt-5 text-center text-xs"><Link to="/sign-in" className="text-amber-300">Retour à la connexion</Link></p>
     </AuthFrame>
   );
 }
