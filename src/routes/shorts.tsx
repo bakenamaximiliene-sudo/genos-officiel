@@ -95,14 +95,14 @@ function Shorts() {
 
         {shorts.isLoading ? (
           <div className="shorts-feed-state" role="status">
-            <LoaderCircle className="animate-spin text-violet-300" size={28} />
+            <LoaderCircle className="animate-spin text-amber-300" size={28} />
             <p>{t("shorts.loading")}</p>
           </div>
         ) : shorts.isError ? (
           <div className="shorts-feed-state" role="alert">
             <p>{t("shorts.loadError")}</p>
             <button
-              className="text-violet-300 underline underline-offset-4"
+              className="text-amber-300 underline underline-offset-4"
               onClick={() => void shorts.refetch()}
             >
               {t("common.retry")}
@@ -112,7 +112,7 @@ function Shorts() {
           <ShortsFeed items={items} initialItemId={contentId} hasMore={Boolean(shorts.hasNextPage)} loadingMore={shorts.isFetchingNextPage} onLoadMore={loadMore} />
         ) : (
           <div className="shorts-feed-state">
-            <Clapperboard className="text-violet-300" size={30} />
+            <Clapperboard className="text-amber-300" size={30} />
             <h2>{t("shorts.emptyTitle")}</h2>
             <p>
               {t("shorts.emptyDescription")}
