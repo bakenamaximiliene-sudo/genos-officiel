@@ -33,29 +33,29 @@
   --font-display: "Manrope", sans-serif;
 }
 
-/* GENOS: deep cinema black with violet light */
+/* GENOS: deep cinema black with golden amber light */
 :root {
   color-scheme: dark;
   --radius: 0.5rem;
-  --background: oklch(0.13 0.012 285);
-  --foreground: oklch(0.98 0.006 300);
-  --card: oklch(0.18 0.02 285);
-  --card-foreground: oklch(0.98 0.006 300);
-  --popover: oklch(0.18 0.02 285);
-  --popover-foreground: oklch(0.98 0.006 300);
-  --primary: oklch(0.61 0.22 293);
+  --background: oklch(0.13 0.012 75);
+  --foreground: oklch(0.98 0.006 90);
+  --card: oklch(0.18 0.02 75);
+  --card-foreground: oklch(0.98 0.006 90);
+  --popover: oklch(0.18 0.02 75);
+  --popover-foreground: oklch(0.98 0.006 90);
+  --primary: oklch(0.82 0.17 86);
   --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.2 0.02 285);
-  --secondary-foreground: oklch(0.98 0.006 300);
-  --muted: oklch(0.2 0.02 285);
-  --muted-foreground: oklch(0.71 0.01 286);
-  --accent: oklch(0.63 0.24 304);
+  --secondary: oklch(0.2 0.02 75);
+  --secondary-foreground: oklch(0.98 0.006 90);
+  --muted: oklch(0.2 0.02 75);
+  --muted-foreground: oklch(0.71 0.01 80);
+  --accent: oklch(0.78 0.18 75);
   --accent-foreground: oklch(1 0 0);
   --destructive: oklch(0.63 0.2 25);
   --destructive-foreground: oklch(1 0 0);
   --border: oklch(0.27 0.006 286);
   --input: oklch(0.28 0.006 286);
-  --ring: oklch(0.61 0.22 293);
+  --ring: oklch(0.82 0.17 86);
   --verified: oklch(0.58 0.2 258);
 }
 
@@ -65,27 +65,27 @@
   body { font-family: var(--font-sans); background: var(--color-background); color: var(--color-foreground); -webkit-font-smoothing: antialiased; }
   button, input, textarea { font: inherit; }
   button, a { -webkit-tap-highlight-color: transparent; }
-  ::selection { background: rgba(139, 92, 246, .36); color: #fff; }
+  ::selection { background: rgba(255, 196, 0, .38); color: #fff; }
 }
 
 .genos-display { font-family: var(--font-display); letter-spacing: -.055em; }
 .shell { width: min(100% - 48px, 1320px); margin-inline: auto; }
-.topbar { height: 78px; border-bottom: 1px solid rgba(255,255,255,.075); background: rgba(8,8,13,.82); backdrop-filter: blur(22px); }
+.topbar { height: 78px; border-bottom: 1px solid rgba(255,255,255,.075); background: rgba(8,8,8,.84); backdrop-filter: blur(22px); }
 .brand-mark { letter-spacing: .2em; font: 800 21px var(--font-display); }
 .nav-link { color: #a1a1aa; transition: color .2s ease; }
 .nav-link:hover, .nav-link.active { color: #fff; }
-.hero-glow { background: radial-gradient(ellipse at 70% 38%, rgba(76,29,149,.27), transparent 48%), radial-gradient(ellipse at 30% 70%, rgba(168,85,247,.10), transparent 42%); }
+.hero-glow { background: radial-gradient(ellipse at 70% 38%, rgba(255,196,0,.24), transparent 48%), radial-gradient(ellipse at 30% 70%, rgba(255,149,0,.10), transparent 42%); }
 .hero-art { background: linear-gradient(90deg, #08080d 0%, rgba(8,8,13,.88) 30%, rgba(8,8,13,.18) 68%, rgba(8,8,13,.12) 100%), linear-gradient(0deg, #08080d 0%, transparent 30%), url('/cinema-still.png') center 42% / cover; }
 .soft-card { background: linear-gradient(140deg, rgba(255,255,255,.045), rgba(255,255,255,.012)); border: 1px solid rgba(255,255,255,.09); }
 .pill { border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.035); }
-.purple-button { background: #8B5CF6; color: white; transition: background .2s, transform .2s; }
-.purple-button:hover { background: #A855F7; transform: translateY(-1px); }
+.gold-button { background: #FFC400; color: #171000; box-shadow: 0 0 22px rgba(255,196,0,.22); transition: background .2s, transform .2s, box-shadow .2s; }
+.gold-button:hover { background: #FFD21A; box-shadow: 0 0 28px rgba(255,196,0,.34); transform: translateY(-1px); }
 .horizontal-scroll { scrollbar-width: none; }
 .horizontal-scroll::-webkit-scrollbar { display: none; }
 .fade-up { animation: fade-up .65s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes fade-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-.genos-input { height: 3rem; width: 100%; border-radius: .75rem; border: 1px solid rgba(255,255,255,.1); background: #0b0b11; padding: 0 1rem; font-size: .875rem; outline: none; color: #fff; }
-.genos-input:focus { border-color: rgba(167,139,250,.5); }
+.genos-input { height: 3rem; width: 100%; border-radius: .75rem; border: 1px solid rgba(255,255,255,.1); background: #101010; padding: 0 1rem; font-size: .875rem; outline: none; color: #fff; }
+.genos-input:focus { border-color: rgba(255,196,0,.65); box-shadow: 0 0 0 3px rgba(255,196,0,.08); }
 input[type='search']::-webkit-search-cancel-button { display: none; }
 @media (max-width: 767px) {
   .shell { width: min(100% - 32px, 1320px); }
@@ -98,81 +98,98 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 
 
 /* Monthly anime voting campaign */
-.anime-vote-banner{position:relative;isolation:isolate;display:flex;align-items:center;gap:12px;min-height:104px;overflow:hidden;margin:14px 0 20px;padding:14px 16px;border:1px solid rgba(168,85,247,.55);border-radius:19px;background:linear-gradient(105deg,#160b2b 0%,#2c0d54 48%,#090812 100%);box-shadow:0 10px 30px rgba(90,20,160,.13);color:#fff;text-decoration:none}
-.anime-vote-banner:before{position:absolute;z-index:-1;inset:0;content:"";background:radial-gradient(circle at 72% 45%,rgba(168,85,247,.32),transparent 38%),linear-gradient(120deg,transparent 65%,rgba(192,38,211,.18))}
-.anime-vote-banner__trophy{display:grid;place-items:center;flex:0 0 46px;height:46px;border-radius:14px;background:rgba(168,85,247,.18);color:#f0abfc}
+.anime-vote-banner{position:relative;isolation:isolate;display:flex;align-items:center;gap:12px;min-height:104px;overflow:hidden;margin:14px 0 20px;padding:14px 16px;border:1px solid rgba(255,196,0,.58);border-radius:19px;background:linear-gradient(105deg,#241900 0%,#4a3100 48%,#080808 100%);box-shadow:0 10px 30px rgba(255,196,0,.14);color:#fff;text-decoration:none}
+.anime-vote-banner:before{position:absolute;z-index:-1;inset:0;content:"";background:radial-gradient(circle at 72% 45%,rgba(255,196,0,.28),transparent 38%),linear-gradient(120deg,transparent 65%,rgba(255,149,0,.18))}
+.anime-vote-banner__trophy{display:grid;place-items:center;flex:0 0 46px;height:46px;border-radius:14px;background:rgba(255,196,0,.18);color:#ffe082}
 .anime-vote-banner__copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:4px}
-.anime-vote-banner__copy>span{display:flex;align-items:center;gap:5px;color:#e9b7ff;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.anime-vote-banner__copy>span{display:flex;align-items:center;gap:5px;color:#ffd65a;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
 .anime-vote-banner__copy strong{overflow:hidden;font-size:clamp(14px,3.6vw,19px);font-weight:850;text-overflow:ellipsis;white-space:nowrap}
-.anime-vote-banner__copy strong i{color:#e879f9;font-style:normal}
-.anime-vote-banner__copy small{color:#d4c5e8;font-size:11px}
+.anime-vote-banner__copy strong i{color:#ffc400;font-style:normal}
+.anime-vote-banner__copy small{color:#e7d8aa;font-size:11px}
 .anime-vote-banner__faces{display:flex;flex:0 0 auto;align-items:center;margin-left:auto}
-.anime-vote-banner__faces img{width:50px;height:66px;object-fit:contain;background:#0a0712;border:2px solid #c026d3;border-radius:11px;box-shadow:0 4px 18px #090812}
+.anime-vote-banner__faces img{width:50px;height:66px;object-fit:contain;background:#0a0712;border:2px solid #ffb300;border-radius:11px;box-shadow:0 4px 18px #080808}
 .anime-vote-banner__faces img+img{margin-left:-13px}
-.anime-vote-banner__cta{display:inline-flex;flex:0 0 auto;align-items:center;gap:4px;padding:9px 12px;border-radius:999px;background:linear-gradient(100deg,#a21caf,#6d28d9);font-size:11px;font-weight:800;white-space:nowrap}
+.anime-vote-banner__cta{display:inline-flex;flex:0 0 auto;align-items:center;gap:4px;padding:9px 12px;border-radius:999px;background:linear-gradient(100deg,#ffc400,#ff9500);font-size:11px;font-weight:800;white-space:nowrap}
 .anime-vote-banner--shorts{margin:10px 14px 14px}
 .anime-vote-page{max-width:980px;padding-top:24px;padding-bottom:70px}
-.anime-vote-back{display:inline-flex;align-items:center;gap:7px;margin-bottom:16px;color:#c4b5fd;font-size:13px}
-.anime-vote-hero{display:flex;align-items:center;gap:15px;padding:20px;border:1px solid rgba(168,85,247,.38);border-radius:22px;background:linear-gradient(110deg,#281047,#100a20)}
-.anime-vote-hero__cup{display:grid;place-items:center;flex:0 0 58px;height:58px;border-radius:18px;background:rgba(168,85,247,.18);color:#f0abfc}
+.anime-vote-back{display:inline-flex;align-items:center;gap:7px;margin-bottom:16px;color:#ffd65a;font-size:13px}
+.anime-vote-hero{display:flex;align-items:center;gap:15px;padding:20px;border:1px solid rgba(255,196,0,.38);border-radius:22px;background:linear-gradient(110deg,#3b2900,#17130a)}
+.anime-vote-hero__cup{display:grid;place-items:center;flex:0 0 58px;height:58px;border-radius:18px;background:rgba(255,196,0,.18);color:#ffe082}
 .anime-vote-hero>div:nth-child(2){flex:1}
-.anime-vote-hero>div:nth-child(2)>span{display:flex;align-items:center;gap:5px;color:#e9b7ff;font-size:10px;font-weight:800;letter-spacing:.06em}
+.anime-vote-hero>div:nth-child(2)>span{display:flex;align-items:center;gap:5px;color:#ffd65a;font-size:10px;font-weight:800;letter-spacing:.06em}
 .anime-vote-hero h1{margin:5px 0;font-size:clamp(20px,4vw,30px);font-weight:900}
 .anime-vote-hero p{color:#d5c6e8;font-size:12px}
-.anime-vote-hero>strong{display:flex;flex-direction:column;align-items:center;color:#f0abfc;font-size:28px}
+.anime-vote-hero>strong{display:flex;flex-direction:column;align-items:center;color:#ffe082;font-size:28px}
 .anime-vote-hero>strong small{font-size:9px;color:#d5c6e8;white-space:nowrap}
 .anime-vote-duel{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px}
 .anime-vote-option{overflow:hidden;border:1px solid rgba(168,85,247,.42);border-radius:20px;background:#100d1a}
-.anime-vote-option__poster{position:relative;height:clamp(150px,35vw,330px);overflow:hidden;background:linear-gradient(140deg,#291047,#111)}
+.anime-vote-option__poster{position:relative;height:clamp(150px,35vw,330px);overflow:hidden;background:linear-gradient(140deg,#3a2900,#111)}
 .anime-vote-option__poster img{width:100%;height:100%;object-fit:contain;background:#0a0712}
-.anime-vote-option__poster>span{position:absolute;right:10px;top:10px;padding:5px 9px;border-radius:999px;background:#701a9e;color:white;font-size:12px;font-weight:900}
-.anime-vote-option__placeholder{display:grid;width:100%;height:100%;place-items:center;color:#c084fc}
+.anime-vote-option__poster>span{position:absolute;right:10px;top:10px;padding:5px 9px;border-radius:999px;background:#a66b00;color:white;font-size:12px;font-weight:900}
+.anime-vote-option__placeholder{display:grid;width:100%;height:100%;place-items:center;color:#ffd21a}
 .anime-vote-option__body{padding:13px}
 .anime-vote-option__body h2{font-size:clamp(15px,3vw,21px);font-weight:850}
-.anime-vote-option__body p{min-height:28px;margin-top:4px;color:#b9accb;font-size:11px}
-.anime-vote-option__body small{display:block;margin:8px 0;color:#d8cbea;font-size:11px}
-.anime-vote-option__body button{width:100%;min-height:42px;padding:8px;border:1px solid #a855f7;border-radius:12px;background:linear-gradient(100deg,#8b20ce,#5b21b6);color:white;font-size:12px;font-weight:800}
+.anime-vote-option__body p{min-height:28px;margin-top:4px;color:#d8c99e;font-size:11px}
+.anime-vote-option__body small{display:block;margin:8px 0;color:#e8d9b2;font-size:11px}
+.anime-vote-option__body button{width:100%;min-height:42px;padding:8px;border:1px solid #ffc400;border-radius:12px;background:linear-gradient(100deg,#e69b00,#d97706);color:white;font-size:12px;font-weight:800}
 .anime-vote-option__body button:disabled{cursor:not-allowed;opacity:.45}
-.anime-vote-vs{position:absolute;z-index:2;left:50%;top:42%;display:grid;width:42px;height:42px;place-items:center;transform:translate(-50%,-50%);border:2px solid #d946ef;border-radius:50%;background:#170a28;color:#f5d0fe;font-size:13px;font-weight:950;box-shadow:0 0 25px rgba(192,38,211,.5)}
-.anime-vote-quota,.anime-vote-results,.anime-vote-notice{margin-top:18px;padding:17px;border:1px solid rgba(168,85,247,.28);border-radius:18px;background:#100d1b}
+.anime-vote-vs{position:absolute;z-index:2;left:50%;top:42%;display:grid;width:42px;height:42px;place-items:center;transform:translate(-50%,-50%);border:2px solid #ffc400;border-radius:50%;background:#211900;color:#fff0b3;font-size:13px;font-weight:950;box-shadow:0 0 25px rgba(255,149,0,.45)}
+.anime-vote-quota,.anime-vote-results,.anime-vote-notice{margin-top:18px;padding:17px;border:1px solid rgba(255,196,0,.28);border-radius:18px;background:#100d1b}
 .anime-vote-quota>div:first-child{display:flex;align-items:baseline;gap:8px}
-.anime-vote-quota>div:first-child strong{font-size:28px;color:#e879f9}
+.anime-vote-quota>div:first-child strong{font-size:28px;color:#ffc400}
 .anime-vote-quota>div:first-child span,.anime-vote-quota small{color:#c8bad8;font-size:11px}
-.anime-vote-quota__track,.anime-vote-result>span{display:block;height:9px;overflow:hidden;border-radius:999px;background:#292137}
+.anime-vote-quota__track,.anime-vote-result>span{display:block;height:9px;overflow:hidden;border-radius:999px;background:#382d16}
 .anime-vote-quota__track{margin:9px 0}
-.anime-vote-quota__track span,.anime-vote-result>span i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#a21caf,#7c3aed)}
+.anime-vote-quota__track span,.anime-vote-result>span i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ffc400,#ff9500)}
 .anime-vote-results__heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
 .anime-vote-results__heading h2{font-size:17px;font-weight:850}
 .anime-vote-results__heading>span{display:flex;align-items:center;gap:5px;color:#86efac;font-size:9px;white-space:nowrap}
 .anime-vote-results__heading>span i{width:7px;height:7px;border-radius:50%;background:#4ade80}
 .anime-vote-result{margin:13px 0}
 .anime-vote-result>div{display:flex;justify-content:space-between;gap:8px;margin-bottom:7px;font-size:12px}
-.anime-vote-result b{color:#f0abfc}
-.anime-vote-result b small{color:#a99ab9;font-weight:400}
-.anime-vote-results>p{margin-top:12px;color:#a99ab9;font-size:10px;text-align:right}
-.anime-vote-notice,.anime-vote-login{display:flex;align-items:center;gap:9px;color:#d8b4fe;font-size:12px}
-.anime-vote-login{justify-content:center;margin-top:16px;color:#c4b5fd}
+.anime-vote-result b{color:#ffe082}
+.anime-vote-result b small{color:#b8aa87;font-weight:400}
+.anime-vote-results>p{margin-top:12px;color:#b8aa87;font-size:10px;text-align:right}
+.anime-vote-notice,.anime-vote-login{display:flex;align-items:center;gap:9px;color:#ffe082;font-size:12px}
+.anime-vote-login{justify-content:center;margin-top:16px;color:#ffd65a}
 .anime-vote-login a{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:560px){.anime-vote-banner{gap:9px;min-height:90px;padding:10px}.anime-vote-banner__trophy{flex-basis:38px;height:38px}.anime-vote-banner__faces img{width:37px;height:52px}.anime-vote-banner__cta{padding:8px 9px;font-size:10px}.anime-vote-banner__copy small{font-size:10px}.anime-vote-duel{gap:10px}.anime-vote-option__body{padding:10px}.anime-vote-option__body button{font-size:10px}.anime-vote-vs{width:34px;height:34px;font-size:11px}.anime-vote-hero{gap:10px;padding:14px}.anime-vote-hero__cup{flex-basis:44px;height:44px}.anime-vote-hero>strong{font-size:22px}}
 
 /* Winner fireworks: one-time, full-screen celebration */
 .genos-vote-win-overlay{position:fixed;z-index:10000;inset:0;display:grid;place-items:center;overflow:hidden;padding:20px;background:rgba(5,3,12,.91);backdrop-filter:blur(8px)}
-.genos-vote-win-card{position:relative;z-index:2;width:min(100%,420px);padding:34px 25px;border:1px solid rgba(232,121,249,.5);border-radius:26px;background:linear-gradient(145deg,#21103b,#0c0915);text-align:center;box-shadow:0 0 70px rgba(168,85,247,.28)}
+.genos-vote-win-card{position:relative;z-index:2;width:min(100%,420px);padding:34px 25px;border:1px solid rgba(255,196,0,.5);border-radius:26px;background:linear-gradient(145deg,#332500,#0b0b0b);text-align:center;box-shadow:0 0 70px rgba(255,196,0,.28)}
 .genos-vote-win-close{position:absolute;top:12px;right:12px;display:grid;width:36px;height:36px;place-items:center;border-radius:50%;background:rgba(255,255,255,.08);color:#fff}
-.genos-vote-win-icon{display:grid;width:72px;height:72px;place-items:center;margin:0 auto 18px;border-radius:22px;background:rgba(192,38,211,.17);color:#f0abfc}
-.genos-vote-win-eyebrow{display:inline-flex;align-items:center;gap:6px;color:#e9b7ff;font-size:10px;font-weight:900;letter-spacing:.12em}
+.genos-vote-win-icon{display:grid;width:72px;height:72px;place-items:center;margin:0 auto 18px;border-radius:22px;background:rgba(192,38,211,.17);color:#ffe082}
+.genos-vote-win-eyebrow{display:inline-flex;align-items:center;gap:6px;color:#ffd65a;font-size:10px;font-weight:900;letter-spacing:.12em}
 .genos-vote-win-card h2{margin:10px 0;font-size:28px;font-weight:950;color:#fff}
-.genos-vote-win-card p{color:#d8cbea;font-size:13px;line-height:1.7}
-.genos-vote-win-card button:not(.genos-vote-win-close){margin-top:22px;padding:12px 30px;border-radius:999px;background:linear-gradient(100deg,#a21caf,#6d28d9);color:#fff;font-weight:850}
+.genos-vote-win-card p{color:#e8d9b2;font-size:13px;line-height:1.7}
+.genos-vote-win-card button:not(.genos-vote-win-close){margin-top:22px;padding:12px 30px;border-radius:999px;background:linear-gradient(100deg,#ffc400,#ff9500);color:#fff;font-weight:850}
 .genos-vote-fireworks{position:absolute;inset:0;pointer-events:none}
 .genos-vote-fireworks i{position:absolute;left:calc(8% + (var(--spark-index) * 3.5%));top:calc(8% + ((var(--spark-index) * 29) % 78) * 1%);width:5px;height:5px;border-radius:50%;background:hsl(calc(var(--spark-index)*37),95%,70%);box-shadow:0 0 12px 4px currentColor;animation:genos-firework 1.5s ease-out infinite;animation-delay:calc(var(--spark-index)*-0.11s)}
 @keyframes genos-firework{0%{transform:translateY(35vh) scale(.1);opacity:0}25%{opacity:1}100%{transform:translateY(-18vh) scale(1.8);opacity:0}}
 
-.anime-vote-reward-notice{display:flex;align-items:flex-start;gap:13px;margin-top:18px;padding:16px;border:1px solid rgba(250,204,21,.3);border-radius:18px;background:linear-gradient(110deg,rgba(120,53,15,.2),rgba(49,26,70,.45))}
+.anime-vote-reward-notice{display:flex;align-items:flex-start;gap:13px;margin-top:18px;padding:16px;border:1px solid rgba(255,196,0,.38);border-radius:18px;background:linear-gradient(110deg,rgba(255,149,0,.18),rgba(70,48,0,.4))}
 .anime-vote-reward-notice__icon{display:grid;flex:0 0 42px;height:42px;place-items:center;border-radius:13px;background:rgba(250,204,21,.12);font-size:23px}
-.anime-vote-reward-notice strong{color:#fde68a;font-size:13px;font-weight:900}
-.anime-vote-reward-notice p{margin-top:5px;color:#d8cbea;font-size:11px;line-height:1.65}
+.anime-vote-reward-notice strong{color:#ffe082;font-size:13px;font-weight:900}
+.anime-vote-reward-notice p{margin-top:5px;color:#e8d9b2;font-size:11px;line-height:1.65}
 
 
 .reference-page .reference-feed-card,.reference-page .reference-feed-short-selection,.reference-page .movie-box-card{border-radius:12px}
 
+
+
+/* GENOS golden identity: consistent accent and controlled luminous glow */
+:root {
+  --genos-gold: #FFC400;
+  --genos-amber: #FF9500;
+  --genos-gold-bright: #FFD21A;
+  --primary: #FFC400;
+  --primary-foreground: #171000;
+  --accent: #FFB800;
+  --accent-foreground: #171000;
+  --ring: #FFC400;
+}
+:where(button, a, [role="button"], input, textarea, select):focus-visible {
+  outline-color: #FFC400;
+}
+::selection { background: rgba(255,196,0,.38); color: #fff; }
