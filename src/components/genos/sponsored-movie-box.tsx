@@ -40,7 +40,7 @@ export function SponsoredMovieBoxShelf() {
 
   return (
     <section className="reference-section" aria-label="Publications Movie Box sponsorisées">
-      <div className="reference-section-heading"><h2><Rocket />Movie Box sponsorisé</h2><span className="text-[10px] font-semibold uppercase tracking-wider text-violet-300">Sponsorisé</span></div>
+      <div className="reference-section-heading"><h2><Rocket />Movie Box sponsorisé</h2><span className="text-[10px] font-semibold uppercase tracking-wider text-amber-300">Sponsorisé</span></div>
       <div className="reference-rail reference-rail--wide">
         {visible.map(row => {
           const item = {
@@ -58,7 +58,7 @@ export function SponsoredMovieBoxShelf() {
               <ContentLink item={item} className="block">
                 <div className="reference-card-media">
                   {item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" /> : item.playbackUrl ? <video src={item.playbackUrl} preload="metadata" muted playsInline /> : <div className="reference-media-placeholder" />}
-                  <span className="absolute left-2 top-2 rounded-full bg-violet-600/90 px-2 py-1 text-[9px] font-bold text-white">Sponsorisé</span>
+                  <span className="absolute left-2 top-2 rounded-full bg-amber-600/90 px-2 py-1 text-[9px] font-bold text-white">Sponsorisé</span>
                 </div>
                 <h3>{item.title}</h3>
                 <p>{item.viewsCount.toLocaleString("fr-FR")} vues · {item.contentType}</p>
