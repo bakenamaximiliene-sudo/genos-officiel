@@ -67,9 +67,9 @@ function CreatorClub() {
     <Shell reference>
       <main className="shell reference-content max-w-3xl">
         <Link to="/profile" className="mb-5 inline-flex items-center gap-2 text-sm text-zinc-400 hover:text-white"><ArrowLeft size={16} />Retour au profil</Link>
-        <header className="mb-6 rounded-2xl border border-violet-400/20 bg-gradient-to-br from-[#21103b] to-[#09090e] p-6">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-violet-500/20 text-violet-300"><Crown size={25} /></div>
-          <p className="text-xs font-bold uppercase tracking-[.2em] text-violet-300">Espace créateur</p>
+        <header className="mb-6 rounded-2xl border border-amber-400/20 bg-gradient-to-br from-[#21103b] to-[#09090e] p-6">
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/20 text-amber-300"><Crown size={25} /></div>
+          <p className="text-xs font-bold uppercase tracking-[.2em] text-amber-300">Espace créateur</p>
           <h1 className="mt-2 text-3xl font-black text-white">Votre Club GENOS</h1>
           <p className="mt-2 max-w-xl text-sm leading-6 text-zinc-300">Rassemblez votre communauté autour de vos publications, sondages et actualités. Le Club reste distinct des abonnements payants de vos fans.</p>
         </header>
@@ -97,7 +97,7 @@ function CreatorClub() {
             <div className="mb-5 flex items-center justify-between gap-4"><h2 className="text-xl font-bold text-white">Conditions d’activation</h2><span className="text-xs text-zinc-400">Votre progression</span></div>
             <div className="mb-5 rounded-xl bg-black/30 p-4">
               <div className="mb-2 flex items-center justify-between text-sm"><span className="flex items-center gap-2 text-zinc-200"><Users size={16} />Abonnés</span><strong className="text-white">{data.followers.toLocaleString("fr-FR")} / 1 000</strong></div>
-              <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-violet-500" style={{ width: Math.min(100, data.followers / 10) + "%" }} /></div>
+              <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-amber-500" style={{ width: Math.min(100, data.followers / 10) + "%" }} /></div>
               <p className="mt-2 text-xs text-zinc-400">{data.eligible ? "Vous remplissez la condition d’abonnés." : "Il vous manque " + (1000 - data.followers).toLocaleString("fr-FR") + " abonnés."}</p>
             </div>
             <div className="mb-5 grid gap-3 sm:grid-cols-2">
@@ -106,8 +106,8 @@ function CreatorClub() {
             </div>
             {data.eligible ? (
               <form onSubmit={(event) => { event.preventDefault(); create.mutate(); }} className="space-y-3">
-                <label className="block text-sm font-medium text-zinc-200">Nom du Club<input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={80} minLength={3} required placeholder="Ex. La communauté de..." className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white outline-none focus:border-violet-400" /></label>
-                <label className="block text-sm font-medium text-zinc-200">Présentation<textarea value={description} onChange={(event) => setDescription(event.target.value)} maxLength={500} rows={3} placeholder="Présentez votre Club..." className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white outline-none focus:border-violet-400" /></label>
+                <label className="block text-sm font-medium text-zinc-200">Nom du Club<input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={80} minLength={3} required placeholder="Ex. La communauté de..." className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white outline-none focus:border-amber-400" /></label>
+                <label className="block text-sm font-medium text-zinc-200">Présentation<textarea value={description} onChange={(event) => setDescription(event.target.value)} maxLength={500} rows={3} placeholder="Présentez votre Club..." className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white outline-none focus:border-amber-400" /></label>
                 <button type="submit" disabled={create.isPending || title.trim().length < 3} className="reference-cta inline-flex items-center gap-2 px-5 py-3 disabled:opacity-50"><LockKeyhole size={16} />Continuer — 5 $</button>
               </form>
             ) : <div className="rounded-xl border border-white/10 bg-black/20 p-4 text-sm text-zinc-300">Vous pourrez créer votre Club dès que vous aurez atteint 1 000 abonnés.</div>}
