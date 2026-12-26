@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="628" viewBox="0 0 1200 628" role="img" aria-labelledby="title desc">
 <title id="title">Faites connaître votre marque avec GENOS</title>
-<desc id="desc">Publicité sponsorisée GENOS sur fond noir et violet.</desc>
+<desc id="desc">Publicité sponsorisée GENOS sur fond noir et amber.</desc>
 <defs>
  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#090611"/><stop offset=".55" stop-color="#211044"/><stop offset="1" stop-color="#090611"/></linearGradient>
  <radialGradient id="glow"><stop stop-color="#8b5cf6" stop-opacity=".58"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/></radialGradient>
