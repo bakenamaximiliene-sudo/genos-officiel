@@ -19,7 +19,7 @@ function HashtagPage() {
   return (
     <Shell>
       <section className="shell py-10 sm:py-14">
-        <Link to="/" className="mb-5 inline-flex text-sm text-violet-400 hover:text-violet-300">← Retour au fil</Link>
+        <Link to="/" className="mb-5 inline-flex text-sm text-amber-400 hover:text-amber-300">← Retour au fil</Link>
         <PageHeading eyebrow="Découverte GENOS" title={`#${tag}`} description="Publications et créations associées à ce hashtag." />
         {query.isLoading ? <Skeletons count={4} /> : query.isError ? <QueryError retry={() => void query.refetch()} /> : <ContentGrid items={query.data ?? []} />}
         {!query.isLoading && !query.isError && !query.data?.length && <p className="mt-8 text-sm text-zinc-400">Aucune publication trouvée pour ce hashtag.</p>}
