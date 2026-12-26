@@ -6,7 +6,7 @@ import { anilistPlainText, anilistTrendingQuery, type AniListMedia } from "@/lib
 function AnimePoster({ media }: { media: AniListMedia }) {
   const [failed, setFailed] = useState(false);
   const src = media.coverImage.extraLarge || media.coverImage.large;
-  if (!src || failed) return <div className="grid h-full w-full place-items-center bg-gradient-to-br from-[#211438] to-[#09080e] text-violet-300"><Tv size={28}/></div>;
+  if (!src || failed) return <div className="grid h-full w-full place-items-center bg-gradient-to-br from-[#211438] to-[#09080e] text-amber-300"><Tv size={28}/></div>;
   return <img src={src} alt={media.title.english || media.title.romaji || "Anime"} loading="lazy" decoding="async" onError={() => setFailed(true)} className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.04]" />;
 }
 
@@ -19,7 +19,7 @@ function AnimeDetails({ media, onClose, language }: { media: AniListMedia; onClo
         <div className="flex items-start gap-4">
           <div className="h-36 w-24 shrink-0 overflow-hidden rounded-xl bg-white/5"><AnimePoster media={media}/></div>
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold uppercase tracking-[.16em] text-violet-300">AniList · {media.format || "ANIME"}</p>
+            <p className="text-xs font-semibold uppercase tracking-[.16em] text-amber-300">AniList · {media.format || "ANIME"}</p>
             <h3 className="mt-1 text-2xl font-bold">{title}</h3>
             {media.title.native && <p className="mt-1 text-sm text-zinc-400">{media.title.native}</p>}
             <p className="mt-2 text-xs text-zinc-400">{[media.seasonYear, media.episodes ? `${media.episodes} ${language === "fr" ? "épisodes" : "episodes"}` : null, media.status].filter(Boolean).join(" · ")}</p>
@@ -27,10 +27,10 @@ function AnimeDetails({ media, onClose, language }: { media: AniListMedia; onClo
           </div>
         </div>
         {description && <p className="mt-5 text-sm leading-6 text-zinc-300">{description}</p>}
-        <div className="mt-4 flex flex-wrap gap-2">{media.genres.map((genre) => <span key={genre} className="rounded-full bg-violet-500/15 px-3 py-1 text-xs text-violet-200">{genre}</span>)}</div>
+        <div className="mt-4 flex flex-wrap gap-2">{media.genres.map((genre) => <span key={genre} className="rounded-full bg-amber-500/15 px-3 py-1 text-xs text-amber-200">{genre}</span>)}</div>
         <div className="mt-6 flex items-center justify-between gap-3 border-t border-white/10 pt-4">
           <span className="text-[10px] text-zinc-500">{language === "fr" ? "Fiche et métadonnées fournies par AniList." : "Details and metadata provided by AniList."}</span>
-          <a href={media.siteUrl} target="_blank" rel="noreferrer" className="text-xs font-semibold text-violet-300 underline">{language === "fr" ? "Ouvrir AniList" : "Open AniList"}</a>
+          <a href={media.siteUrl} target="_blank" rel="noreferrer" className="text-xs font-semibold text-amber-300 underline">{language === "fr" ? "Ouvrir AniList" : "Open AniList"}</a>
         </div>
       </section>
     </div>
@@ -47,11 +47,11 @@ export function AniListTrendingShelf({ language = "fr" }: { language?: "fr" | "e
       <section className="reference-section movie-box-shelf movie-box-shelf--trending">
         <div className="reference-section-heading"><h2><Flame />{french ? "Tendances · Animés" : "Trending · Anime"}</h2><span className="text-[10px] text-zinc-500">AniList</span></div>
         {query.isLoading ? <div className="flex gap-3 overflow-hidden">{Array.from({ length: 5 }, (_, index) => <div key={index} className="h-56 w-36 shrink-0 animate-pulse rounded-xl bg-white/5"/>)}</div>
-          : query.isError ? <p className="text-xs text-zinc-500">{french ? "Le catalogue AniList est momentanément indisponible." : "AniList catalogue is temporarily unavailable."} <button type="button" onClick={() => void query.refetch()} className="text-violet-300 underline">{french ? "Réessayer" : "Retry"}</button></p>
+          : query.isError ? <p className="text-xs text-zinc-500">{french ? "Le catalogue AniList est momentanément indisponible." : "AniList catalogue is temporarily unavailable."} <button type="button" onClick={() => void query.refetch()} className="text-amber-300 underline">{french ? "Réessayer" : "Retry"}</button></p>
           : <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6">
             {(query.data ?? []).map((media) => {
               const title = media.title.english || media.title.romaji || media.title.native || "Anime";
-              return <button key={media.id} type="button" onClick={() => setSelected(media)} className="group min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#111018] text-left transition hover:border-violet-400/50">
+              return <button key={media.id} type="button" onClick={() => setSelected(media)} className="group min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#111018] text-left transition hover:border-amber-400/50">
                 <div className="aspect-[2/3] overflow-hidden bg-white/5"><AnimePoster media={media}/></div>
                 <div className="p-2.5"><h3 className="line-clamp-2 text-xs font-semibold text-white">{title}</h3><p className="mt-1 text-[10px] text-zinc-400">{[media.seasonYear, media.format].filter(Boolean).join(" · ")}</p><p className="mt-1 line-clamp-2 text-[10px] text-zinc-500">{media.genres.slice(0, 3).join(" · ")}</p>{media.averageScore != null && <p className="mt-1 inline-flex items-center gap-1 text-[10px] text-amber-300"><Star size={10} fill="currentColor"/>{(media.averageScore / 10).toFixed(1)}/10</p>}</div>
               </button>;
