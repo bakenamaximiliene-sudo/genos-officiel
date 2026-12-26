@@ -10,8 +10,8 @@ function TermsPage() {
   return (
     <main className="min-h-screen bg-[#08080D] px-4 py-8 text-zinc-200">
       <article className="mx-auto max-w-3xl space-y-6">
-        <Link to="/sign-up" className="inline-flex items-center gap-2 text-sm text-violet-300"><ArrowLeft size={16} /> Retour à l’inscription</Link>
-        <header><p className="text-xs uppercase tracking-widest text-violet-300">GENOS · Document légal</p><h1 className="mt-2 text-3xl font-bold text-white">Conditions générales d’utilisation</h1><p className="mt-2 text-xs text-zinc-500">Version 1.2 · 22 décembre 2026</p><p className="mt-3 text-sm text-zinc-400">Les présentes conditions encadrent l’accès à GENOS et l’utilisation de ses fonctions sociales, de création, de diffusion et de paiement. La Politique de confidentialité explique séparément comment les données personnelles sont traitées.</p></header>
+        <Link to="/sign-up" className="inline-flex items-center gap-2 text-sm text-amber-300"><ArrowLeft size={16} /> Retour à l’inscription</Link>
+        <header><p className="text-xs uppercase tracking-widest text-amber-300">GENOS · Document légal</p><h1 className="mt-2 text-3xl font-bold text-white">Conditions générales d’utilisation</h1><p className="mt-2 text-xs text-zinc-500">Version 1.2 · 22 décembre 2026</p><p className="mt-3 text-sm text-zinc-400">Les présentes conditions encadrent l’accès à GENOS et l’utilisation de ses fonctions sociales, de création, de diffusion et de paiement. La Politique de confidentialité explique séparément comment les données personnelles sont traitées.</p></header>
 
         <section className="space-y-2"><h2 className="text-lg font-semibold text-white">1. Acceptation, âge et compte</h2><p>En créant un compte ou en utilisant GENOS, vous acceptez ces conditions ainsi que la Politique de confidentialité. Vous devez fournir des informations exactes, garder vos identifiants confidentiels et nous signaler tout accès suspect. L’âge minimum est de 13 ans, sous réserve d’un âge supérieur ou d’une autorisation parentale exigée par la loi de votre pays. Vous êtes responsable de l’activité effectuée depuis votre compte, sauf accès frauduleux dont vous nous informez.</p><p>Une inscription par e-mail, Google ou Apple reste soumise aux présentes conditions. Vous ne pouvez pas créer de faux comptes, usurper l’identité d’autrui, contourner une suspension ou utiliser le service pour une activité illégale.</p></section>
 
@@ -45,7 +45,7 @@ function TermsPage() {
 
         <section className="space-y-2"><h2 className="text-lg font-semibold text-white">16. Droit applicable et contact</h2><p>Les présentes conditions s’appliquent sous réserve des règles impératives du pays de résidence de l’utilisateur, notamment en matière de protection des consommateurs et de services numériques. Aucune clause ne prive l’utilisateur de la compétence d’une juridiction ou d’un recours que la loi lui garantit. L’identité juridique de l’exploitant de GENOS, son adresse et un contact dédié doivent être clairement publiés dans l’application avant de présenter ce document comme un jeu de conditions juridiquement finalisé.</p></section>
 
-        <footer className="border-t border-white/10 pt-5 text-sm text-zinc-400"><Link to="/confidentialite" className="text-violet-300">Lire la Politique de confidentialité</Link></footer>
+        <footer className="border-t border-white/10 pt-5 text-sm text-zinc-400"><Link to="/confidentialite" className="text-amber-300">Lire la Politique de confidentialité</Link></footer>
       </article>
     </main>
   );
