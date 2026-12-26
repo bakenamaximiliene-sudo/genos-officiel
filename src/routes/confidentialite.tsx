@@ -13,9 +13,9 @@ function PrivacyPage() {
   return (
     <main className="min-h-screen bg-[#08080D] px-4 py-8 text-zinc-200">
       <article className="mx-auto max-w-3xl space-y-6">
-        <Link to="/sign-up" className="inline-flex items-center gap-2 text-sm text-violet-300"><ArrowLeft size={16} /> Retour à l’inscription</Link>
+        <Link to="/sign-up" className="inline-flex items-center gap-2 text-sm text-amber-300"><ArrowLeft size={16} /> Retour à l’inscription</Link>
         <header>
-          <p className="text-xs uppercase tracking-widest text-violet-300">GENOS · Données personnelles</p>
+          <p className="text-xs uppercase tracking-widest text-amber-300">GENOS · Données personnelles</p>
           <h1 className="mt-2 text-3xl font-bold text-white">Politique de confidentialité</h1>
           <p className="mt-2 text-xs text-zinc-500">Version 1.2 · 21 décembre 2026 · Dernière mise à jour</p>
           <p className="mt-3 text-sm text-zinc-400">Cette politique explique quelles données sont traitées lorsque vous utilisez GENOS, pourquoi elles le sont, avec qui elles peuvent être partagées et quels choix vous pouvez exercer. Elle s’applique au site, à l’application, au Studio, aux fonctions communautaires, publicitaires et de paiement.</p>
@@ -113,7 +113,7 @@ function PrivacyPage() {
 
         <footer className="border-t border-white/10 pt-5 text-sm text-zinc-400">
           <p className="mb-3">Version 1.2 — 21 décembre 2026.</p>
-          <Link to="/conditions" className="text-violet-300">Lire les Conditions générales d’utilisation</Link>
+          <Link to="/conditions" className="text-amber-300">Lire les Conditions générales d’utilisation</Link>
         </footer>
       </article>
     </main>
