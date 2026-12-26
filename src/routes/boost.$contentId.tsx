@@ -112,17 +112,17 @@ function BoostPage() {
             <>
               <article className="soft-card mb-6 overflow-hidden rounded-2xl">
                 {content.data.poster_path || content.data.image_url ? <img src={content.data.poster_path || content.data.image_url || ""} alt="" className="aspect-video w-full object-cover" /> : content.data.playback_url ? <video src={content.data.playback_url} className="aspect-video w-full object-cover" muted playsInline preload="metadata" /> : null}
-                <div className="p-4"><p className="text-[10px] uppercase tracking-wider text-violet-300">Votre vidéo GENOS</p><h2 className="mt-1 text-lg font-semibold text-white">{content.data.title}</h2>{episodeId && <p className="mt-1 text-xs text-violet-200">{episode.data?.title || `Épisode ${episode.data?.number ?? ""}`}</p>}</div>
+                <div className="p-4"><p className="text-[10px] uppercase tracking-wider text-amber-300">Votre vidéo GENOS</p><h2 className="mt-1 text-lg font-semibold text-white">{content.data.title}</h2>{episodeId && <p className="mt-1 text-xs text-amber-200">{episode.data?.title || `Épisode ${episode.data?.number ?? ""}`}</p>}</div>
               </article>
               <div className="soft-card space-y-5 rounded-2xl p-5 sm:p-7">
                 <div><h3 className="text-sm font-semibold text-white">Personnalisez votre Boost</h3><p className="mt-1 text-xs text-zinc-400">Choisissez librement la durée et le budget de votre campagne.</p></div>
                 <div className="space-y-3 rounded-xl border border-white/10 p-4">
-                  <div className="flex items-center justify-between gap-3"><label htmlFor="boost-duration" className="text-sm font-semibold text-white">Durée</label><strong className="text-lg text-violet-200">{duration} jours</strong></div>
-                  <input id="boost-duration" type="range" min={2} max={38} step={1} value={duration} onChange={(event) => updateDuration(Number(event.target.value))} className="w-full accent-violet-500" />
+                  <div className="flex items-center justify-between gap-3"><label htmlFor="boost-duration" className="text-sm font-semibold text-white">Durée</label><strong className="text-lg text-amber-200">{duration} jours</strong></div>
+                  <input id="boost-duration" type="range" min={2} max={38} step={1} value={duration} onChange={(event) => updateDuration(Number(event.target.value))} className="w-full accent-amber-500" />
                   <div className="flex items-center justify-between text-[11px] text-zinc-500"><span>Minimum : 2 jours</span><span>Maximum : 38 jours</span></div>
                 </div>
                 <div className="space-y-3 rounded-xl border border-white/10 p-4">
-                  <div className="flex items-center justify-between gap-3"><label htmlFor="boost-budget" className="text-sm font-semibold text-white">Budget du Boost (USD)</label><strong className="text-lg text-violet-200">${amount.toFixed(2)}</strong></div>
+                  <div className="flex items-center justify-between gap-3"><label htmlFor="boost-budget" className="text-sm font-semibold text-white">Budget du Boost (USD)</label><strong className="text-lg text-amber-200">${amount.toFixed(2)}</strong></div>
                   <input id="boost-budget" type="number" min={minimumAmount} max={450} step="0.01" value={amount} onChange={(event) => updateAmount(Number(event.target.value))} className="genos-input w-full" />
                   <div className="flex items-center justify-between text-[11px] text-zinc-500"><span>Minimum : ${minimumAmount}</span><span>Maximum : 450 $</span></div>
                   {duration >= 7 && <p className="text-xs text-amber-200/90">À partir de 7 jours, un budget minimum de 10 $ est obligatoire.</p>}
