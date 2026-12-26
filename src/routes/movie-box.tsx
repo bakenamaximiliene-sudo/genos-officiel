@@ -4,6 +4,7 @@ import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { ArrowRight, ChevronLeft, ChevronRight, Clapperboard, Film, Flame, Layers, Play, Sparkles, Star, Tv } from "lucide-react";
 import { ContentSearchBar } from "@/components/genos/content-search";
 import { AniListTrendingShelf } from "@/components/genos/anilist-catalog";
+import { MovieBoxWeeklyShelves } from "@/components/genos/movie-box-weekly-shelves";
 import { OfficialCatalogSection } from "@/components/genos/official-catalog";
 import { TvmazeCategoryResults } from "@/components/genos/tvmaze-catalog";
 import { AnimeVoteBanner } from "@/components/genos/anime-vote-banner";
@@ -190,6 +191,8 @@ function MovieBox() {
             </div>
           )}
         </div>
+
+        {!searchQuery && <MovieBoxWeeklyShelves language={language} />}
 
         <div className="reference-category-grid" role="group" aria-label={t("movie.categoryLabel")}>
           {categories.map(({ id, key, icon: Icon }) => (
