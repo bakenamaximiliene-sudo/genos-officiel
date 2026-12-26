@@ -68,7 +68,7 @@
   isolation: isolate;
   scroll-snap-align: start;
   scroll-snap-stop: always;
-  background: #756338;
+  background: #11100b;
   color: white;
 }
 
@@ -130,7 +130,7 @@
   background:
     radial-gradient(ellipse at 68% 24%, rgb(236 187 72 / 42%), transparent 22%),
     radial-gradient(ellipse at 35% 64%, rgb(237 183 58 / 65%), transparent 42%),
-    linear-gradient(155deg, #756338, #756338 74%);
+    linear-gradient(155deg, #11100b, #11100b 74%);
   color: rgb(255 255 255 / 82%);
 }
 
@@ -341,7 +341,7 @@
   border-bottom: 0;
   border-radius: 1.5rem 1.5rem 0 0 !important;
   padding: 0 !important;
-  background: #756338;
+  background: #11100b;
   color: white;
 }
 
@@ -488,7 +488,7 @@
   flex: none;
   border-top: 1px solid rgb(255 255 255 / 10%);
   padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
-  background: #756338;
+  background: #11100b;
 }
 
 .comments-panel__composer {
@@ -708,8 +708,8 @@
 }
 
 
-.anime-vote-short { align-items:center; justify-content:center; background:#80672d; }
-.anime-vote-short__backdrop { position:absolute; inset:-12%; background:radial-gradient(ellipse at 18% 22%,#d9a428 0,transparent 42%),radial-gradient(ellipse at 82% 72%,#be185d 0,transparent 38%),linear-gradient(145deg,#80672d,#846929 55%,#08080d); animation:anime-vote-drift 9s ease-in-out infinite alternate; }
+.anime-vote-short { align-items:center; justify-content:center; background:#0f0d07; }
+.anime-vote-short__backdrop { position:absolute; inset:-12%; background:radial-gradient(ellipse at 18% 22%,#d9a428 0,transparent 42%),radial-gradient(ellipse at 82% 72%,#ff9500 0,transparent 38%),linear-gradient(145deg,#0f0d07,#171208 55%,#08080d); animation:anime-vote-drift 9s ease-in-out infinite alternate; }
 .anime-vote-short__content { position:relative; z-index:1; width:min(100%,680px); padding:5rem 1rem 2rem; text-align:center; }
 .anime-vote-short__eyebrow,.anime-vote-short__footer span { display:inline-flex; align-items:center; gap:.4rem; color:#fcdc91; font-size:.7rem; font-weight:800; letter-spacing:.12em; }
 .anime-vote-short__heading { display:flex; justify-content:center; align-items:center; gap:.6rem; margin:1rem 0 .35rem; color:#fff; }
@@ -717,8 +717,8 @@
 .anime-vote-short__subtitle { margin:.4rem 0 1.1rem; color:#ebd6a2; font-size:.85rem; }
 .anime-vote-short__versus { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:.55rem; }
 .anime-vote-short__choice { min-width:0; display:flex; flex-direction:column; align-items:center; gap:.55rem; }
-.anime-vote-short__choice img,.anime-vote-short__placeholder { width:100%; height:clamp(180px,34dvh,340px); object-fit:cover; border-radius:1rem; border:1px solid #a78bfa80; box-shadow:0 12px 40px #0009; }
-.anime-vote-short__placeholder { display:grid; place-items:center; background:#756338; color:white; font-size:3rem; }
+.anime-vote-short__choice img,.anime-vote-short__placeholder { width:100%; height:clamp(180px,34dvh,340px); object-fit:cover; border-radius:1rem; border:1px solid #ffc40080; box-shadow:0 12px 40px #0009; }
+.anime-vote-short__placeholder { display:grid; place-items:center; background:#11100b; color:white; font-size:3rem; }
 .anime-vote-short__choice strong { color:white; font-size:.85rem; line-height:1.2; }
 .anime-vote-short__choice button { width:100%; border:0; border-radius:999px; padding:.75rem .3rem; background:linear-gradient(100deg,#edb73a,#d39f26); color:white; font-size:.75rem; font-weight:900; }
 .anime-vote-short__choice button:disabled { opacity:.48; }
@@ -731,7 +731,7 @@
 
 /* GENOS social comments presentation */
 .genos-comments-sheet {
-  background: #756338;
+  background: #11100b;
   border-color: rgb(250 217 139 / 22%);
   box-shadow: 0 -18px 70px rgb(0 0 0 / 55%);
 }
@@ -776,7 +776,7 @@
 .comments-panel__delete { margin-left: auto; }
 .comments-panel__footer {
   padding: .65rem .85rem calc(.65rem + env(safe-area-inset-bottom, 0px));
-  background: #756338;
+  background: #11100b;
 }
 .comments-panel__reactions {
   display: flex;
@@ -807,7 +807,7 @@
 .comments-panel__composer input {
   height: 3.25rem;
   border-color: rgb(250 217 139 / 16%);
-  background: #756338;
+  background: #11100b;
   font-size: .9rem;
 }
 .comments-panel__composer button {
@@ -958,7 +958,7 @@
     border: 1px solid rgb(250 217 139 / 22%);
     border-radius: 1rem;
     padding: .8rem 1rem;
-    background: linear-gradient(110deg, rgb(237 183 58 / 13%), #756338 72%);
+    background: linear-gradient(110deg, rgb(237 183 58 / 13%), #11100b 72%);
     color: #e7d4a7;
     text-align: left;
   }
@@ -1048,7 +1048,7 @@
 .comments-panel__footer {
   width: 100%;
   padding: 0.8rem clamp(0.85rem, 3vw, 1.5rem) calc(0.8rem + env(safe-area-inset-bottom, 0px));
-  background: #756338;
+  background: #11100b;
 }
 
 .comments-panel__reactions {
@@ -1070,7 +1070,7 @@
   place-items: center;
   border: 1px solid rgb(255 255 255 / 9%);
   border-radius: 999px;
-  background: #756338;
+  background: #11100b;
   font-size: 1.05rem;
 }
 
@@ -1092,7 +1092,7 @@
   align-items: center;
   border: 1px solid rgb(250 217 139 / 24%);
   border-radius: 18px;
-  background: #756338;
+  background: #11100b;
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
@@ -1244,7 +1244,7 @@
   .comments-panel--compact .comments-panel__composer-field {
     min-height: 40px;
     border-radius: 999px;
-    background: #756338;
+    background: #11100b;
   }
   .comments-panel--compact .comments-panel__composer textarea {
     min-height: 38px;
@@ -1423,7 +1423,7 @@
   flex: 1 1 auto;
   flex-direction: column;
   overflow: hidden;
-  background: #756338;
+  background: #11100b;
 }
 .genos-comments-list {
   display: flex;
@@ -1585,7 +1585,7 @@
   .genos-comment__content p { font-size: .88rem; }
   .genos-comments-layout > .comments-panel .comments-panel__footer {
     padding: .65rem .8rem calc(.65rem + env(safe-area-inset-bottom, 0px));
-    background: #756338;
+    background: #11100b;
   }
 }
 @media (min-width: 640px) {
