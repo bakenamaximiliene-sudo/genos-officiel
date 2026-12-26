@@ -12,7 +12,7 @@ import {
 import { Shell, seo } from "@/components/genos/ui";
 import { ShortsFeed } from "@/components/genos/shorts-feed";
 import { useAuth } from "@/hooks/use-auth";
-import { fetchShortsContents, fetchPersonalizedContents } from "@/lib/social-api";
+import { fetchShortsContents, fetchPersonalizedContents, RECOMMENDATION_SESSION_ID } from "@/lib/social-api";
 import { useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/shorts")({
@@ -38,7 +38,7 @@ function Shorts() {
   const { user } = useAuth();
   const { contentId } = Route.useSearch();
   const shorts = useInfiniteQuery({
-    queryKey: ["personalized-contents", "shorts", user?.id ?? null],
+    queryKey: ["personalized-contents", "shorts", user?.id ?? null, RECOMMENDATION_SESSION_ID],
     initialPageParam: 0,
     queryFn: async ({ pageParam }) => {
       try {

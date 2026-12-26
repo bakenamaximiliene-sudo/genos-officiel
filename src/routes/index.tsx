@@ -5,7 +5,7 @@ import { ArrowRight, Bookmark, Clapperboard, Eye, Flame, Heart, MessageCircle, M
 import { Avatar, CreatorTile, QueryError, Shell, Skeletons, Verified, seo } from "@/components/genos/ui";
 import { homeOverviewQuery, myProfileQuery, recordContentView } from "@/lib/genos-api";
 import { useAuth } from "@/hooks/use-auth";
-import { favoritesQuery, fetchHomeFeedSearchContents, fetchPersonalizedContents, fetchHomeFeedContents, recordRecommendationEvent, homeFeedQuery, toggleFavorite, toggleLike, type ContentItem, type HomeFeedItem } from "@/lib/social-api";
+import { favoritesQuery, fetchHomeFeedSearchContents, fetchPersonalizedContents, fetchHomeFeedContents, recordRecommendationEvent, homeFeedQuery, toggleFavorite, toggleLike, type ContentItem, type HomeFeedItem, RECOMMENDATION_SESSION_ID } from "@/lib/social-api";
 import { CreatorFollowButton, SafetyTools } from "@/components/genos/social-tools";
 import { CommentsDialog, ContentLink } from "@/components/genos/content-tools";
 import { ContentSearchBar } from "@/components/genos/content-search";
@@ -58,11 +58,11 @@ function Home() {
     enabled: !authLoading && (!user || mine.isSuccess),
   });
   const trending = useQuery({
-    queryKey: ["personalized-contents", "home-highlights", viewer],
+    queryKey: ["personalized-contents", "home-highlights", viewer, RECOMMENDATION_SESSION_ID],
     queryFn: () => fetchPersonalizedContents({ surface: "home", limit: 24 }),
   });
   const shorts = useQuery({
-    queryKey: ["personalized-contents", "shorts-shelf", viewer],
+    queryKey: ["personalized-contents", "shorts-shelf", viewer, RECOMMENDATION_SESSION_ID],
     queryFn: () => fetchPersonalizedContents({ surface: "shorts", type: "short", limit: 12 }),
   });
   const type = categoryTypes[category] ?? null;
@@ -73,7 +73,7 @@ function Home() {
   const showShorts = category === "home" || category === "shorts";
   const showForYou = category !== "following" && category !== "shorts";
   const feed = useInfiniteQuery({
-    queryKey: ["personalized-contents", "home-stream", type, searchQuery, viewer],
+    queryKey: ["personalized-contents", "home-stream", type, searchQuery, viewer, RECOMMENDATION_SESSION_ID],
     initialPageParam: 0,
     queryFn: ({ pageParam }) =>
       searchQuery

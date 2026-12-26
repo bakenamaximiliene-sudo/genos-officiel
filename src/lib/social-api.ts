@@ -106,6 +106,10 @@ export const contentsQuery = (a: ListArgs, viewer: string | null = null) =>
 
 export type RecommendationSurface = "home" | "shorts" | "moviebox" | "moviebox_drama";
 
+// One fresh ranking seed per application runtime. It stays fixed while the user
+// scrolls and paginates, then changes when GENOS is opened in a new app session.
+export const RECOMMENDATION_SESSION_ID = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
 export async function fetchPersonalizedContents(args: {
   surface: RecommendationSurface;
   type?: string | null;
@@ -143,6 +147,7 @@ export async function fetchPersonalizedContents(args: {
   const { data, error } = await supabase.rpc("get_personalized_contents", {
     p_surface: args.surface,
     p_type: args.type ?? null,
+    p_session_seed: RECOMMENDATION_SESSION_ID,
     p_limit: limit,
     p_offset: offset,
   });
