@@ -141,7 +141,7 @@ function FeaturedContent({ item }: { item: ContentItem }) {
         <div className="reference-card-media">
           {item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="eager" /> : item.playbackUrl ? <video src={item.playbackUrl} poster={item.posterUrl ?? item.imageUrl ?? undefined} preload="metadata" muted playsInline /> : <div className="reference-media-placeholder" aria-hidden="true" />}
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/5 to-black/20" />
-          <span className="absolute bottom-3 left-3 rounded-full bg-violet-700/90 px-3 py-1 text-[10px] font-semibold">{translateContentType(item.contentType, language)}</span>
+          <span className="absolute bottom-3 left-3 rounded-full bg-amber-700/90 px-3 py-1 text-[10px] font-semibold">{translateContentType(item.contentType, language)}</span>
           
         </div>
         <h1>{item.title}</h1>
