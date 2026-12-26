@@ -40,7 +40,7 @@ export function OfficialCatalogSection({ language = "fr", query = "" }: { langua
       ) : catalog.isError ? (
         <p className="col-span-full rounded-xl border border-white/10 bg-white/[.03] p-4 text-sm text-zinc-400">{french ? "Les vidéos officielles sont momentanément indisponibles." : "Official videos are temporarily unavailable."}{" "}<button type="button" onClick={() => void catalog.refetch()} className="text-violet-300 underline">{french ? "Réessayer" : "Retry"}</button></p>
       ) : visibleContents.length ? (
-          {visibleContents.map((content) => {
+          visibleContents.map((content) => {
             const relatedEpisodes = episodes.filter((episode) => episode.content_id === content.id);
             const seasons = [...new Set(relatedEpisodes.map((episode) => episode.season_number ?? 1))].sort((a, b) => a - b);
             const poster = content.poster_path || content.image_url;
@@ -56,7 +56,7 @@ export function OfficialCatalogSection({ language = "fr", query = "" }: { langua
                 {relatedEpisodes.length > 0 && <details className="border-t border-white/10 px-2.5 py-2"><summary className="cursor-pointer text-[11px] font-semibold text-violet-200">{french ? "Voir les épisodes" : "View episodes"}</summary><div className="mt-2 space-y-2">{seasons.map((season) => <div key={season}><p className="mb-1 text-[10px] font-bold text-zinc-300">{french ? "Saison" : "Season"} {season}</p>{relatedEpisodes.filter((episode) => (episode.season_number ?? 1) === season).map((episode) => <button key={episode.id} type="button" onClick={() => setPlaying({ url: episode.playback_url, title: `${content.title} · S${season}E${episode.number} · ${episode.title}` })} className="flex w-full items-center justify-between gap-2 rounded-lg bg-white/5 px-2 py-2 text-left text-[10px] text-zinc-300 hover:bg-violet-500/15"><span className="min-w-0 truncate">E{episode.number} · {episode.title}</span><Play size={11} className="shrink-0 text-violet-300" /></button>)}</div>)}</div></details>}
               </article>
             );
-          })}
+          })
       ) : <div className="col-span-full rounded-xl border border-white/10 bg-white/[.03] p-5 text-sm text-zinc-400">{french ? "Aucune vidéo officielle ne correspond à cette recherche." : "No official videos match this search."}</div>}
       {playing && <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/95 p-3" role="dialog" aria-modal="true" aria-label={playing.title}><div className="w-full max-w-4xl overflow-hidden rounded-2xl border border-violet-400/20 bg-[#111018]"><div className="flex items-center justify-between gap-3 p-3"><h3 className="truncate text-sm font-semibold text-white">{playing.title}</h3><button type="button" onClick={() => setPlaying(null)} className="rounded-lg bg-white/10 px-3 py-1.5 text-xs text-white">{french ? "Fermer" : "Close"}</button></div><video key={playing.url} src={playing.url} controls autoPlay playsInline className="max-h-[75vh] w-full bg-black" /></div></div>}
     </>
