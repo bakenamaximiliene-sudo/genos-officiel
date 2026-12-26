@@ -3,6 +3,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { ArrowRight, ChevronLeft, ChevronRight, Clapperboard, Film, Flame, Layers, Play, Sparkles, Star, Tv } from "lucide-react";
 import { ContentSearchBar } from "@/components/genos/content-search";
+import { AniListTrendingShelf } from "@/components/genos/anilist-catalog";
+import { OfficialCatalogSection } from "@/components/genos/official-catalog";
+import { TvmazeCategoryResults } from "@/components/genos/tvmaze-catalog";
 import { AnimeVoteBanner } from "@/components/genos/anime-vote-banner";
 import { ContentLink } from "@/components/genos/content-tools";
 import { QueryError, Shell, Skeletons, seo } from "@/components/genos/ui";
@@ -134,6 +137,12 @@ function MovieBox() {
       <section className="shell reference-content">
         <ContentSearchBar value={searchText} onChange={setSearchText} studioOnly />
         <AnimeVoteBanner placement="movie" />
+
+        {!searchQuery && <>
+          <AniListTrendingShelf language={language} />
+          <OfficialCatalogSection language={language} />
+          <TvmazeCategoryResults category="all" language={language} />
+        </>}
 
 
         <div

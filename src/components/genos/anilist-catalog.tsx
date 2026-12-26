@@ -48,10 +48,10 @@ export function AniListTrendingShelf({ language = "fr" }: { language?: "fr" | "e
         <div className="reference-section-heading"><h2><Flame />{french ? "Tendances · Animés" : "Trending · Anime"}</h2><span className="text-[10px] text-zinc-500">AniList</span></div>
         {query.isLoading ? <div className="flex gap-3 overflow-hidden">{Array.from({ length: 5 }, (_, index) => <div key={index} className="h-56 w-36 shrink-0 animate-pulse rounded-xl bg-white/5"/>)}</div>
           : query.isError ? <p className="text-xs text-zinc-500">{french ? "Le catalogue AniList est momentanément indisponible." : "AniList catalogue is temporarily unavailable."} <button type="button" onClick={() => void query.refetch()} className="text-violet-300 underline">{french ? "Réessayer" : "Retry"}</button></p>
-          : <div className="flex gap-3 overflow-x-auto pb-3">
+          : <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6">
             {(query.data ?? []).map((media) => {
               const title = media.title.english || media.title.romaji || media.title.native || "Anime";
-              return <button key={media.id} type="button" onClick={() => setSelected(media)} className="group w-[148px] shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[#111018] text-left transition hover:border-violet-400/50 sm:w-[160px]">
+              return <button key={media.id} type="button" onClick={() => setSelected(media)} className="group min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#111018] text-left transition hover:border-violet-400/50">
                 <div className="aspect-[2/3] overflow-hidden bg-white/5"><AnimePoster media={media}/></div>
                 <div className="p-2.5"><h3 className="line-clamp-2 text-xs font-semibold text-white">{title}</h3><p className="mt-1 text-[10px] text-zinc-400">{[media.seasonYear, media.format].filter(Boolean).join(" · ")}</p>{media.averageScore != null && <p className="mt-1 inline-flex items-center gap-1 text-[10px] text-amber-300"><Star size={10} fill="currentColor"/>{(media.averageScore / 10).toFixed(1)}/10</p>}</div>
               </button>;

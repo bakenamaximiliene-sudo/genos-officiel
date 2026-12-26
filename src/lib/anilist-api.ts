@@ -56,7 +56,7 @@ async function anilistFetch<T>(query: string, variables: Record<string, number>,
 export async function getAniListTrendingAnime(signal?: AbortSignal): Promise<AniListMedia[]> {
   const data = await anilistFetch<{ Page?: { media?: AniListMedia[] } }>(
     TRENDING_ANIME_QUERY,
-    { page: 1, perPage: 12 },
+    { page: 1, perPage: 50 },
     signal,
   );
   return (data.Page?.media ?? []).filter((media) => media?.id && (media.coverImage?.extraLarge || media.coverImage?.large));
