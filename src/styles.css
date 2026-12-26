@@ -44,13 +44,13 @@
   --popover: oklch(0.18 0.02 75);
   --popover-foreground: oklch(0.98 0.006 90);
   --primary: oklch(0.82 0.17 86);
-  --primary-foreground: oklch(1 0 0);
+  --primary-foreground: oklch(0.16 0.02 85);
   --secondary: oklch(0.2 0.02 75);
   --secondary-foreground: oklch(0.98 0.006 90);
   --muted: oklch(0.2 0.02 75);
   --muted-foreground: oklch(0.71 0.01 80);
   --accent: oklch(0.78 0.18 75);
-  --accent-foreground: oklch(1 0 0);
+  --accent-foreground: oklch(0.16 0.02 85);
   --destructive: oklch(0.63 0.2 25);
   --destructive-foreground: oklch(1 0 0);
   --border: oklch(0.27 0.006 286);
@@ -78,8 +78,8 @@
 .hero-art { background: linear-gradient(90deg, #08080d 0%, rgba(8,8,13,.88) 30%, rgba(8,8,13,.18) 68%, rgba(8,8,13,.12) 100%), linear-gradient(0deg, #08080d 0%, transparent 30%), url('/cinema-still.png') center 42% / cover; }
 .soft-card { background: linear-gradient(140deg, rgba(255,255,255,.045), rgba(255,255,255,.012)); border: 1px solid rgba(255,255,255,.09); }
 .pill { border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.035); }
-.gold-button { background: #FFC400; color: #171000; box-shadow: 0 0 22px rgba(255,196,0,.22); transition: background .2s, transform .2s, box-shadow .2s; }
-.gold-button:hover { background: #FFD21A; box-shadow: 0 0 28px rgba(255,196,0,.34); transform: translateY(-1px); }
+.purple-button, .gold-button { background: #FFC400; color: #171000; box-shadow: 0 0 22px rgba(255,196,0,.22); transition: background .2s, transform .2s, box-shadow .2s; }
+.purple-button:hover, .gold-button:hover { background: #FFD21A; box-shadow: 0 0 28px rgba(255,196,0,.34); transform: translateY(-1px); }
 .horizontal-scroll { scrollbar-width: none; }
 .horizontal-scroll::-webkit-scrollbar { display: none; }
 .fade-up { animation: fade-up .65s cubic-bezier(.2,.7,.2,1) both; }
