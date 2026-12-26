@@ -28,7 +28,7 @@ export function TextWithLinks({ text, className }: { text: string; className?: s
     if (token.startsWith("#")) {
       const tag = token.slice(1);
       nodes.push(
-        <Link key={`tag-${start}`} to="/hashtag/$tag" params={{ tag }} className="font-semibold text-violet-400 hover:text-violet-300 hover:underline">
+        <Link key={`tag-${start}`} to="/hashtag/$tag" params={{ tag }} className="font-semibold text-amber-400 hover:text-amber-300 hover:underline">
           {token}
         </Link>,
       );
@@ -41,7 +41,7 @@ export function TextWithLinks({ text, className }: { text: string; className?: s
     const href = safeUrl(trimmed);
     if (href) {
       nodes.push(
-        <a key={`url-${start}`} href={href} target="_blank" rel="noopener noreferrer nofollow" className="break-all text-violet-400 underline decoration-violet-400/40 underline-offset-2 hover:text-violet-300">
+        <a key={`url-${start}`} href={href} target="_blank" rel="noopener noreferrer nofollow" className="break-all text-amber-400 underline decoration-amber-400/40 underline-offset-2 hover:text-amber-300">
           {trimmed}
         </a>,
       );
