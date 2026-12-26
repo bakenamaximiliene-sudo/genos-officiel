@@ -133,11 +133,11 @@ function Header({ reference = false }: { reference?: boolean }) {
     <header className="topbar sticky top-0 z-40">
       <div className="shell flex h-full items-center justify-between">
         <Logo />
-        <nav className="hidden min-w-0 items-center gap-1 xl:flex" aria-label={t("common.navigation")}>{nav.map(({ label, href, icon: Icon }) => <Link key={href} to={href} aria-current={current === href ? "page" : undefined} className={`inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition ${current === href ? "bg-violet-500/15 text-violet-200" : "text-zinc-300 hover:bg-white/[.06] hover:text-white"}`}><Icon size={16} /><span>{t(label)}</span></Link>)}</nav>
+        <nav className="hidden min-w-0 items-center gap-1 xl:flex" aria-label={t("common.navigation")}>{nav.map(({ label, href, icon: Icon }) => <Link key={href} to={href} aria-current={current === href ? "page" : undefined} className={`inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition ${current === href ? "bg-amber-500/15 text-amber-200" : "text-zinc-300 hover:bg-white/[.06] hover:text-white"}`}><Icon size={16} /><span>{t(label)}</span></Link>)}</nav>
         <div className="flex items-center gap-2">
           <SignedIn><NotificationBell /></SignedIn>
           <Link to="/search" className="grid h-10 w-10 place-items-center rounded-full text-zinc-400 transition hover:bg-white/[.06] hover:text-white" aria-label={t("header.search")}><Search size={19} /></Link>
-          <SignedOut><Link to="/sign-in" className="hidden rounded-full border border-white/10 px-4 py-2 text-[12px] font-semibold text-zinc-200 transition hover:border-violet-400/40 hover:text-white sm:inline-flex">{t("header.signIn")}</Link></SignedOut>
+          <SignedOut><Link to="/sign-in" className="hidden rounded-full border border-white/10 px-4 py-2 text-[12px] font-semibold text-zinc-200 transition hover:border-amber-400/40 hover:text-white sm:inline-flex">{t("header.signIn")}</Link></SignedOut>
           <SignedIn><button onClick={() => void doSignOut()} className="hidden items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-[12px] font-medium text-zinc-300 hover:text-white sm:flex"><LogOut size={14} /> {t("header.signOut")}</button></SignedIn>
           <button className="grid h-9 w-9 place-items-center rounded-full text-zinc-400 xl:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? t("header.closeMenu") : t("header.openMenu")} aria-expanded={menuOpen}>{menuOpen ? <X size={18} /> : <Menu size={18} />}</button>
         </div>
@@ -149,7 +149,7 @@ function Header({ reference = false }: { reference?: boolean }) {
               <Link key={href} to={href} onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-zinc-300 hover:bg-white/[.05]"><Icon size={16} />{t(label)}</Link>
             ))}
             <Link to="/search" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-zinc-300 hover:bg-white/[.05]"><Search size={16} />{t("home.discoverCreators")}</Link>
-            <SignedOut><Link to="/sign-in" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-violet-200 hover:bg-violet-400/[.08]">{t("header.signIn")}</Link></SignedOut>
+            <SignedOut><Link to="/sign-in" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-amber-200 hover:bg-amber-400/[.08]">{t("header.signIn")}</Link></SignedOut>
             <SignedIn><button onClick={() => void doSignOut()} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-zinc-300 hover:bg-white/[.05]"><LogOut size={16} />{t("header.signOut")}</button></SignedIn>
           </nav>
         </div>
@@ -178,7 +178,7 @@ export function Shell({ children, immersive = false, reference = false }: { chil
 export function PageHeading({ eyebrow, title, description }: { eyebrow: string; title: string; description: string }) {
   return (
     <div className="mb-9 max-w-3xl fade-up">
-      <p className="mb-3 text-[10px] font-semibold uppercase tracking-[.24em] text-violet-300">{eyebrow}</p>
+      <p className="mb-3 text-[10px] font-semibold uppercase tracking-[.24em] text-amber-300">{eyebrow}</p>
       <h1 className="genos-display text-4xl font-bold leading-[1.08] text-white sm:text-5xl">{title}</h1>
       <p className="mt-4 max-w-2xl text-sm leading-7 text-zinc-400 sm:text-base">{description}</p>
     </div>
@@ -193,7 +193,7 @@ export function QueryError({ retry }: { retry: () => void }) {
   return (
     <div className="rounded-2xl border border-red-400/15 bg-red-400/[.04] p-5 text-sm text-zinc-300" role="alert">
       <p>Impossible de charger ces informations pour le moment.</p>
-      <button onClick={retry} className="mt-3 text-violet-300 underline underline-offset-4">Réessayer</button>
+      <button onClick={retry} className="mt-3 text-amber-300 underline underline-offset-4">Réessayer</button>
     </div>
   );
 }
@@ -201,7 +201,7 @@ export function QueryError({ retry }: { retry: () => void }) {
 export function Avatar({ name, url, size = "md" }: { name: string; url?: string | null; size?: "md" | "lg" }) {
   const dimensions = size === "lg" ? "h-20 w-20 text-2xl" : "h-12 w-12 text-sm";
   return url ? <img className={`${dimensions} rounded-full object-cover`} src={url} alt={`Portrait de ${name}`} /> : (
-    <div aria-label={`Avatar de ${name}`} className={`${dimensions} grid shrink-0 place-items-center rounded-full border border-violet-300/20 bg-[linear-gradient(145deg,rgba(139,92,246,.30),rgba(76,29,149,.13))] font-semibold text-violet-100`}>{name?.slice(0, 1).toUpperCase() || "G"}</div>
+    <div aria-label={`Avatar de ${name}`} className={`${dimensions} grid shrink-0 place-items-center rounded-full border border-amber-300/20 bg-[linear-gradient(145deg,rgba(139,92,246,.30),rgba(76,29,149,.13))] font-semibold text-amber-100`}>{name?.slice(0, 1).toUpperCase() || "G"}</div>
   );
 }
 
@@ -211,7 +211,7 @@ export function Verified() {
 
 export function CreatorTile({ person }: { person: CreatorSummary }) {
   return (
-    <div className="soft-card group flex min-w-[280px] max-w-[420px] flex-1 items-center gap-3 rounded-2xl p-4 transition duration-200 hover:-translate-y-0.5 hover:border-violet-300/25">
+    <div className="soft-card group flex min-w-[280px] max-w-[420px] flex-1 items-center gap-3 rounded-2xl p-4 transition duration-200 hover:-translate-y-0.5 hover:border-amber-300/25">
       <Link to="/@{$username}" params={{ username: person.username }} className="flex min-w-0 flex-1 items-center gap-4">
         <Avatar name={person.displayName} url={person.avatarUrl} />
         <div className="min-w-0 flex-1">
@@ -219,7 +219,7 @@ export function CreatorTile({ person }: { person: CreatorSummary }) {
           <p className="mt-0.5 truncate text-xs text-zinc-500">@{person.username}</p>
           {person.bio && <p className="mt-2 line-clamp-1 text-xs text-zinc-400">{person.bio}</p>}
         </div>
-        <ChevronRight size={16} className="shrink-0 text-zinc-600 transition group-hover:translate-x-0.5 group-hover:text-violet-300" />
+        <ChevronRight size={16} className="shrink-0 text-zinc-600 transition group-hover:translate-x-0.5 group-hover:text-amber-300" />
       </Link>
       <CreatorFollowButton profileId={person.id} username={person.username} compact />
     </div>
@@ -237,11 +237,11 @@ export function EmptyScreen({ type }: { type: "catalog" | "shorts" | "studio" })
     <section className="shell py-12 sm:py-20">
       <PageHeading eyebrow={content.eyebrow} title={content.title} description={content.desc} />
       <div className="soft-card relative flex min-h-[290px] flex-col items-center justify-center overflow-hidden rounded-3xl px-6 py-12 text-center">
-        <div className="absolute inset-x-1/4 top-0 h-36 bg-violet-800/10 blur-3xl" />
-        <div className="relative mb-5 grid h-16 w-16 place-items-center rounded-2xl border border-violet-300/20 bg-violet-500/[.08] text-violet-200"><Icon size={26} strokeWidth={1.5} /></div>
+        <div className="absolute inset-x-1/4 top-0 h-36 bg-amber-800/10 blur-3xl" />
+        <div className="relative mb-5 grid h-16 w-16 place-items-center rounded-2xl border border-amber-300/20 bg-amber-500/[.08] text-amber-200"><Icon size={26} strokeWidth={1.5} /></div>
         <p className="relative max-w-xl text-sm leading-6 text-zinc-300">{content.foot}</p>
         {type === "studio" && <span className="relative mt-4 rounded-full border border-amber-300/15 bg-amber-300/[.05] px-3 py-1 text-[10px] font-medium uppercase tracking-[.15em] text-amber-200">Pas encore connecté</span>}
-        <Link to={content.href} className="relative mt-6 inline-flex items-center gap-2 text-xs font-semibold text-violet-300 hover:text-violet-200">{content.action} <ArrowRight size={14} /></Link>
+        <Link to={content.href} className="relative mt-6 inline-flex items-center gap-2 text-xs font-semibold text-amber-300 hover:text-amber-200">{content.action} <ArrowRight size={14} /></Link>
       </div>
     </section>
   );
