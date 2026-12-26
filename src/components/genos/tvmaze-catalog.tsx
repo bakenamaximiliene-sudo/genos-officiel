@@ -39,17 +39,17 @@ function TvmazeDetails({ show, onClose, language }: { show: TvmazeShow; onClose:
       <section role="dialog" aria-modal="true" aria-label={data.name} className="max-h-[88dvh] w-full max-w-2xl overflow-y-auto rounded-t-3xl border border-white/10 bg-[#111018] p-5 text-white shadow-2xl sm:rounded-3xl">
         <div className="flex items-start gap-4">
           <div className="h-36 w-24 shrink-0 overflow-hidden rounded-xl bg-white/5">{data.image?.original || data.image?.medium ? <img src={data.image.original || data.image.medium || ""} alt={data.name} onError={(event) => { event.currentTarget.style.display = "none"; }} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-zinc-600"><Tv size={24}/></div>}</div>
-          <div className="min-w-0 flex-1"><p className="text-xs font-semibold uppercase tracking-[.16em] text-violet-300">{data.type || (language === "fr" ? "Programme" : "Show")}</p><h3 className="mt-1 text-2xl font-bold">{data.name}</h3><p className="mt-2 text-xs text-zinc-400">{[data.premiered?.slice(0,4), data.network?.name ?? data.webChannel?.name, data.runtime ? `${data.runtime} min` : null].filter(Boolean).join(" · ")}</p></div>
+          <div className="min-w-0 flex-1"><p className="text-xs font-semibold uppercase tracking-[.16em] text-amber-300">{data.type || (language === "fr" ? "Programme" : "Show")}</p><h3 className="mt-1 text-2xl font-bold">{data.name}</h3><p className="mt-2 text-xs text-zinc-400">{[data.premiered?.slice(0,4), data.network?.name ?? data.webChannel?.name, data.runtime ? `${data.runtime} min` : null].filter(Boolean).join(" · ")}</p></div>
         </div>
         {details.isLoading ? <p className="py-8 text-sm text-zinc-400">{language === "fr" ? "Chargement des informations…" : "Loading details…"}</p> : details.isError ? <p className="py-5 text-sm text-amber-300">{language === "fr" ? "Détails indisponibles pour le moment." : "Details are temporarily unavailable."}</p> : <>
           {summary && <p className="mt-5 text-sm leading-6 text-zinc-300">{summary}</p>}
-          <div className="mt-4 flex flex-wrap gap-2">{(data.genres ?? []).map((genre) => <span key={genre} className="rounded-full bg-violet-500/15 px-3 py-1 text-xs text-violet-200">{genre}</span>)}</div>
+          <div className="mt-4 flex flex-wrap gap-2">{(data.genres ?? []).map((genre) => <span key={genre} className="rounded-full bg-amber-500/15 px-3 py-1 text-xs text-amber-200">{genre}</span>)}</div>
           <div className="mt-5 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">{[[language === "fr" ? "Statut" : "Status", data.status], [language === "fr" ? "Première diffusion" : "Premier aired", data.premiered], [language === "fr" ? "Note" : "Rating", data.rating?.average]].map(([label, value]) => <div key={String(label)} className="rounded-xl bg-white/5 p-3"><span className="block text-xs text-zinc-500">{label}</span>{value ?? "—"}</div>)}</div>
           <h4 className="mt-6 font-semibold">{language === "fr" ? "Saisons" : "Seasons"} ({seasons.length})</h4>
           <div className="mt-2 flex flex-wrap gap-2">{seasons.map((season) => <span key={season.id} className="rounded-lg border border-white/10 px-3 py-2 text-xs">{language === "fr" ? "Saison" : "Season"} {season.number} · {season.episodeOrder ?? "?"} {language === "fr" ? "épisodes" : "episodes"}</span>)}</div>
           <h4 className="mt-6 font-semibold">{language === "fr" ? "Épisodes référencés" : "Listed episodes"} ({episodes.length}) </h4>
           <div className="mt-2 max-h-96 space-y-2 overflow-y-auto">{episodes.slice(0, 100).map((episode) => {
-            return <div key={episode.id} className="rounded-xl bg-white/5 p-3"><div className="flex items-center justify-between gap-3"><div className="min-w-0"><p className="truncate text-sm font-medium">{episode.name}</p><p className="text-xs text-zinc-500">{language === "fr" ? "Saison" : "Season"} {episode.season} · {language === "fr" ? "Épisode" : "Episode"} {episode.number ?? "—"} · {episode.airdate ?? "—"}</p></div><a href={episode.url} target="_blank" rel="noreferrer" className="text-violet-300" aria-label={language === "fr" ? "Voir la fiche de l’épisode sur TVmaze" : "Open episode details on TVmaze"}><ExternalLink size={16}/></a></div>{episode.summary && <p className="mt-2 line-clamp-3 text-xs leading-5 text-zinc-400">{tvmazePlainText(episode.summary)}</p>}</div>;
+            return <div key={episode.id} className="rounded-xl bg-white/5 p-3"><div className="flex items-center justify-between gap-3"><div className="min-w-0"><p className="truncate text-sm font-medium">{episode.name}</p><p className="text-xs text-zinc-500">{language === "fr" ? "Saison" : "Season"} {episode.season} · {language === "fr" ? "Épisode" : "Episode"} {episode.number ?? "—"} · {episode.airdate ?? "—"}</p></div><a href={episode.url} target="_blank" rel="noreferrer" className="text-amber-300" aria-label={language === "fr" ? "Voir la fiche de l’épisode sur TVmaze" : "Open episode details on TVmaze"}><ExternalLink size={16}/></a></div>{episode.summary && <p className="mt-2 line-clamp-3 text-xs leading-5 text-zinc-400">{tvmazePlainText(episode.summary)}</p>}</div>;
           })}</div>
         </>}
         <div className="mt-6 border-t border-white/10 pt-3 text-right text-[10px] text-zinc-500">{language === "fr" ? "Informations et épisodes : " : "Information and episodes: "}<a href="https://www.tvmaze.com/" target="_blank" rel="noreferrer" className="underline underline-offset-2">TVmaze</a></div>
@@ -77,14 +77,14 @@ export function TvmazeSearchResults({ query, creations, language = "fr" }: { que
       {mixed.length ? (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {mixed.map((entry) => entry.kind === "creation" ? (
-            <ContentLink key={`creation-${entry.item.id}`} item={entry.item} className="group min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#111018] text-left transition hover:border-violet-400/50">
+            <ContentLink key={`creation-${entry.item.id}`} item={entry.item} className="group min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#111018] text-left transition hover:border-amber-400/50">
               <div className="aspect-[2/3] overflow-hidden bg-white/5"><CatalogPoster src={entry.item.posterUrl || entry.item.imageUrl} alt={entry.item.title}/></div>
-              <div className="p-3"><span className="text-[9px] font-semibold uppercase tracking-wider text-violet-300">{isFrench ? "Création GENOS" : "GENOS creation"}</span><h3 className="mt-1 line-clamp-2 text-sm font-semibold text-white">{entry.item.title}</h3><p className="mt-1 line-clamp-2 text-xs leading-5 text-zinc-400">{entry.item.synopsis || entry.item.creatorName}</p></div>
+              <div className="p-3"><span className="text-[9px] font-semibold uppercase tracking-wider text-amber-300">{isFrench ? "Création GENOS" : "GENOS creation"}</span><h3 className="mt-1 line-clamp-2 text-sm font-semibold text-white">{entry.item.title}</h3><p className="mt-1 line-clamp-2 text-xs leading-5 text-zinc-400">{entry.item.synopsis || entry.item.creatorName}</p></div>
             </ContentLink>
           ) : (
-            <article key={`tvmaze-${entry.item.id}`} role="button" tabIndex={0} onClick={() => setSelected(entry.item)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelected(entry.item); } }} className="group min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#111018] text-left transition hover:border-violet-400/50">
+            <article key={`tvmaze-${entry.item.id}`} role="button" tabIndex={0} onClick={() => setSelected(entry.item)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelected(entry.item); } }} className="group min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#111018] text-left transition hover:border-amber-400/50">
               <div className="aspect-[2/3] overflow-hidden bg-white/5"><CatalogPoster src={entry.item.image?.original || entry.item.image?.medium} alt={entry.item.name}/></div>
-              <div className="p-3"><span className="text-[9px] font-semibold uppercase tracking-wider text-zinc-500">{isFrench ? "Catalogue mondial · TVmaze" : "Global catalogue · TVmaze"}</span><h3 className="mt-1 line-clamp-2 text-sm font-semibold text-white">{entry.item.name}</h3><p className="mt-1 text-xs text-zinc-400">{[entry.item.premiered?.slice(0,4), entry.item.type, entry.item.network?.name ?? entry.item.webChannel?.name].filter(Boolean).join(" · ")}</p><p className="mt-2 line-clamp-2 text-xs leading-5 text-zinc-400">{tvmazePlainText(entry.item.summary) || (isFrench ? "Description non renseignée." : "No description available.")}</p><Link to="/movie-box" onClick={(event) => event.stopPropagation()} className="mt-3 inline-flex w-full items-center justify-center rounded-lg border border-violet-400/30 bg-violet-500/10 px-3 py-2 text-[11px] font-semibold text-violet-200 transition hover:bg-violet-500/20">{isFrench ? "Voir dans Movie Box" : "View in Movie Box"}</Link></div>
+              <div className="p-3"><span className="text-[9px] font-semibold uppercase tracking-wider text-zinc-500">{isFrench ? "Catalogue mondial · TVmaze" : "Global catalogue · TVmaze"}</span><h3 className="mt-1 line-clamp-2 text-sm font-semibold text-white">{entry.item.name}</h3><p className="mt-1 text-xs text-zinc-400">{[entry.item.premiered?.slice(0,4), entry.item.type, entry.item.network?.name ?? entry.item.webChannel?.name].filter(Boolean).join(" · ")}</p><p className="mt-2 line-clamp-2 text-xs leading-5 text-zinc-400">{tvmazePlainText(entry.item.summary) || (isFrench ? "Description non renseignée." : "No description available.")}</p><Link to="/movie-box" onClick={(event) => event.stopPropagation()} className="mt-3 inline-flex w-full items-center justify-center rounded-lg border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-[11px] font-semibold text-amber-200 transition hover:bg-amber-500/20">{isFrench ? "Voir dans Movie Box" : "View in Movie Box"}</Link></div>
             </article>
           ))}
         </div>
@@ -138,7 +138,7 @@ export function TvmazeHomeFeedInsert({ language = "fr" }: { language?: "fr" | "e
           <button type="button" onClick={() => setSelected(show)} className="reference-feed-post-link group w-full text-left">
             <div className="reference-feed-media relative">
               <CatalogPoster src={show.image?.original || show.image?.medium} alt={show.name} />
-              <span className="absolute left-3 top-3 rounded-full border border-violet-300/30 bg-black/75 px-2.5 py-1 text-[10px] font-semibold text-violet-200">TVmaze</span>
+              <span className="absolute left-3 top-3 rounded-full border border-amber-300/30 bg-black/75 px-2.5 py-1 text-[10px] font-semibold text-amber-200">TVmaze</span>
             </div>
             <div className="reference-feed-copy">
               <h3>{show.name}</h3>
@@ -147,17 +147,17 @@ export function TvmazeHomeFeedInsert({ language = "fr" }: { language?: "fr" | "e
           </button>
           <div className="reference-feed-meta px-3 pb-3">
             <div className="reference-feed-creator">
-              <span className="reference-feed-avatar"><span className="grid h-9 w-9 place-items-center rounded-full bg-violet-500/15 text-violet-300"><Tv size={16}/></span></span>
+              <span className="reference-feed-avatar"><span className="grid h-9 w-9 place-items-center rounded-full bg-amber-500/15 text-amber-300"><Tv size={16}/></span></span>
               <span className="reference-feed-creator-copy">
                 <strong>TVmaze</strong>
                 <span>{[show.type, show.premiered?.slice(0, 4), ...(show.genres ?? []).slice(0, 2)].filter(Boolean).join(" · ")}</span>
               </span>
             </div>
-            <button type="button" onClick={() => setSelected(show)} className="text-xs font-semibold text-violet-300">{french ? "Voir la fiche" : "View details"}</button>
+            <button type="button" onClick={() => setSelected(show)} className="text-xs font-semibold text-amber-300">{french ? "Voir la fiche" : "View details"}</button>
           </div>
         </article>
       ))}
-      {results.isError && <p className="reference-feed-discovery text-sm text-zinc-400">{french ? "Les découvertes TVmaze sont momentanément indisponibles." : "TVmaze discoveries are temporarily unavailable."} <button type="button" onClick={() => void results.refetch()} className="text-violet-300 underline">{french ? "Réessayer" : "Retry"}</button></p>}
+      {results.isError && <p className="reference-feed-discovery text-sm text-zinc-400">{french ? "Les découvertes TVmaze sont momentanément indisponibles." : "TVmaze discoveries are temporarily unavailable."} <button type="button" onClick={() => void results.refetch()} className="text-amber-300 underline">{french ? "Réessayer" : "Retry"}</button></p>}
       {(visibleCount < shows.length || results.hasNextPage) && (
         <div className="reference-feed-discovery">
           <button type="button" className="reference-load-more w-full" onClick={() => void showMore()} disabled={results.isFetchingNextPage}>
@@ -175,9 +175,9 @@ function CatalogPoster({ src, alt }: { src?: string | null; alt: string }) {
   if (!src || failed) return (
     <div className="relative flex h-full w-full flex-col items-center justify-end overflow-hidden bg-gradient-to-br from-[#35145f] via-[#17102b] to-[#09080e] p-3 text-center" role="img" aria-label={alt}>
       <div className="pointer-events-none absolute inset-0 opacity-45" style={{ background: "radial-gradient(ellipse at 50% 18%, rgba(139,92,246,.85), transparent 60%)" }} />
-      <Tv size={26} className="relative mb-3 shrink-0 text-violet-200/80"/>
+      <Tv size={26} className="relative mb-3 shrink-0 text-amber-200/80"/>
       <strong className="relative line-clamp-4 text-xs font-black leading-tight text-white drop-shadow-lg">{alt}</strong>
-      <span className="relative mt-2 text-[8px] font-semibold uppercase tracking-[.18em] text-violet-200/75">GENOS MOVIE BOX</span>
+      <span className="relative mt-2 text-[8px] font-semibold uppercase tracking-[.18em] text-amber-200/75">GENOS MOVIE BOX</span>
     </div>
   );
   return <img src={src} alt={alt} loading="lazy" decoding="async" onError={() => setFailed(true)} className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.04]" />;
@@ -185,7 +185,7 @@ function CatalogPoster({ src, alt }: { src?: string | null; alt: string }) {
 
 function TvmazeDiscoveryCard({ show, onSelect }: { show: TvmazeShow; onSelect: (show: TvmazeShow) => void }) {
   return (
-    <button type="button" onClick={() => onSelect(show)} className="group w-[148px] shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[#111018] text-left transition hover:border-violet-400/50 sm:w-[160px]">
+    <button type="button" onClick={() => onSelect(show)} className="group w-[148px] shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[#111018] text-left transition hover:border-amber-400/50 sm:w-[160px]">
       <div className="aspect-[2/3] overflow-hidden bg-white/5">
         <CatalogPoster src={show.image?.original || show.image?.medium} alt={show.name}/>
       </div>
@@ -217,9 +217,9 @@ function UnifiedShelf({ shelf, language, onSelectShow }: {
       <div className="reference-section-heading"><h2><Icon />{shelf.title}</h2><span className="text-[10px] text-zinc-500">GENOS Studio · TVmaze</span></div>
       <div className="flex gap-3 overflow-x-auto pb-3">
         {shelf.studio.map((item) => (
-          <ContentLink key={`studio-${item.id}`} item={item} className="group w-[148px] shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[#111018] text-left transition hover:border-violet-400/50 sm:w-[160px]">
+          <ContentLink key={`studio-${item.id}`} item={item} className="group w-[148px] shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[#111018] text-left transition hover:border-amber-400/50 sm:w-[160px]">
             <div className="aspect-[2/3] overflow-hidden bg-white/5"><CatalogPoster src={item.posterUrl || item.imageUrl} alt={item.title}/></div>
-            <div className="p-2.5"><span className="text-[9px] font-semibold uppercase tracking-wider text-violet-300">{language === "fr" ? "Création GENOS" : "GENOS creation"}</span><h3 className="mt-1 line-clamp-2 text-xs font-semibold text-white">{item.title}</h3><p className="mt-1 line-clamp-2 text-[10px] text-zinc-400">{item.creatorName}</p></div>
+            <div className="p-2.5"><span className="text-[9px] font-semibold uppercase tracking-wider text-amber-300">{language === "fr" ? "Création GENOS" : "GENOS creation"}</span><h3 className="mt-1 line-clamp-2 text-xs font-semibold text-white">{item.title}</h3><p className="mt-1 line-clamp-2 text-[10px] text-zinc-400">{item.creatorName}</p></div>
           </ContentLink>
         ))}
         {shelf.external.map((show) => <TvmazeDiscoveryCard key={`tvmaze-${show.id}`} show={show} onSelect={onSelectShow}/>)}
@@ -253,7 +253,7 @@ export function TvmazeUnifiedShelves({ language = "fr", trendingStudioItems = []
   return (
     <>
       {discovery.isLoading ? <div className="reference-section flex gap-3 overflow-hidden"><div className="h-56 w-36 animate-pulse rounded-xl bg-white/5"/><div className="h-56 w-36 animate-pulse rounded-xl bg-white/5"/></div>
-      : discovery.isError ? <p className="reference-section text-xs text-zinc-500">{language === "fr" ? "Le catalogue TVmaze est temporairement indisponible." : "TVmaze catalogue temporarily unavailable."} <button type="button" onClick={() => void discovery.refetch()} className="text-violet-300 underline">{language === "fr" ? "Réessayer" : "Retry"}</button></p>
+      : discovery.isError ? <p className="reference-section text-xs text-zinc-500">{language === "fr" ? "Le catalogue TVmaze est temporairement indisponible." : "TVmaze catalogue temporarily unavailable."} <button type="button" onClick={() => void discovery.refetch()} className="text-amber-300 underline">{language === "fr" ? "Réessayer" : "Retry"}</button></p>
       : shelves.map((shelf) => <UnifiedShelf key={shelf.key} shelf={shelf} language={language} onSelectShow={setSelected}/>)}
       {selected && <TvmazeDetails show={selected} onClose={() => setSelected(null)} language={language}/>}
 
@@ -318,13 +318,13 @@ export function TvmazeCategoryResults({ category, language = "fr" }: {
       ) : results.isError ? (
         <p className="text-sm text-zinc-400">
           {isFrench ? "Impossible de charger cette catégorie pour le moment." : "This category is temporarily unavailable."}{" "}
-          <button type="button" onClick={() => void results.refetch()} className="text-violet-300 underline">{isFrench ? "Réessayer" : "Retry"}</button>
+          <button type="button" onClick={() => void results.refetch()} className="text-amber-300 underline">{isFrench ? "Réessayer" : "Retry"}</button>
         </p>
       ) : shows.length ? (
         <>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6">
             {shows.map((show) => (
-              <button key={show.id} type="button" onClick={() => setSelected(show)} className="group min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#111018] text-left transition hover:border-violet-400/50">
+              <button key={show.id} type="button" onClick={() => setSelected(show)} className="group min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#111018] text-left transition hover:border-amber-400/50">
                 <div className="aspect-[2/3] overflow-hidden bg-white/5"><CatalogPoster src={show.image?.original || show.image?.medium} alt={show.name} /></div>
                 <div className="p-3">
                   <h3 className="line-clamp-2 text-sm font-semibold text-white">{show.name}</h3>
