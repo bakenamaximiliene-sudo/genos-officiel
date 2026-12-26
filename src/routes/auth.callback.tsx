@@ -75,7 +75,7 @@ function AuthCallback() {
         {failed ? (
           <ShieldAlert className="mx-auto mb-4 text-red-300" size={30} />
         ) : (
-          <LoaderCircle className="mx-auto mb-4 animate-spin text-violet-300" size={30} />
+          <LoaderCircle className="mx-auto mb-4 animate-spin text-amber-300" size={30} />
         )}
         <h1 className="text-lg font-semibold text-white">
           {failed ? "Connexion non finalisée" : "Connexion à GENOS"}
