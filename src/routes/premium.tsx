@@ -89,15 +89,15 @@ function PremiumPage() {
       <main className="shell reference-content mx-auto max-w-6xl pb-16">
         <div className="mb-7 flex items-center justify-between gap-3">
           <Link to="/profile" className="inline-flex items-center gap-2 text-sm text-zinc-400 transition hover:text-white"><ArrowLeft size={16} />Retour au profil</Link>
-          <span className="inline-flex items-center gap-2 rounded-full border border-violet-400/20 bg-violet-500/10 px-3 py-1.5 text-xs font-semibold text-violet-200"><Crown size={14} />GENOS Premium</span>
+          <span className="inline-flex items-center gap-2 rounded-full border border-amber-400/20 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-200"><Crown size={14} />GENOS Premium</span>
         </div>
 
-        <section className="relative overflow-hidden rounded-3xl border border-violet-400/20 bg-[#100d1b] px-5 py-10 text-center sm:px-10 sm:py-14">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(139,92,246,.22),transparent_60%)]" />
+        <section className="relative overflow-hidden rounded-3xl border border-amber-400/20 bg-[#171309] px-5 py-10 text-center sm:px-10 sm:py-14">
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(255,196,0,.18),transparent_60%)]" />
           <div className="relative mx-auto max-w-2xl">
-            <div className="mx-auto mb-5 grid h-14 w-14 place-items-center rounded-2xl border border-violet-300/20 bg-violet-400/10 text-violet-200"><Sparkles size={27} /></div>
-            <p className="text-xs font-bold uppercase tracking-[.24em] text-violet-300">Passez au niveau supérieur</p>
-            <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">Vos histoires. Votre univers. <span className="text-violet-300">Sans compromis.</span></h1>
+            <div className="mx-auto mb-5 grid h-14 w-14 place-items-center rounded-2xl border border-amber-300/20 bg-amber-400/10 text-amber-200"><Sparkles size={27} /></div>
+            <p className="text-xs font-bold uppercase tracking-[.24em] text-amber-300">Passez au niveau supérieur</p>
+            <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">Vos histoires. Votre univers. <span className="text-amber-300">Sans compromis.</span></h1>
             <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-zinc-300 sm:text-base">Créez davantage, développez votre audience et préparez votre accès à la monétisation avec GENOS Premium.</p>
             <div className="mt-6 flex flex-wrap justify-center gap-3 text-xs text-zinc-300">
               <span className="inline-flex items-center gap-2 rounded-full bg-white/[.06] px-3 py-2"><WandSparkles size={14} />Création IA</span>
@@ -107,7 +107,7 @@ function PremiumPage() {
           </div>
         </section>
 
-        {officialTestAccess && <section className="mt-6 rounded-2xl border border-violet-400/30 bg-violet-500/10 p-5 text-center"><p className="font-semibold text-violet-100">Accès de test GENOS Official activé</p><p className="mt-1 text-sm text-violet-200/80">Les outils Premium sont mis à disposition gratuitement pour tester la plateforme avec le compte officiel.</p></section>}
+        {officialTestAccess && <section className="mt-6 rounded-2xl border border-amber-400/30 bg-amber-500/10 p-5 text-center"><p className="font-semibold text-amber-100">Accès de test GENOS Official activé</p><p className="mt-1 text-sm text-amber-200/80">Les outils Premium sont mis à disposition gratuitement pour tester la plateforme avec le compte officiel.</p></section>}
 
         <section className="mt-10">
           <div className="mb-5 text-center">
@@ -116,8 +116,8 @@ function PremiumPage() {
           </div>
           <div className="grid gap-4 lg:grid-cols-3">
             {plans.map((plan) => (
-              <article key={plan.id} className={`relative flex flex-col rounded-2xl border p-5 sm:p-6 ${plan.featured ? "border-violet-400/60 bg-gradient-to-b from-violet-500/15 to-[#11111a] shadow-[0_0_35px_rgba(139,92,246,.10)]" : "border-white/10 bg-[#111118]"}`}>
-                {plan.featured && <span className="absolute -top-3 left-5 rounded-full bg-violet-500 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white">Offre Afrique</span>}
+              <article key={plan.id} className={`relative flex flex-col rounded-2xl border p-5 sm:p-6 ${plan.featured ? "border-amber-400/60 bg-gradient-to-b from-amber-500/15 to-[#11100b] shadow-[0_0_35px_rgba(255,196,0,.10)]" : "border-white/10 bg-[#111118]"}`}>
+                {plan.featured && <span className="absolute -top-3 left-5 rounded-full bg-amber-500 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white">Offre Afrique</span>}
                 <div className="mt-2">
                   <h3 className="text-lg font-bold text-white">{tr(plan.name)}</h3>
                   <p className="mt-1 min-h-10 text-xs leading-5 text-zinc-400">{tr(plan.description)}</p>
@@ -128,9 +128,9 @@ function PremiumPage() {
                 </div>
                 <div className="my-5 h-px bg-white/10" />
                 <ul className="flex-1 space-y-3">
-                  {plan.benefits.map((benefit) => <li key={benefit} className="flex items-start gap-2.5 text-sm leading-5 text-zinc-300"><Check size={16} className="mt-0.5 shrink-0 text-violet-300" />{tr(benefit)}</li>)}
+                  {plan.benefits.map((benefit) => <li key={benefit} className="flex items-start gap-2.5 text-sm leading-5 text-zinc-300"><Check size={16} className="mt-0.5 shrink-0 text-amber-300" />{tr(benefit)}</li>)}
                 </ul>
-                {officialTestAccess ? <div className="mt-7 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-violet-400/30 bg-violet-500/10 px-4 text-sm font-semibold text-violet-100"><Check size={16} />Accès test gratuit activé</div> : <button type="button" disabled={buying !== null || !user || loading} onClick={() => void buyPremium(plan.id)} className="mt-7 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">{buying === plan.id ? tr("Préparation du paiement…") : tr("Payer avec ViaziPay")}</button>}
+                {officialTestAccess ? <div className="mt-7 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-amber-400/30 bg-amber-500/10 px-4 text-sm font-semibold text-amber-100"><Check size={16} />Accès test gratuit activé</div> : <button type="button" disabled={buying !== null || !user || loading} onClick={() => void buyPremium(plan.id)} className="mt-7 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">{buying === plan.id ? tr("Préparation du paiement…") : tr("Payer avec ViaziPay")}</button>}
               </article>
             ))}
           </div>
@@ -139,11 +139,11 @@ function PremiumPage() {
 
         <section className="mt-10 grid gap-4 md:grid-cols-2">
           <div className="rounded-2xl border border-white/10 bg-[#111118] p-5">
-            <div className="mb-3 flex items-center gap-2 text-violet-200"><BadgeCheck size={18} /><h2 className="font-semibold text-white">Monétisation des créateurs</h2></div>
+            <div className="mb-3 flex items-center gap-2 text-amber-200"><BadgeCheck size={18} /><h2 className="font-semibold text-white">Monétisation des créateurs</h2></div>
             <p className="text-sm leading-6 text-zinc-400">Un abonnement Premium actif ouvre l'accès au programme de monétisation. Les seuils d'éligibilité restent obligatoires : l'abonnement ne garantit pas de revenus.</p>
           </div>
           <div className="rounded-2xl border border-white/10 bg-[#111118] p-5">
-            <div className="mb-3 flex items-center gap-2 text-violet-200"><Infinity size={18} /><h2 className="font-semibold text-white">Vos créations restent à vous</h2></div>
+            <div className="mb-3 flex items-center gap-2 text-amber-200"><Infinity size={18} /><h2 className="font-semibold text-white">Vos créations restent à vous</h2></div>
             <p className="text-sm leading-6 text-zinc-400">À l'expiration, votre compte revient aux limites du forfait gratuit. Vos créations et publications ne sont pas supprimées.</p>
           </div>
         </section>
@@ -153,7 +153,7 @@ function PremiumPage() {
           <p className="mt-2 text-sm leading-6 text-zinc-400">Le badge noir « Créateur vérifié » est un avantage Premium lorsqu'il est inclus dans la formule. Le badge bleu reste exclusivement réservé aux comptes officiels GENOS et ne peut pas être acheté avec un abonnement.</p>
         </section>
 
-        {!loading && !user && <p className="mt-6 text-center text-sm text-zinc-400">Connectez-vous pour retrouver votre espace créateur. <Link to="/sign-in" className="font-semibold text-violet-300 hover:text-violet-200">Se connecter</Link></p>}
+        {!loading && !user && <p className="mt-6 text-center text-sm text-zinc-400">Connectez-vous pour retrouver votre espace créateur. <Link to="/sign-in" className="font-semibold text-amber-300 hover:text-amber-200">Se connecter</Link></p>}
       </main>
     </Shell>
   );
