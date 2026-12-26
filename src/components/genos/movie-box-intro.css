@@ -22,7 +22,7 @@
 .movie-watch-stats{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;color:#d3c5a5;font-size:14px;font-weight:650}
 .movie-watch-stats span:first-child{display:flex;align-items:center;gap:7px}
 .movie-watch-dot{color:#998149}
-.movie-watch-type{border-radius:8px;background:rgba(151,65,255,.2);padding:4px 10px;color:#ffdc8a;text-transform:capitalize}
+.movie-watch-type{border-radius:8px;background:rgba(255,196,0,.16);padding:4px 10px;color:#ffdc8a;text-transform:capitalize}
 .movie-watch-creator{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;padding:14px 0;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08)}
 .movie-watch-creator>div{display:flex;align-items:center;gap:7px}
 .movie-watch-creator strong{font-size:14px}
@@ -34,21 +34,21 @@
 .movie-watch-actions{display:flex;gap:10px;margin-top:18px}
 .movie-watch-actions button{height:48px;border-radius:999px;font-weight:800}
 .movie-watch-actions .movie-watch-resume{flex:1;background:linear-gradient(100deg,#f5b725,#ffbf2b);color:#fff;border:0}
-.movie-watch-actions .movie-watch-secondary{background:#756338;border-color:#756338;color:#fff}
+.movie-watch-actions .movie-watch-secondary{background:#11100b;border-color:#11100b;color:#fff}
 .movie-watch-episodes{margin-top:28px}
 .movie-watch-section-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
 .movie-watch-section-heading>div{display:flex;align-items:center;gap:9px;color:#ffc94c}
 .movie-watch-section-heading h2{margin:0;color:#fff;font-size:19px;font-weight:850}
 .movie-watch-section-heading>span{color:#bca775;font-size:12px}
 .movie-watch-episode-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.movie-watch-episode{display:flex;align-items:center;gap:10px;min-width:0;min-height:65px;padding:10px;border:1px solid rgba(255,255,255,.09);border-radius:13px;background:#756338;color:#fff;text-align:left}
-.movie-watch-episode[data-active=true]{border:1.5px solid #ffc43c;background:rgba(126,43,203,.18)}
-.movie-watch-episode-play{display:grid;flex:none;width:34px;height:34px;place-items:center;border-radius:9px;background:#756338;color:#ffdc8a}
+.movie-watch-episode{display:flex;align-items:center;gap:10px;min-width:0;min-height:65px;padding:10px;border:1px solid rgba(255,255,255,.09);border-radius:13px;background:#11100b;color:#fff;text-align:left}
+.movie-watch-episode[data-active=true]{border:1.5px solid #ffc43c;background:rgba(255,196,0,.14)}
+.movie-watch-episode-play{display:grid;flex:none;width:34px;height:34px;place-items:center;border-radius:9px;background:#11100b;color:#ffdc8a}
 .movie-watch-episode>span:nth-child(2){display:flex;flex-direction:column;min-width:0;gap:3px}
 .movie-watch-episode strong{font-size:12px}
 .movie-watch-episode small{overflow:hidden;color:#c8b68c;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
 .movie-watch-now{margin-left:auto;color:#ffd675;font-size:10px;font-weight:800}
-.movie-watch-next{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding:13px;border:1px solid #ecb639;border-radius:14px;background:linear-gradient(100deg,rgba(115,37,190,.18),rgba(23,20,31,.9));text-align:left}
+.movie-watch-next{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding:13px;border:1px solid #ecb639;border-radius:14px;background:linear-gradient(100deg,rgba(255,196,0,.14),rgba(23,20,31,.9));text-align:left}
 .movie-watch-next>span:first-child{display:flex;flex-direction:column;gap:5px;min-width:0}
 .movie-watch-next small{color:#ffd572;font-size:10px;font-weight:900;letter-spacing:.06em}
 .movie-watch-next strong{overflow:hidden;font-size:13px;text-overflow:ellipsis;white-space:nowrap}
@@ -103,13 +103,13 @@
 .movie-watch-episodes{margin-top:26px}
 .movie-watch-season-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
 .movie-watch-season-tabs::-webkit-scrollbar{display:none}
-.movie-watch-season-tabs button{flex:0 0 auto;min-height:42px;padding:9px 18px;border:1px solid rgba(255,255,255,.06);border-radius:999px;background:#756338;color:#dbcfb3;font-size:13px;font-weight:800;white-space:nowrap}
-.movie-watch-season-tabs button[data-active=true]{border-color:#ffbf2b;background:linear-gradient(110deg,#d8a120,#946f1a);color:#fff;box-shadow:0 4px 16px rgba(124,58,237,.2)}
+.movie-watch-season-tabs button{flex:0 0 auto;min-height:42px;padding:9px 18px;border:1px solid rgba(255,255,255,.06);border-radius:999px;background:#11100b;color:#dbcfb3;font-size:13px;font-weight:800;white-space:nowrap}
+.movie-watch-season-tabs button[data-active=true]{border-color:#ffbf2b;background:linear-gradient(110deg,#d8a120,#946f1a);color:#fff;box-shadow:0 4px 16px rgba(255,196,0,.18)}
 .movie-watch-episode-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .movie-watch-episode-card-wrap{min-width:0;position:relative}
 .movie-watch-episode-card{display:block;width:100%;overflow:hidden;padding:0;border:1px solid rgba(255,255,255,.08);border-radius:14px;background:#11111b;color:#fff;text-align:left;transition:border-color .18s,transform .18s}
-.movie-watch-episode-card[data-active=true]{border:2px solid #ffc02c;box-shadow:0 0 0 1px rgba(146,44,255,.16)}
-.movie-watch-episode-thumb{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;background:linear-gradient(135deg,#8e6d1f,#756338)}
+.movie-watch-episode-card[data-active=true]{border:2px solid #ffc02c;box-shadow:0 0 0 1px rgba(255,196,0,.16)}
+.movie-watch-episode-thumb{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;background:linear-gradient(135deg,#8e6d1f,#11100b)}
 .movie-watch-episode-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .movie-watch-episode-thumb-fallback{display:grid;width:100%;height:100%;place-items:center;color:#ffdd8f;font-weight:950;letter-spacing:.2em}
 .movie-watch-episode-thumb-play{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.12);color:#fff;text-shadow:0 2px 10px #000}
