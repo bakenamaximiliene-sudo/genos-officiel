@@ -64,7 +64,7 @@ Deno.serve(async(req)=>{
  const planKey=(planAliases[requestedPlan]??requestedPlan) as keyof typeof plans;
  const plan=plans[planKey];if(!plan)return json({error:"Formule Premium inconnue"},400);
  const ipCountry=await detectIpCountry(req);
- if(!ipCountry)return json({error:"Impossible de détecter votre pays depuis votre adresse IP. Réessayez sans proxy ou VPN."},503);
+ if(!ipCountry)return json({error:"Impossible de préparer le paiement. Réessayez."},503);
  const country=ipCountry.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
  const africa=["cameroon","cameroun","cote d'ivoire","ivory coast","senegal","nigeria","ghana","gabon","congo","democratic republic of the congo","republique democratique du congo","mali","niger","togo","benin","burkina faso","guinea","guinee","kenya","uganda","tanzania","rwanda","south africa","afrique du sud","morocco","maroc","algeria","algerie","tunisia","tunisie","egypt","egypte","angola","zambia","zimbabwe","ethiopia","ethiopie","madagascar","mozambique","namibia","botswana","liberia","sierra leone","gambia","gambie","chad","tchad","central african republic","republique centrafricaine","equatorial guinea","guinee equatoriale","mauritania","mauritanie","somalia","somalie","sudan","soudan","south sudan","soudan du sud"];
  if(planKey==="premium_africa_14d"&&!africa.includes(country))return json({error:"Cette formule est réservée aux comptes situés en Afrique."},403);

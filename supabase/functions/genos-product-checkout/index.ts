@@ -57,7 +57,7 @@ Deno.serve(async(req)=>{
  const type=String(b.productType??"");
  if(!["boost","advertising","club_creation","club_renewal"].includes(type))return json({error:"Produit non pris en charge"},400);
  const ipCountry=await detectIpCountry(req);
- if(!ipCountry)return json({error:"Impossible de détecter votre pays depuis votre adresse IP. Réessayez sans proxy ou VPN."},503);
+ if(!ipCountry)return json({error:"Impossible de préparer le paiement. Réessayez."},503);
  const country=ipCountry.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
  let amount=0,currency="USD",productRef:string|null=null,metadata:any={};
  if(type==="boost"){
