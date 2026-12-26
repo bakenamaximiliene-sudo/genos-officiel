@@ -68,7 +68,7 @@ function Profile() {
 
             <div className="reference-profile-actions">
               <Link to="/onboarding" className="reference-cta inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold"><Pencil size={15} />Modifier le profil</Link>
-              <Link to="/ads" className="group relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-violet-300/40 bg-gradient-to-r from-violet-700 via-fuchsia-600 to-violet-600 px-5 py-2.5 text-xs font-extrabold text-white shadow-[0_8px_28px_rgba(139,92,246,0.28)] transition duration-200 hover:-translate-y-0.5 hover:border-violet-200 hover:shadow-[0_12px_34px_rgba(168,85,247,0.42)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#08080d]"><span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full" /><Megaphone size={16} className="relative" /><span className="relative">Faire de la publicité</span><span className="relative rounded-full bg-white/20 px-1.5 py-0.5 text-[9px] tracking-wide">AD</span></Link>
+              <Link to="/ads" className="group relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-amber-300/40 bg-gradient-to-r from-amber-700 via-amber-600 to-amber-600 px-5 py-2.5 text-xs font-extrabold text-white shadow-[0_8px_28px_rgba(139,92,246,0.28)] transition duration-200 hover:-translate-y-0.5 hover:border-amber-200 hover:shadow-[0_12px_34px_rgba(168,85,247,0.42)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#08080d]"><span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full" /><Megaphone size={16} className="relative" /><span className="relative">Faire de la publicité</span><span className="relative rounded-full bg-white/20 px-1.5 py-0.5 text-[9px] tracking-wide">AD</span></Link>
               <ShareButton path={"/@" + profile.username} title={profile.displayName} />
               <Link to="/@{$username}" params={{ username: profile.username }} className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.04] px-4 py-2.5 text-xs font-semibold text-white"><UserRound size={15} />Profil public</Link>
             </div>
@@ -80,7 +80,7 @@ function Profile() {
               <Link to="/box-officiel" className="reference-menu-item"><Tv /><span>Box officiel</span></Link>
               <Link to="/premium" className="reference-menu-item"><Crown /><span>Premium</span></Link>
               <Link to="/club" className="reference-menu-item"><Crown /><span>Mon Club</span></Link>
-              <Link to="/ads" className="reference-menu-item group relative overflow-hidden !border-violet-400/35 !bg-gradient-to-r !from-violet-500/20 !via-fuchsia-500/15 !to-violet-500/10 !text-violet-100 shadow-[inset_0_0_18px_rgba(139,92,246,0.08)] transition hover:!border-violet-300/60 hover:!from-violet-500/30 hover:!to-fuchsia-500/20"><Megaphone className="text-violet-300 transition-transform group-hover:-rotate-12" /><span className="font-bold">Faire de la publicité</span><span className="ml-auto rounded-full border border-violet-300/30 bg-violet-400/15 px-2 py-0.5 text-[9px] font-black tracking-wider text-violet-200">AD</span></Link>
+              <Link to="/ads" className="reference-menu-item group relative overflow-hidden !border-amber-400/35 !bg-gradient-to-r !from-amber-500/20 !via-amber-500/15 !to-amber-500/10 !text-amber-100 shadow-[inset_0_0_18px_rgba(139,92,246,0.08)] transition hover:!border-amber-300/60 hover:!from-amber-500/30 hover:!to-amber-500/20"><Megaphone className="text-amber-300 transition-transform group-hover:-rotate-12" /><span className="font-bold">Faire de la publicité</span><span className="ml-auto rounded-full border border-amber-300/30 bg-amber-400/15 px-2 py-0.5 text-[9px] font-black tracking-wider text-amber-200">AD</span></Link>
               <Link to="/@{$username}" params={{ username: profile.username }} className="reference-menu-item"><UserRound /><span>Profil public</span></Link>
             </nav>
 
@@ -94,7 +94,7 @@ function Profile() {
 
           </>
         ) : (
-          <div className="reference-empty"><div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-full bg-violet-500/15 text-violet-300"><UserRound size={26} /></div><h1 className="text-xl font-bold text-white">Votre profil commence ici.</h1><p className="mt-2">Choisissez votre nom public et présentez votre univers.</p><Link to="/onboarding" className="reference-cta mt-5 inline-flex px-5 py-2.5 text-xs font-bold">Configurer mon profil</Link></div>
+          <div className="reference-empty"><div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-full bg-amber-500/15 text-amber-300"><UserRound size={26} /></div><h1 className="text-xl font-bold text-white">Votre profil commence ici.</h1><p className="mt-2">Choisissez votre nom public et présentez votre univers.</p><Link to="/onboarding" className="reference-cta mt-5 inline-flex px-5 py-2.5 text-xs font-bold">Configurer mon profil</Link></div>
         )}
       </section>
     </Shell>
@@ -104,7 +104,7 @@ function Profile() {
 function ProfileWorkList({ items, loading, error, retry, empty }: { items: ContentItem[]; loading: boolean; error: boolean; retry: () => void; empty: string }) {
   if (loading) return <div className="space-y-3"><SkeletonsProfileRow /><SkeletonsProfileRow /></div>;
   if (error) return <QueryError retry={retry} />;
-  if (!items.length) return <div className="reference-empty">{empty} <Link to="/studio" className="text-violet-300">Créer dans le Studio</Link></div>;
+  if (!items.length) return <div className="reference-empty">{empty} <Link to="/studio" className="text-amber-300">Créer dans le Studio</Link></div>;
   return <div className="reference-profile-list">{items.map((item) => <WorkRow key={item.id} item={item} />)}</div>;
 }
 
@@ -121,7 +121,7 @@ function WorkRow({ item }: { item: ContentItem }) {
         <h3><ContentLink item={item}>{item.title}</ContentLink></h3>
         <p>{item.viewsCount.toLocaleString("fr-FR")} vues · {publishedLabel(item.publishedAt)}</p>
         {item.synopsis && <p className="line-clamp-2">{item.synopsis}</p>}
-        <div className="reference-row-metrics"><span><Heart size={15} />{item.likesCount.toLocaleString("fr-FR")}</span><span><MessageCircle size={15} />{item.commentsCount.toLocaleString("fr-FR")}</span></div>{item.playbackUrl && item.contentType !== "post" && <Link to="/boost/$contentId" params={{ contentId: String(item.id) }} className="mt-3 inline-flex h-9 items-center gap-2 rounded-full border border-violet-400/40 bg-violet-500/15 px-4 text-xs font-bold text-violet-200 transition hover:border-violet-300 hover:bg-violet-500/25"><Rocket size={14} />Booster cette vidéo</Link>}
+        <div className="reference-row-metrics"><span><Heart size={15} />{item.likesCount.toLocaleString("fr-FR")}</span><span><MessageCircle size={15} />{item.commentsCount.toLocaleString("fr-FR")}</span></div>{item.playbackUrl && item.contentType !== "post" && <Link to="/boost/$contentId" params={{ contentId: String(item.id) }} className="mt-3 inline-flex h-9 items-center gap-2 rounded-full border border-amber-400/40 bg-amber-500/15 px-4 text-xs font-bold text-amber-200 transition hover:border-amber-300 hover:bg-amber-500/25"><Rocket size={14} />Booster cette vidéo</Link>}
       </div>
     </article>
   );
