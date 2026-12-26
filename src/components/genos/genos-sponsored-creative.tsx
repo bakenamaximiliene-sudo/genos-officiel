@@ -32,7 +32,7 @@ export function GenosSponsoredCreative({ afterVideoMinute = false, compact = fal
 
   if (!visible) return null;
   return (
-    <a href="/ads" aria-label="Publicité sponsorisée GENOS — Faites connaître votre marque" className={`genos-sponsored-creative block overflow-hidden rounded-2xl border border-violet-300/20 bg-[#10091d] ${compact ? "genos-sponsored-creative--compact my-2" : "my-4"}`}>
+    <a href="/ads" aria-label="Publicité sponsorisée GENOS — Faites connaître votre marque" className={`genos-sponsored-creative block overflow-hidden rounded-2xl border border-amber-300/20 bg-[#10091d] ${compact ? "genos-sponsored-creative--compact my-2" : "my-4"}`}>
       <img src={compact ? "/genos-sponsored-ad-vertical.svg" : "/genos-sponsored-ad.svg"} alt="Sponsorisé — Faites connaître votre marque avec GENOS. Touchez une communauté qui vous ressemble. Découvrir." className="genos-sponsored-creative__image block h-auto w-full" loading="lazy" />
     </a>
   );
