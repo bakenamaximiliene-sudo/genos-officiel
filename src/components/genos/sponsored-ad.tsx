@@ -56,7 +56,7 @@ export function SponsoredAd() {
   return (
     <article className="reference-feed-card my-4 overflow-hidden" aria-label="Publicité sponsorisée">
       <div className="reference-feed-copy">
-        <div className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.16em] text-violet-300">
+        <div className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.16em] text-amber-300">
           <Megaphone size={13} /> Sponsorisé
         </div>
         {campaign.data.content_id ? (
@@ -78,11 +78,11 @@ export function SponsoredAd() {
           </>
         )}
         {campaign.data.content_id ? (
-          <Link to="/content/$id" params={{ id: String(campaign.data.content_id) }} onClick={trackClick} className="mt-3 inline-flex items-center gap-2 rounded-full bg-violet-600 px-4 py-2 text-xs font-semibold text-white hover:bg-violet-500">
+          <Link to="/content/$id" params={{ id: String(campaign.data.content_id) }} onClick={trackClick} className="mt-3 inline-flex items-center gap-2 rounded-full bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-500">
             {campaign.data.call_to_action}<ExternalLink size={13} />
           </Link>
         ) : (
-          <a href={campaign.data.destination_url} target="_blank" rel="noopener noreferrer" onClick={trackClick} className="mt-3 inline-flex items-center gap-2 rounded-full bg-violet-600 px-4 py-2 text-xs font-semibold text-white hover:bg-violet-500">
+          <a href={campaign.data.destination_url} target="_blank" rel="noopener noreferrer" onClick={trackClick} className="mt-3 inline-flex items-center gap-2 rounded-full bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-500">
             {campaign.data.call_to_action}<ExternalLink size={13} />
           </a>
         )}
