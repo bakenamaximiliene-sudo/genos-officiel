@@ -107,7 +107,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .anime-vote-banner__copy strong i{color:#ffc400;font-style:normal}
 .anime-vote-banner__copy small{color:#e7d8aa;font-size:11px}
 .anime-vote-banner__faces{display:flex;flex:0 0 auto;align-items:center;margin-left:auto}
-.anime-vote-banner__faces img{width:50px;height:66px;object-fit:contain;background:#7d6631;border:2px solid #ffb300;border-radius:11px;box-shadow:0 4px 18px #080808}
+.anime-vote-banner__faces img{width:50px;height:66px;object-fit:contain;background:#100e08;border:2px solid #ffb300;border-radius:11px;box-shadow:0 4px 18px #080808}
 .anime-vote-banner__faces img+img{margin-left:-13px}
 .anime-vote-banner__cta{display:inline-flex;flex:0 0 auto;align-items:center;gap:4px;padding:9px 12px;border-radius:999px;background:linear-gradient(100deg,#ffc400,#ff9500);font-size:11px;font-weight:800;white-space:nowrap}
 .anime-vote-banner--shorts{margin:10px 14px 14px}
@@ -122,9 +122,9 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .anime-vote-hero>strong{display:flex;flex-direction:column;align-items:center;color:#ffe082;font-size:28px}
 .anime-vote-hero>strong small{font-size:9px;color:#dfd0af;white-space:nowrap}
 .anime-vote-duel{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px}
-.anime-vote-option{overflow:hidden;border:1px solid rgba(168,85,247,.42);border-radius:20px;background:#756338}
+.anime-vote-option{overflow:hidden;border:1px solid rgba(255,196,0,.42);border-radius:20px;background:#11100b}
 .anime-vote-option__poster{position:relative;height:clamp(150px,35vw,330px);overflow:hidden;background:linear-gradient(140deg,#3a2900,#111)}
-.anime-vote-option__poster img{width:100%;height:100%;object-fit:contain;background:#7d6631}
+.anime-vote-option__poster img{width:100%;height:100%;object-fit:contain;background:#100e08}
 .anime-vote-option__poster>span{position:absolute;right:10px;top:10px;padding:5px 9px;border-radius:999px;background:#a66b00;color:white;font-size:12px;font-weight:900}
 .anime-vote-option__placeholder{display:grid;width:100%;height:100%;place-items:center;color:#ffd21a}
 .anime-vote-option__body{padding:13px}
@@ -134,7 +134,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .anime-vote-option__body button{width:100%;min-height:42px;padding:8px;border:1px solid #ffc400;border-radius:12px;background:linear-gradient(100deg,#e69b00,#d97706);color:white;font-size:12px;font-weight:800}
 .anime-vote-option__body button:disabled{cursor:not-allowed;opacity:.45}
 .anime-vote-vs{position:absolute;z-index:2;left:50%;top:42%;display:grid;width:42px;height:42px;place-items:center;transform:translate(-50%,-50%);border:2px solid #ffc400;border-radius:50%;background:#211900;color:#fff0b3;font-size:13px;font-weight:950;box-shadow:0 0 25px rgba(255,149,0,.45)}
-.anime-vote-quota,.anime-vote-results,.anime-vote-notice{margin-top:18px;padding:17px;border:1px solid rgba(255,196,0,.28);border-radius:18px;background:#756338}
+.anime-vote-quota,.anime-vote-results,.anime-vote-notice{margin-top:18px;padding:17px;border:1px solid rgba(255,196,0,.28);border-radius:18px;background:#11100b}
 .anime-vote-quota>div:first-child{display:flex;align-items:baseline;gap:8px}
 .anime-vote-quota>div:first-child strong{font-size:28px;color:#ffc400}
 .anime-vote-quota>div:first-child span,.anime-vote-quota small{color:#dbcfb3;font-size:11px}
@@ -196,9 +196,9 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 
 
 /* GENOS golden identity: override any remaining utility accent classes app-wide. */
-[class*="text-violet-"],[class*="text-purple-"],[class*="text-fuchsia-"]{color:#FFC400!important}
-[class*="bg-violet-"],[class*="bg-purple-"],[class*="bg-fuchsia-"]{background-color:rgba(255,196,0,.14)!important}
-[class*="border-violet-"],[class*="border-purple-"],[class*="border-fuchsia-"]{border-color:rgba(255,196,0,.42)!important}
+[class*="text-violet-"],[class*="text-purple-"],[class*="text-fuchsia-"],[class*="text-pink-"]{color:#FFC400!important}
+[class*="bg-violet-"],[class*="bg-purple-"],[class*="bg-fuchsia-"],[class*="bg-pink-"]{background-color:rgba(255,196,0,.14)!important}
+[class*="border-violet-"],[class*="border-purple-"],[class*="border-fuchsia-"],[class*="border-pink-"]{border-color:rgba(255,196,0,.42)!important}
 [class*="ring-violet-"],[class*="ring-purple-"],[class*="ring-fuchsia-"]{--tw-ring-color:#FFC400!important}
 [class*="from-violet-"],[class*="from-purple-"],[class*="from-fuchsia-"]{--tw-gradient-from:#FFC400 var(--tw-gradient-from-position)!important;--tw-gradient-to:rgb(255 196 0 / 0%) var(--tw-gradient-to-position)!important}
 [class*="via-violet-"],[class*="via-purple-"],[class*="via-fuchsia-"]{--tw-gradient-via:#FF9500 var(--tw-gradient-via-position)!important}
