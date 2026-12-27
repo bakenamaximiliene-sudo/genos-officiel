@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BadgeCheck, Eye, HeartHandshake, ShieldCheck, Users, Wallet, Clock3, AlertTriangle } from "lucide-react";
@@ -30,6 +31,7 @@ export const Route = createFileRoute("/genos-pro")({
 function GenosProPage() {
   const { user, loading } = useAuth();
   const queryClient = useQueryClient();
+  const [showCommissionTerms, setShowCommissionTerms] = useState(false);
   const status = useQuery({
     queryKey: ["genos-pro-status", user?.id],
     enabled: Boolean(user),
@@ -41,6 +43,8 @@ function GenosProPage() {
   });
   const activate = useMutation({
     mutationFn: async () => {
+      const { error: termsError } = await supabase.rpc("accept_creator_monetization_terms");
+      if (termsError) throw termsError;
       const { data, error } = await supabase.rpc("activate_genos_pro");
       if (error) throw error;
       return data as { success: boolean; status: string; message: string; details?: string[] };
@@ -97,10 +101,21 @@ function GenosProPage() {
               {data.recentFollowersRatio > 20 && <p className="mt-3 flex items-center gap-2 text-sm text-amber-200"><AlertTriangle size={16} />{number(data.recentFollowersRatio)} % des abonnés ont rejoint le réseau au cours des 7 derniers jours : contrôle manuel requis.</p>}
             </div>
 
+            {showCommissionTerms && !active && !pending && (
+              <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4">
+                <section role="dialog" aria-modal="true" aria-labelledby="commission-title" className="w-full max-w-lg rounded-2xl border border-amber-400/40 bg-[#111018] p-6 shadow-2xl">
+                  <h2 id="commission-title" className="text-xl font-extrabold text-white">Commission de GENOS</h2>
+                  <p className="mt-3 text-sm leading-6 text-zinc-300">En activant la monétisation, vous acceptez que GENOS prélève une commission de <strong className="text-amber-200">15 %</strong> sur vos revenus au moment du transfert de paiement. Vous recevez les <strong className="text-white">85 % restants</strong>.</p>
+                  <div className="mt-4 rounded-xl bg-white/[.04] p-4 text-sm text-zinc-300"><div className="flex justify-between"><span>Revenus générés</span><strong>10 000 FCFA</strong></div><div className="mt-2 flex justify-between"><span>Commission GENOS (15 %)</span><strong>1 500 FCFA</strong></div><div className="mt-2 flex justify-between border-t border-white/10 pt-2 text-white"><span>Votre montant net (85 %)</span><strong>8 500 FCFA</strong></div></div>
+                  <p className="mt-3 text-xs text-zinc-500">Votre tableau de bord affichera les montants nets. La commission ne sera pas retirée une deuxième fois.</p>
+                  <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><button type="button" onClick={() => setShowCommissionTerms(false)} className="rounded-xl border border-white/15 px-4 py-3 text-sm font-semibold text-zinc-300">Annuler</button><button type="button" disabled={activate.isPending} onClick={() => { setShowCommissionTerms(false); activate.mutate(); }} className="rounded-xl bg-amber-600 px-4 py-3 text-sm font-bold text-white hover:bg-amber-500 disabled:opacity-50">{activate.isPending ? "Activation…" : "J’accepte et je continue"}</button></div>
+                </section>
+              </div>
+            )}
             {!active && !pending && (
               <div className="mt-6">
                 {data.reasons?.length > 0 && <div className="mb-4 rounded-xl border border-white/10 bg-white/[.025] p-4"><h3 className="font-semibold text-white">Critères restant à remplir</h3><ul className="mt-2 space-y-2 text-sm text-zinc-400">{data.reasons.map((reason) => <li key={reason}>• {reason}</li>)}</ul></div>}
-                <button type="button" disabled={activate.isPending || !data.eligible || data.status === "suspended"} onClick={() => activate.mutate()} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-amber-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-amber-500 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto">
+                <button type="button" disabled={activate.isPending || !data.eligible || data.status === "suspended"} onClick={() => setShowCommissionTerms(true)} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-amber-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-amber-500 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto">
                   <Wallet size={17} />{activate.isPending ? "Vérification…" : "Activer GENOS Pro"}
                 </button>
                 {activate.isError && <p className="mt-3 text-sm text-red-300">L'activation n'a pas abouti. Réessayez plus tard.</p>}
