@@ -5,7 +5,7 @@ import { ArrowRight, Bookmark, Clapperboard, Eye, Flame, Heart, MessageCircle, M
 import { Avatar, CreatorTile, QueryError, Shell, Skeletons, Verified, seo } from "@/components/genos/ui";
 import { homeOverviewQuery, myProfileQuery, recordContentView } from "@/lib/genos-api";
 import { useAuth } from "@/hooks/use-auth";
-import { favoritesQuery, fetchHomeFeedSearchContents, fetchPersonalizedContents, fetchHomeFeedContents, recordRecommendationEvent, homeFeedQuery, toggleFavorite, toggleLike, type ContentItem, type HomeFeedItem, RECOMMENDATION_SESSION_ID } from "@/lib/social-api";
+import { favoritesQuery, fetchHomeFeedSearchContents, fetchPersonalizedContents, fetchHomeFeedContents, fetchMovieBoxHighlights, recordRecommendationEvent, homeFeedQuery, toggleFavorite, toggleLike, type ContentItem, type HomeFeedItem, RECOMMENDATION_SESSION_ID } from "@/lib/social-api";
 import { CreatorFollowButton, SafetyTools } from "@/components/genos/social-tools";
 import { CommentsDialog, ContentLink } from "@/components/genos/content-tools";
 import { ContentSearchBar } from "@/components/genos/content-search";
@@ -43,6 +43,7 @@ function Home() {
   const [category, setCategory] = useState("home");
   const [searchText, setSearchText] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
+  const [heroIndex, setHeroIndex] = useState(0);
   useEffect(() => {
     const timer = window.setTimeout(() => {
       const trimmed = searchText.trim();
@@ -51,6 +52,7 @@ function Home() {
     return () => window.clearTimeout(timer);
   }, [searchText]);
 
+  const catalogHighlights = useQuery({ queryKey: ["home-catalog-highlights", "trending-popular"], queryFn: () => fetchMovieBoxHighlights({ limit: 24 }), staleTime: 5 * 60 * 1000 });
   const overview = useQuery(homeOverviewQuery());
   const mine = useQuery(myProfileQuery(viewer));
   const following = useQuery({
@@ -68,7 +70,6 @@ function Home() {
   const type = categoryTypes[category] ?? null;
   const source = type === "short" ? shorts.data ?? [] : trending.data ?? [];
   const visible = type ? source.filter((item) => item.contentType === type) : source;
-  const feature = category === "following" ? null : visible[0] ?? null;
   const showFollowing = category === "home" || category === "following";
   const showShorts = category === "home" || category === "shorts";
   const showForYou = category !== "following" && category !== "shorts";
@@ -103,24 +104,23 @@ function Home() {
       <section className="shell reference-content">
         <ContentSearchBar value={searchText} onChange={setSearchText} />
         {category === "home" && !searchQuery && <AnimeVoteBanner placement="home" />}
+        {category === "home" && !searchQuery && (
+          <HomeCatalogHero items={(catalogHighlights.data ?? []).map((entry) => entry.item)} loading={catalogHighlights.isLoading} index={heroIndex} onIndexChange={setHeroIndex} />
+        )}
         <nav className="reference-tabs" aria-label={t("home.categories")} role="tablist">
           {categories.map((item) => <button key={item.id} type="button" role="tab" aria-selected={category === item.id} data-active={category === item.id} className="reference-tab" onClick={() => setCategory(item.id)}>{t(item.key)}</button>)}
         </nav>
+        {category === "home" && !searchQuery && (
+          <>
+            <CatalogShelf title="Tendances" source="trending" items={catalogHighlights.data ?? []} loading={catalogHighlights.isLoading} error={catalogHighlights.isError} retry={() => void catalogHighlights.refetch()} />
+            <CatalogShelf title="Populaires" source="popular" items={catalogHighlights.data ?? []} loading={catalogHighlights.isLoading} error={catalogHighlights.isError} retry={() => void catalogHighlights.refetch()} />
+          </>
+        )}
 
 
         {showShorts && <ContentShelf title={t("home.shorts")} items={shorts.data ?? []} loading={shorts.isLoading} error={shorts.isError} retry={() => void shorts.refetch()} kind="short" href="/shorts" />}
 
         {showForYou && <ContentFeed title={searchQuery ? t("search.contentLabel") : t("home.feed")} description={searchQuery ? "" : t("home.feedDescription")} items={feedItems} shorts={shorts.data ?? []} loading={feed.isLoading} error={feed.isError} retry={() => void feed.refetch()} hasMore={Boolean(feed.hasNextPage)} loadingMore={feed.isFetchingNextPage} loadMore={() => void feed.fetchNextPage()} searching={Boolean(searchQuery)} discoverCreators={creatorDiscovery} />}
-
-        {category !== "following" && (trending.isLoading || (category === "shorts" && shorts.isLoading)) ? (
-          <div className="reference-feature"><Skeletons count={1} /></div>
-        ) : category !== "following" && feature ? <FeaturedContent item={feature} /> : category !== "following" ? (
-          <div className="reference-banner">
-            <div className="absolute inset-0 bg-gradient-to-r from-[#100b1f] via-[#23104a] to-[#09080e]" />
-            <div className="reference-banner-copy"><h1>GENOS<br /><span>{t("home.featuredTagline")}</span></h1><p>{t("home.featuredDescription")}</p><Link to="/movie-box" className="reference-cta mt-4 inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold">{t("common.explore")} <ArrowRight size={15} /></Link></div>
-          </div>
-        ) : null}
-
 
         {showFollowing && (
           <section className="reference-section">
@@ -130,6 +130,49 @@ function Home() {
         )}
       </section>
     </Shell>
+  );
+}
+
+function HomeCatalogHero({ items, loading, index, onIndexChange }: { items: ContentItem[]; loading: boolean; index: number; onIndexChange: (index: number) => void }) {
+  const featured = items.length ? items[index % items.length] : null;
+  return (
+    <section className="home-catalog-hero" aria-label="Catalogue GENOS à la une">
+      {loading ? <div className="home-catalog-hero__loading"><Skeletons count={1} /></div> : featured ? (
+        <>
+          <div className="home-catalog-hero__backdrop">{featured.posterUrl || featured.imageUrl ? <img src={featured.posterUrl || featured.imageUrl || ""} alt="" /> : null}<div className="home-catalog-hero__shade" /></div>
+          <div className="home-catalog-hero__content">
+            <span className="home-catalog-hero__eyebrow"><Flame size={15} /> À LA UNE SUR GENOS</span>
+            <span className="home-catalog-hero__type">{featured.contentType}</span>
+            <h1>{featured.title}</h1>
+            <p>{featured.synopsis || "Découvrez les catalogues tendance et les contenus les plus populaires sur GENOS."}</p>
+            <div className="home-catalog-hero__actions"><ContentLink item={featured} className="home-catalog-hero__watch">Découvrir <ArrowRight size={16} /></ContentLink><Link to="/movie-box" className="home-catalog-hero__catalog">Tout le catalogue</Link></div>
+          </div>
+          <div className="home-catalog-hero__controls">
+            <button type="button" aria-label="Catalogue précédent" onClick={() => onIndexChange((index - 1 + items.length) % items.length)} disabled={items.length < 2}>‹</button>
+            <div>{items.slice(0, Math.min(items.length, 8)).map((item, i) => <button key={item.id} type="button" aria-label={`Afficher ${item.title}`} aria-current={i === index ? "true" : undefined} data-active={i === index} onClick={() => onIndexChange(i)} />)}</div>
+            <button type="button" aria-label="Catalogue suivant" onClick={() => onIndexChange((index + 1) % items.length)} disabled={items.length < 2}>›</button>
+          </div>
+        </>
+      ) : <div className="home-catalog-hero__empty"><span>GENOS</span><h1>Les catalogues à découvrir</h1><p>Les tendances et les contenus populaires apparaîtront ici dès qu’ils seront disponibles.</p><Link to="/movie-box">Explorer Movie Box <ArrowRight size={16} /></Link></div>}
+    </section>
+  );
+}
+
+function CatalogShelf({ title, source, items, loading, error, retry }: { title: string; source: "trending" | "popular"; items: { item: ContentItem; source: "trending" | "popular" }[]; loading: boolean; error: boolean; retry: () => void }) {
+  const { t } = useLanguage();
+  const selected = items.filter((entry) => entry.source === source).map((entry) => entry.item);
+  return (
+    <section className="reference-section home-catalog-shelf">
+      <div className="reference-section-heading"><h2>{source === "trending" ? <Flame /> : <Sparkles />}{title}</h2><Link to="/movie-box">{t("common.viewAll")} <ArrowRight size={14} /></Link></div>
+      {loading ? <Skeletons count={4} /> : error ? <QueryError retry={retry} /> : selected.length ? (
+        <div className="reference-rail home-catalog-shelf__rail">
+          {selected.slice(0, 16).map((item, index) => <ContentLink key={item.id} item={item} className="reference-card home-catalog-shelf__card">
+            <div className="reference-card-media">{item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" /> : <div className="reference-media-placeholder" />}{source === "trending" && <span className="home-catalog-shelf__rank">{index + 1}</span>}</div>
+            <h3>{item.title}</h3><p>{item.viewsCount.toLocaleString()} {t("common.views")}</p>
+          </ContentLink>)}
+        </div>
+      ) : <div className="reference-empty">Aucun contenu dans ce catalogue pour le moment.</div>}
+    </section>
   );
 }
 
