@@ -59,17 +59,7 @@ function Home() {
     ...homeFeedQuery(mine.data?.id ?? null, viewer),
     enabled: !authLoading && (!user || mine.isSuccess),
   });
-  const trending = useQuery({
-    queryKey: ["personalized-contents", "home-highlights", viewer, RECOMMENDATION_SESSION_ID],
-    queryFn: () => fetchPersonalizedContents({ surface: "home", limit: 24 }),
-  });
-  const shorts = useQuery({
-    queryKey: ["personalized-contents", "shorts-shelf", viewer, RECOMMENDATION_SESSION_ID],
-    queryFn: () => fetchPersonalizedContents({ surface: "shorts", type: "short", limit: 12 }),
-  });
   const type = categoryTypes[category] ?? null;
-  const source = type === "short" ? shorts.data ?? [] : trending.data ?? [];
-  const visible = type ? source.filter((item) => item.contentType === type) : source;
   const showFollowing = category === "home" || category === "following";
   const showShorts = category === "home" || category === "shorts";
   const showForYou = category !== "following" && category !== "shorts";
@@ -173,29 +163,6 @@ function CatalogShelf({ title, source, items, loading, error, retry }: { title: 
         </div>
       ) : <div className="reference-empty">Aucun contenu dans ce catalogue pour le moment.</div>}
     </section>
-  );
-}
-
-function FeaturedContent({ item }: { item: ContentItem }) {
-  const { language, t } = useLanguage();
-  return (
-    <article className="reference-feature">
-      <ContentLink item={item} className="block">
-        <div className="reference-card-media">
-          {item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="eager" /> : item.playbackUrl ? <video src={item.playbackUrl} poster={item.posterUrl ?? item.imageUrl ?? undefined} preload="metadata" muted playsInline /> : <div className="reference-media-placeholder" aria-hidden="true" />}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/5 to-black/20" />
-          <span className="absolute bottom-3 left-3 rounded-full bg-amber-700/90 px-3 py-1 text-[10px] font-semibold">{translateContentType(item.contentType, language)}</span>
-          
-        </div>
-        <h1>{item.title}</h1>
-        <p><TextWithLinks text={item.synopsis} /></p>
-      </ContentLink>
-      <div className="reference-feature-author">
-        <Link to="/@{$username}" params={{ username: item.creatorUsername }}><Avatar name={item.creatorName} url={item.creatorAvatar} /></Link>
-        <div><p><Link to="/@{$username}" params={{ username: item.creatorUsername }}>{item.creatorName}</Link>{item.creatorVerified && <Verified />}</p><small>{item.viewsCount.toLocaleString()} {t("common.views")} · {item.likesCount.toLocaleString()} {t("common.likes")}</small></div>
-        <CreatorFollowButton profileId={item.creatorId} username={item.creatorUsername} compact />
-      </div>
-    </article>
   );
 }
 
