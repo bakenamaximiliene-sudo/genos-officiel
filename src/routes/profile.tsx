@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Camera, Clapperboard, Heart, MessageCircle, Pencil, Play, Sparkles, UserRound, Megaphone, Crown, Rocket, Tv } from "lucide-react";
+import { Camera, Clapperboard, Heart, MessageCircle, Pencil, Play, Sparkles, UserRound, Megaphone, Crown, Rocket, Tv, Wallet } from "lucide-react";
 import { Avatar, QueryError, Shell, Verified, seo } from "@/components/genos/ui";
 import { useAuth } from "@/hooks/use-auth";
 import { myProfileQuery } from "@/lib/genos-api";
@@ -80,6 +80,7 @@ function Profile() {
               <Link to="/box-officiel" className="reference-menu-item"><Tv /><span>Box officiel</span></Link>
               <Link to="/premium" className="reference-menu-item"><Crown /><span>Premium</span></Link>
               <Link to="/club" className="reference-menu-item"><Crown /><span>Mon Club</span></Link>
+              <Link to="/creator-dashboard" className="reference-menu-item"><Wallet /><span>Tableau de bord créateur</span></Link>
               <Link to="/ads" className="reference-menu-item group relative overflow-hidden !border-amber-400/35 !bg-gradient-to-r !from-amber-500/20 !via-amber-500/15 !to-amber-500/10 !text-amber-100 shadow-[inset_0_0_18px_rgba(139,92,246,0.08)] transition hover:!border-amber-300/60 hover:!from-amber-500/30 hover:!to-amber-500/20"><Megaphone className="text-amber-300 transition-transform group-hover:-rotate-12" /><span className="font-bold">Faire de la publicité</span><span className="ml-auto rounded-full border border-amber-300/30 bg-amber-400/15 px-2 py-0.5 text-[9px] font-black tracking-wider text-amber-200">AD</span></Link>
               <Link to="/@{$username}" params={{ username: profile.username }} className="reference-menu-item"><UserRound /><span>Profil public</span></Link>
             </nav>
