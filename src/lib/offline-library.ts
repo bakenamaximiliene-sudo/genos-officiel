@@ -111,3 +111,10 @@ export async function getOfflineLibraryCounts(userId: string) {
   const [videos, posts] = await Promise.all([listOfflineVideos(userId), listOfflinePosts(userId)]);
   return { videos: videos.length, posts: posts.length };
 }
+
+export async function isOfflineVideoSaved(userId: string, contentId: number): Promise<boolean> {
+  return (await listOfflineVideos(userId)).some((item) => item.contentId === contentId);
+}
+export async function isOfflinePostSaved(userId: string, contentId: number): Promise<boolean> {
+  return (await listOfflinePosts(userId)).some((item) => item.contentId === contentId);
+}
