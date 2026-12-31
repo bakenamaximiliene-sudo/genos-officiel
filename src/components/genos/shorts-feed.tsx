@@ -32,6 +32,7 @@ import {
 import { useLanguage } from "@/lib/language";
 import { syncViewCount } from "@/lib/view-counts";
 import { TextWithLinks } from "@/components/genos/text-with-links";
+import { OfflineSaveButton } from "@/components/genos/offline-save-button";
 import "./shorts-feed.css";
 
 type ShortsFeedProps = {
@@ -378,6 +379,7 @@ function ShortReel({ item, active }: { item: ContentItem; active: boolean }) {
           </Link>
         )}
 
+        {user?.id && item.playbackUrl && <OfflineSaveButton item={item} userId={user.id} className="shorts-reel__action" />}
         <div className="shorts-reel__safety">
           <SafetyTools contentId={item.id} />
         </div>
