@@ -1,13 +1,35 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Download, LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
-import { saveOfflinePost, saveOfflineVideo } from "@/lib/offline-library";
+import {
+  isOfflinePostSaved,
+  isOfflineVideoSaved,
+  saveOfflinePost,
+  saveOfflineVideo,
+} from "@/lib/offline-library";
 import type { ContentItem } from "@/lib/social-api";
 
-export function OfflineSaveButton({ item, userId }: { item: ContentItem; userId: string }) {
+export function OfflineSaveButton({
+  item,
+  userId,
+  className = "reference-feed-action",
+}: {
+  item: ContentItem;
+  userId: string;
+  className?: string;
+}) {
   const [loading, setLoading] = useState(false);
   const [saved, setSaved] = useState(false);
   const isVideo = Boolean(item.playbackUrl);
+
+  useEffect(() => {
+    let active = true;
+    const check = isVideo
+      ? isOfflineVideoSaved(userId, item.id)
+      : isOfflinePostSaved(userId, item.id);
+    void check.then((value) => { if (active) setSaved(value); }).catch(() => undefined);
+    return () => { active = false; };
+  }, [isVideo, item.id, userId]);
 
   async function save() {
     if (loading || saved) return;
@@ -52,7 +74,7 @@ export function OfflineSaveButton({ item, userId }: { item: ContentItem; userId:
   return (
     <button
       type="button"
-      className="reference-feed-action"
+      className={className}
       onClick={() => void save()}
       disabled={loading || saved}
       aria-label={saved ? "Enregistré hors ligne" : "Enregistrer hors ligne"}
