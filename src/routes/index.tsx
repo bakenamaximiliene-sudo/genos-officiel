@@ -298,7 +298,7 @@ function ContentFeed({
     <section className="reference-section">
       <div className="reference-section-heading reference-feed-heading">
         <div><h2><Flame />{title}</h2>{description && <p>{description}</p>}</div>
-        <Link to="/offline" className="reference-tab">Hors ligne</Link>
+        <Link to="/library" className="reference-tab">Hors ligne</Link>
       </div>
       {loading ? <Skeletons count={3} /> : error ? <QueryError retry={retry} /> : visibleItems.length ? (
         <>
