@@ -5,7 +5,6 @@ import {
 } from "lucide-react";
 import { SignedIn, SignedOut, useAuth } from "@/hooks/use-auth";
 import type { CreatorSummary } from "@/lib/genos-api";
-import officialLogo from "@/assets/genos-official.png.asset.json";
 import { CreatorFollowButton, NotificationBell } from "./social-tools";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
@@ -21,7 +20,7 @@ export function Logo() {
   const { t } = useLanguage();
   return (
     <Link to="/" aria-label={`GENOS, ${t("nav.home")}`} className="brand-mark inline-flex items-center gap-2.5">
-      <img src={officialLogo.url} alt="GENOS" className="h-14 w-14 object-contain" />
+      <img src="/favicon.png" alt="GENOS" className="h-14 w-14 object-contain" />
       <span className="text-foreground">GENOS</span>
     </Link>
   );
