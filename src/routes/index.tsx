@@ -15,6 +15,7 @@ import { translateContentType, useLanguage } from "@/lib/language";
 import { toast } from "sonner";
 import { syncViewCount } from "@/lib/view-counts";
 import { TextWithLinks } from "@/components/genos/text-with-links";
+import { StoryRail } from "@/components/genos/story-rail";
 
 export const Route = createFileRoute("/")({
   head: () => seo("Accueil — GENOS", "Découvrez les films, séries, animés et créateurs de GENOS."),
@@ -333,6 +334,7 @@ function ContentFeed({
                     <span className="inline-flex items-center gap-1.5"><MessageCircle size={14} />{formatCount(item.commentsCount, language)} {language === "fr" ? "commentaires" : "comments"}</span>
                   </div>
                 </article>
+                {index === 3 && !searching && <StoryRail />}
                 {index === 4 && !searching && <TvmazeHomeFeedInsert language={language} />}
                 {shorts.length > 0 && (index + 1) % 10 === 0 && (
                   <ShortsSelection items={selectShorts(shorts, Math.floor((index + 1) / 10) - 1)} />
