@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { syncViewCount } from "@/lib/view-counts";
 import { TextWithLinks } from "@/components/genos/text-with-links";
 import { StoryRail } from "@/components/genos/story-rail";
+import { OfflineSaveButton } from "@/components/genos/offline-save-button";
 
 export const Route = createFileRoute("/")({
   head: () => seo("Accueil — GENOS", "Découvrez les films, séries, animés et créateurs de GENOS."),
@@ -297,6 +298,7 @@ function ContentFeed({
     <section className="reference-section">
       <div className="reference-section-heading reference-feed-heading">
         <div><h2><Flame />{title}</h2>{description && <p>{description}</p>}</div>
+        <Link to="/offline" className="reference-tab">Hors ligne</Link>
       </div>
       {loading ? <Skeletons count={3} /> : error ? <QueryError retry={retry} /> : visibleItems.length ? (
         <>
@@ -327,6 +329,7 @@ function ContentFeed({
                       saved={favorites.data?.includes(item.id) ?? false}
                       onNotInterested={() => { void recordRecommendationEvent(item.id, "home", "not_interested").then(() => queryClient.invalidateQueries({ queryKey: ["personalized-contents"] })).catch(() => undefined); setHiddenIds((current) => current.includes(item.id) ? current : [...current, item.id]); }}
                     />
+                    {user?.id && <OfflineSaveButton item={item} userId={user.id} />}
                   </div>
                   <div className="flex flex-wrap items-center gap-4 px-3 pb-3 text-xs text-muted-foreground" aria-live="polite" aria-label="Statistiques de la publication">
                     <span className="inline-flex items-center gap-1.5"><Eye size={14} />{formatCount(item.viewsCount, language)} {t("common.views")}</span>
