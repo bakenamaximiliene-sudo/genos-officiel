@@ -63,6 +63,11 @@ function Home() {
   const showFollowing = category === "home" || category === "following";
   const showShorts = category === "home" || category === "shorts";
   const showForYou = category !== "following" && category !== "shorts";
+  const shorts = useQuery({
+    queryKey: ["personalized-contents", "home-shorts", viewer],
+    queryFn: () => fetchPersonalizedContents({ surface: "shorts", limit: 12 }),
+    staleTime: 60_000,
+  });
   const feed = useInfiniteQuery({
     queryKey: ["personalized-contents", "home-stream", type, searchQuery, viewer, RECOMMENDATION_SESSION_ID],
     initialPageParam: 0,
