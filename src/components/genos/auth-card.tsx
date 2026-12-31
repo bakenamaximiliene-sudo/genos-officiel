@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/genos/ui";
 
 // Always return production users to the published GENOS domain, never to a Lovable preview or localhost.
-const GENOS_AUTH_REDIRECT = "https://genos-officiel.lovable.app/auth/callback";
+const GENOS_AUTH_REDIRECT = "https://genos-officiel-billongekengjosephmarie-7855s-projects.vercel.app/auth/callback";
 const GENOS_ADMIN_EMAIL = "billongekengjosephmariedevaleu@gmail.com";
 const GENOS_ADMIN_SESSION_MODE_KEY = "genos_admin_session_mode";
 
@@ -70,8 +70,8 @@ export function EmailAuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         setMsg({ ok: false, text: "Indiquez un âge valide (13 ans minimum)." });
         return;
       }
-      if (step === 2 && (country.trim().length < 2 || countryDetection !== "done")) {
-        setMsg({ ok: false, text: "Votre pays est momentanément indisponible. Réessayez." });
+      if (step === 2 && country.trim().length < 2) {
+        setMsg({ ok: false, text: "Indiquez votre pays pour continuer." });
         return;
       }
       setStep((value) => value + 1);
@@ -151,7 +151,7 @@ export function EmailAuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         ) : step === 1 ? (
           <div className="space-y-3"><h2 className="text-sm font-semibold text-white">{stepTitles[1]}</h2><p className="text-xs text-zinc-400">{stepDescriptions[1]}</p><label className="block"><span className="mb-2 block text-xs font-medium text-zinc-300">Votre âge</span><input type="number" required min={13} max={120} value={age} onChange={(e) => setAge(e.target.value)} className="genos-input" placeholder="Ex. 24" inputMode="numeric" /></label></div>
         ) : step === 2 ? (
-          <div className="space-y-3"><h2 className="text-sm font-semibold text-white">{stepTitles[2]}</h2><p className="text-xs text-zinc-400">{stepDescriptions[2]}</p><label className="block"><span className="mb-2 block text-xs font-medium text-zinc-300">Pays</span><input required minLength={2} maxLength={80} value={country} readOnly className="genos-input cursor-not-allowed opacity-90" placeholder="Pays" autoComplete="country-name" /></label></div>
+          <div className="space-y-3"><h2 className="text-sm font-semibold text-white">{stepTitles[2]}</h2><p className="text-xs text-zinc-400">{countryDetection === "loading" ? "Détection automatique en cours — vous pouvez aussi saisir votre pays." : countryDetection === "unavailable" ? "Détection indisponible — saisissez votre pays pour continuer." : "Vérifiez votre pays ou modifiez-le si nécessaire."}</p><label className="block"><span className="mb-2 block text-xs font-medium text-zinc-300">Pays</span><input required minLength={2} maxLength={80} value={country} onChange={(e) => setCountry(e.target.value)} className="genos-input" placeholder="Ex. Cameroun" autoComplete="country-name" /></label></div>
         ) : (
           <div className="space-y-3"><h2 className="text-sm font-semibold text-white">{stepTitles[3]}</h2><p className="text-xs text-zinc-400">{stepDescriptions[3]}</p><div className="grid grid-cols-2 gap-3"><button type="button" onClick={() => setGender("male")} aria-pressed={gender === "male"} className={`rounded-xl border px-4 py-4 text-sm font-medium transition ${gender === "male" ? "border-amber-400 bg-amber-500/15 text-white" : "border-white/10 bg-white/[.03] text-zinc-300"}`}>Homme</button><button type="button" onClick={() => setGender("female")} aria-pressed={gender === "female"} className={`rounded-xl border px-4 py-4 text-sm font-medium transition ${gender === "female" ? "border-amber-400 bg-amber-500/15 text-white" : "border-white/10 bg-white/[.03] text-zinc-300"}`}>Femme</button></div><label className="mt-4 flex items-start gap-2 rounded-xl border border-white/10 p-3 text-xs leading-5 text-zinc-300"><input type="checkbox" required checked={acceptedTerms} onChange={e => setAcceptedTerms(e.target.checked)} className="mt-1 accent-amber-500" /><span>J’accepte les <Link to="/conditions" target="_blank" className="text-amber-300 underline">Conditions d’utilisation</Link> et la <Link to="/confidentialite" target="_blank" className="text-amber-300 underline">Politique de confidentialité</Link> de GENOS.</span></label><label className="mt-3 flex items-start gap-2 rounded-xl border border-white/10 p-3 text-xs leading-5 text-zinc-300"><input type="checkbox" checked={adConsent} onChange={e => setAdConsent(e.target.checked)} className="mt-1 accent-amber-500" /><span>J’accepte que mon âge, mon pays et mon genre servent à personnaliser les publicités. Sans cet accord, je peux quand même créer mon compte et recevrai des publicités non personnalisées.</span></label></div>
         )}
