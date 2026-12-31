@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, X, ChevronLeft, ChevronRight, LoaderCircle, ImagePlus } from "lucide-react";
+import { Plus, X, LoaderCircle, ImagePlus } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar } from "@/components/genos/ui";
 import { useAuth } from "@/hooks/use-auth";
@@ -33,6 +33,15 @@ export function StoryRail() {
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const [caption, setCaption] = useState("");
+  const followed = useQuery({
+    queryKey: ["story-followed-profiles", mine.data?.id],
+    enabled: Boolean(mine.data?.id),
+    queryFn: async () => {
+      const { data, error } = await supabase.from("follows").select("followed_profile_id").eq("follower_profile_id", mine.data!.id);
+      if (error) throw error;
+      return new Set((data ?? []).map((row) => row.followed_profile_id));
+    },
+  });
 
   const groups = useMemo(() => {
     const map = new Map<number, StoryGroup>();
@@ -43,15 +52,17 @@ export function StoryRail() {
       map.set(story.profile_id, group);
     }
     const ownId = mine.data?.id;
-    const followedIds = new Set<number>();
-    // Followed profiles are sorted first using the current follows list.
+    const followedIds = followed.data ?? new Set<number>();
     const rows = [...map.values()];
     return rows.sort((a, b) => {
       if (a.profile.id === ownId) return -1;
       if (b.profile.id === ownId) return 1;
+      const aFollowed = followedIds.has(a.profile.id);
+      const bFollowed = followedIds.has(b.profile.id);
+      if (aFollowed !== bFollowed) return aFollowed ? -1 : 1;
       return new Date(b.stories[b.stories.length - 1].created_at).getTime() - new Date(a.stories[a.stories.length - 1].created_at).getTime();
     });
-  }, [stories.data, mine.data?.id]);
+  }, [stories.data, mine.data?.id, followed.data]);
 
   const openGroup = (group: StoryGroup) => setSelected({ group, index: 0 });
   const step = (direction: number) => {
