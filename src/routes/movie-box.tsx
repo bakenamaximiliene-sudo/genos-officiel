@@ -11,6 +11,7 @@ import { AnimeVoteBanner } from "@/components/genos/anime-vote-banner";
 import { ContentLink } from "@/components/genos/content-tools";
 import { QueryError, Shell, Skeletons, seo } from "@/components/genos/ui";
 import { useAuth } from "@/hooks/use-auth";
+import { OfflineSaveButton } from "@/components/genos/offline-save-button";
 import { useLanguage } from "@/lib/language";
 import { fetchMovieBoxHighlights, fetchPersonalizedContents, fetchStudioContents, recordRecommendationEvent, type ListArgs, type ContentItem, type MovieBoxHighlight } from "@/lib/social-api";
 
@@ -215,7 +216,7 @@ function MovieBox() {
           <div className="reference-section-heading reference-feed-heading">
             <div><h2><Clapperboard />{searchQuery ? t("search.contentLabel") : t("movie.latest")}</h2></div>
           </div>
-          {searchQuery ? <>{catalog.isLoading ? <Skeletons count={4} /> : catalog.isError ? <QueryError retry={() => void catalog.refetch()} /> : <div className="movie-box-feed"><OfficialCatalogSection language={language} query={searchQuery} />{feedItems.map((item) => <MovieBoxPost key={item.id} item={item} />)}</div>}</> : catalog.isLoading ? <Skeletons count={4} /> : catalog.isError ? (
+          {searchQuery ? <>{catalog.isLoading ? <Skeletons count={4} /> : catalog.isError ? <QueryError retry={() => void catalog.refetch()} /> : <div className="movie-box-feed"><OfficialCatalogSection language={language} query={searchQuery} />{feedItems.map((item) => <MovieBoxPost key={item.id} item={item} userId={user?.id} />)}</div>}</> : catalog.isLoading ? <Skeletons count={4} /> : catalog.isError ? (
             <QueryError retry={() => void catalog.refetch()} />
           ) : items.length ? (
             <>
@@ -223,7 +224,7 @@ function MovieBox() {
                 <OfficialCatalogSection language={language} />
                 {feedItems.map((item) => (
                   <Fragment key={item.id}>
-                    <MovieBoxPost item={item} />
+                    <MovieBoxPost item={item} userId={user?.id} />
                   </Fragment>
                 ))}
               </div>
@@ -275,7 +276,7 @@ function MovieBoxFeedPoster({ item }: { item: ContentItem }) {
   );
 }
 
-function MovieBoxPost({ item }: { item: ContentItem }) {
+function MovieBoxPost({ item, userId }: { item: ContentItem; userId?: string }) {
   return (
     <article className="reference-feed-card movie-box-post-card overflow-hidden" data-moviebox-content={item.id}>
       <ContentLink item={item} className="reference-feed-post-link block">
@@ -286,6 +287,7 @@ function MovieBoxPost({ item }: { item: ContentItem }) {
           <h3 className="line-clamp-2 text-sm font-semibold leading-snug">{item.title}</h3>
         </div>
       </ContentLink>
+      {userId && <div className="flex justify-end px-2 pb-2"><OfflineSaveButton item={item} userId={userId} /></div>}
     </article>
   );
 }
