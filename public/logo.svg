@@ -1,5 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 40" role="img" aria-label="GENOS">
-  <rect width="36" height="36" x="2" y="2" rx="11" fill="#17111f" stroke="#8B5CF6" stroke-opacity=".55"/>
-  <path d="M25.7 13.8a10.7 10.7 0 1 0 1.2 12.7h-6.2a5.4 5.4 0 1 1 .1-7.1h6.4a10.7 10.7 0 0 0-1.5-5.6Z" fill="#C4A7FF"/>
-  <text x="48" y="27" fill="#F7F5FA" font-family="Manrope, sans-serif" font-size="20" font-weight="800" letter-spacing="3.2">GENOS</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 64" role="img" aria-label="GENOS">
+<defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFF36A"/><stop offset=".48" stop-color="#FFB000"/><stop offset="1" stop-color="#FF6A00"/></linearGradient></defs>
+<rect x="1" y="1" width="62" height="62" rx="17" fill="#080808" stroke="url(#gold)" stroke-width="2"/>
+<path d="M23 17 Q23 12 28 15 L49 29 Q54 32 49 36 L28 50 Q23 53 23 47Z" fill="url(#gold)"/>
+<path d="M19 13 L24 17 L31 11 L38 17 L46 11 L49 20 L17 20Z" fill="url(#gold)"/>
+<text x="76" y="43" fill="#FFF" font-family="Manrope,Arial,sans-serif" font-size="34" font-weight="900" letter-spacing="2">GENOS</text>
+<path d="M77 51 H246" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
 </svg>
