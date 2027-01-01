@@ -1,0 +1,52 @@
+
+-- Least-privilege grants for SECURITY DEFINER RPCs.
+revoke all on function public.ad_social_counts(text) from public, anon;
+revoke all on function public.admin_set_monthly_anime_vote(text,text,text,text,text,text,text,timestamptz,timestamptz,timestamptz,text) from public, anon;
+revoke all on function public.cast_monthly_anime_votes(text,integer) from public, anon;
+revoke all on function public.get_creator_earnings_summary() from public, anon;
+revoke all on function public.get_current_anime_vote() from public, anon;
+revoke all on function public.get_my_club_status() from public, anon;
+revoke all on function public.list_contents(text,text,integer,integer,bigint,text) from public, anon;
+revoke all on function public.my_profile_id() from public, anon;
+revoke all on function public.public_profile(text) from public, anon;
+revoke all on function public.record_content_view(bigint) from public, anon;
+revoke all on function public.record_recommendation_event(bigint,text,text,numeric,numeric) from public, anon;
+revoke all on function public.request_club_activation(text,text) from public, anon;
+revoke all on function public.request_club_renewal() from public, anon;
+grant execute on function public.ad_social_counts(text) to anon,authenticated;
+grant execute on function public.admin_set_monthly_anime_vote(text,text,text,text,text,text,text,timestamptz,timestamptz,timestamptz,text) to authenticated;
+grant execute on function public.cast_monthly_anime_votes(text,integer) to authenticated;
+grant execute on function public.get_creator_earnings_summary() to authenticated;
+grant execute on function public.get_current_anime_vote() to anon,authenticated;
+grant execute on function public.get_my_club_status() to authenticated;
+grant execute on function public.list_contents(text,text,integer,integer,bigint,text) to anon,authenticated;
+grant execute on function public.my_profile_id() to authenticated;
+grant execute on function public.public_profile(text) to anon,authenticated;
+grant execute on function public.record_content_view(bigint) to anon,authenticated;
+grant execute on function public.record_recommendation_event(bigint,text,text,numeric,numeric) to authenticated;
+grant execute on function public.request_club_activation(text,text) to authenticated;
+grant execute on function public.request_club_renewal() to authenticated;
+
+-- Cover foreign keys that did not already have a matching index.
+create index if not exists ad_campaigns_payment_order_idx on public.ad_campaigns(payment_order_id);
+create index if not exists ad_comments_profile_id_idx on public.ad_comments(profile_id);
+create index if not exists ad_reactions_user_id_idx on public.ad_reactions(user_id);
+create index if not exists admin_dashboard_sessions_user_id_idx on public.admin_dashboard_sessions(user_id);
+create index if not exists anime_vote_payment_events_order_id_idx on public.anime_vote_payment_events(order_id);
+create index if not exists follows_followed_profile_id_idx on public.follows(followed_profile_id);
+create index if not exists generations_character_id_idx on public.generations(character_id);
+create index if not exists generations_scene_id_idx on public.generations(scene_id);
+create index if not exists genos_payment_events_order_id_idx on public.genos_payment_events(order_id);
+create index if not exists genos_user_entitlements_source_order_id_idx on public.genos_user_entitlements(source_order_id);
+create index if not exists monthly_anime_vote_ballots_event_id_idx on public.monthly_anime_vote_ballots(event_id);
+create index if not exists movie_box_boosts_payment_order_id_idx on public.movie_box_boosts(payment_order_id);
+create index if not exists notifications_actor_profile_id_idx on public.notifications(actor_profile_id);
+create index if not exists notifications_recipient_profile_id_idx on public.notifications(recipient_profile_id);
+create index if not exists reports_target_content_id_idx on public.reports(target_content_id);
+create index if not exists reports_target_profile_id_idx on public.reports(target_profile_id);
+create index if not exists stories_profile_id_idx on public.stories(profile_id);
+create index if not exists studio_restore_project_id_idx on public.studio_project_restore_requests(project_id);
+create index if not exists studio_restore_user_id_idx on public.studio_project_restore_requests(user_id);
+create index if not exists user_blocks_blocked_profile_id_idx on public.user_blocks(blocked_profile_id);
+create index if not exists video_jobs_scene_id_idx on public.video_jobs(scene_id);
+create index if not exists watch_history_episode_id_idx on public.watch_history(episode_id);
