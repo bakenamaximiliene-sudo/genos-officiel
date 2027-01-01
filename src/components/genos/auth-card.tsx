@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/genos/ui";
 
 // Always return production users to the published GENOS domain, never to a Lovable preview or localhost.
-const GENOS_AUTH_REDIRECT = "https://genos-officiel-billongekengjosephmarie-7855s-projects.vercel.app/auth/callback";
+const GENOS_AUTH_REDIRECT = "https://genos-officiel-tcs5.vercel.app/auth/callback";
 const GENOS_ADMIN_EMAIL = "billongekengjosephmariedevaleu@gmail.com";
 const GENOS_ADMIN_SESSION_MODE_KEY = "genos_admin_session_mode";
 
@@ -84,7 +84,7 @@ export function EmailAuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
       if (typeof window !== "undefined") {
         window.localStorage.setItem(GENOS_ADMIN_SESSION_MODE_KEY, isAdminLogin && !rememberAdmin ? "session" : "persistent");
         if (isAdminLogin) {
-          const authKey = "sb-slajonfkgihscfdvwqyy-auth-token";
+          const authKey = "sb-qbycuwvdjxezabkgkdka-auth-token";
           window.localStorage.removeItem(authKey);
           window.sessionStorage.removeItem(authKey);
         }
