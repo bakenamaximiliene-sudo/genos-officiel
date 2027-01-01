@@ -19,7 +19,7 @@ export const getRouter = () => {
         retry: (failureCount, error) => {
           const status = (error as { status?: number } | null)?.status;
           const message = error instanceof Error ? error.message : String(error ?? "");
-          if (status === 402 || /\\b402\\b|service restriction|exceed_.*_quota/i.test(message)) {
+          if (status === 402 || /\b402\b|service restriction|exceed_.*_quota/i.test(message)) {
             return false;
           }
           return failureCount < 1;
