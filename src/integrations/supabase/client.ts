@@ -3,8 +3,10 @@ import type { Database } from "./types";
 
 // GENOS production backend: the application talks directly to its own Supabase project.
 // No Lovable Cloud proxy, editor auth broker, or Lovable-managed session storage is used.
-const SUPABASE_URL = "https://qbycuwvdjxezabkgkdka.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_b91pm_Br-ulbRHVBf2lC3A_C4FQyutq";
+const SUPABASE_URL =
+  import.meta.env.VITE_SUPABASE_URL || "https://qbycuwvdjxezabkgkdka.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY =
+  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || "sb_publishable_b91pm_Br-ulbRHVBf2lC3A_C4FQyutq";
 
 const ADMIN_SESSION_MODE_KEY = "genos_admin_session_mode";
 
