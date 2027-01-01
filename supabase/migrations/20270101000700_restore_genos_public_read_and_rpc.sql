@@ -150,3 +150,13 @@ grant execute on function public.list_contents(text,text,integer,integer,bigint,
 grant execute on function public.get_personalized_contents(text,text,text,integer,integer) to anon,authenticated;
 grant execute on function public.record_content_view(bigint) to anon,authenticated;
 grant execute on function public.record_recommendation_event(bigint,text,text,numeric,numeric) to authenticated;
+
+-- Required conflict targets for the frontend's idempotent social and playback writes.
+create unique index if not exists profiles_username_lower_uidx on public.profiles (lower(username)) where username is not null;
+create unique index if not exists profiles_user_id_uidx on public.profiles (user_id) where user_id is not null;
+create unique index if not exists follows_pair_uidx on public.follows (follower_profile_id, followed_profile_id);
+create unique index if not exists likes_profile_content_uidx on public.likes (profile_id, content_id);
+create unique index if not exists favorites_user_content_uidx on public.favorites (user_id, content_id);
+create unique index if not exists watch_history_user_content_uidx on public.watch_history (user_id, content_id);
+create unique index if not exists user_blocks_pair_uidx on public.user_blocks (blocker_profile_id, blocked_profile_id);
+create index if not exists account_appeals_user_created_idx on public.account_appeals (user_id, created_at desc);
