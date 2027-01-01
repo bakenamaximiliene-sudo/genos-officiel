@@ -11,7 +11,7 @@ import { createOfficialTestBoost } from "@/lib/official-access.functions";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/boost/$contentId")({
-  validateSearch: (search: Record<string, unknown>) => ({ episodeId: Number.isSafeInteger(Number(search.episodeId)) && Number(search.episodeId) > 0 ? Number(search.episodeId) : undefined }),
+  validateSearch: (search: Record<string, unknown>) => ({ episodeId: Number.isSafeInteger(Number(search["episodeId"])) && Number(search["episodeId"]) > 0 ? Number(search["episodeId"]) : undefined }),
   head: () => seo("GENOS Boost — Vidéos", "Mettez en avant une vidéo publiée sur GENOS."),
   component: BoostPage,
 });

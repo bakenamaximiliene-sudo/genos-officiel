@@ -21,7 +21,7 @@ export async function searchJikanAnime(title: string, signal?: AbortSignal): Pro
   if (!cleanTitle) return null;
   const params = new URLSearchParams({ q: cleanTitle, limit: "5", sfw: "true" });
   const response = await fetch(`https://api.jikan.moe/v4/anime?${params.toString()}`, {
-    signal,
+    ...(signal ? { signal } : {}),
     headers: { Accept: "application/json" },
   });
   if (!response.ok) {

@@ -10,17 +10,17 @@ const responseSchema = z.object({
 });
 
 function localConfig() {
-  const baseUrl = (process.env.GENOS_LOCAL_LLM_BASE_URL ?? "http://127.0.0.1:11434/v1").replace(/\/$/, "");
-  const model = process.env.GENOS_LOCAL_LLM_MODEL;
+  const baseUrl = (process.env["GENOS_LOCAL_LLM_BASE_URL"] ?? "http://127.0.0.1:11434/v1").replace(/\/$/, "");
+  const model = process.env["GENOS_LOCAL_LLM_MODEL"];
   if (!model) return null;
   // Deliberately accepts only loopback or explicitly private/self-hosted hosts.
   const host = new URL(baseUrl).hostname;
   const privateHost = host === "localhost" || host === "127.0.0.1" || host === "::1" ||
     /^10\./.test(host) || /^192\.168\./.test(host) || /^172\.(1[6-9]|2\d|3[01])\./.test(host);
-  if (!privateHost && process.env.GENOS_ALLOW_REMOTE_SELF_HOSTED !== "true") {
+  if (!privateHost && process.env["GENOS_ALLOW_REMOTE_SELF_HOSTED"] !== "true") {
     throw new Error("Le moteur GENOS doit être auto-hébergé. Pour autoriser explicitement votre propre serveur privé, configurez GENOS_ALLOW_REMOTE_SELF_HOSTED=true.");
   }
-  return { baseUrl, model, apiKey: process.env.GENOS_LOCAL_LLM_API_KEY ?? "ollama" };
+  return { baseUrl, model, apiKey: process.env["GENOS_LOCAL_LLM_API_KEY"] ?? "ollama" };
 }
 
 function extractText(content: unknown): string {

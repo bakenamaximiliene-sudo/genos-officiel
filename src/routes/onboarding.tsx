@@ -164,7 +164,7 @@ function DemographicsCard() {
     queryKey: ["mandatory-user-info", user?.id],
     enabled: Boolean(user),
     queryFn: async () => {
-      const { data, error } = await supabase.from("user_demographics")
+      const { data, error } = await (supabase as import("@supabase/supabase-js").SupabaseClient).from("user_demographics")
         .select("age,country,gender,ad_personalization_consent")
         .eq("user_id", user!.id).maybeSingle();
       if (error) throw error;
@@ -181,7 +181,7 @@ function DemographicsCard() {
       return;
     }
     setBusy(true); setError("");
-    const { error: saveError } = await supabase.from("user_demographics").insert({
+    const { error: saveError } = await (supabase as import("@supabase/supabase-js").SupabaseClient).from("user_demographics").insert({
       user_id: user.id, age: years, country: country.trim(), gender, ad_personalization_consent: consent,
     });
     if (saveError) {

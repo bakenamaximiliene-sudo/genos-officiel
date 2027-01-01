@@ -276,7 +276,7 @@ function ContentFeed({
           }
         }
         if (!entry.isIntersecting || entry.intersectionRatio < 0.5) continue;
-        const id = Number(card.dataset.genosFeedContent);
+        const id = Number(card.dataset["genosFeedContent"]);
         if (!Number.isSafeInteger(id) || id <= 0 || impressedIds.current.has(id)) continue;
         impressedIds.current.add(id);
         void recordRecommendationEvent(id, "home", "impression").catch(() => undefined);

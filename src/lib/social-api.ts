@@ -122,9 +122,10 @@ export async function fetchPersonalizedContents(args: {
   const requestedTypes = args.types?.length ? [...new Set(args.types)] : null;
   if (requestedTypes && !args.type) {
     const groups = await Promise.all(requestedTypes.map(async (type) => {
-      const { data, error } = await supabase.rpc("get_personalized_contents", {
+      const { data, error } = await (supabase as import("@supabase/supabase-js").SupabaseClient).rpc("get_personalized_contents", {
         p_surface: args.surface, p_type: type, p_limit: limit, p_offset: offset,
       });
+      if (error?.code === "PGRST202") return fetchContents({ type, limit, offset });
       if (error) throw error;
       return (data as unknown as ContentItem[] | null) ?? [];
     }));
@@ -144,15 +145,17 @@ export async function fetchPersonalizedContents(args: {
       ? includeDurationShorts(result, { limit, offset })
       : args.surface === "home" ? excludeOfficialFeedItems(result) : result;
   }
-  const { data, error } = await supabase.rpc("get_personalized_contents", {
+  const { data, error } = await (supabase as import("@supabase/supabase-js").SupabaseClient).rpc("get_personalized_contents", {
     p_surface: args.surface,
-    p_type: args.type ?? null,
+    p_type: args.type ?? undefined,
     p_session_seed: RECOMMENDATION_SESSION_ID,
     p_limit: limit,
     p_offset: offset,
   });
-  if (error) throw error;
-  const result = (data as unknown as ContentItem[] | null) ?? [];
+  if (error && error.code !== "PGRST202") throw error;
+  const result = error
+    ? await fetchContents({ type: args.type ?? null, limit, offset })
+    : (data as unknown as ContentItem[] | null) ?? [];
   return args.surface === "shorts"
     ? includeDurationShorts(result, { limit, offset })
     : args.surface === "home" ? excludeOfficialFeedItems(result) : result;
@@ -172,7 +175,7 @@ export async function recordRecommendationEvent(
   watchSeconds = 0,
   completionRatio = 0,
 ): Promise<void> {
-  const { error } = await supabase.rpc("record_recommendation_event", {
+  const { error } = await (supabase as import("@supabase/supabase-js").SupabaseClient).rpc("record_recommendation_event", {
     p_content_id: contentId,
     p_surface: surface,
     p_event_type: eventType,
@@ -248,7 +251,7 @@ export async function fetchStudioContents(a: ListArgs): Promise<ContentItem[]> {
   const studioQuery = buildQuery(false);
   const officialQuery = buildQuery(true);
   const [studioResult, officialResult] = await Promise.all([
-    studioQuery,
+    studioQuery ?? Promise.resolve({ data: [], error: null }),
     officialQuery ?? Promise.resolve({ data: [], error: null }),
   ]);
   if (studioResult.error) throw studioResult.error;

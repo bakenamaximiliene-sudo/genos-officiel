@@ -122,14 +122,14 @@ function WorkRow({ item }: { item: ContentItem }) {
         <h3><ContentLink item={item}>{item.title}</ContentLink></h3>
         <p>{item.viewsCount.toLocaleString("fr-FR")} vues · {publishedLabel(item.publishedAt)}</p>
         {item.synopsis && <p className="line-clamp-2">{item.synopsis}</p>}
-        <div className="reference-row-metrics"><span><Heart size={15} />{item.likesCount.toLocaleString("fr-FR")}</span><span><MessageCircle size={15} />{item.commentsCount.toLocaleString("fr-FR")}</span></div>{item.playbackUrl && item.contentType !== "post" && <Link to="/boost/$contentId" params={{ contentId: String(item.id) }} className="mt-3 inline-flex h-9 items-center gap-2 rounded-full border border-amber-400/40 bg-amber-500/15 px-4 text-xs font-bold text-amber-200 transition hover:border-amber-300 hover:bg-amber-500/25"><Rocket size={14} />Booster cette vidéo</Link>}
+        <div className="reference-row-metrics"><span><Heart size={15} />{item.likesCount.toLocaleString("fr-FR")}</span><span><MessageCircle size={15} />{item.commentsCount.toLocaleString("fr-FR")}</span></div>{item.playbackUrl && item.contentType !== "post" && <Link to="/boost/$contentId" params={{ contentId: String(item.id) }} search={{ episodeId: undefined }} className="mt-3 inline-flex h-9 items-center gap-2 rounded-full border border-amber-400/40 bg-amber-500/15 px-4 text-xs font-bold text-amber-200 transition hover:border-amber-300 hover:bg-amber-500/25"><Rocket size={14} />Booster cette vidéo</Link>}
       </div>
     </article>
   );
 }
 
 function publishedLabel(value: string | null) {
-  if (!value) return tr("Publication récente");
+  if (!value) return "Publication récente";
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? tr("Publication récente") : new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(date);
+  return Number.isNaN(date.getTime()) ? "Publication récente" : new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(date);
 }

@@ -14,7 +14,7 @@ const weeklyCategories: Array<{ key: string; label: string; filter: ListArgs }> 
 function getCurrentWeeklyCategory() {
   const now = new Date();
   const weekOfMonth = Math.min(5, Math.ceil(now.getDate() / 7));
-  return weeklyCategories[weekOfMonth - 1];
+  return { ...weeklyCategories[weekOfMonth - 1]!, weekOfMonth };
 }
 
 function ShelfCards({ items, emptyLabel }: { items: ContentItem[]; emptyLabel: string }) {

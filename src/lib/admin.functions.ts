@@ -8,7 +8,8 @@ export const getAdminAccess=createServerFn({method:'GET'}).middleware([requireSu
 });
 export const adminOverview=createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).inputValidator((d:unknown)=>z.object({adminToken:z.string().min(32).max(128)}).parse(d)).handler(async({data,context})=>{
  await requireAdminDashboard(context,data.adminToken);
- const {supabaseAdmin:db}=await import('@/integrations/supabase/client.server');
+ const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+ const db: import('@supabase/supabase-js').SupabaseClient = supabaseAdmin;
  const [profiles,contents,reports,jobs,ai,restoreRequests,appeals]=await Promise.all([
  db.from('profiles').select('id,username,display_name,status,is_verified,is_official,suspension_reason').order('created_at',{ascending:false}).limit(100),
  db.from('published_contents').select('id,title,status,creator_profile_id').order('created_at',{ascending:false}).limit(100),
@@ -21,7 +22,7 @@ export const adminOverview=createServerFn({method:'GET'}).middleware([requireSup
  let users=0,active7Days=0,active30Days=0;const now=Date.now(),weekAgo=now-7*24*60*60*1000,monthAgo=now-30*24*60*60*1000;
  for(let page=1;;page++){const {data,error}=await db.auth.admin.listUsers({page,perPage:1000});if(error)throw new Error('Statistiques utilisateurs indisponibles.');const batch=data.users??[];users+=batch.length;for(const account of batch){const last=account.last_sign_in_at?Date.parse(account.last_sign_in_at):0;if(last>=weekAgo)active7Days++;if(last>=monthAgo)active30Days++;}if(batch.length<1000)break;}
  let publications=0,views=0;for(let offset=0;;offset+=1000){const {data,error}=await db.from('published_contents').select('id,views_count').eq('status','published').eq('rights_confirmed',true).order('id',{ascending:true}).range(offset,offset+999);if(error)throw new Error('Statistiques publications indisponibles.');const batch=data??[];publications+=batch.length;for(const row of batch)views+=Number(row.views_count??0);if(batch.length<1000)break;}
- return {profiles:profiles.data??[],contents:contents.data??[],reports:reports.data??[],jobs:jobs.data??[],ai:ai.data,restoreRequests:restoreRequests.data??[],appeals:appeals.data??[],metrics:{users,active7Days,active30Days,publications,views,premiumAccounts:null,unsubscribedAccounts:null,monthlyRevenue:null}};
+ return {profiles:profiles.data??[],contents:contents.data??[],reports:reports.data??[],jobs:jobs.data??[],ai:ai.data,restoreRequests:restoreRequests.data??[],appeals:appeals.data??[],metrics:{users,active7Days,active30Days,publications,views,premiumAccounts:null as number | null,unsubscribedAccounts:null,monthlyRevenue:null}};
 });
 export const adminAction=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((d:unknown)=>z.discriminatedUnion('action',[
  z.object({action:z.literal('verify'),id:z.number().int(),value:z.boolean()}),
@@ -31,7 +32,8 @@ export const adminAction=createServerFn({method:'POST'}).middleware([requireSupa
  z.object({action:z.literal('restoreProjectRequest'),requestId:z.string().uuid(),decision:z.enum(['approved','rejected'])}),
  z.object({action:z.literal('reviewAccountAppeal'),appealId:z.string().uuid(),decision:z.enum(['approved','rejected']),response:z.string().trim().max(1000).optional()})]).and(z.object({adminToken:z.string().min(32).max(128)})).parse(d)).handler(async({data,context})=>{
  await requireAdminDashboard(context,data.adminToken);
- const {supabaseAdmin:db}=await import('@/integrations/supabase/client.server');
+ const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+ const db: import('@supabase/supabase-js').SupabaseClient = supabaseAdmin;
  if(data.action==='reviewAccountAppeal'){
  const {data:appeal,error:appealError}=await db.from('account_appeals').select('id,user_id,status').eq('id',data.appealId).maybeSingle();
  if(appealError||!appeal||appeal.status!=='pending')throw new Error('Recours introuvable ou déjà traité.');

@@ -83,7 +83,7 @@ export function StudioMobileEditor({ project, scenes, userId, onSaved, onRegener
   };
   const exportVideo = async () => {
     const clips = ordered.filter(s => s.video_url).map((s, index, list) => ({
-      url: s.video_url!, caption: s.dialogue?.trim() || undefined,
+      url: s.video_url!, caption: s.dialogue?.trim() || "",
       audio: index === 0 ? project.intro_audio_url : index === list.length - 1 ? project.outro_audio_url : null,
     }));
     if (!clips.length) { toast.error("Ajoutez ou générez au moins une scène vidéo."); return; }

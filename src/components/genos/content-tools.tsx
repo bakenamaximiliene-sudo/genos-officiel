@@ -178,7 +178,7 @@ export function Comments({id,mode='embedded'}:{id:number;mode?:'embedded'|'sheet
         maxLength={2000}
         rows={1}
         aria-label="Votre commentaire"
-        placeholder={isCompact ? `Commenter en tant que ${mine.data?.display_name ?? mine.data?.username ?? "vous"}…` : "Écrire un commentaire…"}
+        placeholder={isCompact ? `Commenter en tant que ${mine.data?.displayName ?? mine.data?.username ?? "vous"}…` : "Écrire un commentaire…"}
         value={body}
         onChange={event=>setBody(event.target.value)}
        />

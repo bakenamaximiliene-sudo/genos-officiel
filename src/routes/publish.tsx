@@ -16,8 +16,8 @@ import { translateText, useLanguage } from "@/lib/language";
 export const Route = createFileRoute("/publish")({
   head: () =>
     seo(
-      tr("Publier une création") + " — GENOS",
-      tr(tr("Publiez vos photos, vidéos et créations sur GENOS.")),
+      "Publier une création" + " — GENOS",
+      "Publiez vos photos, vidéos et créations sur GENOS.",
     ),
   component: Publish,
 });

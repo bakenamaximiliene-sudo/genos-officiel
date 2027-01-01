@@ -29,7 +29,7 @@ export type TvmazeShow = {
 
 async function tvmazeFetch<T>(path: string, signal?: AbortSignal): Promise<T> {
   const response = await fetch(`${TVMAZE_API}${path}`, {
-    signal,
+    ...(signal ? { signal } : {}),
     headers: { Accept: "application/json" },
   });
   if (response.status === 404) throw new Error("Aucun résultat TVmaze.");

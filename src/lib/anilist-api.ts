@@ -42,7 +42,7 @@ query TrendingAnime($page: Int, $perPage: Int) {
 async function anilistFetch<T>(query: string, variables: Record<string, number>, signal?: AbortSignal): Promise<T> {
   const response = await fetch(ANILIST_API, {
     method: "POST",
-    signal,
+    ...(signal ? { signal } : {}),
     headers: { "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify({ query, variables }),
   });

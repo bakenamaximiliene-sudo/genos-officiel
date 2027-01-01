@@ -66,7 +66,7 @@ function MovieBox() {
         fetchPersonalizedContents({
           surface: "moviebox",
           type: selected.filter.type ?? null,
-          types: selected.filter.types,
+          ...(selected.filter.types ? { types: selected.filter.types } : {}),
           limit: 24,
           offset,
         }),
@@ -98,7 +98,7 @@ function MovieBox() {
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting || entry.intersectionRatio < 0.5) continue;
-        const id = Number((entry.target as HTMLElement).dataset.movieboxContent);
+        const id = Number((entry.target as HTMLElement).dataset["movieboxContent"]);
         if (!Number.isSafeInteger(id) || id <= 0 || impressedMovieIds.current.has(id)) continue;
         impressedMovieIds.current.add(id);
         void recordRecommendationEvent(id, "moviebox", "impression").catch(() => undefined);
@@ -276,7 +276,7 @@ function MovieBoxFeedPoster({ item }: { item: ContentItem }) {
   );
 }
 
-function MovieBoxPost({ item, userId }: { item: ContentItem; userId?: string }) {
+function MovieBoxPost({ item, userId }: { item: ContentItem; userId?: string | undefined }) {
   return (
     <article className="reference-feed-card movie-box-post-card overflow-hidden" data-moviebox-content={item.id}>
       <ContentLink item={item} className="reference-feed-post-link block">

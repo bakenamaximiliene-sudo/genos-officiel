@@ -170,7 +170,7 @@ export function TvmazeHomeFeedInsert({ language = "fr" }: { language?: "fr" | "e
   );
 }
 
-function CatalogPoster({ src, alt }: { src?: string | null; alt: string }) {
+function CatalogPoster({ src, alt }: { src?: string | null | undefined; alt: string }) {
   const [failed, setFailed] = useState(false);
   if (!src || failed) return (
     <div className="relative flex h-full w-full flex-col items-center justify-end overflow-hidden bg-gradient-to-br from-[#35145f] via-[#17102b] to-[#09080e] p-3 text-center" role="img" aria-label={alt}>

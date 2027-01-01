@@ -14,7 +14,7 @@ type StoryRow = { id: number; profile_id: number; media_url: string; media_type:
 type StoryGroup = { profile: StoryProfile; stories: StoryRow[] };
 
 async function fetchActiveStories(): Promise<StoryRow[]> {
-  const { data, error } = await supabase.from("stories")
+  const { data, error } = await (supabase as import("@supabase/supabase-js").SupabaseClient).from("stories")
     .select("id, profile_id, media_url, media_type, caption, expires_at, created_at, profile:profiles!stories_profile_id_fkey(id, username, display_name, avatar_url, is_verified)")
     .gt("expires_at", new Date().toISOString())
     .order("created_at", { ascending: true })
@@ -60,7 +60,7 @@ export function StoryRail() {
       const aFollowed = followedIds.has(a.profile.id);
       const bFollowed = followedIds.has(b.profile.id);
       if (aFollowed !== bFollowed) return aFollowed ? -1 : 1;
-      return new Date(b.stories[b.stories.length - 1].created_at).getTime() - new Date(a.stories[a.stories.length - 1].created_at).getTime();
+      return new Date(b.stories[b.stories.length - 1]?.created_at ?? 0).getTime() - new Date(a.stories[a.stories.length - 1]?.created_at ?? 0).getTime();
     });
   }, [stories.data, mine.data?.id, followed.data]);
 
@@ -85,7 +85,7 @@ export function StoryRail() {
     setBusy(true);
     try {
       const mediaUrl = await uploadMedia(user.id, file, "stories");
-      const { error } = await supabase.from("stories").insert({
+      const { error } = await (supabase as import("@supabase/supabase-js").SupabaseClient).from("stories").insert({
         profile_id: mine.data.id,
         media_url: mediaUrl,
         media_type: file.type.startsWith("video/") ? "video" : "image",
@@ -149,6 +149,7 @@ export function StoryRail() {
           <DialogTitle className="sr-only">Story</DialogTitle>
           {selected && (() => {
             const story = selected.group.stories[selected.index];
+            if (!story) return null;
             return <div className="relative flex h-full min-h-[420px] flex-col bg-black">
               <div className="absolute inset-x-3 top-3 z-10 flex gap-1">{selected.group.stories.map((item, i) => <span key={item.id} className="h-1 flex-1 rounded-full bg-white/25"><span className="block h-full rounded-full bg-white" style={{ width: i <= selected.index ? "100%" : "0%" }} /></span>)}</div>
               <div className="absolute inset-x-4 top-7 z-10 flex items-center gap-2"><Avatar name={selected.group.profile.display_name} url={selected.group.profile.avatar_url} /><strong className="text-sm">{selected.group.profile.display_name}</strong><span className="text-xs text-white/60">{new Date(story.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span><button type="button" className="ml-auto rounded-full bg-black/40 p-2" onClick={() => setSelected(null)} aria-label="Fermer"><X size={18} /></button></div>

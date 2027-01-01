@@ -52,7 +52,7 @@ export const searchMusicCatalog = createServerFn({ method: "GET" })
     }
 
     if (data.provider === "jamendo") {
-      const clientId = process.env.JAMENDO_CLIENT_ID;
+      const clientId = process.env["JAMENDO_CLIENT_ID"];
       if (!clientId) return { results: [], configured: false, notice: "JAMENDO_CLIENT_ID doit être ajouté aux variables d’environnement du serveur. Aucun secret n’est exposé au navigateur." };
       const baseParams = {
         client_id: clientId,
@@ -99,7 +99,7 @@ export const searchMusicCatalog = createServerFn({ method: "GET" })
       };
     }
 
-    const token = process.env.FREESOUND_API_KEY;
+    const token = process.env["FREESOUND_API_KEY"];
     if (!token) return { results: [], configured: false, notice: "FREESOUND_API_KEY doit être ajouté aux variables d’environnement du serveur. Aucun secret n’est exposé au navigateur." };
     const url = new URL("https://freesound.org/apiv2/search/text/");
     url.search = new URLSearchParams({

@@ -4,8 +4,8 @@ import { LoaderCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/genos/ui";
 
-// Always return production users to the published GENOS domain, never to a Lovable preview or localhost.
-const GENOS_AUTH_REDIRECT = "https://genos-officiel-tcs5.vercel.app/auth/callback";
+// Confirmation returns to the GENOS origin where the account was created.
+const getAuthRedirect = () => new URL("/auth/callback", window.location.origin).href;
 const GENOS_ADMIN_EMAIL = "billongekengjosephmariedevaleu@gmail.com";
 const GENOS_ADMIN_SESSION_MODE_KEY = "genos_admin_session_mode";
 
@@ -108,7 +108,7 @@ export function EmailAuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         email: email.trim(),
         password,
         options: {
-          emailRedirectTo: GENOS_AUTH_REDIRECT,
+          emailRedirectTo: getAuthRedirect(),
           data: { terms_accepted: true, terms_version: "1.1", terms_accepted_at: new Date().toISOString(), privacy_policy_version: "1.1", privacy_policy_accepted_at: new Date().toISOString(), age: Number(age), country: country.trim(), gender, ad_personalization_consent: adConsent },
         },
       });
@@ -161,7 +161,7 @@ export function EmailAuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
           <p className="text-xs text-zinc-300">Vous n’avez pas reçu le message de confirmation ? Vérifiez aussi vos courriers indésirables.</p>
           <button type="button" disabled={resending} onClick={async () => {
             setResending(true); setResendMessage("");
-            const { error } = await supabase.auth.resend({ type: "signup", email: email.trim(), options: { emailRedirectTo: GENOS_AUTH_REDIRECT } });
+            const { error } = await supabase.auth.resend({ type: "signup", email: email.trim(), options: { emailRedirectTo: getAuthRedirect() } });
             setResendMessage(error ? "Impossible de renvoyer le lien pour le moment. Patientez avant de réessayer." : "Nouveau lien envoyé. Consultez votre boîte e-mail.");
             setResending(false);
           }} className="text-xs font-semibold text-amber-300 underline disabled:opacity-50">{resending ? "Envoi en cours…" : "Renvoyer l’e-mail de vérification"}</button>

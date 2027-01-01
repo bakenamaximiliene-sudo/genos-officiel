@@ -29,14 +29,14 @@ function CreatorClub() {
     queryKey: ["my-creator-club", user?.id],
     enabled: Boolean(user),
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("get_my_club_status");
+      const { data, error } = await (supabase as import("@supabase/supabase-js").SupabaseClient).rpc("get_my_club_status");
       if (error) throw error;
       return data as unknown as ClubStatus;
     },
   });
   const create = useMutation({
     mutationFn: async () => {
-      const { data, error } = await supabase.rpc("request_club_activation", { p_title: title, p_description: description });
+      const { data, error } = await (supabase as import("@supabase/supabase-js").SupabaseClient).rpc("request_club_activation", { p_title: title, p_description: description });
       if (error) throw error;
       const result = data as { clubId?: string };
       if (!result?.clubId) throw new Error("Identifiant du Club manquant.");
@@ -49,7 +49,7 @@ function CreatorClub() {
   });
   const renew = useMutation({
     mutationFn: async () => {
-      const { data, error } = await supabase.rpc("request_club_renewal");
+      const { data, error } = await (supabase as import("@supabase/supabase-js").SupabaseClient).rpc("request_club_renewal");
       if (error) throw error;
       const result = data as { clubId?: string };
       if (!result?.clubId) throw new Error("Identifiant du Club manquant.");

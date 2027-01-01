@@ -36,16 +36,16 @@ function GenosProPage() {
     queryKey: ["genos-pro-status", user?.id],
     enabled: Boolean(user),
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("get_creator_monetization_status");
+      const { data, error } = await (supabase as import("@supabase/supabase-js").SupabaseClient).rpc("get_creator_monetization_status");
       if (error) throw error;
       return data as MonetizationStatus;
     },
   });
   const activate = useMutation({
     mutationFn: async () => {
-      const { error: termsError } = await supabase.rpc("accept_creator_monetization_terms");
+      const { error: termsError } = await (supabase as import("@supabase/supabase-js").SupabaseClient).rpc("accept_creator_monetization_terms");
       if (termsError) throw termsError;
-      const { data, error } = await supabase.rpc("activate_genos_pro");
+      const { data, error } = await (supabase as import("@supabase/supabase-js").SupabaseClient).rpc("activate_genos_pro");
       if (error) throw error;
       return data as { success: boolean; status: string; message: string; details?: string[] };
     },

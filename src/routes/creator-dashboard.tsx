@@ -18,7 +18,7 @@ function CreatorDashboard() {
     queryKey: ["creator-net-earnings", user?.id],
     enabled: Boolean(user),
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("get_creator_earnings_summary");
+      const { data, error } = await (supabase as import("@supabase/supabase-js").SupabaseClient).rpc("get_creator_earnings_summary");
       if (error) throw error;
       return data as Earnings;
     },

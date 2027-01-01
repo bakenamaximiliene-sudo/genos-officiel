@@ -100,7 +100,7 @@ function Header({ reference = false }: { reference?: boolean }) {
         <Link to="/studio" onClick={closeMenu}><Sparkles /><span>Créateur Studio</span></Link>
         <Link to="/movie-box" onClick={closeMenu}><Film /><span>Movie Box</span></Link>
         
-        <Link to="/shorts" onClick={closeMenu}><Clapperboard /><span>Shorts</span></Link>
+        <Link to="/shorts" search={{ contentId: undefined }} onClick={closeMenu}><Clapperboard /><span>Shorts</span></Link>
         <Link to="/profile" hash="profile-contents" onClick={closeMenu}><Clapperboard /><span>Mes contenus</span></Link>
         <Link to="/premium" onClick={closeMenu}><Crown /><span>Premium</span></Link>
         <Link to="/club" onClick={closeMenu}><Users /><span>Clubs</span></Link>
@@ -109,7 +109,7 @@ function Header({ reference = false }: { reference?: boolean }) {
         <Link to="/profile" hash="profile-contents" onClick={closeMenu}><Wallet /><span>Booster mes contenus</span></Link>
         <Link to="/library" onClick={closeMenu}><Bookmark /><span>Ma bibliothèque</span></Link>
         <Link to="/search" onClick={closeMenu}><Search /><span>Découvrir les créateurs</span></Link>
-        {(adminAccess.data?.isAdmin || user.email?.toLowerCase() === "billongekengjosephmariedevaleu@gmail.com") && <Link to="/admin" onClick={closeMenu}><ShieldCheck /><span>Tableau de bord</span></Link>}
+        {(adminAccess.data?.isAdmin || user?.email?.toLowerCase() === "billongekengjosephmariedevaleu@gmail.com") && <Link to="/admin" onClick={closeMenu}><ShieldCheck /><span>Tableau de bord</span></Link>}
       </nav>
 
       <section className="genos-menu-accordion">
