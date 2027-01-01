@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, Bookmark, Clapperboard, Eye, Flame, Heart, MessageCircle, MoreHorizontal, Sparkles, ThumbsDown, ThumbsUp, Users } from "lucide-react";
+import { ArrowRight, Bookmark, Clapperboard, Eye, Flame, Heart, MessageCircle, MoreHorizontal, ThumbsDown, ThumbsUp, Users } from "lucide-react";
 import { Avatar, CreatorTile, QueryError, Shell, Skeletons, Verified, seo } from "@/components/genos/ui";
 import { homeOverviewQuery, myProfileQuery, recordContentView } from "@/lib/genos-api";
 import { useAuth } from "@/hooks/use-auth";
@@ -107,12 +107,7 @@ function Home() {
         <nav className="reference-tabs" aria-label={t("home.categories")} role="tablist">
           {categories.map((item) => <button key={item.id} type="button" role="tab" aria-selected={category === item.id} data-active={category === item.id} className="reference-tab" onClick={() => setCategory(item.id)}>{t(item.key)}</button>)}
         </nav>
-        {category === "home" && !searchQuery && (
-          <>
-            <CatalogShelf title="Tendances" source="trending" items={catalogHighlights.data ?? []} loading={catalogHighlights.isLoading} error={catalogHighlights.isError} retry={() => void catalogHighlights.refetch()} />
-            <CatalogShelf title="Populaires" source="popular" items={catalogHighlights.data ?? []} loading={catalogHighlights.isLoading} error={catalogHighlights.isError} retry={() => void catalogHighlights.refetch()} />
-          </>
-        )}
+
 
 
         {showShorts && <ContentShelf title={t("home.shorts")} items={shorts.data ?? []} loading={shorts.isLoading} error={shorts.isError} retry={() => void shorts.refetch()} kind="short" href="/shorts" />}
@@ -151,24 +146,6 @@ function HomeCatalogHero({ items, loading, index, onIndexChange }: { items: Cont
           </div>
         </>
       ) : <div className="home-catalog-hero__empty"><span>GENOS</span><h1>Les catalogues à découvrir</h1><p>Les tendances et les contenus populaires apparaîtront ici dès qu’ils seront disponibles.</p><Link to="/movie-box">Explorer Movie Box <ArrowRight size={16} /></Link></div>}
-    </section>
-  );
-}
-
-function CatalogShelf({ title, source, items, loading, error, retry }: { title: string; source: "trending" | "popular"; items: { item: ContentItem; source: "trending" | "popular" }[]; loading: boolean; error: boolean; retry: () => void }) {
-  const { t } = useLanguage();
-  const selected = items.filter((entry) => entry.source === source).map((entry) => entry.item);
-  return (
-    <section className="reference-section home-catalog-shelf">
-      <div className="reference-section-heading"><h2>{source === "trending" ? <Flame /> : <Sparkles />}{title}</h2><Link to="/movie-box">{t("common.viewAll")} <ArrowRight size={14} /></Link></div>
-      {loading ? <Skeletons count={4} /> : error ? <QueryError retry={retry} /> : selected.length ? (
-        <div className="reference-rail home-catalog-shelf__rail">
-          {selected.slice(0, 16).map((item, index) => <ContentLink key={item.id} item={item} className="reference-card home-catalog-shelf__card">
-            <div className="reference-card-media">{item.posterUrl || item.imageUrl ? <img src={item.posterUrl || item.imageUrl || ""} alt={item.title} loading="lazy" /> : <div className="reference-media-placeholder" />}{source === "trending" && <span className="home-catalog-shelf__rank">{index + 1}</span>}</div>
-            <h3>{item.title}</h3><p>{item.viewsCount.toLocaleString()} {t("common.views")}</p>
-          </ContentLink>)}
-        </div>
-      ) : <div className="reference-empty">Aucun contenu dans ce catalogue pour le moment.</div>}
     </section>
   );
 }
