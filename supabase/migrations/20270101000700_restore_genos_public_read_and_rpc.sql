@@ -41,7 +41,7 @@ grant select (id, username, display_name, bio, avatar_url, banner_url, is_verifi
 grant select (id, user_id, username, display_name, bio, avatar_url, banner_url, is_verified, is_official, status, created_at, updated_at, previous_username, suspension_reason) on public.profiles to authenticated;
 
 create or replace function public.my_profile_id()
-returns bigint language sql stable security invoker set search_path = public
+returns bigint language sql stable security definer set search_path = public
 as $$ select p.id from public.profiles p where p.user_id = (select auth.uid()) and p.status = 'active' limit 1 $$;
 
 create or replace function public.home_overview()
@@ -72,7 +72,7 @@ as $$
 $$;
 
 create or replace function public.public_profile(p_username text)
-returns jsonb language sql stable security invoker set search_path = public
+returns jsonb language sql stable security definer set search_path = public
 as $$
  select jsonb_build_object(
   'id',p.id,'username',p.username,'displayName',p.display_name,'bio',p.bio,'avatarUrl',p.avatar_url,'bannerUrl',p.banner_url,'isVerified',p.is_verified,
@@ -85,7 +85,7 @@ as $$
 $$;
 
 create or replace function public.list_contents(p_type text default null,p_sort text default 'new',p_limit integer default 20,p_offset integer default 0,p_creator bigint default null,p_query text default null)
-returns jsonb language sql stable security invoker set search_path = public
+returns jsonb language sql stable security definer set search_path = public
 as $$
  with rows as (
   select c.*,p.username creator_username,p.display_name creator_name,p.avatar_url creator_avatar,p.is_verified creator_verified,
