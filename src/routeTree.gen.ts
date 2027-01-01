@@ -12,28 +12,33 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AtChar123usernameChar125RouteImport } from './routes/@{$username}'
 import { Route as AdminRouteImport } from './routes/admin'
-import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as AdsRouteImport } from './routes/ads'
-import { Route as ApiWebhooksPaymentsProviderRouteImport } from './routes/api.webhooks.payments.$provider'
-import { Route as BoostContentIdRouteImport } from './routes/boost.$contentId'
-import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
-import { Route as MovieBoxRouteImport } from './routes/movie-box'
 import { Route as BoxOfficielRouteImport } from './routes/box-officiel'
+import { Route as ClubRouteImport } from './routes/club'
+import { Route as ConditionsRouteImport } from './routes/conditions'
+import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
+import { Route as CreatorDashboardRouteImport } from './routes/creator-dashboard'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as GenosProRouteImport } from './routes/genos-pro'
+import { Route as LibraryRouteImport } from './routes/library'
+import { Route as MovieBoxRouteImport } from './routes/movie-box'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
-import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as PremiumRouteImport } from './routes/premium'
+import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as PublishRouteImport } from './routes/publish'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as ShortsRouteImport } from './routes/shorts'
-import { Route as VoteRouteImport } from './routes/vote'
-import { Route as ClubRouteImport } from './routes/club'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as StudioRouteImport } from './routes/studio'
+import { Route as TarifsRouteImport } from './routes/tarifs'
+import { Route as VoteRouteImport } from './routes/vote'
+import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
+import { Route as BoostContentIdRouteImport } from './routes/boost.$contentId'
 import { Route as ContentIdRouteImport } from './routes/content.$id'
-import { Route as ConditionsRouteImport } from './routes/conditions'
-import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
+import { Route as HashtagTagRouteImport } from './routes/hashtag.$tag'
+import { Route as ApiWebhooksPaymentsProviderRouteImport } from './routes/api.webhooks.payments.$provider'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,39 +51,14 @@ const AtChar123usernameChar125Route =
     path: '/@{$username}',
     getParentRoute: () => rootRouteImport,
   } as any)
-const AdsRoute = AdsRouteImport.update({
-  id: '/ads',
-  path: '/ads',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiWebhooksPaymentsProviderRoute = ApiWebhooksPaymentsProviderRouteImport.update({
-  id: '/api/webhooks/payments/$provider',
-  path: '/api/webhooks/payments/$provider',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BoostContentIdRoute = BoostContentIdRouteImport.update({
-  id: '/boost/$contentId',
-  path: '/boost/$contentId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthCallbackRoute = AuthCallbackRouteImport.update({
-  id: '/auth/callback',
-  path: '/auth/callback',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
-  id: '/forgot-password',
-  path: '/forgot-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MovieBoxRoute = MovieBoxRouteImport.update({
-  id: '/movie-box',
-  path: '/movie-box',
+const AdsRoute = AdsRouteImport.update({
+  id: '/ads',
+  path: '/ads',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BoxOfficielRoute = BoxOfficielRouteImport.update({
@@ -86,19 +66,59 @@ const BoxOfficielRoute = BoxOfficielRouteImport.update({
   path: '/box-officiel',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ClubRoute = ClubRouteImport.update({
+  id: '/club',
+  path: '/club',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConditionsRoute = ConditionsRouteImport.update({
+  id: '/conditions',
+  path: '/conditions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfidentialiteRoute = ConfidentialiteRouteImport.update({
+  id: '/confidentialite',
+  path: '/confidentialite',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CreatorDashboardRoute = CreatorDashboardRouteImport.update({
+  id: '/creator-dashboard',
+  path: '/creator-dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GenosProRoute = GenosProRouteImport.update({
+  id: '/genos-pro',
+  path: '/genos-pro',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LibraryRoute = LibraryRouteImport.update({
+  id: '/library',
+  path: '/library',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MovieBoxRoute = MovieBoxRouteImport.update({
+  id: '/movie-box',
+  path: '/movie-box',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OnboardingRoute = OnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProfileRoute = ProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const PremiumRoute = PremiumRouteImport.update({
   id: '/premium',
   path: '/premium',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PublishRoute = PublishRouteImport.update({
@@ -121,16 +141,6 @@ const ShortsRoute = ShortsRouteImport.update({
   path: '/shorts',
   getParentRoute: () => rootRouteImport,
 } as any)
-const VoteRoute = VoteRouteImport.update({
-  id: '/vote',
-  path: '/vote',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ClubRoute = ClubRouteImport.update({
-  id: '/club',
-  path: '/club',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SignInRoute = SignInRouteImport.update({
   id: '/sign-in',
   path: '/sign-in',
@@ -146,14 +156,24 @@ const StudioRoute = StudioRouteImport.update({
   path: '/studio',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ConditionsRoute = ConditionsRouteImport.update({
-  id: '/conditions',
-  path: '/conditions',
+const TarifsRoute = TarifsRouteImport.update({
+  id: '/tarifs',
+  path: '/tarifs',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ConfidentialiteRoute = ConfidentialiteRouteImport.update({
-  id: '/confidentialite',
-  path: '/confidentialite',
+const VoteRoute = VoteRouteImport.update({
+  id: '/vote',
+  path: '/vote',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthCallbackRoute = AuthCallbackRouteImport.update({
+  id: '/auth/callback',
+  path: '/auth/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BoostContentIdRoute = BoostContentIdRouteImport.update({
+  id: '/boost/$contentId',
+  path: '/boost/$contentId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContentIdRoute = ContentIdRouteImport.update({
@@ -161,60 +181,81 @@ const ContentIdRoute = ContentIdRouteImport.update({
   path: '/content/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HashtagTagRoute = HashtagTagRouteImport.update({
+  id: '/hashtag/$tag',
+  path: '/hashtag/$tag',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWebhooksPaymentsProviderRoute =
+  ApiWebhooksPaymentsProviderRouteImport.update({
+    id: '/api/webhooks/payments/$provider',
+    path: '/api/webhooks/payments/$provider',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/@{$username}': typeof AtChar123usernameChar125Route
   '/admin': typeof AdminRoute
-  '/auth/callback': typeof AuthCallbackRoute
   '/ads': typeof AdsRoute
-  '/api/webhooks/payments/$provider': typeof ApiWebhooksPaymentsProviderRoute
-  '/boost/$contentId': typeof BoostContentIdRoute
-  '/forgot-password': typeof ForgotPasswordRoute
-  '/movie-box': typeof MovieBoxRoute
   '/box-officiel': typeof BoxOfficielRoute
+  '/club': typeof ClubRoute
+  '/conditions': typeof ConditionsRoute
+  '/confidentialite': typeof ConfidentialiteRoute
+  '/creator-dashboard': typeof CreatorDashboardRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/genos-pro': typeof GenosProRoute
+  '/library': typeof LibraryRoute
+  '/movie-box': typeof MovieBoxRoute
   '/onboarding': typeof OnboardingRoute
-  '/profile': typeof ProfileRoute
   '/premium': typeof PremiumRoute
+  '/profile': typeof ProfileRoute
   '/publish': typeof PublishRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
   '/shorts': typeof ShortsRoute
-  '/vote': typeof VoteRoute
-  '/club': typeof ClubRoute
-  '/club': typeof ClubRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/studio': typeof StudioRoute
+  '/tarifs': typeof TarifsRoute
+  '/vote': typeof VoteRoute
+  '/auth/callback': typeof AuthCallbackRoute
+  '/boost/$contentId': typeof BoostContentIdRoute
   '/content/$id': typeof ContentIdRoute
-  '/conditions': typeof ConditionsRoute
-  '/confidentialite': typeof ConfidentialiteRoute
+  '/hashtag/$tag': typeof HashtagTagRoute
+  '/api/webhooks/payments/$provider': typeof ApiWebhooksPaymentsProviderRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/@{$username}': typeof AtChar123usernameChar125Route
   '/admin': typeof AdminRoute
   '/ads': typeof AdsRoute
-  '/api/webhooks/payments/$provider': typeof ApiWebhooksPaymentsProviderRoute
-  '/boost/$contentId': typeof BoostContentIdRoute
-  '/forgot-password': typeof ForgotPasswordRoute
   '/box-officiel': typeof BoxOfficielRoute
+  '/club': typeof ClubRoute
+  '/conditions': typeof ConditionsRoute
+  '/confidentialite': typeof ConfidentialiteRoute
+  '/creator-dashboard': typeof CreatorDashboardRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/genos-pro': typeof GenosProRoute
+  '/library': typeof LibraryRoute
   '/movie-box': typeof MovieBoxRoute
   '/onboarding': typeof OnboardingRoute
-  '/profile': typeof ProfileRoute
   '/premium': typeof PremiumRoute
+  '/profile': typeof ProfileRoute
   '/publish': typeof PublishRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
   '/shorts': typeof ShortsRoute
-  '/vote': typeof VoteRoute
-  '/club': typeof ClubRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/studio': typeof StudioRoute
+  '/tarifs': typeof TarifsRoute
+  '/vote': typeof VoteRoute
+  '/auth/callback': typeof AuthCallbackRoute
+  '/boost/$contentId': typeof BoostContentIdRoute
   '/content/$id': typeof ContentIdRoute
-  '/conditions': typeof ConditionsRoute
-  '/confidentialite': typeof ConfidentialiteRoute
+  '/hashtag/$tag': typeof HashtagTagRoute
+  '/api/webhooks/payments/$provider': typeof ApiWebhooksPaymentsProviderRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -222,26 +263,32 @@ export interface FileRoutesById {
   '/@{$username}': typeof AtChar123usernameChar125Route
   '/admin': typeof AdminRoute
   '/ads': typeof AdsRoute
-  '/api/webhooks/payments/$provider': typeof ApiWebhooksPaymentsProviderRoute
-  '/boost/$contentId': typeof BoostContentIdRoute
-  '/forgot-password': typeof ForgotPasswordRoute
   '/box-officiel': typeof BoxOfficielRoute
+  '/club': typeof ClubRoute
+  '/conditions': typeof ConditionsRoute
+  '/confidentialite': typeof ConfidentialiteRoute
+  '/creator-dashboard': typeof CreatorDashboardRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/genos-pro': typeof GenosProRoute
+  '/library': typeof LibraryRoute
   '/movie-box': typeof MovieBoxRoute
   '/onboarding': typeof OnboardingRoute
-  '/profile': typeof ProfileRoute
   '/premium': typeof PremiumRoute
+  '/profile': typeof ProfileRoute
   '/publish': typeof PublishRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
   '/shorts': typeof ShortsRoute
-  '/vote': typeof VoteRoute
-  '/club': typeof ClubRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/studio': typeof StudioRoute
+  '/tarifs': typeof TarifsRoute
+  '/vote': typeof VoteRoute
+  '/auth/callback': typeof AuthCallbackRoute
+  '/boost/$contentId': typeof BoostContentIdRoute
   '/content/$id': typeof ContentIdRoute
-  '/conditions': typeof ConditionsRoute
-  '/confidentialite': typeof ConfidentialiteRoute
+  '/hashtag/$tag': typeof HashtagTagRoute
+  '/api/webhooks/payments/$provider': typeof ApiWebhooksPaymentsProviderRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -249,89 +296,116 @@ export interface FileRouteTypes {
     | '/'
     | '/@{$username}'
     | '/admin'
-    | '/auth/callback'
     | '/ads'
-    | '/api/webhooks/payments/$provider'
-    | '/boost/$contentId'
-    | '/forgot-password'
-    | '/movie-box'
     | '/box-officiel'
+    | '/club'
+    | '/conditions'
+    | '/confidentialite'
+    | '/creator-dashboard'
+    | '/forgot-password'
+    | '/genos-pro'
+    | '/library'
+    | '/movie-box'
     | '/onboarding'
-    | '/profile'
     | '/premium'
+    | '/profile'
     | '/publish'
     | '/reset-password'
     | '/search'
     | '/shorts'
-    | '/vote'
-    | '/club'
-    | '/club'
     | '/sign-in'
     | '/sign-up'
     | '/studio'
+    | '/tarifs'
+    | '/vote'
+    | '/auth/callback'
+    | '/boost/$contentId'
     | '/content/$id'
-    | '/conditions'
-    | '/confidentialite'
+    | '/hashtag/$tag'
+    | '/api/webhooks/payments/$provider'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/@{$username}'
     | '/admin'
-    | '/forgot-password'
+    | '/ads'
     | '/box-officiel'
+    | '/club'
+    | '/conditions'
+    | '/confidentialite'
+    | '/creator-dashboard'
+    | '/forgot-password'
+    | '/genos-pro'
+    | '/library'
     | '/movie-box'
     | '/onboarding'
+    | '/premium'
     | '/profile'
     | '/publish'
     | '/reset-password'
     | '/search'
     | '/shorts'
-    | '/vote'
-    | '/club'
     | '/sign-in'
     | '/sign-up'
     | '/studio'
+    | '/tarifs'
+    | '/vote'
+    | '/auth/callback'
+    | '/boost/$contentId'
     | '/content/$id'
-    | '/conditions'
-    | '/confidentialite'
+    | '/hashtag/$tag'
+    | '/api/webhooks/payments/$provider'
   id:
     | '__root__'
     | '/'
     | '/@{$username}'
     | '/admin'
-    | '/forgot-password'
+    | '/ads'
     | '/box-officiel'
+    | '/club'
+    | '/conditions'
+    | '/confidentialite'
+    | '/creator-dashboard'
+    | '/forgot-password'
+    | '/genos-pro'
+    | '/library'
     | '/movie-box'
     | '/onboarding'
+    | '/premium'
     | '/profile'
     | '/publish'
     | '/reset-password'
     | '/search'
     | '/shorts'
-    | '/vote'
-    | '/club'
     | '/sign-in'
     | '/sign-up'
     | '/studio'
+    | '/tarifs'
+    | '/vote'
+    | '/auth/callback'
+    | '/boost/$contentId'
     | '/content/$id'
-    | '/conditions'
-    | '/confidentialite'
+    | '/hashtag/$tag'
+    | '/api/webhooks/payments/$provider'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AtChar123usernameChar125Route: typeof AtChar123usernameChar125Route
   AdminRoute: typeof AdminRoute
-  AuthCallbackRoute: typeof AuthCallbackRoute
   AdsRoute: typeof AdsRoute
-  ApiWebhooksPaymentsProviderRoute: typeof ApiWebhooksPaymentsProviderRoute
-  BoostContentIdRoute: typeof BoostContentIdRoute
-  ForgotPasswordRoute: typeof ForgotPasswordRoute
-  MovieBoxRoute: typeof MovieBoxRoute
   BoxOfficielRoute: typeof BoxOfficielRoute
+  ClubRoute: typeof ClubRoute
+  ConditionsRoute: typeof ConditionsRoute
+  ConfidentialiteRoute: typeof ConfidentialiteRoute
+  CreatorDashboardRoute: typeof CreatorDashboardRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
+  GenosProRoute: typeof GenosProRoute
+  LibraryRoute: typeof LibraryRoute
+  MovieBoxRoute: typeof MovieBoxRoute
   OnboardingRoute: typeof OnboardingRoute
-  ProfileRoute: typeof ProfileRoute
   PremiumRoute: typeof PremiumRoute
+  ProfileRoute: typeof ProfileRoute
   PublishRoute: typeof PublishRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SearchRoute: typeof SearchRoute
@@ -339,9 +413,13 @@ export interface RootRouteChildren {
   SignInRoute: typeof SignInRoute
   SignUpRoute: typeof SignUpRoute
   StudioRoute: typeof StudioRoute
+  TarifsRoute: typeof TarifsRoute
+  VoteRoute: typeof VoteRoute
+  AuthCallbackRoute: typeof AuthCallbackRoute
+  BoostContentIdRoute: typeof BoostContentIdRoute
   ContentIdRoute: typeof ContentIdRoute
-  ConditionsRoute: typeof ConditionsRoute
-  ConfidentialiteRoute: typeof ConfidentialiteRoute
+  HashtagTagRoute: typeof HashtagTagRoute
+  ApiWebhooksPaymentsProviderRoute: typeof ApiWebhooksPaymentsProviderRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -360,6 +438,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AtChar123usernameChar125RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ads': {
       id: '/ads'
       path: '/ads'
@@ -367,32 +452,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/webhooks/payments/$provider': {
-      id: '/api/webhooks/payments/$provider'
-      path: '/api/webhooks/payments/$provider'
-      fullPath: '/api/webhooks/payments/$provider'
-      preLoaderRoute: typeof ApiWebhooksPaymentsProviderRouteImport
+    '/box-officiel': {
+      id: '/box-officiel'
+      path: '/box-officiel'
+      fullPath: '/box-officiel'
+      preLoaderRoute: typeof BoxOfficielRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/boost/$contentId': {
-      id: '/boost/$contentId'
-      path: '/boost/$contentId'
-      fullPath: '/boost/$contentId'
-      preLoaderRoute: typeof BoostContentIdRouteImport
+    '/club': {
+      id: '/club'
+      path: '/club'
+      fullPath: '/club'
+      preLoaderRoute: typeof ClubRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/auth/callback': {
-      id: '/auth/callback'
-      path: '/auth/callback'
-      fullPath: '/auth/callback'
-      preLoaderRoute: typeof AuthCallbackRouteImport
+    '/conditions': {
+      id: '/conditions'
+      path: '/conditions'
+      fullPath: '/conditions'
+      preLoaderRoute: typeof ConditionsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
+    '/confidentialite': {
+      id: '/confidentialite'
+      path: '/confidentialite'
+      fullPath: '/confidentialite'
+      preLoaderRoute: typeof ConfidentialiteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/creator-dashboard': {
+      id: '/creator-dashboard'
+      path: '/creator-dashboard'
+      fullPath: '/creator-dashboard'
+      preLoaderRoute: typeof CreatorDashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/forgot-password': {
@@ -402,11 +494,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/box-officiel': {
-      id: '/box-officiel'
-      path: '/box-officiel'
-      fullPath: '/box-officiel'
-      preLoaderRoute: typeof BoxOfficielRouteImport
+    '/genos-pro': {
+      id: '/genos-pro'
+      path: '/genos-pro'
+      fullPath: '/genos-pro'
+      preLoaderRoute: typeof GenosProRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/library': {
+      id: '/library'
+      path: '/library'
+      fullPath: '/library'
+      preLoaderRoute: typeof LibraryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/movie-box': {
@@ -423,18 +522,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OnboardingRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/profile': {
-      id: '/profile'
-      path: '/profile'
-      fullPath: '/profile'
-      preLoaderRoute: typeof ProfileRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/premium': {
       id: '/premium'
       path: '/premium'
       fullPath: '/premium'
       preLoaderRoute: typeof PremiumRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/publish': {
@@ -465,20 +564,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShortsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/vote': {
-      id: '/vote'
-      path: '/vote'
-      fullPath: '/vote'
-      preLoaderRoute: typeof VoteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/club': {
-      id: '/club'
-      path: '/club'
-      fullPath: '/club'
-      preLoaderRoute: typeof ClubRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/sign-in': {
       id: '/sign-in'
       path: '/sign-in'
@@ -500,18 +585,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudioRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/conditions': {
-      id: '/conditions'
-      path: '/conditions'
-      fullPath: '/conditions'
-      preLoaderRoute: typeof ConditionsRouteImport
+    '/tarifs': {
+      id: '/tarifs'
+      path: '/tarifs'
+      fullPath: '/tarifs'
+      preLoaderRoute: typeof TarifsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/confidentialite': {
-      id: '/confidentialite'
-      path: '/confidentialite'
-      fullPath: '/confidentialite'
-      preLoaderRoute: typeof ConfidentialiteRouteImport
+    '/vote': {
+      id: '/vote'
+      path: '/vote'
+      fullPath: '/vote'
+      preLoaderRoute: typeof VoteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/callback': {
+      id: '/auth/callback'
+      path: '/auth/callback'
+      fullPath: '/auth/callback'
+      preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/boost/$contentId': {
+      id: '/boost/$contentId'
+      path: '/boost/$contentId'
+      fullPath: '/boost/$contentId'
+      preLoaderRoute: typeof BoostContentIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/content/$id': {
@@ -521,6 +620,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContentIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/hashtag/$tag': {
+      id: '/hashtag/$tag'
+      path: '/hashtag/$tag'
+      fullPath: '/hashtag/$tag'
+      preLoaderRoute: typeof HashtagTagRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/webhooks/payments/$provider': {
+      id: '/api/webhooks/payments/$provider'
+      path: '/api/webhooks/payments/$provider'
+      fullPath: '/api/webhooks/payments/$provider'
+      preLoaderRoute: typeof ApiWebhooksPaymentsProviderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -528,28 +641,33 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AtChar123usernameChar125Route: AtChar123usernameChar125Route,
   AdminRoute: AdminRoute,
-  AuthCallbackRoute: AuthCallbackRoute,
   AdsRoute: AdsRoute,
-  ApiWebhooksPaymentsProviderRoute: ApiWebhooksPaymentsProviderRoute,
-  BoostContentIdRoute: BoostContentIdRoute,
-  ForgotPasswordRoute: ForgotPasswordRoute,
-  MovieBoxRoute: MovieBoxRoute,
   BoxOfficielRoute: BoxOfficielRoute,
+  ClubRoute: ClubRoute,
+  ConditionsRoute: ConditionsRoute,
+  ConfidentialiteRoute: ConfidentialiteRoute,
+  CreatorDashboardRoute: CreatorDashboardRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
+  GenosProRoute: GenosProRoute,
+  LibraryRoute: LibraryRoute,
+  MovieBoxRoute: MovieBoxRoute,
   OnboardingRoute: OnboardingRoute,
-  ProfileRoute: ProfileRoute,
   PremiumRoute: PremiumRoute,
+  ProfileRoute: ProfileRoute,
   PublishRoute: PublishRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SearchRoute: SearchRoute,
   ShortsRoute: ShortsRoute,
-  VoteRoute: VoteRoute,
-  ClubRoute: ClubRoute,
   SignInRoute: SignInRoute,
   SignUpRoute: SignUpRoute,
   StudioRoute: StudioRoute,
+  TarifsRoute: TarifsRoute,
+  VoteRoute: VoteRoute,
+  AuthCallbackRoute: AuthCallbackRoute,
+  BoostContentIdRoute: BoostContentIdRoute,
   ContentIdRoute: ContentIdRoute,
-  ConditionsRoute: ConditionsRoute,
-  ConfidentialiteRoute: ConfidentialiteRoute,
+  HashtagTagRoute: HashtagTagRoute,
+  ApiWebhooksPaymentsProviderRoute: ApiWebhooksPaymentsProviderRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
