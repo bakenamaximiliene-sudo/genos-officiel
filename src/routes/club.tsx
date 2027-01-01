@@ -67,7 +67,7 @@ function CreatorClub() {
     <Shell reference>
       <main className="shell reference-content max-w-3xl">
         <Link to="/profile" className="mb-5 inline-flex items-center gap-2 text-sm text-zinc-400 hover:text-white"><ArrowLeft size={16} />Retour au profil</Link>
-        <header className="mb-6 rounded-2xl border border-amber-400/20 bg-gradient-to-br from-[#21103b] to-[#09090e] p-6">
+        <header className="mb-6 rounded-2xl border border-amber-400/20 bg-gradient-to-br from-[#4a3100] to-[#09090e] p-6">
           <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/20 text-amber-300"><Crown size={25} /></div>
           <p className="text-xs font-bold uppercase tracking-[.2em] text-amber-300">Espace créateur</p>
           <h1 className="mt-2 text-3xl font-black text-white">Votre Club GENOS</h1>
